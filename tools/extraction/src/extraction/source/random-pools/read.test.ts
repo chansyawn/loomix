@@ -1,6 +1,8 @@
 import { expect, test } from "vite-plus/test";
 import { material, plant } from "../../../../../../packages/schema/tests/fixture.ts";
 import { verifyRandomPools } from "../../../verify/random-pools.ts";
+import { verifyHangoutGames } from "../../../verify/hangouts.ts";
+import { readHangoutGames } from "../catalog/hangouts.ts";
 import { createFixture, type FixtureRows } from "../neighbors/fixtures/tables.ts";
 import type { Tables } from "../decode/tables.ts";
 import { readGiftBoxes } from "../catalog/gift-boxes.ts";
@@ -125,6 +127,7 @@ test("只正式收录有来源的随机礼盒，完整保留奖励及送出、�
     [17, "ITEM_USE_EFFECT_OPEN_RANDOM_BOX", "101"],
   ];
   rows[575].push([105, 2, 10, null, 2, 20], [105, 2, 11, null, 1, 40]);
+  rows[459][0][4] = '{"rank_limit_fish":3,"win_pool_id":101,"lose_pool_id":105,"draw_pool_id":105}';
   const fixture = createFixture(rows);
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
@@ -136,7 +139,9 @@ test("只正式收录有来源的随机礼盒，完整保留奖励及送出、�
     proofs: [],
     diagnostics: { rows: [], entrances: [] },
   };
-  const project = (ids = [10, 11]) => readGiftBoxes(context, links, purchases, new Set(ids));
+  const hangouts = readHangoutGames(randomPools, links);
+  const project = (ids = [10, 11]) =>
+    readGiftBoxes(context, links.references, hangouts.acquisitions, purchases, new Set(ids));
   const boxes = project();
   expect([...boxes.keys()]).toEqual([14, 16]);
   expect(boxes.get(14)?.giftBox).toEqual({
@@ -145,11 +150,7 @@ test("只正式收录有来源的随机礼盒，完整保留奖励及送出、�
       { itemId: 10, quantity: 2, weight: 20 },
       { itemId: 11, quantity: 1, weight: 40 },
     ],
-    sources: [
-      { kind: "hangoutWin", activity: "fish" },
-      { kind: "hangoutTreasure" },
-      { kind: "otherBox", itemId: 17 },
-    ],
+    sources: [{ kind: "otherBox", itemId: 17 }],
   });
   expect(boxes.get(16)?.giftBox.sources).toEqual([{ kind: "visitorGift", itemId: 18 }]);
   expect(() => project([10])).toThrow("候选 11");
@@ -174,6 +175,55 @@ function read(tables: Tables) {
     conditions,
   );
 }
+
+test("按比赛结果完整提取奖励，挖宝直接交付，拒绝附加条件和非必得的独立判定", ({
+  onTestFinished,
+}) => {
+  const rows = fixtureRows();
+  rows[575].push([105, 2, 11, null, 3, 30], [105, 2, 12, null, 2, 70]);
+  rows[459][0][4] = '{"rank_limit_fish":3,"win_pool_id":101,"lose_pool_id":105,"draw_pool_id":104}';
+  const fixture = createFixture(rows);
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const pools = readPoolIndex(tables);
+  const links = read(tables);
+  const project = () => readHangoutGames(pools, links);
+  const { games, proofs } = project();
+  expect(games).toEqual([
+    {
+      id: 1,
+      activity: "fish",
+      win: [{ itemId: 14, quantity: 1, weight: 10000 }],
+      draw: [{ itemId: 17, quantity: 1, weight: 10 }],
+      lose: [
+        { itemId: 11, quantity: 3, weight: 30 },
+        { itemId: 12, quantity: 2, weight: 70 },
+      ],
+    },
+    { id: 2, activity: "treasure", reward: { itemId: 14, quantity: 1 } },
+  ]);
+  verifyHangoutGames(games, links, proofs);
+  expect(() => verifyHangoutGames(games, links, proofs.slice(1))).toThrow("evidence");
+  const match = games[0];
+  if (match.activity !== "fish") throw new Error("缺少钓鱼比赛");
+  match.lose.pop();
+  expect(() => verifyHangoutGames(games, links, proofs)).toThrow("lose");
+  const entries = pools.get(105)!.entries;
+  const original = entries[0];
+  for (const change of [
+    { policy: 1 },
+    { trackerId: 35 },
+    { quantity: null },
+    { itemId: 12 },
+    { weight: 0 },
+  ]) {
+    entries[0] = { ...original, ...change };
+    expect(project).toThrow("友邻小游戏池 105");
+  }
+  entries[0] = original;
+  pools.get(101)!.entries[0].weight = 5000;
+  expect(project).toThrow("友邻小游戏池 101");
+});
 
 test("保留未引用池、原始候选顺序及未知字段，引用按具体玩法和操作追溯", ({ onTestFinished }) => {
   const fixture = createFixture(fixtureRows());

@@ -80,6 +80,7 @@ export function* deriveWebsiteViews({
   yield ["miscellaneous/index", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["neighbors/index", projectNeighborList(neighborView)];
   yield ["starsea/index", isletView];
+  yield ["starsea/hangout-rewards", detail.hangouts.rewards];
   yield ["vignettes/index", vignetteView];
   for (const key of ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const)
     yield [clothingViewPaths[key], projectClothingView(view.clothing, key, publicSlotIds)];

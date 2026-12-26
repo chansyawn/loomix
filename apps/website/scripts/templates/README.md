@@ -39,6 +39,7 @@ For reproducible results, save the index and schema from the same release, downl
 - A missing field or an unknown value can mean something different from an empty list.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
 - For a utility item with a `giftBox`, follow `rewards[].itemId` to the actual reward. A card and the furniture it teaches have separate IDs. Weights are relative to the other candidates in that box.
+- In `catalog.hangoutGames`, calculate each reward's chance within its own match outcome. Treasure hunting awards a box directly. Opening that box is a separate draw.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.
 
 ## Rights

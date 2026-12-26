@@ -69,7 +69,10 @@ test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅�
   expect(messages(dataset)).toContain("Invalid source item 4");
   giftBox.sources = [{ kind: "otherBox", itemId: 3 }];
   expect(messages(dataset)).toContain("Gift box has no acquisition source");
-  giftBox.sources = [{ kind: "hangoutTreasure" }, { kind: "hangoutTreasure" }];
+  giftBox.sources = [
+    { kind: "visitorGift", itemId: 3 },
+    { kind: "visitorGift", itemId: 3 },
+  ];
   expect(() => parseDataset(dataset)).toThrow();
   giftBox.sources = [{ kind: "shop", shopId: "galacticBazaar" }];
   expect(messages(dataset)).toContain("Unknown shop");
@@ -85,6 +88,46 @@ test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅�
     price: { kind: "fixed", amount: 30 },
   });
   expect(messages(dataset)).toEqual([]);
+});
+
+test("小游戏直接提供礼盒获取依据，每种玩法和结果下的正式奖励必须唯一", () => {
+  const dataset = datasetFixture();
+  const { catalog } = dataset;
+  const reward = { itemId: 2, quantity: 1, weight: 100 };
+  catalog.items = [
+    {
+      ...material(1),
+      kind: "utilityItem",
+      giftBox: { kind: "random", rewards: [reward], sources: [] },
+    },
+    material(2),
+    reference(3),
+  ];
+  const match = {
+    id: 1,
+    activity: "fish" as const,
+    win: [{ ...reward, itemId: 1 }],
+    draw: [reward],
+    lose: [reward],
+  };
+  catalog.hangoutGames = [match];
+  expect(parseDataset(dataset).catalog.hangoutGames).toEqual([match]);
+  for (const lose of [
+    [],
+    [reward, reward],
+    [{ ...reward, weight: 0 }],
+    [{ ...reward, itemId: 3 }],
+  ]) {
+    catalog.hangoutGames = [{ ...match, lose }];
+    expect(() => parseDataset(dataset)).toThrow();
+  }
+  catalog.hangoutGames = [match, { ...match, id: 2 }];
+  expect(() => parseDataset(dataset)).toThrow("Duplicate identity fish");
+  catalog.hangoutGames = [{ id: 2, activity: "treasure", reward: { itemId: 1, quantity: 1 } }];
+  expect(messages(dataset)).toEqual([]);
+  catalog.hangoutGames[0] = { id: 2, activity: "treasure", reward: { itemId: 2, quantity: 1 } };
+  expect(messages(dataset)).toContain("Expected treasure gift box 2");
+  expect(messages(dataset)).toContain("Gift box has no acquisition source");
 });
 
 test("施肥道具须有肥料分支的用途标签及说明", () => {
@@ -286,6 +329,7 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     items: [item],
     collections: [group],
     inspoBoxes: [],
+    hangoutGames: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

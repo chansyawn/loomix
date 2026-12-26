@@ -11,6 +11,7 @@ import type { StarseaList } from "./view";
 import { IsletCard } from "./islet-card";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
+import { HangoutHeaderAction } from "./hangouts/trigger";
 
 export function StarseaListPage({
   data,
@@ -44,6 +45,7 @@ export function StarseaListPage({
   );
   return (
     <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
+      <HangoutHeaderAction />
       <ListToolbar
         summary={{ total: rows.length, chips, onClear: clearFilters }}
         {...toolbar}

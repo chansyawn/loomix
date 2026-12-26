@@ -96,6 +96,7 @@ export function assembleCatalog(
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
     sellPrices: observed.sellPrices,
+    hangoutGames: observed.hangoutGames,
     items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),

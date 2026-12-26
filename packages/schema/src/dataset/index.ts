@@ -50,6 +50,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       items: [],
       collections: [],
       inspoBoxes: [],
+      hangoutGames: [],
       shops: [],
       purchaseOffers: [],
       sellPrices: [],

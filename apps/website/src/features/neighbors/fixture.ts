@@ -153,6 +153,7 @@ export function neighborFixture() {
     items: [],
     collections: [],
     inspoBoxes: [],
+    hangoutGames: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

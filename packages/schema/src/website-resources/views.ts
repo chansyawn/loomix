@@ -1,13 +1,20 @@
 import { z } from "zod";
 import { GuideViewSchema } from "./life-guide.ts";
-import { hasCatalogItemDetail, SellPriceSchema, ShopIdSchema } from "../catalog/index.ts";
+import {
+  CatchActivitySchema,
+  CatchOutcomeSchema,
+  hasCatalogItemDetail,
+  RaritySchema,
+  SellPriceSchema,
+  ShopIdSchema,
+} from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 83;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 84;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -42,6 +49,7 @@ export const staticViewPaths = [
   "construction/index",
   "neighbors/index",
   "starsea/index",
+  "starsea/hangout-rewards",
   "vignettes/index",
   "life-guide/index",
   ...Object.values(clothingViewPaths),
@@ -101,12 +109,39 @@ const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
-const giftBoxRelation = namedRecord.extend({ probability: z.number().positive().max(1) });
+const probability = z.number().positive().max(1);
+const giftBoxRelation = namedRecord.extend({ probability });
 const sourceGiftBoxes = giftBoxRelation.array().min(1).optional();
 const giftBox = z.object({
   rewards: giftBoxRelation.extend({ quantity: IdSchema }).array().min(1),
   sources: list,
 });
+const activities = CatchActivitySchema.array().min(1);
+const hangoutReward = namedRecord.extend({
+  image: z.string().nullable(),
+  rarity: RaritySchema.nullable(),
+  quantity: IdSchema,
+  probability,
+});
+const matchRewards = hangoutReward.array().min(1);
+const hangoutRewards = z.strictObject({
+  matches: z
+    .strictObject({
+      activities,
+      win: matchRewards,
+      draw: matchRewards,
+      lose: matchRewards,
+      uniformMaterialChance: probability.nullable(),
+    })
+    .array(),
+  treasure: hangoutReward.nullable(),
+});
+const hangoutSource = z.discriminatedUnion("outcome", [
+  z.strictObject({ outcome: CatchOutcomeSchema, activities, quantity: IdSchema, probability }),
+  z.strictObject({ outcome: z.literal("participate"), quantity: IdSchema }),
+]);
+export type HangoutRewards = z.infer<typeof hangoutRewards>;
+export type HangoutSource = z.infer<typeof hangoutSource>;
 const priceRange = z.strictObject({
   min: z.number().int().nonnegative(),
   max: z.number().int().nonnegative(),
@@ -149,7 +184,12 @@ const detailSchemas = {
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
     uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
     itemRelations: z
-      .object({ vignettes: list.optional(), giftBox: giftBox.optional(), sourceGiftBoxes })
+      .object({
+        vignettes: list.optional(),
+        giftBox: giftBox.optional(),
+        sourceGiftBoxes,
+        hangoutSources: hangoutSource.array().min(1).optional(),
+      })
       .optional(),
     cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes })).optional(),
     ingredientPrices: ingredientPrices.optional(),
@@ -202,6 +242,7 @@ const staticViewSchemas = {
       .array(),
   }),
   "starsea/index": z.object({ regions: list, islets: list }),
+  "starsea/hangout-rewards": hangoutRewards,
   "vignettes/index": list,
   "life-guide/index": GuideViewSchema,
   [clothingViewPaths.items]: clothing,

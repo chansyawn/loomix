@@ -25,7 +25,8 @@ import {
   levelProbabilities,
   type IsletDetail,
 } from "@/features/starsea/view";
-import { getLocale } from "@/paraglide/runtime.js";
+import { formatProbability } from "@/features/localization/probability";
+import { HangoutRewardsButton } from "@/features/starsea/hangouts/trigger";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 function IsletCountHint() {
@@ -46,10 +47,6 @@ function IsletCountHint() {
 
 export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   const imageAspect = isletDetailImageAspect(islet.illustrated);
-  const percent = new Intl.NumberFormat(getLocale(), {
-    style: "percent",
-    maximumFractionDigits: 2,
-  });
   const levels = [
     m.islet_normal(),
     m.islet_rich(),
@@ -57,15 +54,22 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
     m.number_level({ level: 4 }),
   ];
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
-  const neighborFields = islet.regions.map<DetailField>((region) => ({
+  const encounters = islet.regions.filter((region) => region.neighbors.length);
+  const neighborFields = encounters.map<DetailField>((region, index) => ({
     kind: "content",
+    wide: true,
     label:
       islet.regions.length > 1
         ? m.encounter_in_region({ region: region.name })
         : m.encounter_neighbors(),
     anchor: region.encounterAnchor,
     highlightAnchor: true,
-    value: region.neighbors.length ? <NeighborAvatars neighbors={region.neighbors} /> : null,
+    value: (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <NeighborAvatars neighbors={region.neighbors} />
+        {index === encounters.length - 1 && <HangoutRewardsButton from="islet" />}
+      </div>
+    ),
   }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [
@@ -142,7 +146,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 py-1 tabular-nums">
                   {levelProbabilities(islet.levelWeights).map((chance, index) => (
                     <li key={index}>
-                      {levels[index]} {percent.format(chance)}
+                      {levels[index]} {formatProbability(chance)}
                     </li>
                   ))}
                 </ul>

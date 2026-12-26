@@ -65,7 +65,7 @@ test("开盒概率按各盒权重计算，创想卡来源与跳转归属卡片�
       kind: "utilityItem",
       id: 2,
       name: "材料礼盒",
-      giftBox: { kind: "random", sources: [{ kind: "hangoutTreasure" }], rewards: [reward] },
+      giftBox: { kind: "random", sources: [{ kind: "visitorGift", itemId: 6 }], rewards: [reward] },
     },
     { kind: "material", id: 3, name: "木材" },
     {

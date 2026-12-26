@@ -3,6 +3,7 @@ import type { ValidationIssue } from "../common/identity.ts";
 import { growthPlantIds, validateGrowth } from "./growth.ts";
 import type { Catalog } from "./index.ts";
 import type { Item, ItemKind } from "./items.ts";
+import { CatchOutcomeSchema } from "./hangouts.ts";
 
 export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const { issues, issue, unique } = createIssueCollector("invalid_reference", ["catalog"]);
@@ -11,6 +12,29 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const inspoBoxs = new Set(catalog.inspoBoxes.map((entry) => entry.id));
   const usedInspoBoxs = new Set<number>();
   const items = new Map<number, Item>(catalog.items.map((item) => [item.id, item]));
+  const hangoutItems = new Set<number>();
+  unique(catalog.hangoutGames, (game) => game.id, ["hangoutGames"]);
+  unique(catalog.hangoutGames, (game) => game.activity, ["hangoutGames"]);
+  catalog.hangoutGames.forEach((game, index) => {
+    const path = ["hangoutGames", index];
+    if (game.activity === "treasure") {
+      const { itemId } = game.reward;
+      const box = items.get(itemId);
+      if (box?.kind !== "utilityItem" || !box.giftBox)
+        issue([...path, "reward", "itemId"], `Expected treasure gift box ${itemId}`);
+      hangoutItems.add(itemId);
+      return;
+    }
+    for (const outcome of CatchOutcomeSchema.options) {
+      unique(game[outcome], (reward) => reward.itemId, [...path, outcome]);
+      game[outcome].forEach(({ itemId }, position) => {
+        const item = items.get(itemId);
+        if (!item || item.kind === "reference")
+          issue([...path, outcome, position, "itemId"], `Invalid hangout reward ${itemId}`);
+        hangoutItems.add(itemId);
+      });
+    }
+  });
   const stageIds = new Set<number>();
   const flowerStages = new Map<number, number>();
   for (const [index, stock] of catalog.items.entries()) {
@@ -106,6 +130,7 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         const boxPath = [...path, "giftBox"];
         if (
           !sources.some((source) => source.kind !== "otherBox") &&
+          !hangoutItems.has(item.id) &&
           !catalog.purchaseOffers.some((offer) => offer.deliveredItemId === item.id)
         )
           issue([...boxPath, "sources"], "Gift box has no acquisition source");

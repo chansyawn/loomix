@@ -54,19 +54,11 @@ export function verifyGiftBoxes(
         proof.push(goods.source, ...pages.flatMap((page) => page.sources));
       }
     }
-    for (const win of hangouts) {
-      if (win.outcome !== "win") continue;
-      const reward = pools.get(win.poolId)!.find((entry) => entry.itemId === id);
-      if (!reward) continue;
-      assert.equal(reward.policy, 1);
-      sources.push({ kind: "hangoutWin", activity: win.activity });
-      proof.push(win.source, reward.source);
+    for (const ref of hangouts) {
+      const reward = pools.get(ref.poolId)!.find((entry) => entry.itemId === id);
+      if (reward) proof.push(ref.source, reward.source);
     }
-    for (const gift of randomPools.treasureGifts) {
-      if (gift.itemId !== id) continue;
-      sources.push({ kind: "hangoutTreasure" });
-      proof.push(gift.source);
-    }
+    for (const gift of randomPools.treasureGifts) if (gift.itemId === id) proof.push(gift.source);
     for (const gift of gifts) {
       const itemId = tables.id(gift);
       const sent = main.get(itemId)!;

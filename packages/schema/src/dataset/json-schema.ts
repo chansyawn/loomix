@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GiftBoxSchema } from "../catalog/items.ts";
+import { HangoutGameSchema, HangoutRewardsSchema } from "../catalog/hangouts.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
 import { DatasetSchema, type Dataset } from "./index.ts";
 
@@ -9,7 +10,7 @@ export const datasetSections = {
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
   catalog:
-    "Items, gift box rewards, collections, card sets, shops, purchase offers and sell prices.",
+    "Items, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers and sell prices.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles and unlock conditions.",
@@ -54,7 +55,17 @@ export function datasetJsonSchema() {
   });
   metadata.add(box.sources, {
     description:
-      "Extra ways to obtain this box. Item IDs identify the gift sent by a visitor or the box containing this one. See catalog.purchaseOffers for confirmed prices.",
+      "Extra ways to obtain this box. Item IDs identify the gift sent by a visitor or the box containing this one. See catalog.purchaseOffers for confirmed prices and catalog.hangoutGames for minigame rewards.",
+  });
+  metadata.add(HangoutRewardsSchema.element.shape.itemId, {
+    description: "One possible reward for this match outcome. References catalog.items[].id.",
+  });
+  metadata.add(HangoutRewardsSchema.element.shape.weight, {
+    description: "Relative selection weight within this game's win, draw or lose list.",
+  });
+  metadata.add(HangoutGameSchema.options[1].shape.reward.shape.itemId, {
+    description:
+      "Gift box received directly for participating in treasure hunting. References catalog.items[].id.",
   });
   return z.toJSONSchema(DatasetSchema, { target: "draft-2020-12", io: "input", metadata });
 }

@@ -243,6 +243,7 @@ export function assemble(
     ...acquisitionProofs,
     ...observations.purchaseProofs,
     ...observations.sellProofs,
+    ...observations.hangoutProofs,
     ...flowerProofs,
     ...buildDomainEvidence(
       dataset,

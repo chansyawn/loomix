@@ -4,7 +4,8 @@ import { profile } from "../../../profile.ts";
 import { groupBy } from "../../../workflow/group-by.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { fieldSource } from "../../evidence/table.ts";
-import type { RandomPool, RandomPoolRecords } from "../random-pools/model.ts";
+import type { PoolReference } from "../random-pools/model.ts";
+import { readWeightedRewards, simpleEntry } from "../random-pools/rewards.ts";
 import type { ContentContext } from "./context.ts";
 import { splitTags } from "./model.ts";
 import type { readPurchaseOffers } from "./purchases/read.ts";
@@ -15,41 +16,11 @@ export interface ObservedGiftBox {
 }
 
 type BoxContext = Pick<ContentContext, "tables" | "main" | "randomPools">;
-type BoxLinks = Pick<RandomPoolRecords, "references" | "treasureGifts">;
 type Purchases = ReturnType<typeof readPurchaseOffers>;
 type BoxPurchases = Pick<Purchases, "data" | "proofs"> & {
   diagnostics: Pick<Purchases["diagnostics"], "rows" | "entrances">;
 };
 type Acquisition = { itemId: number; source?: GiftBoxSource; evidence: EvidenceSource[] };
-
-function simpleEntry(entry: RandomPool["entries"][number]) {
-  return (
-    entry.field6 === null &&
-    entry.field7 === null &&
-    entry.trackerId === null &&
-    entry.tier === null &&
-    entry.field14 === null &&
-    entry.limitCode === null
-  );
-}
-
-function readRewards(pool: RandomPool, listed: ReadonlySet<number>): GiftBox["rewards"] {
-  const seen = new Set<number>();
-  return pool.entries.map((entry) => {
-    const { itemId, quantity, weight } = entry;
-    assert.ok(
-      entry.policy === 2 &&
-        simpleEntry(entry) &&
-        quantity &&
-        weight &&
-        listed.has(itemId) &&
-        !seen.has(itemId),
-      `礼盒池 ${pool.id} 的候选 ${itemId} 需复核，不能只发布部分奖励`,
-    );
-    seen.add(itemId);
-    return { itemId, quantity, weight };
-  });
-}
 
 function shopAcquisitions(
   { data, proofs, diagnostics }: BoxPurchases,
@@ -86,36 +57,6 @@ function shopAcquisitions(
   return result;
 }
 
-function hangoutAcquisitions(
-  { randomPools }: BoxContext,
-  { references, treasureGifts }: BoxLinks,
-  boxIds: ReadonlySet<number>,
-) {
-  const result: Acquisition[] = [];
-  for (const ref of references) {
-    if (ref.kind !== "hangout" || ref.outcome !== "win") continue;
-    for (const entry of randomPools.get(ref.poolId)!.entries) {
-      if (!boxIds.has(entry.itemId)) continue;
-      assert.ok(
-        entry.policy === 1 && simpleEntry(entry) && entry.quantity && entry.weight,
-        `友邻获胜池 ${ref.poolId} 的礼盒交付条件需复核`,
-      );
-      result.push({
-        itemId: entry.itemId,
-        source: { kind: "hangoutWin", activity: ref.activity },
-        evidence: [ref.source, entry.source],
-      });
-    }
-  }
-  for (const gift of treasureGifts)
-    result.push({
-      itemId: gift.itemId,
-      source: { kind: "hangoutTreasure" },
-      evidence: [gift.source],
-    });
-  return result;
-}
-
 function visitorAcquisitions({ tables, main }: BoxContext): Acquisition[] {
   const { tagType } = profile.fields.items;
   return tables.rows(profile.roots.visitorGifts).map((row) => {
@@ -145,18 +86,19 @@ function visitorAcquisitions({ tables, main }: BoxContext): Acquisition[] {
 
 export function readGiftBoxes(
   context: BoxContext,
-  links: BoxLinks,
+  references: readonly PoolReference[],
+  hangoutAcquisitions: readonly Acquisition[],
   purchases: BoxPurchases,
   listed: ReadonlySet<number>,
 ) {
   const { tables, main, randomPools } = context;
   const { type } = profile.fields.items;
-  const boxes = links.references.filter((ref) => ref.kind === "randomBox");
+  const boxes = references.filter((ref) => ref.kind === "randomBox");
   const boxIds = new Set(boxes.map(({ itemId }) => itemId));
   const acquisitions = groupBy(
     [
       ...shopAcquisitions(purchases, boxIds),
-      ...hangoutAcquisitions(context, links, boxIds),
+      ...hangoutAcquisitions,
       ...visitorAcquisitions(context),
     ],
     ({ itemId }) => itemId,
@@ -171,8 +113,11 @@ export function readGiftBoxes(
     if (itemType !== 37 && !(itemType === 6 && visitorGift)) continue;
     assert.ok(!listed.has(ref.itemId) && !result.has(ref.itemId), `重复的礼盒身份 ${ref.itemId}`);
     const pool = randomPools.get(ref.poolId)!;
+    const rewards = readWeightedRewards(pool, "礼盒");
+    for (const { itemId } of rewards)
+      assert.ok(listed.has(itemId), `礼盒池 ${pool.id} 的候选 ${itemId} 未正式收录`);
     result.set(ref.itemId, {
-      giftBox: { kind: "random", rewards: readRewards(pool, listed), sources },
+      giftBox: { kind: "random", rewards, sources },
       evidence: [
         ref.source,
         ...pool.entries.map((entry) => entry.source),

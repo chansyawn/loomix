@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "@loomix/schema/common";
+import { CatchActivitySchema, CatchOutcomeSchema } from "@loomix/schema/catalog";
 import { AssetJsonSourceSchema, TableFieldSourceSchema } from "../../evidence/domain-schema.ts";
 
 // 策略和附加条件按原行保存。相同物品可以有多条数量、权重不同的配置。
@@ -68,8 +69,8 @@ const poolReference = z.discriminatedUnion("kind", [
   reference.extend({
     kind: z.literal("hangout"),
     gameId: IdSchema,
-    activity: z.enum(["fish", "insect", "beach"]),
-    outcome: z.enum(["win", "lose", "draw"]),
+    activity: CatchActivitySchema,
+    outcome: CatchOutcomeSchema,
   }),
 ]);
 export type PoolReference = z.infer<typeof poolReference>;

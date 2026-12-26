@@ -82,6 +82,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     "construction/index": { roads: [], decalGroups: [] },
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
+    "starsea/hangout-rewards": { matches: [], treasure: null },
     "vignettes/index": [],
     "life-guide/index": projectLifeGuide(dataset.lifeGuide, imageIndex),
     "flowers/index": [],

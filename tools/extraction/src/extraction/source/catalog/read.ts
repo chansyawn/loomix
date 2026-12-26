@@ -11,6 +11,7 @@ import { purchaseItemIds } from "@loomix/schema/catalog";
 import type { readPurchaseOffers } from "./purchases/read.ts";
 import type { RandomPoolRecords } from "../random-pools/model.ts";
 import { readGiftBoxes } from "./gift-boxes.ts";
+import { readHangoutGames } from "./hangouts.ts";
 import { catalogItemReferences, readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
@@ -354,6 +355,7 @@ export function readCatalog({
     items.push(item);
   }
   proofs.push(...unlockCards.proofs, ...blueprints.proofs, ...building.itemProofs);
+  const hangouts = readHangoutGames(context.randomPools, randomPools);
   const utility = readUtilityItems(
     context,
     admitted,
@@ -366,7 +368,8 @@ export function readCatalog({
       fertilizers: readFertilizerUses(context),
       giftBoxes: readGiftBoxes(
         context,
-        randomPools,
+        randomPools.references,
+        hangouts.acquisitions,
         purchases,
         new Set(items.map((item) => item.id)),
       ),
@@ -403,7 +406,9 @@ export function readCatalog({
       inspoBoxes: sets,
       ...purchases.data,
       sellPrices: selling.prices,
+      hangoutGames: hangouts.games,
     } satisfies CatalogObservation,
+    hangoutProofs: hangouts.proofs,
     construction: building.construction,
     selling,
     proofs,

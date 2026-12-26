@@ -87,6 +87,7 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
       items: [...items, appearance, reference(4)],
       collections: [],
       inspoBoxes: [],
+      hangoutGames: [],
       purchaseOffers: [],
       sellPrices: [],
       shops: [],

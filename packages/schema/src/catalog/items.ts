@@ -44,8 +44,6 @@ const listed = {
 const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
 
 const giftBoxSource = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("hangoutWin"), activity: z.enum(["fish", "insect", "beach"]) }),
-  z.strictObject({ kind: z.literal("hangoutTreasure") }),
   z.strictObject({ kind: z.literal("visitorGift"), itemId: IdSchema }),
   z.strictObject({ kind: z.literal("otherBox"), itemId: IdSchema }),
   z.strictObject({ kind: z.literal("shop"), shopId: ShopIdSchema }),
