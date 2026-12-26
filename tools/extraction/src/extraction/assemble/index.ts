@@ -22,12 +22,21 @@ import type { FrozenFlowerBreeding } from "../external/flower-breeding.ts";
 import { fertilizerBlendItemIds } from "@loomix/schema/fertilizer-blend";
 import { dyeMaterialIds } from "../source/hair-dyeing/read.ts";
 import { acquisitionHintIndex } from "./acquisition-hints.ts";
+import { guideVideoUse, type ExtractedVideo } from "../videos/model.ts";
 
 export function assemble(
   observations: ClientReadRecords,
   originals: readonly OriginalImage[],
   flowerBreeding: FrozenFlowerBreeding,
+  videos: readonly ExtractedVideo[] = [],
 ) {
+  const videoIds = new Map(videos.map(({ reference, sha256 }) => [reference, sha256]));
+  const videoUses = new Map<string, string>();
+  for (const { use, reference } of observations.lifeGuide.videos) {
+    const id = videoIds.get(reference);
+    if (!id || videoUses.has(use)) throw new Error(`生活指南视频来源缺失或用途重复：${use}`);
+    videoUses.set(use, id);
+  }
   const bound = bindImages(observations.imageNeeds, originals);
   const needs = new Map(observations.imageNeeds.map((need) => [need.id, need]));
   const objects = new Map(observations.imageObjects.map((object) => [object.key, object]));
@@ -216,8 +225,13 @@ export function assemble(
         function content(input: "keyboard" | "touch") {
           const value = entry[input];
           if (!value) return null;
+          const use = guideVideoUse(entry.id, input);
+          const video = videoUses.get(use);
+          if (value.video !== (video ? use : null))
+            throw new Error(`生活指南视频绑定不完整：${use}`);
           return {
             ...value,
+            video: video ?? null,
             image: value.image
               ? image(value.image.use, "lifeGuide.pages", entry.id, input + ".image")
               : null,

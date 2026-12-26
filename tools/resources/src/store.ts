@@ -6,10 +6,9 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { SHARED_IMAGE_PREFIX } from "@loomix/schema/assets";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
-import { immutableCacheControl } from "./release.ts";
+import { immutableCacheControl, sharedMedia } from "./release.ts";
 import { transferPolicy, type ReportProgress } from "./transfer.ts";
 
 export interface ReleaseStore {
@@ -149,12 +148,14 @@ export function createR2Store(
             throw new ObjectMissingError(`找不到对象：${key}`);
           throw error;
         });
+      const media = Object.values(sharedMedia).find(({ prefix }) => key.startsWith(prefix));
       if (
         result.ContentLength !== size ||
         result.ContentEncoding !== encoding ||
         result.Metadata?.sha256 !== hash ||
-        (key.startsWith(SHARED_IMAGE_PREFIX) &&
-          (result.ContentType !== "image/webp" || result.CacheControl !== immutableCacheControl))
+        (media &&
+          (result.ContentType !== media.contentType ||
+            result.CacheControl !== immutableCacheControl))
       ) {
         throw new Error(`Remote object verification failed: ${key}`);
       }

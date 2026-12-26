@@ -50,6 +50,15 @@ test("逐语言比较触屏内容，继承或相同内容不重复展示，同�
   expect(
     guideText({ keyboard: first, touch: { ...touch, image: "touch" } }, "zh-CN", shared).hasTouch,
   ).toBe(true);
+  const keyboard = { ...first, video: "Tutorial/PickUp_enc.usm" };
+  expect(guideText({ keyboard, touch }, "zh-CN", shared).hasTouch).toBe(false);
+  expect(
+    guideText(
+      { keyboard, touch: { ...touch, video: "Tutorial/PickUp_phone_enc.usm" } },
+      "en",
+      shared,
+    ).hasTouch,
+  ).toBe(true);
 });
 
 test("孤立设备、重复、断页或部分未投放的篇目需要复核", () => {

@@ -169,7 +169,7 @@ export async function extract(
         work: staging,
       });
       writeJson(path.join(staging, VIDEOS_FILE), videos);
-      writeAssembly(staging, assemble(clientReadRecords, originals, flowerBreeding));
+      writeAssembly(staging, assemble(clientReadRecords, originals, flowerBreeding, videos));
       snapshotCheckpoint = await checkpointSnapshot(snapshot, () =>
         audit(staging, snapshot, source, clientReadRecords.imageObjects, videos),
       );

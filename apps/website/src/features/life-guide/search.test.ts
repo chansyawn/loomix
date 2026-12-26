@@ -1,12 +1,24 @@
 import { expect, test } from "vite-plus/test";
 import type { GuideView } from "@loomix/schema/website-resources";
-import { guideSearchSchema, resolveGuide } from "./search";
+import { guideSearchSchema, resolveGuide, type GuideSection } from "./search";
 
-function content(title: string, text: string) {
-  return { title, body: [{ text }], image: null };
+function content(title: string, text: string, video: GuideSection["video"] = null) {
+  return { title, body: [{ text }], image: null, video };
 }
 
 const icon = `assets/${"a".repeat(64)}.webp`;
+const keyboardVideo = {
+  file: `assets/${"b".repeat(64)}.mp4`,
+  poster: `assets/${"c".repeat(64)}.webp`,
+  width: 984,
+  height: 544,
+  durationMs: 5000,
+};
+const touchVideo = {
+  ...keyboardVideo,
+  file: `assets/${"d".repeat(64)}.mp4`,
+  poster: `assets/${"e".repeat(64)}.webp`,
+};
 const data: GuideView = {
   categories: [
     { id: 1, name: "基础功能", icon },
@@ -26,7 +38,7 @@ const data: GuideView = {
       categoryId: 2,
       groupId: 1,
       page: 1,
-      keyboard: content("如何钓鱼？", "装备钓竿"),
+      keyboard: content("如何钓鱼？", "装备钓竿", keyboardVideo),
       touch: null,
     },
     {
@@ -35,10 +47,10 @@ const data: GuideView = {
       groupId: 1,
       page: 2,
       keyboard: {
-        ...content("如何钓鱼？", ""),
+        ...content("如何钓鱼？", "", keyboardVideo),
         body: [{ text: "按住" }, { key: true, text: "F" }, { text: "拉扯鱼线" }],
       },
-      touch: content("怎样收竿？", "长按按钮拉扯鱼线"),
+      touch: content("怎样收竿？", "长按按钮拉扯鱼线", touchVideo),
     },
     {
       id: 41,
@@ -105,6 +117,14 @@ test("匹配标题优先于正文，同篇仅返回一次，按键和文字可�
   expect(model.article?.switchable).toBe(true);
   expect(resolveGuide(data, { ...query, q: "钓鱼" }, "keyboard", { bookmark: 1 }).page).toBe(1);
   expect(resolveGuide(data, { ...query, q: "diao yu" }, "keyboard").page).toBe(36);
+});
+
+test("分页按操作方式选择演示视频，缺少触屏变体时沿用键鼠内容", () => {
+  const search = guideSearchSchema.parse({ page: 37 });
+  const touch = resolveGuide(data, search, "touch");
+  expect(touch.article?.pages.map((page) => page.video)).toEqual([keyboardVideo, touchVideo]);
+  const keyboard = resolveGuide(data, search, "keyboard");
+  expect(keyboard.article?.pages.map((page) => page.video)).toEqual([keyboardVideo, keyboardVideo]);
 });
 
 test("切换设备后使用对应分页的标题和正文，直达页优先于筛选条件", () => {

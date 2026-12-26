@@ -285,7 +285,7 @@ export function fixtureRequest({
   return async (input) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (!prepared && !url.endsWith("/search-index.json")) {
-      const views = deriveWebsiteViews({ dataset, imageIndex, searchIndex });
+      const views = deriveWebsiteViews({ dataset, imageIndex, searchIndex, videoInventory: [] });
       for (const [file, text] of encodeViewFiles(dataset, imageIndex, fixtureContext.locale, views))
         responses.set(file, text);
       prepared = true;

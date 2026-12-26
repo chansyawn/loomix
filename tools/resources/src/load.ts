@@ -3,6 +3,7 @@ import {
   parseWebsiteResources,
   datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   type WebsiteResources,
   type WebsiteViewLocale,
@@ -38,9 +39,13 @@ export async function readWebsiteDocuments(
       throw new Error(`Document SHA-256 or size mismatch: ${key}`);
     return { key, bytes, sha256: digest.sha256 };
   }
-  const images = await readDocument(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex);
+  const [images, videos] = await Promise.all([
+    readDocument(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
+    readDocument(WEBSITE_VIDEO_INVENTORY_FILE, manifest.views.videoInventory),
+  ]);
   const imageIndex = JSON.parse(images.bytes.toString("utf8"));
-  const documents = [images];
+  const videoInventory = JSON.parse(videos.bytes.toString("utf8"));
+  const documents = [images, videos];
   const byLocale = new Map<WebsiteViewLocale, WebsiteResources>();
   let indexed: string | undefined;
   for (const locale of websiteViewLocales) {
@@ -52,6 +57,7 @@ export async function readWebsiteDocuments(
     const data = parseWebsiteResources({
       manifest,
       imageIndex,
+      videoInventory,
       dataset: JSON.parse(dataset.bytes.toString("utf8")),
       searchIndex: JSON.parse(index.bytes.toString("utf8")),
     });

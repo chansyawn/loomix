@@ -6,6 +6,8 @@
 
 按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
 
+打包含演示视频的资源需要可执行的 `ffmpeg`（启用 `libx264`）和 `ffprobe`。可用 `ffmpeg -h encoder=libx264` 和 `ffprobe -version` 检查。
+
 在 Mac 上获取当前分支锁定的国服 PC 客户端，运行：
 
 ```sh
@@ -40,7 +42,7 @@ vp run @loomix/extraction#refresh -- --install
 vp run --no-cache resources verify --local
 ```
 
-`refresh --install` 生成已验收的资源包并安装到当前 worktree 的 `resources/website/`。配置和原图导出默认使用 4 个并发任务，可用 `--jobs` 调整，内存紧张时用 `--jobs 1` 串行导出。打包阶段的 WebP 转码最多同时处理 4 张图片。
+`refresh --install` 生成已验收的资源包并安装到当前 worktree 的 `resources/website/`。配置和原图导出默认使用 4 个并发任务，可用 `--jobs` 调整，内存紧张时用 `--jobs 1` 串行导出。打包阶段最多同时转码 4 张 WebP 图片或 2 段 MP4 视频。
 
 需要重新验收整条产物链并从客户端复核配置导出时，运行 `vp run @loomix/extraction#verify --resource-package <resource-package-id>`。共享目录中已有匹配版本配置的资源包及完整上游产物时，可运行 `vp run @loomix/extraction#install-resources --resource-package <resource-package-id>`。
 
@@ -62,9 +64,11 @@ vp run --no-cache resources verify --local
 
 关联目标或名称未解析时，可从字段依据中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
 
-**查生活指南视频**时打开提取结果目录的 `videos.json`，`source` 指向快照内的 USM，`file` 指向 `videos/<sha256>.m1v`，并记录分辨率、帧率和帧数。`client-read-records.json` 的 `lifeGuide.videos` 保留分页、设备与配置路径的对应关系。提取器自行解析零密钥 CRI USM mask 并还原 MPEG-1 基本流，不依赖外部解码工具；当前只接受无音轨的零密钥 MPEG-1 USM，遇到音轨、非零密钥或其他编码会报错。预览或转码时由 ffmpeg 读取序列头帧率，例如 `ffmpeg -i videos/<sha256>.m1v -c:v libx264 -pix_fmt yuv420p out.mp4`。源文件纳入 `source-audit.json`，`verify` 会从快照重新解码比对。
+**查生活指南视频**时打开提取结果目录的 `videos.json`，`source` 指向快照内的 USM，`file` 指向 `videos/<sha256>.m1v`，并记录分辨率、帧率和帧数。`client-read-records.json` 的 `lifeGuide.videos` 保留分页、设备与配置路径的对应关系。提取器自行解析零密钥 CRI USM mask 并还原 MPEG-1 基本流，不依赖外部解码工具；当前只接受无音轨的零密钥 MPEG-1 USM，遇到音轨、非零密钥或其他编码会报错。源文件纳入 `source-audit.json`，`verify` 会从快照重新解码比对。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
+
+打包时按原始视频哈希去重，在 `cache/videos/` 复用同一编码器、转码参数和封面策略下生成的 MP4 和封面帧。MP4 保留源分辨率和帧率，使用 H.264、yuv420p、faststart，封面取前 30 帧中的代表帧并转为 WebP。两个文件按各自的 SHA-256 写入网站资源包的 `assets/`。由原始视频定位播放文件和封面的方法见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。
 
 ## 多语言资料
 

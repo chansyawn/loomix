@@ -6,7 +6,7 @@ export const datasetSections = {
   context: "Dataset identity, format version and language.",
   source: "Game version and source revisions.",
   lifeGuide:
-    "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
+    "Life Guide categories and ordered tutorial pages with keyboard and touch instructions and video references.",
   catalog: "Items, collections, card sets, shops, purchase offers and sell prices.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
@@ -26,6 +26,9 @@ export function datasetJsonSchema() {
   metadata.add(guidePage.categoryId, { description: "References lifeGuide.categories[].id." });
   metadata.add(guidePage.groupId, { description: "Identifies an article within its category." });
   metadata.add(guidePage.page, { description: "One-based page number within this article." });
+  metadata.add(guidePage.keyboard.shape.video, {
+    description: "Source video SHA-256. Matches assetId in the release's video-inventory.json.",
+  });
   metadata.add(guidePage.touch, {
     description: "Touch instructions for this language. Use keyboard when null.",
   });

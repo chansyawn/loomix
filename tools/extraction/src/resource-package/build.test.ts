@@ -154,6 +154,7 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
         `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/search-index.json`,
       ]),
       `${WEBSITE_RESOURCE_DIRECTORY}/image-index.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/video-inventory.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/hair-dyeing/index.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/ja/hair-dyeing/index.json`,
     ]),

@@ -199,7 +199,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   );
   verifyClientIconSources(observations.clientIcons, dataset.catalog, tables);
   verifyCraftingRelations(dataset.catalog, tables, observations.diagnostics.crafting);
-  verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide);
+  verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide, bundle.videos);
   verifyVideoManifest(directory, observations.lifeGuide.videos, bundle.videos);
   verifyImages(directory, tables, observations, originals, imageBindings);
   verifyEvidence(directory, dataset, fieldEvidence, tables);

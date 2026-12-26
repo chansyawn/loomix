@@ -8,6 +8,7 @@ import { cn } from "@/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import type { Article, GuideSection } from "./search";
 import { keyLabel } from "./keys";
+import { GuideVideo } from "./video";
 
 function Instructions({ body }: Pick<GuideSection, "body">) {
   return (
@@ -37,12 +38,6 @@ export function GuideReader({
   onInput: (input: GuideInput) => void;
   children: ReactNode;
 }) {
-  const scroll = useRef<HTMLDivElement>(null);
-  const section = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const viewport = scroll.current;
-    if (viewport) viewport.scrollTop = section.current?.offsetTop ?? 0;
-  }, [page, input]);
   return (
     <>
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
@@ -79,40 +74,66 @@ export function GuideReader({
           </ToggleGroup>
         )}
       </div>
-      <div
-        className="relative -mx-1 min-h-0 flex-1 overflow-y-auto px-1 focus-visible:control-focus-inset"
-        role="region"
-        aria-label={article.pages[0]!.title}
-        tabIndex={0}
-        ref={scroll}
-      >
-        <div className="mx-auto max-w-184 divide-y divide-dashed pb-2">
-          {article.pages.map((part, index) => (
-            <section
-              key={part.id}
-              ref={page === part.id ? section : null}
-              className="flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1"
-            >
-              {part.title !== article.pages[index - 1]?.title && (
-                <h2 className="type-section wrap-anywhere">
-                  <span className={cn(page === part.id && index > 0 && "journal-marker")}>
-                    {part.title}
-                  </span>
-                </h2>
-              )}
-              {part.image && (
-                <ResourceImage
-                  variant="illustration"
-                  image={part.image}
-                  alt={part.title}
-                  className="aspect-video w-full overflow-hidden rounded-xl"
-                />
-              )}
-              <Instructions body={part.body} />
-            </section>
-          ))}
-        </div>
-      </div>
+      <GuidePages key={`${page}/${input}`} article={article} page={page} />
     </>
+  );
+}
+
+function GuidePages({ article, page }: { article: Article; page: number }) {
+  const playing = useRef<HTMLVideoElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const viewport = scroll.current;
+    if (viewport) viewport.scrollTop = section.current?.offsetTop ?? 0;
+  }, [page]);
+  function onPlay(video: HTMLVideoElement) {
+    if (playing.current !== video) playing.current?.pause();
+    playing.current = video;
+  }
+  return (
+    <div
+      className="@container-size relative -mx-1 min-h-0 flex-1 overflow-y-auto px-1 focus-visible:control-focus-inset"
+      role="region"
+      aria-label={article.pages[0]!.title}
+      tabIndex={0}
+      ref={scroll}
+    >
+      <div className="mx-auto max-w-184 divide-y divide-dashed pb-2">
+        {article.pages.map((part, index) => (
+          <section
+            key={part.id}
+            ref={page === part.id ? section : null}
+            className="flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1"
+          >
+            {part.title !== article.pages[index - 1]?.title && (
+              <h2 className="type-section wrap-anywhere">
+                <span className={cn(page === part.id && index > 0 && "journal-marker")}>
+                  {part.title}
+                </span>
+              </h2>
+            )}
+            {part.image && (
+              <ResourceImage
+                variant="illustration"
+                image={part.image}
+                alt={part.title}
+                className="aspect-video w-full overflow-hidden rounded-xl"
+              />
+            )}
+            {part.video && (
+              <GuideVideo
+                key={part.video.file}
+                video={part.video}
+                title={part.title}
+                page={index + 1}
+                onPlay={onPlay}
+              />
+            )}
+            <Instructions body={part.body} />
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }

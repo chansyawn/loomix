@@ -72,7 +72,7 @@ export async function validatePackageWebsite(
       sha256,
       bytes: bytes.length,
     })),
-    ...content.imageFiles.map(({ key, size, sha256 }) => ({
+    ...[...content.imageFiles, ...content.videoFiles].map(({ key, size, sha256 }) => ({
       path: `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
       sha256,
       bytes: size,
@@ -84,6 +84,7 @@ export async function validatePackageWebsite(
       datasetId: dataset.context.datasetId,
       items: dataset.catalog.items.length,
       imageFileCount: content.imageFiles.length,
+      videoFileCount: content.videoFiles.length,
       translations,
       gameplayTagNames: { ...tags.report, catalog: catalogIds.size },
     },

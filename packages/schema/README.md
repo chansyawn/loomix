@@ -17,6 +17,8 @@
 
 [生活指南](src/life-guide/index.ts)的 `pages` 按目录顺序平铺。`categoryId` 与 `groupId` 共同确定篇目，`id` 指向默认分页。`touch` 为当前语言的完整触屏差异版，值为 `null` 时使用 `keyboard`。按顺序读取 `body` 文本片段，`key` 标记的按键名由界面本地化。
 
+设备内容的 `video` 为原始 MPEG-1 视频流的 SHA-256，缺少演示时为 `null`。各语言共用一份 [视频库存](src/website-resources/life-guide.ts) `video-inventory.json`。用 `video` 匹配库存的 `assetId`，用该行的 `sha256` 定位 MP4。同一 `assetId` 配合 `video-poster` 用途在图片索引中定位封面。页面文档直接提供两个文件路径、宽高和毫秒时长。清单的 `views.videoInventory` 记录库存摘要，空库存写入 `[]`。
+
 [`websiteViewPaths`](src/website-resources/views.ts) 列出逻辑文档路径，清单的 `views.files` 列出实际文件。一个[万象收藏详情分片](src/website-resources/omnidex-shards.ts)可以包含多个逻辑文档，条目保留各自的路径，共用片内图片表，读取单个详情无需下载全站索引。各语言独立分片，不能假设边界相同。
 
 资料集格式和网站资源格式分别演进。结构变更时更新受影响的格式版本、生成器、投影、校验器与读取器，移除旧结构和转换逻辑。按[客户端资源提取](../../tools/extraction/README.md#提取打包与本地安装)重新打包并安装本地资源。公开版本按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)切换。

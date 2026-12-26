@@ -17,6 +17,7 @@ import { repoRoot } from "../paths.ts";
 import { runProcess } from "../workflow/process.ts";
 import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { renderImages } from "./images.ts";
+import { renderVideos } from "./videos.ts";
 import { validatePackageWebsite } from "./verify.ts";
 import { projectTagNames } from "./localization/tags.ts";
 import { replaceLocalResources } from "./replace.ts";
@@ -70,7 +71,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     const bundle = readCandidate(directory);
     expect(bundle.imageJobs).toMatchObject([{ assetId: object, variant: "illustration" }]);
 
-    await renderImages(work, bundle);
+    await renderImages(work, bundle, await renderVideos(work, bundle, null));
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
     const translations = path.join(root, "translations");
     fs.mkdirSync(translations);

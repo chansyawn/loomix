@@ -13,6 +13,7 @@ import {
   websiteViewLocales,
   type WebsiteViewLocale,
   WebsiteImageInventorySchema,
+  WebsiteVideoInventorySchema,
   websiteViewPaths,
   type WebsiteResourceManifest,
   type WebsiteFileDigest,
@@ -56,6 +57,13 @@ export function readImageInventory(descriptor: WebsiteFileDigest, bytes: Uint8Ar
   const images = new Map(rows.map((image) => [image.sha256, image]));
   if (images.size !== rows.length) throw new Error("网站图片库存存在重复记录");
   return images;
+}
+
+export function readVideoInventory(descriptor: WebsiteFileDigest, bytes: Uint8Array) {
+  if (bytes.length !== descriptor.bytes || sha256(bytes) !== descriptor.sha256)
+    throw new Error("网站视频库存校验失败");
+  const rows = WebsiteVideoInventorySchema.parse(JSON.parse(Buffer.from(bytes).toString("utf8")));
+  return new Map(rows.map((video) => [video.assetId, video]));
 }
 
 export function verifyViewDocument(
@@ -113,7 +121,11 @@ export function createViewVerifier(
     const view = verifyViewDocument(locale, file, bytes, shards.get(file.path));
     if (file.path === viewFile(locale, "life-guide/index")) {
       const source = resources.byLocale?.get(locale) ?? resources;
-      const expected = projectLifeGuide(source.dataset.lifeGuide, imageIndex);
+      const expected = projectLifeGuide(
+        source.dataset.lifeGuide,
+        imageIndex,
+        source.videoInventory,
+      );
       if (!("data" in view) || !isDeepStrictEqual(view.data, expected))
         throw new Error(`生活指南页面与资料集不一致 ${locale}`);
     }

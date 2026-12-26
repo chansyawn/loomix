@@ -100,7 +100,7 @@ export function readCandidate(directory: string) {
   const flowerBreeding = parseFlowerBreeding(
     fs.readFileSync(path.join(directory, "source", flowerBreedingFile)),
   );
-  const rebuilt = assemble(clientReadRecords, originals, flowerBreeding);
+  const rebuilt = assemble(clientReadRecords, originals, flowerBreeding, videos);
   assert.deepEqual(
     readJson(path.join(directory, NEIGHBOR_IMAGES_FILE)),
     rebuilt.neighborImages,

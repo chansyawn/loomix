@@ -124,6 +124,8 @@ export function guideText(
     body: guideBody(required(body.bodyKey), body.id, locale, "touch"),
   };
   const hasTouch =
-    (touch?.image ?? keyboard.image) !== keyboard.image || !isDeepStrictEqual(base, mobile);
+    (touch?.image ?? keyboard.image) !== keyboard.image ||
+    (touch?.video ?? keyboard.video) !== keyboard.video ||
+    !isDeepStrictEqual(base, mobile);
   return { keyboard: base, touch: mobile, hasTouch };
 }

@@ -1,0 +1,57 @@
+@reference "../../app/styles.css";
+
+.frame {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius-xl);
+  background: var(--muted);
+
+  & > video,
+  & > span {
+    border-radius: inherit;
+    overflow: hidden;
+  }
+}
+
+/* 进度线放在画面和正文之间，避免盖住贴着画面底边的触屏手势。 */
+.progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1.25rem;
+  width: 100%;
+  height: 1.5rem;
+  cursor: var(--cursor-pointer, pointer);
+  touch-action: none;
+  appearance: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+      to right,
+      var(--primary) var(--progress),
+      var(--border) var(--progress)
+    )
+    center / calc(100% - 0.75rem) 3px no-repeat content-box;
+
+  &:focus-visible {
+    @apply control-focus-inset;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--primary-foreground);
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--primary-foreground);
+    border-radius: 50%;
+    background: var(--primary);
+  }
+}

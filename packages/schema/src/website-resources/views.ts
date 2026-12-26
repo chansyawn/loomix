@@ -7,7 +7,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 81;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 82;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -16,6 +16,7 @@ export type WebsiteViewLocale = (typeof websiteViewLocales)[number];
 export const WebsiteViewLocaleSchema = ContextSchema.shape.locale;
 export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
+export const WEBSITE_VIDEO_INVENTORY_FILE = "video-inventory.json";
 export const detailKinds = ["omnidex", "neighbors", "islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
 export const clothingViewPaths = {

@@ -10,6 +10,7 @@ import {
   staticViewPaths,
   detailKinds,
   WEBSITE_IMAGE_INVENTORY_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
 } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
@@ -27,6 +28,7 @@ for (const locale of websiteViewLocales) {
 const resourceDocuments = new Set([
   ".gitkeep",
   WEBSITE_IMAGE_INVENTORY_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
 ]);
@@ -97,7 +99,7 @@ export function safeOutput(output: string) {
           (!resourceDocuments.has(key) &&
             !isViewFile(key) &&
             !isLocalizedResourceDocument(key) &&
-            !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
+            !/^assets\/[a-f0-9]{64}\.(?:webp|mp4)$/.test(key))
         )
           throw new Error(`Output contains unrelated file: ${key}`);
       }

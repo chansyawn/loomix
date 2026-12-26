@@ -17,7 +17,7 @@ vp run dev
 
 本地仅从当前 worktree 根目录的 `.env` 读取项目配置，修改后重启开发服务器。CI 单独注入变量。`LOOMIX_DEV_RESOURCES` 选择开发服务器的资源来源。
 
-- `published`（默认）通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料和图片。
+- `published`（默认）通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料、图片和视频。
 - `local` 读取当前工作区的 `resources/website/`。按[客户端资源提取](tools/extraction/README.md#首次配置)准备快照并安装资源包。
 
 生产构建使用仓库提交的资源绑定。[网站资源管理](tools/resources/README.md#校验与发布)中的 `publish` 始终发布本地活动包。

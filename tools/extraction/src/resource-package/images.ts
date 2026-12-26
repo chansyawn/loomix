@@ -15,7 +15,7 @@ import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./file
 const imageProcessingJobs = 4;
 type RenderedImage = Omit<WebsiteImageFile, "assetId" | "variant">;
 
-async function renderImage(
+export async function renderImage(
   website: string,
   bytes: Buffer,
   variant: ImageRef["variant"],
@@ -33,6 +33,7 @@ export async function renderImages(
     VerifiedExtraction,
     "directory" | "dataset" | "imageJobs" | "clientIcons" | "originals"
   >,
+  posters: readonly WebsiteImageFile[] = [],
 ): Promise<void> {
   const { dataset } = extraction;
   const jobs = [...extraction.imageJobs];
@@ -66,7 +67,7 @@ export async function renderImages(
     images[index] = { assetId: job.assetId, variant: job.variant, ...result };
     imageProcessing[index] = { ...job, websiteImageFile: result };
   });
-  const imageIndex = ImageIndexSchema.parse({ images, conceptIcons });
+  const imageIndex = ImageIndexSchema.parse({ images: [...images, ...posters], conceptIcons });
   writeJson(path.join(website, WEBSITE_IMAGE_INDEX_FILE), imageIndex);
   writeJson(path.join(directory, IMAGE_PROCESSING_REPORT_FILE), imageProcessing);
 }

@@ -72,11 +72,11 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
       const body = entry.bodyKey ? entry : keyboard;
       const illustration = entry.image ? entry : keyboard;
       const sources = [
-        fieldSource(entry.row, [1, 7, 12, 13, 15]),
+        fieldSource(entry.row, [1, 7, 12, 13, 14, 15]),
         textSource(tables, entry.titleKey, entry.title),
         textSource(tables, body.bodyKey, body.body!),
       ];
-      if (entry !== keyboard) sources.push(fieldSource(row, [1, 5, 10, 12, 13, 15]));
+      if (entry !== keyboard) sources.push(fieldSource(row, [1, 5, 10, 12, 13, 14, 15]));
       proofs.push({
         entity,
         fieldPath: input,
@@ -95,7 +95,19 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
         );
         image = { use };
       }
-      return { ...text[input], image };
+      const video = guideVideoInput(pair, input, id);
+      if (video) {
+        videos.push(video);
+        proofs.push({
+          entity,
+          fieldPath: `${input}.video`,
+          status: "confirmed",
+          reasonCode: null,
+          sources: video.sources,
+          ruleId: "client.life_guide.device_video",
+        });
+      }
+      return { ...text[input], image, video: video?.use ?? null };
     }
     const keyboardContent = content("keyboard");
     const touchContent = text.hasTouch ? content("touch") : null;
@@ -107,12 +119,6 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
       keyboard: keyboardContent,
       touch: touchContent,
     });
-    const keyboardVideo = guideVideoInput(pair, "keyboard", id);
-    if (keyboardVideo) videos.push(keyboardVideo);
-    if (touchContent) {
-      const touchVideo = guideVideoInput(pair, "touch", id);
-      if (touchVideo) videos.push(touchVideo);
-    }
   }
   return { data, proofs, records, excluded, categoryConflicts, videos };
 }

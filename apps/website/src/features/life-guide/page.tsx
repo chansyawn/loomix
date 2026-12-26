@@ -96,7 +96,7 @@ export function GuidePage({
         >
           {(!compact || !reading) && <GuideDirectory {...directoryProps} compact={compact} />}
         </nav>
-        {article && page && (
+        {article && page && (!compact || reading) && (
           <article
             ref={reader}
             tabIndex={-1}

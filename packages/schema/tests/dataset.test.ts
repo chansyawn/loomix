@@ -1,4 +1,4 @@
-import { emptyConceptIcons } from "../src/assets/index.ts";
+import { emptyConceptIcons, videoPoster } from "../src/assets/index.ts";
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
@@ -9,6 +9,7 @@ import {
   viewFile,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   parseWebsiteResources,
+  projectLifeGuide,
   WebsiteResourceManifestSchema,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
@@ -316,6 +317,7 @@ function websiteManifest() {
         staticViewPaths.map((view) => ({ ...file, path: viewFile(locale, view) })),
       ),
       imageInventory: file,
+      videoInventory: file,
     },
   };
 }
@@ -335,6 +337,7 @@ test("网站资源清单须包含唯一的派生路径，图片索引须包含�
     parseWebsiteResources({
       manifest,
       dataset,
+      videoInventory: [],
       searchIndex: [],
       imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
     }),
@@ -344,6 +347,7 @@ test("网站资源清单须包含唯一的派生路径，图片索引须包含�
     parseWebsiteResources({
       manifest,
       dataset: datasetFixture(),
+      videoInventory: [],
       searchIndex: [],
       imageIndex: {
         images: [],
@@ -354,6 +358,63 @@ test("网站资源清单须包含唯一的派生路径，图片索引须包含�
       },
     }),
   ).toThrow(`Missing image ${assetId}:concept-icon`);
+});
+
+test("生活指南按来源选择设备视频和封面，多个来源可共用同一 MP4", () => {
+  const dataset = datasetFixture();
+  const icon = { assetId: "category", variant: "icon" as const };
+  const keyboard = { title: "拾取", body: [{ text: "按键" }], image: null, video: "a".repeat(64) };
+  const touch = { ...keyboard, body: [{ text: "点击" }], video: "b".repeat(64) };
+  dataset.lifeGuide.categories.push({ id: 1, name: "基础", icon });
+  dataset.lifeGuide.pages.push({ id: 1, categoryId: 1, groupId: 1, page: 1, keyboard, touch });
+  const file = "c".repeat(64);
+  const videos = [keyboard, touch].map(({ video }) => ({
+    assetId: video,
+    sha256: file,
+    width: 256,
+    height: 256,
+    durationMs: 1500,
+    bytes: 100,
+  }));
+  const images = [icon, videoPoster(keyboard.video), videoPoster(touch.video)].map((ref, index) => {
+    const sha256 = String(index).repeat(64);
+    return { ...ref, file: `assets/${sha256}.webp`, sha256, width: 256, height: 256, bytes: 10 };
+  });
+  const resources = {
+    manifest: websiteManifest(),
+    dataset,
+    searchIndex: [],
+    imageIndex: { conceptIcons: emptyConceptIcons(), images },
+    videoInventory: videos,
+  };
+  const { imageIndex, videoInventory } = parseWebsiteResources(resources);
+  const [page] = projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory).pages;
+  expect(page.keyboard.video).toEqual({
+    file: `assets/${file}.mp4`,
+    poster: images[1].file,
+    width: 256,
+    height: 256,
+    durationMs: 1500,
+  });
+  expect(page.touch?.video).toEqual({ ...page.keyboard.video, poster: images[2].file });
+  expect(() => parseWebsiteResources({ ...resources, videoInventory: videos.slice(1) })).toThrow(
+    "缺少视频",
+  );
+  expect(() =>
+    parseWebsiteResources({ ...resources, videoInventory: [...videos, videos[0]] }),
+  ).toThrow("重复的来源");
+  expect(() =>
+    parseWebsiteResources({
+      ...resources,
+      videoInventory: [videos[0], { ...videos[1], durationMs: 3000 }],
+    }),
+  ).toThrow("视频文件元数据冲突");
+  expect(() =>
+    parseWebsiteResources({
+      ...resources,
+      imageIndex: { ...imageIndex, images: images.slice(0, 2) },
+    }),
+  ).toThrow("video-poster");
 });
 
 test("网站资源清单要求全量资料和全局图片索引，独立于提取资料格式", () => {
@@ -608,6 +669,7 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
     parseWebsiteResources({
       manifest: websiteManifest(),
       dataset,
+      videoInventory: [],
       searchIndex: [],
       imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
     }),
