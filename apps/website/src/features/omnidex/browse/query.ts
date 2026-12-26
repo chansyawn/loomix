@@ -1,4 +1,5 @@
 import { itemKindLabels } from "./kinds";
+import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -22,6 +23,7 @@ export function queryOmnidex(data: OmnidexBrowse, search: OmnidexSearch) {
       matchesName(row) &&
       counter.matches({
         kinds: [row.kind],
+        themeSeasons: seasonValues(row),
         rarities: [row.rarity === null ? missing : String(row.rarity)],
         tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
       }),
@@ -44,6 +46,7 @@ export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
         kinds.has(value) ? [{ value, label: label() }] : [],
       ),
     },
+    seasonFilter(data.rows),
     {
       key: "rarities",
       label: m.rarity(),

@@ -1,6 +1,7 @@
 import { GiftLevelSchema, parseNeighbors } from "@loomix/schema/neighbors";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import type { ImageRef } from "@loomix/schema/assets";
+import type { ClientReadRecords } from "../model.ts";
 import type { NeighborDatabase } from "../source/neighbors/schema.ts";
 
 export interface NeighborImageEntry {
@@ -11,6 +12,7 @@ export interface NeighborImageEntry {
 
 export function buildNeighbors(
   database: NeighborDatabase,
+  rewards: ClientReadRecords["rewards"]["neighbors"],
   image: (path: string | null, id: number, fieldPath: string) => ImageRef | null,
   additionalImages: readonly NeighborImageEntry[],
 ): Neighbors {
@@ -21,8 +23,13 @@ export function buildNeighbors(
     if (matches.length > 1) throw new Error(`Ambiguous ${category} image ${neighborId}`);
     return matches[0]?.image ?? null;
   };
+  const byNeighbor = new Map<number, (typeof rewards)[number]>(
+    rewards.map((entry) => [entry.id, entry]),
+  );
   const neighbors = database.neighbors.map((neighbor): Neighbor => ({
     id: neighbor.id,
+    keepsakes: byNeighbor.get(neighbor.id)?.keepsakes ?? [],
+    exclusiveRewards: byNeighbor.get(neighbor.id)?.exclusiveRewards ?? null,
     name: neighbor.nameZh,
     bodyType: neighbor.bodyType,
     profile: {

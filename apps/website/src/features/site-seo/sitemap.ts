@@ -13,6 +13,7 @@ const detailSections = {
   islet: "islets",
   vignette: "vignettes",
   region: null,
+  themeSeason: null,
   flowerSeries: null,
   card: null,
   blueprint: null,

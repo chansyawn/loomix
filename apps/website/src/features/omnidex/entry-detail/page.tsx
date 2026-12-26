@@ -1,3 +1,5 @@
+import { rewardPresentation } from "./reward-fields";
+import { seasonLocation } from "@/features/seasons/search";
 import { omnidexDetailPresentation } from "./presentation";
 import { m } from "@/paraglide/messages.js";
 import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
@@ -28,20 +30,22 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   const { entry, model, overview, owner, quotes, sell, uses, itemRelations } = document;
   const presentation = omnidexDetailPresentation(document);
   const { classification, sections } = presentation;
-  const detailSections = [...sections];
+  const rewards = rewardPresentation(document);
+  const detailSections = [...sections, ...rewards.sections];
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));
-  const { acquisitionHints } = entry;
-  const acquisition = entry.initiallyAvailable
-    ? [m.initially_available(), ...(acquisitionHints ?? [])]
-    : (acquisitionHints ?? []);
-  const acquisitionLabel = entry.memberKind
-    ? entry.memberKind === "furniture"
-      ? m.set_hint()
-      : m.outfit_hint()
-    : m.acquisition();
   const fertilizer = fertilizerDetailFields(itemRelations?.fertilizer);
   const basicFields = [...outfitOwnerFields(owner), ...fertilizer.effects];
+  if (entry.themeSeasons?.length)
+    basicFields.unshift({
+      kind: "tags",
+      label: m.nav_seasons(),
+      value: entry.themeSeasons.map((mark) => ({
+        key: mark.id,
+        name: mark.name,
+        destination: seasonLocation(mark.id),
+      })),
+    });
   const { counterparts, sourceSeeds, groups: memberGroups } = model.memberRelations;
   addRelationField(
     basicFields,
@@ -55,17 +59,15 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   addRelationField(sourceFields, m.source_seed(), "tree-seeds", sourceSeeds);
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields,
+    completion: rewards.completion,
     sourceFields,
     encounterFields,
     relatedFields: relatedVignetteFields(itemRelations?.vignettes),
     acquisitionFields: [
-      {
-        kind: "textList",
-        label: acquisitionLabel,
-        value: acquisition,
-        separator: " ·",
-      },
-      ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
+      ...rewards.acquisitionFields,
+      ...(model.category === "miscellaneous"
+        ? paymentShopFields(model.paymentShops, document.rewards?.offers?.length)
+        : []),
     ],
     fertilizerFields: fertilizer.uses,
     priceFields: priceFields(entry.name, quotes, sell),

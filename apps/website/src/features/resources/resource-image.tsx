@@ -75,6 +75,10 @@ function ImageFrame({
     >
       {src && !failed ? (
         <img
+          ref={(node) => {
+            // 首屏图片可能在 React 接管前已加载失败，此时收不到后续 error 事件。
+            if (node?.complete && node.naturalWidth === 0) setFailed(true);
+          }}
           src={src}
           alt={alt}
           loading={eager ? "eager" : "lazy"}

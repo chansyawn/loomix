@@ -102,6 +102,7 @@ const catalog = {
       description: null,
       rarity: null,
       flowerBreeding: null,
+      completionRewards: [],
     },
   ],
 } satisfies Pick<Catalog, "items" | "collections">;

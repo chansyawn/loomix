@@ -82,11 +82,27 @@ export function readUtilityItems(
     ({ itemId }) => itemId,
   );
   const currencies = new Set(purchases.purchaseOffers.map(({ currencyItemId }) => currencyItemId));
+  const keepsakeUses = new Map<number, EvidenceSource[]>();
+  for (const [table, fields] of [
+    [698, [4, 6]],
+    [696, [3]],
+  ] as const) {
+    for (const row of tables.rows(table)) {
+      for (const field of fields) {
+        const id = tables.uint(row, field);
+        if (!id) continue;
+        currencies.add(id);
+        const evidence = keepsakeUses.get(id) ?? [];
+        evidence.push(fieldSource(row, [0, field]));
+        keepsakeUses.set(id, evidence);
+      }
+    }
+  }
   const displays = groupBy(tables.rows(profile.roots.ui), (row) => tables.id(row));
   const proofs: SourceProof[] = [];
   const items: ObservedItemOf<"utilityItem">[] = [];
   const ruleId = "client.catalog.utility_item";
-  for (const id of new Set([...uses.keys(), ...fertilizers.keys()])) {
+  for (const id of new Set([...uses.keys(), ...fertilizers.keys(), ...keepsakeUses.keys()])) {
     const entries = uses.get(id) ?? [];
     const mainRow = main.get(id);
     const type = tables.uint(mainRow, profile.fields.items.type);
@@ -95,7 +111,7 @@ export function readUtilityItems(
         throw new Error(`Missing utility item source ${id}:${sourceId}`);
       return proof.sources;
     });
-    sources.push(...(fertilizers.get(id) ?? []));
+    sources.push(...(fertilizers.get(id) ?? []), ...(keepsakeUses.get(id) ?? []));
     if (
       !mainRow ||
       !plainText(tables.text(mainRow, profile.fields.items.name)) ||

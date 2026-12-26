@@ -29,7 +29,8 @@ export function ListToolbar({
         <SearchInput
           className={cn(
             "flex-1 @2xl/toolbar:max-w-sm",
-            searchPlaceholder && "@max-lg/toolbar:flex-none @2xl/toolbar:min-w-48",
+            searchPlaceholder && "@2xl/toolbar:min-w-48",
+            searchPlaceholder && hasViewControls && "@max-lg/toolbar:flex-none",
             !searchPlaceholder &&
               hasViewControls &&
               "@max-xs/toolbar:flex-none @2xl/toolbar:w-1/3 @2xl/toolbar:flex-none",

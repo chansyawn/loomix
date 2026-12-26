@@ -1,10 +1,35 @@
-import { useElementScrollRestoration } from "@tanstack/react-router";
+import { useElementScrollRestoration, useHydrated, useRouterState } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useLayoutEffect, useState, type RefObject } from "react";
 import { anchorScrollTop, findPageScroll, pageScrollId } from "@/features/site-shell/page-scroll";
 import styles from "./layout.module.css";
 
+function anchorContext(target: HTMLElement) {
+  return target.closest<HTMLElement>("[data-anchor-context]") ?? target;
+}
+
+function scrollToAnchor(scrollport: HTMLElement, target: HTMLElement) {
+  const context = anchorContext(target);
+  function align() {
+    scrollport.scrollTop = anchorScrollTop(scrollport, context);
+  }
+  if (context === target) {
+    align();
+    return;
+  }
+  // 浏览器和路由在片段变化时会先滚到单件奖励。等默认定位结束，再对齐所在行。
+  const frame = requestAnimationFrame(align);
+  return () => cancelAnimationFrame(frame);
+}
+
 function anchorOffset(target: HTMLElement) {
   return Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+}
+
+// URL 片段只在浏览器可见，首屏渲染的内容需与服务端一致。
+export function useAnchorHash() {
+  const hydrated = useHydrated();
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  return hydrated ? hash : "";
 }
 
 export function useReadingSection({
@@ -37,10 +62,20 @@ export function useReadingSection({
     }
     const target = content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
     if (!target) return;
-    scrollport.scrollTop = anchorScrollTop(scrollport, target);
-    if (!target.hasAttribute("data-anchor-highlight")) return;
-    target.classList.add(styles.anchorHighlight);
-    return () => target.classList.remove(styles.anchorHighlight);
+    const cancelScroll = scrollToAnchor(scrollport, target);
+    // 整章按容器定位，只在标题上显示焦点和高亮。
+    const heading = target.dataset.detailSection && target.getAttribute("aria-labelledby");
+    const focusTarget = heading
+      ? target.querySelector<HTMLElement>(`#${CSS.escape(heading)}`)
+      : target;
+    if (!focusTarget?.hasAttribute("data-anchor-highlight")) return cancelScroll;
+    if (focusTarget.tabIndex >= 0 || focusTarget.hasAttribute("tabindex"))
+      focusTarget.focus({ preventScroll: true });
+    focusTarget.classList.add(styles.anchorHighlight);
+    return () => {
+      cancelScroll?.();
+      focusTarget.classList.remove(styles.anchorHighlight);
+    };
   }, [contentRef, hash, historyKey]);
 
   useEffect(() => {
@@ -61,7 +96,8 @@ export function useReadingSection({
     const hashTarget = hash ? content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`) : null;
     const hashSection =
       hashTarget?.closest<HTMLElement>("[data-detail-section]")?.dataset.detailSection;
-    let landing = hashTarget ? anchorScrollTop(scrollport, hashTarget) : undefined;
+    const context = hashTarget && anchorContext(hashTarget);
+    let landing = context ? anchorScrollTop(scrollport, context) : undefined;
     let pinHash = Boolean(hashSection);
     let frame: number | undefined;
     const measure = () => {
@@ -69,8 +105,8 @@ export function useReadingSection({
       const { scrollTop, scrollHeight, clientHeight, clientTop } = scrollport;
       const maxScroll = Math.max(0, scrollHeight - clientHeight);
       const top = scrollport.getBoundingClientRect().top + clientTop;
-      if (pinHash && hashTarget && hashSection) {
-        const nextLanding = anchorScrollTop(scrollport, hashTarget);
+      if (pinHash && context && hashSection) {
+        const nextLanding = anchorScrollTop(scrollport, context);
         if (
           Math.abs(scrollTop - (landing ?? nextLanding)) <= 1 ||
           Math.abs(scrollTop - nextLanding) <= 1

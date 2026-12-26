@@ -35,6 +35,7 @@ test.each([
   "/en/shops/glenns-goods?sort=name&gclid=123",
   "/",
   "/zh-hans",
+  "/zh-hans/seasons",
   "/omnidex",
   "/zh-hans/omnidex/1101",
   "/en/shops",

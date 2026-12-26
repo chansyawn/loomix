@@ -31,6 +31,7 @@ test("星海的名称查询、区域和排序可通过 URL 还原", () => {
       const parsed = starseaSearchSchema.parse(defaultParseSearch(defaultStringifySearch(search)));
       expect(resolveStarseaSearch({ regions, islets: [] }, parsed)).toEqual({
         ...search,
+        themeSeasons: [],
         layout: "map",
       });
     }

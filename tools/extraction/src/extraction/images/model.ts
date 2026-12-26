@@ -26,6 +26,8 @@ const ImageOwnerKindSchema = z.enum([
   "seed",
   "neighbor",
   "neighborOutfit",
+  "themeSeason",
+  "rewardDisplay",
   "starseaRegion",
   "starseaIslet",
   "starseaIconStyle",

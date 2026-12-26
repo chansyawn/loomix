@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { fixtureRequest } from "@/features/omnidex/data/fixture";
-import { loadNeighbors } from "./data";
+import { loadNeighborDirectory, loadNeighbors } from "./data";
 import { neighborFixture } from "./fixture";
 
 function neighborRequest() {
@@ -22,4 +22,11 @@ test("生日文档不可用时仍可浏览所有友邻", async () => {
   });
   expect(view.data.neighbors).toHaveLength(4);
   expect(birthdays).toEqual({});
+});
+
+test("友邻名册按标识关联头像，缺少生日的友邻仍保留姓名", async () => {
+  const directory = await loadNeighborDirectory(neighborRequest());
+  expect(directory[2]).toMatchObject({ name: "绵朵莉", avatar: expect.any(String) });
+  expect(directory[2]?.aliases).toContain("咪朵");
+  expect(directory[3]).toMatchObject({ name: "云果", avatar: null });
 });

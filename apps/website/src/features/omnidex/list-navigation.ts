@@ -10,6 +10,19 @@ import {
   SproutIcon,
 } from "lucide-react";
 
+export const omnidexTabLabels = {
+  items: m.nav_all_items,
+  collections: m.completion_rewards,
+  categories: m.quantity_rewards,
+};
+
+export type OmnidexTab = keyof typeof omnidexTabLabels;
+
+export function omnidexTab(search: { view?: unknown; scope?: unknown }): OmnidexTab {
+  if (search.view !== "rewards") return "items";
+  return search.scope === "categories" ? "categories" : "collections";
+}
+
 export const omnidexItem = {
   get title() {
     return m.nav_all_items();

@@ -1,3 +1,4 @@
+import { SeasonMarked } from "@/features/seasons/marks";
 import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import {
   MissingCell,
@@ -8,7 +9,10 @@ import {
 import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { RelationIconGroup } from "@/features/entry-relations/relation-icon-group";
+import {
+  RelationIconGroup,
+  RelationIconLinks,
+} from "@/features/entry-relations/relation-icon-group";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
@@ -53,20 +57,26 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       width: "name",
       skeleton: <NameCellSkeleton thumbnailSize="wide" />,
       cell: (islet) => (
-        <GameplayRelationItem
-          layout="primary"
-          name={islet.name}
-          media={
-            islet.illustrated || !islet.icon ? (
-              islet.image
-            ) : (
-              <IsletIcon image={islet.icon} className="size-6" />
-            )
-          }
-          thumbnailSize="wide"
-          note={islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())}
-          destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
-        />
+        <SeasonMarked layout="table" themeSeasons={islet.themeSeasons}>
+          <GameplayRelationItem
+            layout="primary"
+            name={islet.name}
+            media={
+              islet.illustrated || !islet.icon ? (
+                islet.image
+              ) : (
+                <IsletIcon image={islet.icon} className="size-6" />
+              )
+            }
+            thumbnailSize="wide"
+            note={
+              islet.encounterEnded
+                ? `${m.islet_encounter()} · ${m.season_ended()}`
+                : (islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter()))
+            }
+            destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
+          />
+        </SeasonMarked>
       ),
     },
     ...(showRegion
@@ -88,8 +98,8 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
             label={m.islet_specialty_heading()}
             destination={relatedItemLocation}
           />
-          <RelationIconGroup
-            size="sm"
+          <RelationIconLinks
+            layout="inline"
             items={neighbors}
             label={m.encounter_neighbors()}
             destination={({ id }) => ({ to: "/neighbors/$id", params: { id: String(id) } })}

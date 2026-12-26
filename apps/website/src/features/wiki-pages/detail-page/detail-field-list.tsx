@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/ui/lib/utils";
+import { HintTooltip } from "@/ui/components/tooltip";
 import type { DetailField } from "./field-model";
 import { FieldValue } from "./field-value";
 
@@ -63,7 +64,9 @@ export function DetailFieldList({ fields }: { fields: readonly DetailField[] }) 
             key={field.anchor ?? `${rowIndex}-${columnIndex}`}
             anchor={field.anchor}
             highlightAnchor={field.highlightAnchor}
-            label={field.label}
+            label={
+              field.hint ? <HintTooltip label={field.label} content={field.hint} /> : field.label
+            }
             paired={row.length === 2}
           >
             <FieldValue field={field} />

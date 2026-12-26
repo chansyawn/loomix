@@ -93,6 +93,19 @@ test("星屿图标优先同目录，跨图集仅接受唯一的同名精灵", ()
   );
 });
 
+test("奇季图标可按配置文件名跨图集匹配，其他目录同名图片不扩大查找范围", () => {
+  const sprites = ["HUD_Bp_S1", "Icon_S1"].map((Name, index) => ({
+    Name,
+    Container: `${profile.assetPrefix}uisprite/load/weather/icon_weather_rain.png`,
+    Source: "PetitPlanet_Data/Persistent/a.blk",
+    PathID: String(index + 1),
+  }));
+  const resolve = createIconResolver([], sprites);
+  assert.equal(resolve("UISprite/Load/MainPageIcon/HUD_Bp_S1.png", true)?.pathId, "1");
+  assert.equal(resolve("UISprite/Load/Season/Icon_S1.png", true)?.pathId, "2");
+  assert.equal(resolve("UISprite/Load/Other/Icon_S1.png", true)?.matched, false);
+});
+
 test("file ID prefixes do not produce icon matches", () => {
   const unrelated = {
     Container: profile.assetPrefix + "uisprite/load/item/16_old_shovel_s.png",

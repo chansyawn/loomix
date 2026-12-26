@@ -1,5 +1,12 @@
 import { expect, test } from "vite-plus/test";
 import { emptyQuery, dishesSearchSchema as schema } from "./search";
+
+test("奇季筛选仅适用于食材页签", () => {
+  const themeSeasons = ["1", "1", "无效"];
+  expect(schema.parse({ view: "ingredients", themeSeasons }).themeSeasons).toEqual(["1"]);
+  expect(schema.parse({ view: "items", themeSeasons }).themeSeasons).toEqual([]);
+  expect(schema.parse({ view: "series", themeSeasons }).themeSeasons).toEqual([]);
+});
 test("按字段校验并保留有效选项", () => {
   expect(
     schema.parse({

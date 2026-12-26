@@ -57,6 +57,7 @@ const pageCopy = {
     m.seo_construction(),
   ],
   "/neighbors": () => [m.seo_catalog_title({ category: m.nav_neighbors() }), m.seo_neighbors()],
+  "/seasons": () => [m.nav_seasons(), m.seo_seasons()],
   "/starsea": () => [m.seo_catalog_title({ category: m.search_islet() }), m.seo_starsea()],
   "/life-guide": () => [m.seo_life_guide_title({ guide: m.nav_life_guide() }), m.seo_life_guide()],
   "/vignettes": () => [m.seo_catalog_title({ category: m.nav_vignettes() }), m.seo_vignettes()],

@@ -4,7 +4,7 @@ import { creaturesDetailPresentation } from "@/features/creatures/detail-present
 import { dishesDetailPresentation } from "@/features/dishes/detail-presentation";
 import { furnitureDetailPresentation } from "@/features/furniture/detail-presentation";
 import { miscellaneousDetailPresentation } from "@/features/miscellaneous/detail-presentation";
-import { constructionPresentation } from "@/features/construction/detail";
+import { constructionPresentation, fruitPresentation } from "@/features/construction/detail";
 import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
 import type { DetailField, DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 
@@ -21,14 +21,16 @@ export function omnidexDetailPresentation({
   overview,
   hairDyeing,
   cardDetails,
+  rewards,
   ingredientPrices,
 }: OmnidexDetailDocument): OmnidexDetailPresentation {
   const tags = overview.detailTags;
   switch (model.category) {
     case "construction":
+      if (model.detail.view === "lucaFruits") return fruitPresentation(model.detail.record);
       return constructionPresentation(model.detail.view, model.detail.decals);
     case "furniture":
-      return furnitureDetailPresentation(model.detail, tags, cardDetails);
+      return furnitureDetailPresentation(model.detail, tags, cardDetails, rewards?.exclusive);
     case "clothing":
       return clothingDetailPresentation(model.detail, hairDyeing, cardDetails);
     case "creatures":
@@ -36,7 +38,13 @@ export function omnidexDetailPresentation({
     case "plants":
       return plantsDetailPresentation(model.detail, tags.origin);
     case "dishes":
-      return dishesDetailPresentation(model.detail, tags.origin, cardDetails, ingredientPrices);
+      return dishesDetailPresentation(
+        model.detail,
+        tags.origin,
+        cardDetails,
+        ingredientPrices,
+        rewards?.exclusive,
+      );
     case "miscellaneous":
       return miscellaneousDetailPresentation(model.detail);
   }

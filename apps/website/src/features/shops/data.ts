@@ -1,4 +1,5 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { SeasonMarks, SeasonTagged } from "@/features/seasons/relations";
 import type { Choice } from "@/features/omnidex/filters/filter-types";
 import { notFound } from "@tanstack/react-router";
 import { PageView } from "@/features/resources/page-view";
@@ -29,7 +30,7 @@ import {
   type PurchaseQuote,
 } from "./quotes";
 
-export type ShopRow = {
+export type ShopRow = SeasonTagged & {
   id: number;
   name: string;
   aliases?: string[];
@@ -72,6 +73,7 @@ export function buildShopData(
   imageIndex: ImageIndex,
   tags: GameplayTagIndex,
   houses: ReadonlyMap<number, number> = new Map(),
+  seasons?: SeasonMarks,
 ) {
   const { items } = createCatalogIndex(catalog);
   const listed = indexListedItems(catalog.items);
@@ -98,6 +100,7 @@ export function buildShopData(
     const row: ShopRow = {
       id: item.id,
       name: item.name,
+      ...(seasons?.has(item.id) && { themeSeasons: seasons.get(item.id) }),
       ...itemAliases(item, card && items.get(card.targetId)),
       category: omnidexCategory(item),
       thumbnailSize: kind === "decalGroupUnlock" ? "wide" : undefined,

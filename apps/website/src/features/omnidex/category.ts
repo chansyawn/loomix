@@ -30,6 +30,7 @@ export const categoryNames = {
 export type OmnidexCategory = keyof typeof categoryNames;
 
 const categoryByKind = {
+  lucaFruit: "construction",
   roadUnlock: "construction",
   decalGroupUnlock: "construction",
   furniture: "furniture",
@@ -66,6 +67,7 @@ export function omnidexDetailImageAspect({
   kind?: ItemKind;
 }) {
   return kind === "decalGroupUnlock" ||
+    kind === "lucaFruit" ||
     memberKind === "dish" ||
     memberKind === "creature" ||
     memberKind === "furniture"

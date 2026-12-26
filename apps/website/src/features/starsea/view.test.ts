@@ -4,7 +4,7 @@ import type { Starsea } from "@loomix/schema/starsea";
 import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixture";
 import { neighborFixture } from "@/features/neighbors/fixture";
-import { filterIslets, groupIslets, mapSelection } from "./query";
+import { filterIslets, groupIslets, mapSelection, resolveMapPosition } from "./query";
 import { starseaSearchDefaults } from "./search";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
@@ -203,6 +203,32 @@ test("星屿按区域与探索顺序排列，候选去重并保留可筛选的�
   ).toEqual([24, 79]);
 });
 
+test("奇季、区域、邂逅范围匹配同一条归属，跨区星屿去重并清除失效定位", () => {
+  const starsea = starseaFixture();
+  starsea.regions[1]!.encounters[0]!.candidateIsletIds!.push(125);
+  const marks = new Map([[2, [{ id: 1, name: "沐雪季", image: null }]]]);
+  const { islets } = toStarseaList(starsea, imageIndex, catalogFixture().catalog, neighbors, marks);
+  const search = { ...starseaSearchDefaults, themeSeasons: ["1"] };
+  const crossed = filterIslets(islets, { ...search, region: 1 });
+  expect(crossed.rows).toEqual([]);
+  expect(crossed.counts.get("2")).toBe(3);
+  const { rows, seasonCounts } = filterIslets(islets, { ...search, scope: "encounter" });
+  expect(rows.map((row) => row.id)).toEqual([125, 79]);
+  expect(rows.every((row) => row.regions.length === 1 && row.regions[0]?.id === 2)).toBe(true);
+  expect(seasonCounts.get("1")).toBe(2);
+  const after = filterIslets(islets, search, new Set([1]));
+  expect(after.rows.filter((row) => row.encounterEnded).map((row) => row.id)).toEqual([125, 79]);
+  expect(after.rows.find((row) => row.id === 24)?.encounterEnded).toBe(false);
+  const stale = resolveMapPosition(rows, { ...search, mapRegion: 1, islet: 24 });
+  expect(stale.mapRegion).toBeUndefined();
+  expect(stale.islet).toBeUndefined();
+  const valid = { ...search, mapRegion: 2, islet: 125 };
+  expect(resolveMapPosition(rows, valid)).toEqual(valid);
+  expect(
+    filterIslets(islets, { ...search, scope: "exploration" }).rows.map((row) => row.id),
+  ).toEqual([24]);
+});
+
 test("星海按星屿名匹配，并与区域筛选取交集", () => {
   const { islets } = toStarseaList(
     starseaFixture(),
@@ -289,6 +315,8 @@ test("搜索邂逅友邻只命中有关联的区域，并把命中项放到最�
     regions: [{ id: 1 }],
   });
   expect(rows[0]?.neighbors[0]?.name).toBe("绵朵莉");
+  for (const q of ["咪朵", "Mianduo"])
+    expect(filterIslets(islets, { ...byNeighbor, q }).rows).toEqual(rows);
   expect(counts.get("2")).toBeUndefined();
   expect(filterIslets(islets, { ...byNeighbor, region: 2 }).rows).toEqual([]);
   const search = { ...starseaSearchDefaults, q: "79" };

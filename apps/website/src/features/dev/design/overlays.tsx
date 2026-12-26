@@ -1,4 +1,11 @@
 import { useState, type ReactNode } from "react";
+import { TicketIcon } from "lucide-react";
+import { EntryLink } from "@/features/entry-relations/links";
+import { RewardLink } from "@/features/entry-relations/reward-item";
+import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
+import { useResource } from "@/features/resources/use-resource";
+import { SeasonIcons } from "@/features/seasons/marks";
+import { seasonLocation } from "@/features/seasons/search";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import {
@@ -33,7 +40,41 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/ui/components/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
+import { OverflowText } from "@/ui/components/overflow-text";
+import { HintTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
+import { loadSeasonExample } from "./season-example";
+
+export function LinkExamples() {
+  const examples = useResource(loadSeasonExample);
+  const sample = examples?.status === "ready" ? examples.value : undefined;
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 type-body">
+      {examples?.status === "error" && <Button onClick={examples.retry}>{m.reload()}</Button>}
+      {sample && (
+        <>
+          <EntryLink {...seasonLocation(sample.season.id)} className="inline-link">
+            {sample.season.name}
+          </EntryLink>
+          <RewardLink item={sample.season.currency} layout="inline" />
+          <NeighborAvatarLink neighbor={sample.neighbor} />
+          <SeasonIcons themeSeasons={sample.season.currency.themeSeasons} />
+        </>
+      )}
+      <HintTooltip label={m.season_after_label()} content={m.season_after()} />
+      <HintTooltip label={m.pass_guide()} content={m.pass_tier_hint({ pass: m.travel_pass() })}>
+        <span className="inline-flex min-h-6 items-center gap-1.5">
+          <TicketIcon aria-hidden="true" className="size-4" />
+          <span data-hint-label>{m.pass_guide()}</span>
+        </span>
+      </HintTooltip>
+      {sample?.markedItem && (
+        <div className="w-16 min-w-0">
+          <OverflowText lines={1}>{sample.markedItem.name}</OverflowText>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Overlays({ description, children }: { description: string; children: ReactNode }) {
   const [scope, setScope] = useState("items");

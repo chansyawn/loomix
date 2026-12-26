@@ -5,12 +5,14 @@ import { CollectionSchema, ItemSchema } from "./items.ts";
 import type { Collection, Item } from "./items.ts";
 import { validateCatalog } from "./validate.ts";
 import { ShopSchema, PurchaseOfferSchema } from "./purchase.ts";
+import { CategoryRewardSchema, RewardDisplaySchema } from "./rewards.ts";
 import { SellPriceSchema } from "./sell-price.ts";
 
 export * from "./purchase.ts";
 export * from "./sell-price.ts";
 export * from "./items.ts";
 export * from "./recipes.ts";
+export * from "./rewards.ts";
 export * from "./growth.ts";
 export * from "./cards.ts";
 export { createRecordTagResolver } from "./tags.ts";
@@ -23,6 +25,8 @@ export const InspoBoxSchema = z.strictObject({
   image: ImageRefSchema.extend({ variant: z.literal("illustration") }).nullable(),
 });
 export const CatalogSchema = z.strictObject({
+  rewardDisplays: RewardDisplaySchema.array(),
+  categoryRewards: CategoryRewardSchema.array(),
   shops: ShopSchema.array(),
   purchaseOffers: PurchaseOfferSchema.array(),
   sellPrices: SellPriceSchema.array(),

@@ -15,7 +15,12 @@ export interface FilterChip {
 }
 
 export type FilterSummaryProps =
-  | { total: number; chips: FilterChip[]; onClear: () => void }
+  | {
+      total: number;
+      formatTotal?: (input: { count: string }) => string;
+      chips: FilterChip[];
+      onClear: () => void;
+    }
   | { total: null; selectedCount: number };
 
 function FilterChipButton({ chip }: { chip: FilterChip }) {
@@ -64,7 +69,7 @@ export function FilterSummary(summary: FilterSummaryProps) {
           tabIndex={-1}
           className="shrink-0 rounded-sm type-caption whitespace-nowrap text-muted-foreground tabular-nums focus-visible:control-focus"
         >
-          {m.list_total({ count: formatCount(summary.total) })}
+          {(summary.formatTotal ?? m.list_total)({ count: formatCount(summary.total) })}
         </p>
       )}
       {selectedCount > 0 && (

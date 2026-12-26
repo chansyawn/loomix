@@ -5,9 +5,18 @@ import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
+import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 81;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 89;
+export const seasonGroupKinds = [
+  "creature",
+  "furniture",
+  "clothing",
+  "lucaFruit",
+  "utilityItem",
+  "toolSkin",
+] as const;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -35,6 +44,8 @@ export const shopSlugs = {
 
 export const staticViewPaths = [
   "home/birthdays",
+  "seasons/index",
+  "omnidex/rewards",
   "omnidex/index",
   "furniture/index",
   "creatures/index",
@@ -147,6 +158,10 @@ const detailSchemas = {
   }),
   neighbors: detailRecord.extend({
     neighbor: namedRecord.extend({ bondLevels: list, stories: list }),
+    rewards: z.object({
+      keepsakes: list,
+      exclusive: z.object({ clothing: list, titles: list }).nullable(),
+    }),
     islets: z.object({ islets: list, unconfirmedRegions: list }),
     vignettes: list,
   }),
@@ -170,8 +185,48 @@ const shop = z.object({
   currentShop: z.object({ rowsByItemId: map, purchaseCurrencies: map }).nullable(),
   visibleShops: list,
 });
+const rewardCollections = namedRecord.extend({ rewards: list, members: list }).array();
 const staticViewSchemas = {
   "home/birthdays": list,
+  "seasons/index": z.object({
+    ordinaryCurrencies: list,
+    seasons: namedRecord
+      .extend({
+        calendar: SeasonCalendarSchema.nullable(),
+        limitedTitleIds: IdSchema.array(),
+        entryQuest: z.string().nullable(),
+        storyQuest: z.string().nullable(),
+        postSeasonInvitation: SeasonInvitationSchema.nullable(),
+        neighbors: namedRecord
+          .extend({
+            portrait: z.string().nullable(),
+            keepsakes: list,
+            hasCompanionGifts: z.boolean(),
+          })
+          .array(),
+        region: namedRecord.extend({
+          explorationCount: z.int().nonnegative(),
+          encounterCount: z.int().nonnegative(),
+        }),
+        groups: z.array(
+          z.object({ kind: z.enum(seasonGroupKinds), count: IdSchema, preview: list }),
+        ),
+        collections: rewardCollections,
+        currency: namedRecord,
+        endReturn: namedRecord.nullable(),
+        passDescription: z.string(),
+        dailyPassRewards: list,
+        wonderPassRewards: list,
+        volumes: namedRecord.extend({ chapters: list }).array(),
+        milestones: list,
+        wonderKeepsakes: list,
+      })
+      .array(),
+  }),
+  "omnidex/rewards": z.object({
+    collections: rewardCollections,
+    categories: list,
+  }),
   "omnidex/index": z.object({
     rows: list,
     tags: z.object({ roots: list, ancestryByRecord: map }),
@@ -185,7 +240,7 @@ const staticViewSchemas = {
     series: list,
   }),
   "miscellaneous/index": z.object({ items: list, utilities: list }),
-  "construction/index": z.object({ roads: list, decalGroups: list }),
+  "construction/index": z.object({ roads: list, decalGroups: list, lucaFruits: list }),
   "neighbors/index": z.object({
     neighbors: list,
     galaxies: z

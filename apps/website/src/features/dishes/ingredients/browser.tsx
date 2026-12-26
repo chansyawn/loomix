@@ -5,8 +5,8 @@ import type { DishesSearch } from "../search";
 import { IngredientCard } from "./cards";
 import { listPresentation } from "../list-presentation";
 import type { IngredientBrowseData } from "./model";
-import { ingredientFilterGroups, queryIngredients } from "./query";
-import { emptyIngredientsQuery, type IngredientsQuery } from "./search";
+import { queryIngredients } from "./query";
+import { emptyIngredientsQuery } from "./search";
 import { ingredientTableColumns } from "./table-columns";
 
 export function IngredientsBrowser({
@@ -18,8 +18,7 @@ export function IngredientsBrowser({
   search: DishesSearch;
   onSearchChange: ListSearchChange<DishesSearch>;
 }) {
-  const { items, selection, counts } = queryIngredients(data, search);
-  const query: IngredientsQuery = { q: search.q, sort: search.sort, ...selection };
+  const { items, query, groups } = queryIngredients(data, search);
   return (
     <OmnidexResults
       presentation={listPresentation("ingredients")}
@@ -30,12 +29,7 @@ export function IngredientsBrowser({
       onChange={(next, replace) => void onSearchChange({ ...search, ...next }, replace)}
       emptyQuery={emptyIngredientsQuery}
       hasEntries={data.itemsById.size > 0}
-      result={{
-        query,
-        rows: items,
-        total: items.length,
-        groups: ingredientFilterGroups(data, counts),
-      }}
+      result={{ query, rows: items, total: items.length, groups }}
       columns={ingredientTableColumns(data)}
       renderCard={(item) => (
         <IngredientCard

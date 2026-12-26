@@ -1,3 +1,4 @@
+import { SeasonIcons } from "@/features/seasons/marks";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon, MapIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
@@ -22,9 +23,12 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <h2 aria-live="polite" className="min-w-0 type-title wrap-anywhere">
-            {islet.name}
-          </h2>
+          <div className="flex min-w-0 items-center gap-1">
+            <SeasonIcons themeSeasons={islet.themeSeasons} />
+            <h2 aria-live="polite" className="min-w-0 type-title wrap-anywhere">
+              {islet.name}
+            </h2>
+          </div>
           <EntryLink
             to="/islets/$id"
             params={{ id: String(islet.id) }}
@@ -34,10 +38,10 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
           </EntryLink>
         </div>
       </div>
-      {single && (
+      {(single || islet.encounterEnded) && (
         <p className="type-caption wrap-anywhere text-muted-foreground">
-          {islet.regions[0]!.name} ·{" "}
           {islet.exploration ? m.islet_exploration() : m.islet_encounter()}
+          {islet.encounterEnded && ` · ${m.season_ended()}`}
         </p>
       )}
       {islet.requiredDistinctVisits && (

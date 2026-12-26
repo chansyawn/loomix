@@ -150,6 +150,21 @@ function fixture() {
   return { catalog, data, glenns: selectShop(data, defaultShopId)! };
 }
 
+test("各商店按物品 ID 保留季标和兑换入口，同名友邻款独立判断", () => {
+  const { catalog } = fixture();
+  const neighbor = catalog.items.find(({ id }) => id === 8)!;
+  neighbor.name = "露草农服";
+  catalog.sellPrices.push(glennsSell(neighbor.id, { kind: "base", amount: 10 }));
+  const mark = { id: 1, name: "沐雪季", image: null, exchange: { neighborId: 10, keepsakeId: 12 } };
+  const seasons = new Map([[2, [mark]]]);
+  const data = buildShopData(catalog, imageIndexFixture(catalog), tags, undefined, seasons);
+  const glenns = selectShop(data, defaultShopId)!;
+  expect(glenns.rowsByItemId.get(2)?.themeSeasons).toEqual([mark]);
+  expect(glenns.rowsByItemId.get(8)).toMatchObject({ name: "露草农服" });
+  expect(glenns.rowsByItemId.get(8)?.themeSeasons).toBeUndefined();
+  expect(selectShop(data, "neighborWardrobe")?.rowsByItemId.get(2)?.themeSeasons).toEqual([mark]);
+});
+
 test("合并店内购买与出售，同时保留同一物品在其他店的价格", () => {
   const { catalog, data, glenns } = fixture();
   expect(data.visibleShops.map(({ id }) => id)).toEqual(["glennsGoods", "neighborWardrobe"]);

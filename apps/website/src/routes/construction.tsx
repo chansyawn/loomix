@@ -4,7 +4,7 @@ import { usePageView } from "@/features/resources/page-view";
 import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { listNavigation } from "@/features/wiki-pages/list-page/layout";
-import { loadConstruction } from "@/features/construction/data";
+import { loadConstructionPage } from "@/features/construction/data";
 import { ConstructionLoading, ConstructionPage } from "@/features/construction/page";
 import { constructionSearch, constructionMiddleware } from "@/features/construction/search";
 
@@ -12,7 +12,9 @@ export const Route = createFileRoute("/construction")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: constructionSearch,
   search: { middlewares: [constructionMiddleware] },
-  loader: () => loadConstruction(),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadConstructionPage> =>
+    loadConstructionPage(constructionSearch.parse(deps).view),
   pendingComponent: ConstructionLoading,
   errorComponent: () => (
     <PageLoadError title={m.list_load_error({ title: m.nav_construction() })} />
@@ -23,9 +25,11 @@ export const Route = createFileRoute("/construction")({
 function ConstructionRoute() {
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
+  const { main, neighbors } = Route.useLoaderData();
   return (
     <ConstructionPage
-      data={usePageView(Route.useLoaderData())}
+      data={usePageView(main)}
+      neighbors={neighbors}
       search={search}
       onSearchChange={(update, replace) => navigate(listNavigation(search, update, replace))}
     />

@@ -4,6 +4,7 @@ import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
 import { SeriesCard } from "@/features/omnidex/display/series-card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
+import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corner-sticker";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 
 export function PlantsCard({
@@ -28,11 +29,15 @@ export function PlantsCard({
     );
   }
   const category = stockCategoryLabel(item.stockCategory);
-  const subtitle =
-    category && "harvest" in item && item.harvest
-      ? m.plant_yield({ category, name: item.harvest.name })
-      : category;
-  return <ItemDisplayCard item={item} subtitle={subtitle} />;
+  return (
+    <ItemWithCornerSticker
+      layout="list"
+      sticker={item.harvest}
+      label={item.harvest && m.plant_yield({ category, name: item.harvest.name })}
+    >
+      <ItemDisplayCard item={item} subtitle={category} />
+    </ItemWithCornerSticker>
+  );
 }
 
 export function PlantSeriesCard({

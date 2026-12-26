@@ -6,7 +6,11 @@ import {
   imageIndexFixture,
 } from "@/features/omnidex/data/fixture.ts";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
+import { projectFurnitureList } from "./data";
 import { furnitureDetail } from "./detail";
+import { queryFurniture } from "./query";
+import { emptyQuery } from "./search";
+import { omnidexEntryDetail } from "@/features/omnidex/entry-detail/model";
 
 const first: FurnitureItem = {
   id: 1,
@@ -69,7 +73,7 @@ describe("furniture details", () => {
       recipes: [],
     });
   });
-  it("省略未收录的制作材料并标记清单不完整", () => {
+  it("多张创想卡分别标记材料缺失，套组成员省去单卡贴纸", () => {
     const recipeData = {
       ...data,
       items: [
@@ -131,6 +135,14 @@ describe("furniture details", () => {
         { id: 12, craftingMaterials: [], craftingMaterialsIncomplete: true },
       ],
     });
+    const collection = furnitureDetail(recipeData, "sets", set.id);
+    expect(collection).toHaveProperty("items.1.id", first.id);
+    expect(collection).not.toHaveProperty("items.1.inspoCard");
+    expect(collection).toHaveProperty("items.1.aliases", ["创想卡 10", "创想卡 11", "创想卡 12"]);
+    const list = projectFurnitureList(recipeData);
+    expect(queryFurniture(list, "items", { ...emptyQuery(), q: "创想卡" }).rows).toMatchObject([
+      { id: first.id },
+    ]);
   });
   it("创想卡优先使用产物图标，缺失时使用卡片图标", () => {
     const background = { file: `assets/${"c".repeat(64)}.webp`, width: 390, height: 560 };
@@ -160,8 +172,9 @@ describe("furniture details", () => {
                 },
               ],
             },
+            second,
           ],
-          sets: [],
+          sets: [{ ...set, componentIds: [first.id, second.id] }],
         },
       });
       const detail = omnidexDetailFixture(
@@ -177,6 +190,31 @@ describe("furniture details", () => {
           },
         ],
       });
+      const list = projectFurnitureList(detail.view.furniture);
+      const query = { ...emptyQuery(), q: "创想卡：木椅" };
+      expect(queryFurniture(list, "items", query).rows).toMatchObject([{ id: first.id }]);
+      const collection = omnidexEntryDetail(detail, set.id).detail;
+      expect(collection).toMatchObject({
+        kind: "set",
+        items: [
+          {
+            id: first.id,
+            inspoCard: {
+              id: 10,
+              name: "创想卡：木椅",
+              card: {
+                kind: "inspoCard",
+                targetId: first.id,
+                face: { background: { file: background.file }, foreground: image ?? foreground },
+              },
+            },
+          },
+          { id: second.id },
+        ],
+      });
+      const group = omnidexEntryDetail(detail, second.id).memberRelations.groups[0];
+      expect(group.items).toHaveLength(1);
+      expect(collection).toHaveProperty("items.0", group.items[0]);
     }
   });
   it("preserves member order and distinguishes unavailable from empty members", () => {

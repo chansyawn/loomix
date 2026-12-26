@@ -2,6 +2,7 @@ import path from "node:path";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { flowerBreedingFile, parseFlowerBreeding } from "../external/flower-breeding.ts";
 import { admissionsFile } from "../source/catalog/admissions.ts";
+import { seasonCalendarFile } from "../external/season-calendar.ts";
 import { starseaMapsFile } from "../external/starsea-maps.ts";
 import { digest } from "../../workflow/hashing.ts";
 import type { ExtractionIdentity } from "../../workflow/extraction-identity.ts";
@@ -17,6 +18,7 @@ const emptyMaps = { regions: [], connections: [] };
 
 export function freezeFlowerFixture(directory: string) {
   writeJson(path.join(directory, "source", starseaMapsFile), emptyMaps);
+  writeJson(path.join(directory, "source", seasonCalendarFile), { seasons: [] });
   writeJson(path.join(directory, "source", flowerBreedingFile), { recipes: [] });
   return emptyFlowerBreeding();
 }
@@ -44,6 +46,10 @@ export function extractionIdentityFixture(
       {
         path: `source/${starseaMapsFile}`,
         sha256: digest(JSON.stringify(emptyMaps, null, 2) + "\n"),
+      },
+      {
+        path: `source/${seasonCalendarFile}`,
+        sha256: digest(JSON.stringify({ seasons: [] }, null, 2) + "\n"),
       },
     ],
   };

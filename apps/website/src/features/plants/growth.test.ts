@@ -1,5 +1,11 @@
 import { expect, test } from "vite-plus/test";
-import { cropGrowthStages, indexPlantSeeds, plantGrowth, seedGrowth } from "./growth";
+import {
+  cropGrowthStages,
+  indexPlantSeeds,
+  matureFormsCoverHarvests,
+  plantGrowth,
+  seedGrowth,
+} from "./growth";
 import { plantItemFixture, plantSeedFixture, plantsDataFixture } from "./fixture";
 import type { PlantGrowth, PlantStock } from "./model";
 
@@ -34,6 +40,20 @@ test.each([seed.id, 11, 14])("种子、幼苗和枯萎株 %i 显示代表株和�
   expect(stages.mature.map(({ stageItemId }) => stageItemId)).toEqual([13, 12]);
   expect(stages.regrowth).toEqual([]);
   expect(seedGrowth(seed, stocks, id).stages[1]).not.toHaveProperty("harvest");
+});
+
+test("按植株关联成熟形态，只有完整的一一对应关系能合并收获物列表", () => {
+  const harvests = [plantItemFixture({ id: 1 }), plantItemFixture({ id: 2 })];
+  const group = seedGrowth(seed, stocks);
+  expect(group).toMatchObject({
+    mature: [
+      { id: 13, harvest: { id: 2 } },
+      { id: 12, harvest: { id: 1 } },
+    ],
+  });
+  expect(matureFormsCoverHarvests([group], harvests)).toBe(true);
+  expect(matureFormsCoverHarvests([seedGrowth(seed, stocks.slice(1))], harvests)).toBe(false);
+  expect(matureFormsCoverHarvests([group], [harvests[0], plantItemFixture({ id: 3 })])).toBe(false);
 });
 
 test.each([

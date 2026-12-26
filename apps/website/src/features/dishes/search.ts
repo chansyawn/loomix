@@ -18,6 +18,7 @@ export const filterKeys = [
   "cookwares",
   "galaxyFlavors",
   "effects",
+  "themeSeasons",
   "ingredientCategories",
   "ingredientColors",
   "ingredientQualities",
@@ -64,7 +65,10 @@ export const dishesSearchSchema = viewSearch({
   items: viewQuerySchema,
   series: seriesQuerySchema,
   ingredients: ingredientsQuerySchema,
-});
+}).transform((search) => ({
+  ...search,
+  themeSeasons: search.view === "ingredients" ? search.themeSeasons : [],
+}));
 export type DishesSearch = z.output<typeof dishesSearchSchema>;
 export type View = DishesSearch["view"];
 export const dishesSearchMiddleware = stripSearchParams<DishesSearch>(dishesSearchSchema.parse({}));

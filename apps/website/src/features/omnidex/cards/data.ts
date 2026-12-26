@@ -1,4 +1,5 @@
 import { imageKey, type ImageIndex } from "@loomix/schema/assets";
+import { searchAliases } from "@loomix/schema/website-resources";
 import {
   catalogCardTarget,
   type Catalog,
@@ -27,6 +28,15 @@ export type InspoCardView = CardView & {
   inspoBoxName: string | null;
   inspoBoxHint: string | null;
 };
+
+export function withCardAliases<T extends { name: string; aliases?: string[] }>(
+  target: T,
+  cards: readonly Pick<CardView, "name">[],
+) {
+  if (!cards.length) return target;
+  const names = cards.map((card) => card.name);
+  return { ...target, ...searchAliases(target.name, ...(target.aliases ?? []), ...names) };
+}
 
 export function createCardProjector(
   items: ReadonlyMap<number, Item>,

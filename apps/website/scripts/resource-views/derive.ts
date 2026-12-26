@@ -7,6 +7,8 @@ import {
   type ViewPath,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
+import { indexSeasons } from "@/features/seasons/relations";
+import { indexRewards } from "@/features/entry-relations/reward-index";
 import { projectBirthdays } from "@/features/neighbors/birthdays";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/features/starsea/view";
@@ -20,6 +22,7 @@ import { shopOrder } from "@/features/shops/location";
 import { buildHairDyeingData } from "@/features/hair-dyeing/model";
 import { projectFertilizerData, withFertilizerDescriptions } from "@/features/fertilizer/data";
 import { projectClothingView } from "@/features/clothing/data";
+import { projectFurnitureList } from "@/features/furniture/data";
 import { projectPlantsView } from "@/features/plants/data";
 import { projectConstruction, withDecalCovers } from "@/features/construction/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
@@ -44,11 +47,15 @@ export function* deriveWebsiteViews({
     withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend),
     dataset.construction.decalGroups,
   );
-  const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
+  const image = createImageResolver(imageIndex);
+  const seasons = indexSeasons(dataset, image);
+  const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, {
+    publicTagIds,
+    seasons: seasons.entries,
+  });
   const construction = projectConstruction(dataset.construction, index);
   const detail = createOmnidexDetailData(index, dataset.hairDyeing, construction);
   const view = detail.view;
-  const image = createImageResolver(imageIndex);
   const neighborView = toNeighborsView(
     neighbors,
     imageIndex,
@@ -56,8 +63,9 @@ export function* deriveWebsiteViews({
     gameplayTags,
     index.indexes.icons.giftPreferences.byId,
     publicTagIds,
+    seasons.neighbors,
   );
-  const isletView = toStarseaList(starsea, imageIndex, catalog, neighbors);
+  const isletView = toStarseaList(starsea, imageIndex, catalog, neighbors, seasons.regions);
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
   const houses = new Map(
@@ -65,13 +73,15 @@ export function* deriveWebsiteViews({
       row.kind === "blueprint" ? [[row.id, row.neighborId] as const] : [],
     ),
   );
+  const rewards = indexRewards(dataset, index, seasons, houses);
+  yield ["seasons/index", rewards.seasons];
+  yield ["omnidex/rewards", rewards.rewards];
   yield ["home/birthdays", projectBirthdays(neighbors.neighbors, image)];
   yield ["omnidex/index", projectOmnidexBrowse(index, houses)];
   yield [
     "furniture/index",
     {
-      ...view.furniture,
-      items: view.furniture.items.map(({ inspoCards: _cards, ...item }) => item),
+      ...projectFurnitureList(view.furniture),
       publicTypeIds: publicFurnitureTypeIds && [...publicFurnitureTypeIds],
     },
   ];
@@ -100,13 +110,21 @@ export function* deriveWebsiteViews({
     else searchCards.set(id, [row]);
   }
   for (const { id } of index.rows) {
-    const entry = buildOmnidexDetailDocument(detail, id, dataset);
+    const entry = buildOmnidexDetailDocument(detail, id, dataset, rewards.byEntry.get(id));
     verifyOmnidexNavigation(id, entry.model, omnidexIds, searchCards.get(id) ?? []);
     yield [`omnidex/details/${id}`, entry];
   }
   const isletDetails = new Map(
     isletView.islets.map(({ id }) => {
-      const entry = toIsletDetail(id, starsea, imageIndex, catalog, neighbors, index.tagIndex);
+      const entry = toIsletDetail(
+        id,
+        starsea,
+        imageIndex,
+        catalog,
+        neighbors,
+        index.tagIndex,
+        seasons.regions,
+      );
       if (!entry) throw new Error(`星屿详情不存在：${id}`);
       return [id, entry] as const;
     }),
@@ -120,6 +138,7 @@ export function* deriveWebsiteViews({
       {
         id,
         neighbor,
+        rewards: rewards.byNeighbor.get(id),
         islets,
         vignettes: neighborVignettes(vignettes, id, image),
       },
@@ -132,7 +151,13 @@ export function* deriveWebsiteViews({
       toVignetteDetail(id, { vignettes, imageIndex, catalog, gameplayTags, neighbors }),
     ];
 
-  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex, houses);
+  const shopViews = buildShopData(
+    catalog,
+    imageIndex,
+    index.indexes.tagIndex,
+    houses,
+    seasons.entries,
+  );
   for (const id of shopOrder)
     yield [
       `shops/${shopSlugs[id]}`,

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
 import { ImageRefSchema } from "../assets/index.ts";
+import { RewardSchema } from "./rewards.ts";
 import { GrowthSchema } from "./growth.ts";
 import { CookingRecipeSchema, CraftingRecipeSchema } from "./recipes.ts";
 
@@ -126,6 +127,17 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   }),
   item.extend({ kind: z.literal("material") }),
   item.extend({ kind: z.literal("utilityItem") }),
+  item.extend({
+    kind: z.literal("lucaFruit"),
+    position: z.enum(["grass", "coast", "river", "cliff", "sky"]),
+    positionName: z.string().min(1),
+    source: z.enum(["neighbor", "tree", "galaxy", "wonder"]),
+    sourceHint: z.string().min(1),
+    neighborId: IdSchema.nullable().describe(
+      "References neighbors.neighbors[].id for neighbor keepsakes only.",
+    ),
+    preview: ImageRefSchema.nullable(),
+  }),
   item.extend({ kind: z.literal("roadUnlock") }),
   item.extend({ kind: z.literal("decalGroupUnlock") }),
   // 仅被正式数据引用、未纳入本站正式收录范围的物品。
@@ -151,6 +163,7 @@ export const FlowerBreedingRecipeSchema = z.strictObject({
 });
 export const CollectionSchema = z.strictObject({
   ...listed,
+  completionRewards: RewardSchema.array(),
   memberKind: CollectionMemberKindSchema,
   memberIds: IdSchema.array().nullable(),
   flowerBreeding: FlowerBreedingRecipeSchema.array().min(1).nullable(),

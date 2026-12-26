@@ -1,3 +1,4 @@
+import type { RewardRelations } from "@/features/entry-relations/reward-index";
 import type { OmnidexDetailData } from "./data";
 import type { Dataset } from "@loomix/schema/dataset";
 import { notFound } from "@tanstack/react-router";
@@ -19,10 +20,19 @@ import { itemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import { omnidexCardDetails, type CardDetailsIndex } from "./card-data";
 import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
 
-function detailEntry({ id, name, description, rarity, category, record }: OmnidexEntryRow) {
+function detailEntry({
+  id,
+  name,
+  description,
+  rarity,
+  category,
+  record,
+  themeSeasons,
+}: OmnidexEntryRow) {
   return {
     id,
     name,
+    ...(themeSeasons && { themeSeasons }),
     description,
     rarity,
     category,
@@ -39,10 +49,11 @@ export type OmnidexDetailDocument = {
   id: number;
   entry: ReturnType<typeof detailEntry>;
   model: OmnidexEntryDetail;
+  rewards?: RewardRelations;
   overview: ReturnType<typeof entryOverview>;
   defaultReturnLocation?:
     | { to: "/clothing"; search: { view: "toolSkins" } }
-    | { to: "/construction"; search: { view: "roads" | "decalGroups" } };
+    | { to: "/construction"; search: { view: "roads" | "decalGroups" | "lucaFruits" } };
   quotes?: ShopPurchaseQuotes[];
   sell?: ShopSellQuote[];
   cardDetails?: CardDetailsIndex;
@@ -57,6 +68,7 @@ export function buildOmnidexDetailDocument(
   data: OmnidexDetailData,
   id: number,
   dataset: Dataset,
+  rewards?: RewardRelations,
 ): OmnidexDetailDocument {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
@@ -65,6 +77,7 @@ export function buildOmnidexDetailDocument(
   return {
     id,
     entry: detailEntry(row),
+    ...(rewards && { rewards }),
     model,
     overview: entryOverview(data, row),
     ...("kind" in record ? omnidexItemDetails(dataset, data, model, record) : undefined),

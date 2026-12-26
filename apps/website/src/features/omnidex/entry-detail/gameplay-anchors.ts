@@ -1,4 +1,4 @@
-import { useHydrated, useRouterState } from "@tanstack/react-router";
+import { useAnchorHash } from "@/features/wiki-pages/detail-page/use-reading-section";
 import { useLayoutEffect } from "react";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { pageScrollSelector } from "@/features/site-shell/page-scroll";
@@ -10,9 +10,7 @@ export function useGameplayAccordion(
   keyword: string,
   matches: ReadonlyMap<number, readonly unknown[]>,
 ) {
-  const hydrated = useHydrated();
-  const locationHash = useRouterState({ select: (state) => state.location.hash });
-  const hash = hydrated ? locationHash : "";
+  const hash = useAnchorHash();
   const target = ids.some((id) => gameplayAnchor(kind, id) === hash) ? hash : undefined;
   const invalidAnchor = hash.startsWith(`${kind}-`) && !target;
   const [expansion, setExpansion] = useReadingState("accordion", {

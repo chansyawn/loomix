@@ -27,6 +27,7 @@ const tileColors: Record<string, string> = {
   "/omnidex": palette.leaf,
   "/plants": palette.leaf,
   "/shops": palette.peach,
+  "/seasons": palette.sand,
   "/starmigo-market": palette.mint,
   "/starsea": palette.mint,
   "/vignettes": palette.leaf,

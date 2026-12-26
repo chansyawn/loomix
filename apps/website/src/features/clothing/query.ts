@@ -1,3 +1,4 @@
+import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
@@ -46,6 +47,7 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
           : [],
       ),
   });
+  if (view === "items" || view === "toolSkins") groups.push(seasonFilter(data[view]));
   if (view === "items") {
     groups.push({
       key: "outfits",
@@ -81,12 +83,13 @@ export function queryClothing(data: ClothingData, view: View, search: ViewQuery)
     if (!matchesName(row)) return false;
     const rarities = [row.rarity === null ? missing : String(row.rarity)];
     if (view === "toolSkins" || !("classificationTags" in row || "slotId" in row))
-      return counter.matches({ rarities });
+      return counter.matches({ rarities, themeSeasons: seasonValues(row) });
     const categories =
       "slotId" in row ? [String(row.slotId)] : row.classificationTags.map((tag) => tag.value);
     if (view !== "items" || !("styles" in row)) return counter.matches({ rarities, categories });
     return counter.matches({
       rarities,
+      themeSeasons: seasonValues(row),
       categories,
       outfits: memberships?.get(row.id)?.map((set) => String(set.id)) ?? [ungrouped],
       colors: filterValues(row.colors, missing),

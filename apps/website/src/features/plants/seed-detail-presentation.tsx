@@ -3,6 +3,7 @@ import type { DetailField } from "@/features/wiki-pages/detail-page/detail-page"
 import { addRelationField, memberSection } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { PlantsDetail } from "./detail";
+import { matureFormsCoverHarvests } from "./growth";
 import { growthSections } from "./growth-section";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 
@@ -27,7 +28,12 @@ export function seedDetailPresentation(
   );
   if (detail.harvestCount !== null)
     resultFields.unshift(quantityField(m.label_harvest_count(), detail.harvestCount));
-  const sections = growthSections(detail.growth, detail.record.id);
+  const combined = matureFormsCoverHarvests(detail.growth, detail.harvests);
+  const sections = growthSections(
+    detail.growth,
+    detail.record.id,
+    combined ? "seed-plants" : undefined,
+  );
   if (detail.harvests.length > 1) {
     resultFields.push(
       quantityField(
@@ -36,7 +42,7 @@ export function seedDetailPresentation(
         "seed-plants",
       ),
     );
-    sections.push(memberSection("seed-plants", m.harvestable(), detail.harvests));
+    if (!combined) sections.push(memberSection("seed-plants", m.harvestable(), detail.harvests));
   }
   return {
     classification: m.seeds(),

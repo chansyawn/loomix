@@ -12,12 +12,14 @@ import { chanceSourceLabel, strengthText, formatTastes } from "./presentation";
 import type { CardDetailsIndex } from "@/features/omnidex/entry-detail/card-data";
 import type { IngredientSellPrices } from "./ingredient-prices";
 import { omnidexCardsSection } from "@/features/omnidex/cards/detail-section";
+import type { RewardRelations } from "@/features/entry-relations/reward-index";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
   origins: readonly OverviewTag[],
   cards?: CardDetailsIndex,
   ingredientPrices?: IngredientSellPrices,
+  exclusive?: RewardRelations["exclusive"],
 ): OmnidexDetailPresentation {
   if (detail.kind === "series") return collectionMembers("dish", detail.items);
   const { record } = detail;
@@ -32,7 +34,7 @@ export function dishesDetailPresentation(
       content: <DishRecipe detail={detail} prices={ingredientPrices} />,
     });
   if (record.recipeItems.length)
-    sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards));
+    sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards, exclusive));
   return {
     fields: [
       textField(m.label_taste(), formatTastes(record.tastes)),

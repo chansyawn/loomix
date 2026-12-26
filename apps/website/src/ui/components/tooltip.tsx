@@ -1,4 +1,5 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "cn";
 
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
@@ -65,6 +66,65 @@ function TooltipContent({
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>
+  );
+}
+
+export function useHintTooltip() {
+  const [source, setSource] = useState<"trigger" | "touch" | null>(null);
+
+  function onOpenChange(open: boolean, details: TooltipPrimitive.Root.ChangeEventDetails) {
+    // 同时支持鼠标和触控的设备会在轻触后补发鼠标移出事件。
+    if (source === "touch" && details.reason === "trigger-hover") {
+      details.cancel();
+      return;
+    }
+    setSource(open ? "trigger" : null);
+  }
+
+  function onClick(event: MouseEvent<HTMLElement>) {
+    if (event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType === "touch") {
+      event.currentTarget.focus({ preventScroll: true });
+      setSource(source === "touch" ? null : "touch");
+    } else {
+      setSource("trigger");
+    }
+  }
+
+  return {
+    rootProps: { open: source !== null, onOpenChange },
+    triggerProps: { closeOnClick: false, onClick, onBlur: () => setSource(null) },
+  };
+}
+
+export function HintTooltip({
+  label,
+  content,
+  children,
+  side,
+}: {
+  label: string;
+  content: ReactNode;
+  children?: ReactNode;
+  side?: "top" | "bottom";
+}) {
+  const { rootProps, triggerProps } = useHintTooltip();
+  const tooltipId = useId();
+  return (
+    <Tooltip {...rootProps}>
+      <TooltipTrigger
+        {...triggerProps}
+        type="button"
+        aria-label={label}
+        aria-describedby={rootProps.open ? tooltipId : undefined}
+        variant="hint"
+        className={cn("inline-block max-w-full text-start wrap-anywhere", !children && "min-h-6")}
+      >
+        {children ?? <span data-hint-label>{label}</span>}
+      </TooltipTrigger>
+      <TooltipContent id={tooltipId} role="tooltip" side={side} sideOffset={8}>
+        {content}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 

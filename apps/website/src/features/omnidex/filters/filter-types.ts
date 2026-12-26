@@ -28,6 +28,7 @@ export type FilterGroup<K extends string> = {
   label: string;
   options: FilterOption[];
   fullWidth?: boolean;
+  hideWhenEmpty?: boolean;
   tree?: boolean;
   selectionMode?: "cascade" | "independent";
   description?: string;

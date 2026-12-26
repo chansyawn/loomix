@@ -5,12 +5,19 @@ import type { NeighborDetailDocument } from "./detail";
 import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
 import { DetailSticker } from "@/features/wiki-pages/detail-page/artwork";
 import { neighborTone } from "./neighbor-card";
+import { SeasonTags } from "@/features/seasons/marks";
+import { neighborRewardSections } from "./exclusive-rewards";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
 import { NeighborBondSection } from "./bond-section";
 import { NeighborHouseSection } from "./house-section";
 
-export function NeighborDetailPage({ neighbor, islets, vignettes }: NeighborDetailDocument) {
+export function NeighborDetailPage({
+  neighbor,
+  islets,
+  vignettes,
+  rewards,
+}: NeighborDetailDocument) {
   const sections: DetailSection[] = [];
   if (neighbor.preferences.length)
     sections.push({
@@ -23,8 +30,9 @@ export function NeighborDetailPage({ neighbor, islets, vignettes }: NeighborDeta
       id: "bond",
       title: m.bond(),
       count: neighbor.bondLevels.length,
-      content: <NeighborBondSection levels={neighbor.bondLevels} />,
+      content: <NeighborBondSection levels={neighbor.bondLevels} exclusive={rewards.exclusive} />,
     });
+  sections.push(...neighborRewardSections(rewards, neighbor.name));
   if (neighbor.house?.stages.length)
     sections.push({
       id: "house",
@@ -62,7 +70,17 @@ export function NeighborDetailPage({ neighbor, islets, vignettes }: NeighborDeta
       fieldGroups={[
         {
           title: m.basic_info(),
-          fields: neighborProfileFields(neighbor),
+          fields: [
+            ...neighborProfileFields(neighbor),
+            {
+              kind: "content",
+              label: m.nav_seasons(),
+              wide: true,
+              value: neighbor.themeSeasons?.length ? (
+                <SeasonTags themeSeasons={neighbor.themeSeasons} />
+              ) : null,
+            },
+          ],
         },
         { title: m.related_entries(), fields: neighborPlaceFields(islets, vignettes) },
       ]}

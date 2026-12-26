@@ -4,6 +4,7 @@ import type { View } from "./search";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import type { DishItem, DishSeries } from "./model";
 import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
+import { withCardAliases } from "@/features/omnidex/cards/data";
 import {
   buildIngredientsData,
   ingredientTabRows,
@@ -89,7 +90,7 @@ const projectTab: {
     view: "items",
     viewCounts,
     rows: data.items.map((item) => ({
-      ...entrySummary(item),
+      ...withCardAliases(entrySummary(item), item.recipeItems),
       difficulty: item.difficulty,
       strength: item.strength,
       tastes: item.tastes,

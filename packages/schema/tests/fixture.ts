@@ -92,6 +92,8 @@ export const neighbor = (id: number): Neighbor => ({
   upgrades: [],
   house: null,
   stories: [],
+  keepsakes: [],
+  exclusiveRewards: null,
   gifts: { love: noGift, favor: noGift, dislike: noGift },
 });
 
@@ -105,6 +107,7 @@ export const collection = (
     ...base,
     memberKind,
     memberIds,
+    completionRewards: [],
     flowerBreeding: null,
     ...(memberKind === "furniture" || memberKind === "clothing" ? { acquisitionHints: null } : {}),
   };

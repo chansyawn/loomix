@@ -39,6 +39,14 @@ export function verifyUtilityItems(
     assert.equal(tables.uint(main.get(id), typeField), 99, `Payment item type ${id}`);
     admit(id, `catalog.purchaseOffers:${offer.id}:currencyItemId`);
   }
+  for (const row of [...tables.rows(698), ...tables.rows(696)]) {
+    for (const field of row.root === 698 ? [4, 6] : [3]) {
+      const id = tables.uint(row, field);
+      if (!id) continue;
+      assert.equal(tables.uint(main.get(id), typeField), 99, `Keepsake currency type ${id}`);
+      candidates.set(id, [...(candidates.get(id) ?? []), fieldSource(row, [0, field])]);
+    }
+  }
   const items = new Map(catalog.items.map((item) => [item.id, item]));
   const root = gameplayTags.tags.find((tag) => tag.internalName === "肥料袋");
   const types = new Set(

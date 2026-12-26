@@ -6,6 +6,7 @@ type Destination = LinkComponentProps<"a">;
 export type DetailTag = { key: string | number; name: string; destination?: Destination };
 export type DetailEntry = {
   key: string | number;
+  itemId?: number;
   name: string;
   image?: string | null;
   cardFace?: CardFaceData;
@@ -16,6 +17,7 @@ export type DetailEntry = {
 };
 export type DetailField = {
   label: string;
+  hint?: string;
   anchor?: string;
   highlightAnchor?: boolean;
   wide?: boolean;
@@ -34,7 +36,6 @@ export type DetailField = {
 export type DetailFieldGroup = {
   title: string;
   anchor?: string;
-  titleHint?: string;
   fields: readonly DetailField[];
 };
 

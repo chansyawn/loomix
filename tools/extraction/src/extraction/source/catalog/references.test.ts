@@ -174,6 +174,8 @@ test.each([
   "支付货币比较全部配置原图，小图 $smallPath、大图 $largePath",
   ({ smallPath, largePath, matches, chosen }) => {
     const fixture = createFixture({
+      696: [],
+      698: [],
       327: [
         [1, { text: "碎钱" }, 99],
         [2, { text: "碎钱" }, 99],
@@ -274,6 +276,8 @@ test("道具按身份合并染发和报价证据，保留已准入物品并拒�
       [12, { text: "泡泡" }, 8],
     ],
     334: [],
+    696: [],
+    698: [],
     114: [[21, 1, 0, "11_3", 2, "12_2"]],
   });
   onTestFinished(fixture.cleanup);

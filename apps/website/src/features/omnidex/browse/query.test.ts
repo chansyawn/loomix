@@ -9,7 +9,7 @@ import {
   fixtureRequest,
 } from "../data/fixture";
 import { createOmnidexIndex, type OmnidexIndex } from "../data/omnidex";
-import { loadOmnidexBrowse, projectOmnidexBrowse, restoreOmnidexBrowse } from "./data";
+import { loadOmnidexView, projectOmnidexBrowse, restoreOmnidexBrowse } from "./data";
 import { queryOmnidex, filterGroups } from "./query";
 import { omnidexSearchSchema, emptyQuery } from "./search";
 import { plantItemFixture, plantSeedFixture, plantsDataFixture } from "@/features/plants/fixture";
@@ -91,7 +91,9 @@ test("列表资料可独立传输，恢复后支持标签和拼音联合筛选",
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
-  const source = restoreOmnidexBrowse(structuredClone((await loadOmnidexBrowse()).data));
+  const { data } = await loadOmnidexView("items");
+  if (!("rows" in data)) throw new Error("物品视图缺少条目");
+  const source = restoreOmnidexBrowse(structuredClone(data));
   expect(source.tags.visibleOption(11)?.label).toBe("红色花朵");
   const { rows } = queryOmnidex(source, { ...emptyQuery(), q: "hc", tags: ["11"] });
   expect(rows.map((row) => row.name)).toEqual(["花材"]);
@@ -127,7 +129,11 @@ test("标签与文本、稀有度取交集", () => {
   for (const patch of [{ q: "不存在" }]) {
     expect(queryOmnidex(source, { ...emptyQuery(), tags: ["11"], ...patch }).total).toBe(0);
   }
-  expect(filterGroups(source).map((group) => group.key)).toEqual(["kinds", "rarities", "tags"]);
+  expect(queryOmnidex(source, emptyQuery()).groups.map((group) => group.key)).toEqual([
+    "kinds",
+    "rarities",
+    "tags",
+  ]);
 });
 test("父级按物品去重，计数只受搜索和其他组影响", () => {
   const source = data({

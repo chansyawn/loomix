@@ -22,6 +22,24 @@ test("匹配友邻名称、昵称、英文名和拼音", () => {
   }
 });
 
+test("奇季与星系取交集，候选计数只受其他筛选条件影响", () => {
+  const data = view();
+  const season = { id: 1, name: "沐雪季", image: null };
+  data.neighbors[1]!.themeSeasons = [season];
+  data.neighbors[2]!.themeSeasons = [season];
+  const selected = neighborsSearchSchema.parse({ galaxy: 1, themeSeasons: ["1", "1", "499"] });
+  const { rows, groups, counts, themeSeasons } = queryNeighbors(data, selected);
+  expect(rows.map((row) => row.id)).toEqual([2]);
+  expect(themeSeasons).toEqual(["1"]);
+  expect(counts.get("")).toBe(2);
+  expect(counts.get("4")).toBe(1);
+  expect(groups[0]?.options[0]).toMatchObject({ count: 1, disabled: false });
+  const empty = queryNeighbors(data, { ...selected, q: "蛮蛮" });
+  expect(empty.rows).toEqual([]);
+  expect(empty.themeSeasons).toEqual(["1"]);
+  expect(empty.groups[0]?.options[0]).toMatchObject({ count: 0, disabled: true });
+});
+
 test("按星系筛选并忽略空白搜索词", () => {
   const data = view();
   expect(queryNeighbors(data, { q: " ", galaxy: null }).rows).toHaveLength(4);

@@ -23,6 +23,7 @@ import { Route as MiscellaneousRouteImport } from './routes/miscellaneous'
 import { Route as NeighborsRouteImport } from './routes/neighbors'
 import { Route as OmnidexRouteImport } from './routes/omnidex'
 import { Route as PlantsRouteImport } from './routes/plants'
+import { Route as SeasonsRouteImport } from './routes/seasons'
 import { Route as StarseaRouteImport } from './routes/starsea'
 import { Route as VignettesRouteImport } from './routes/vignettes'
 import { Route as IsletsIdRouteImport } from './routes/islets.$id'
@@ -103,6 +104,11 @@ const PlantsRoute = PlantsRouteImport.update({
   path: '/plants',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeasonsRoute = SeasonsRouteImport.update({
+  id: '/seasons',
+  path: '/seasons',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StarseaRoute = StarseaRouteImport.update({
   id: '/starsea',
   path: '/starsea',
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/neighbors': typeof NeighborsRoute
   '/omnidex': typeof OmnidexRoute
   '/plants': typeof PlantsRoute
+  '/seasons': typeof SeasonsRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
   '/islets/$id': typeof IsletsIdRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/neighbors': typeof NeighborsRoute
   '/omnidex': typeof OmnidexRoute
   '/plants': typeof PlantsRoute
+  '/seasons': typeof SeasonsRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
   '/islets/$id': typeof IsletsIdRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/neighbors': typeof NeighborsRoute
   '/omnidex': typeof OmnidexRoute
   '/plants': typeof PlantsRoute
+  '/seasons': typeof SeasonsRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
   '/islets/$id': typeof IsletsIdRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/neighbors'
     | '/omnidex'
     | '/plants'
+    | '/seasons'
     | '/starsea'
     | '/vignettes'
     | '/islets/$id'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/neighbors'
     | '/omnidex'
     | '/plants'
+    | '/seasons'
     | '/starsea'
     | '/vignettes'
     | '/islets/$id'
@@ -292,6 +303,7 @@ export interface FileRouteTypes {
     | '/neighbors'
     | '/omnidex'
     | '/plants'
+    | '/seasons'
     | '/starsea'
     | '/vignettes'
     | '/islets/$id'
@@ -318,6 +330,7 @@ export interface RootRouteChildren {
   NeighborsRoute: typeof NeighborsRoute
   OmnidexRoute: typeof OmnidexRoute
   PlantsRoute: typeof PlantsRoute
+  SeasonsRoute: typeof SeasonsRoute
   StarseaRoute: typeof StarseaRoute
   VignettesRoute: typeof VignettesRoute
   IsletsIdRoute: typeof IsletsIdRoute
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlantsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/seasons': {
+      id: '/seasons'
+      path: '/seasons'
+      fullPath: '/seasons'
+      preLoaderRoute: typeof SeasonsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/starsea': {
       id: '/starsea'
       path: '/starsea'
@@ -510,6 +530,7 @@ const rootRouteChildren: RootRouteChildren = {
   NeighborsRoute: NeighborsRoute,
   OmnidexRoute: OmnidexRoute,
   PlantsRoute: PlantsRoute,
+  SeasonsRoute: SeasonsRoute,
   StarseaRoute: StarseaRoute,
   VignettesRoute: VignettesRoute,
   IsletsIdRoute: IsletsIdRoute,

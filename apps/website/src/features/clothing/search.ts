@@ -12,6 +12,7 @@ import { z } from "zod";
 
 export const filterKeys = [
   "categories",
+  "themeSeasons",
   "colors",
   "styles",
   "materialTagIds",
@@ -29,6 +30,7 @@ const base = z.object({
 });
 const viewQuerySchema = base.extend({
   categories: idList,
+  themeSeasons: idList,
   outfits: membershipList,
   colors: optionalIdList,
   materialTagIds: optionalIdList,
@@ -45,7 +47,7 @@ export const clothingSearchSchema = viewSearch({
   outfits: base.extend({ sort: collectionSort.schema }),
   appearances: categorizedQuery,
   neighborOutfit: categorizedQuery,
-  toolSkins: base,
+  toolSkins: base.extend({ themeSeasons: idList }),
 });
 export type ClothingSearch = z.output<typeof clothingSearchSchema>;
 export type View = ClothingSearch["view"];

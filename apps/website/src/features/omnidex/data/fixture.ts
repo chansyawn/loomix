@@ -12,6 +12,7 @@ import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import {
   CatalogSchema,
+  CollectionMemberKindSchema,
   type Catalog,
   type Collection,
   type CollectionMemberKind,
@@ -65,6 +66,8 @@ export function catalogFixture(
     items: [],
     collections: [],
     inspoBoxes: [],
+    rewardDisplays: [],
+    categoryRewards: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
@@ -89,6 +92,7 @@ export function catalogFixture(
       ...catalogBase(record),
       memberKind,
       memberIds,
+      completionRewards: [],
       flowerBreeding,
       ...(memberKind === "furniture" || memberKind === "clothing"
         ? { acquisitionHints: null }
@@ -389,11 +393,15 @@ export function addFixtureRecords(
         rarity: null,
         memberIds: null,
         flowerBreeding: null,
+        completionRewards: [],
         ...(raw.memberKind === "furniture" || raw.memberKind === "clothing"
           ? { acquisitionHints: null }
           : {}),
         ...raw,
-      } as Collection);
+        id: Number(raw.id),
+        name: String(raw.name),
+        memberKind: CollectionMemberKindSchema.parse(raw.memberKind),
+      });
       continue;
     }
     const tagIds = new Set(Array.isArray(raw.tagIds) ? (raw.tagIds as number[]) : []);

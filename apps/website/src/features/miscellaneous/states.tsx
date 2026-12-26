@@ -11,7 +11,7 @@ export function MiscellaneousLoading() {
       schema={miscellaneousSearchSchema}
       presentation={listPresentation}
       columns={miscellaneousTableColumns}
-      filterKeys={["rarities"]}
+      filterKeys={["rarities", "themeSeasons"]}
     />
   );
 }

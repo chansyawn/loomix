@@ -1,8 +1,22 @@
 import { formatFurnitureSize } from "./size";
 import { notFound } from "@tanstack/react-router";
-import { entrySummary } from "@/features/omnidex/data/entry";
+import { entrySummary, type EntrySummary } from "@/features/omnidex/data/entry";
+import { withCardAliases, type InspoCardView } from "@/features/omnidex/cards/data";
 import type { FurnitureDetailData } from "./data";
 import type { View } from "./search";
+
+export function furnitureMember(
+  item: EntrySummary,
+  cards: readonly InspoCardView[],
+  items: FurnitureDetailData["ingredientItemsById"],
+) {
+  const summary = entrySummary(item);
+  if (cards.length !== 1) return withCardAliases(summary, cards);
+  const source = items.get(cards[0].id);
+  if (source?.card?.kind !== "inspoCard" || source.card.targetId !== item.id)
+    throw new Error(`家具 ${item.id} 缺少对应创想卡：${cards[0].id}`);
+  return { ...summary, inspoCard: { ...entrySummary(source), card: source.card } };
+}
 
 export function furnitureDetail(data: FurnitureDetailData, view: View, id: number) {
   if (view === "items") {
@@ -19,7 +33,7 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
       recipes: item.inspoCards.map((recipe) => {
         const craftingMaterials =
           recipe.craftingMaterials?.flatMap(({ itemId, quantity }) => {
-            const item = data.ingredientItemsById?.get(itemId);
+            const item = data.ingredientItemsById.get(itemId);
             return item ? [{ itemId, quantity, item }] : [];
           }) ?? null;
         return {
@@ -40,7 +54,10 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     kind: "set" as const,
     record: entrySummary(set),
     items:
-      set.componentIds === null ? null : set.componentIds.map((id) => entrySummary(items.get(id)!)),
+      set.componentIds?.map((id) => {
+        const item = items.get(id)!;
+        return furnitureMember(item, item.inspoCards, data.ingredientItemsById);
+      }) ?? null,
   };
 }
 

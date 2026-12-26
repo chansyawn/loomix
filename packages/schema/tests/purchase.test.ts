@@ -6,6 +6,8 @@ const catalog: Catalog = {
   items: [1, 2, 3].map((id) => reference(id)),
   collections: [],
   inspoBoxes: [],
+  rewardDisplays: [],
+  categoryRewards: [],
   sellPrices: [],
   shops: [
     {

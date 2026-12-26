@@ -37,6 +37,9 @@ For reproducible results, save the index and schema from the same release, downl
 - Use IDs to follow references and match records across languages within a release. Names may repeat.
 - For `lifeGuide.pages`, group consecutive pages by `categoryId` and `groupId`. Use `touch` when present for touchscreen instructions, otherwise use `keyboard`.
 - A missing field or an unknown value can mean something different from an empty list.
+- Event-linked seasons in `themeSeasons` are independent of creature activity seasons. Each entry in `calendar.periods` uses the named server’s fixed UTC offset. End times include the last second. A missing calendar or server means the schedule is unconfirmed.
+- For each season, `limitedTitleIds` lists the titles that require reaching their collection milestone before the season ends. This deadline applies only to the listed rewards.
+- Reward item IDs link to listed items or to `catalog.rewardDisplays` for prizes such as titles and actions. A zero first cost marks an additional pass reward for the same tier. A null repeat cost means the tier has no repeat offer.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.
 

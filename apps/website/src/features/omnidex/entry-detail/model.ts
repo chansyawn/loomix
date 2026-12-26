@@ -35,12 +35,7 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
       return {
         category: "furniture" as const,
         detail: furnitureDetail(
-          collection
-            ? view.furniture
-            : {
-                ...view.furniture,
-                ingredientItemsById: view.ingredientItemsById,
-              },
+          { ...view.furniture, ingredientItemsById: view.ingredientItemsById },
           collection ? "sets" : "items",
           id,
         ),
@@ -101,6 +96,14 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
           id,
         ),
       };
+    case "lucaFruit": {
+      const fruit = data.construction?.lucaFruits.find((entry) => entry.id === id);
+      if (!fruit) throw new Error(`找不到露卡果实 ${id}`);
+      return {
+        category: "construction" as const,
+        detail: { record: fruit, view: "lucaFruits" as const },
+      };
+    }
     case "roadUnlock":
     case "decalGroupUnlock": {
       const viewName = kind === "roadUnlock" ? "roads" : "decalGroups";

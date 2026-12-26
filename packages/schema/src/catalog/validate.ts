@@ -11,6 +11,30 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const inspoBoxs = new Set(catalog.inspoBoxes.map((entry) => entry.id));
   const usedInspoBoxs = new Set<number>();
   const items = new Map<number, Item>(catalog.items.map((item) => [item.id, item]));
+  unique(catalog.rewardDisplays, (entry) => entry.id, ["rewardDisplays"]);
+  unique(catalog.categoryRewards, (entry) => entry.id, ["categoryRewards"]);
+  unique(catalog.categoryRewards, (entry) => `${entry.category}:${entry.threshold}`, [
+    "categoryRewards",
+  ]);
+  const rewardIds = new Set(
+    catalog.items.filter((item) => item.kind !== "reference").map((item) => item.id),
+  );
+  for (const [index, display] of catalog.rewardDisplays.entries()) {
+    if (rewardIds.has(display.id))
+      issue(["rewardDisplays", index], "Listed item duplicated as a display prize");
+    rewardIds.add(display.id);
+  }
+  const checkRewards = (rewards: { itemId: number }[], path: (string | number)[]) => {
+    for (const [index, reward] of rewards.entries())
+      if (!rewardIds.has(reward.itemId))
+        issue([...path, index, "itemId"], `Unknown reward ${reward.itemId}`);
+  };
+  catalog.collections.forEach((entry, index) =>
+    checkRewards(entry.completionRewards, ["collections", index, "completionRewards"]),
+  );
+  catalog.categoryRewards.forEach((entry, index) =>
+    checkRewards(entry.rewards, ["categoryRewards", index, "rewards"]),
+  );
   const stageIds = new Set<number>();
   const flowerStages = new Map<number, number>();
   for (const [index, stock] of catalog.items.entries()) {

@@ -5,6 +5,7 @@ import { GameplayTagsSchema } from "../gameplay-tags/index.ts";
 import { LifeGuideSchema } from "../life-guide/index.ts";
 import { CatalogSchema } from "../catalog/index.ts";
 import { NeighborsSchema } from "../neighbors/index.ts";
+import { ThemeSeasonSchema } from "../seasons/index.ts";
 import { StarseaSchema } from "../starsea/index.ts";
 import { VignettesSchema } from "../vignettes/index.ts";
 import { FertilizerBlendSchema, emptyFertilizerBlend } from "../fertilizer-blend/index.ts";
@@ -33,6 +34,7 @@ export const DatasetSchema = z.strictObject({
   catalog: CatalogSchema,
   lifeGuide: LifeGuideSchema,
   neighbors: NeighborsSchema,
+  themeSeasons: ThemeSeasonSchema.array(),
   starsea: StarseaSchema,
   vignettes: VignettesSchema,
   hairDyeing: HairDyeingSchema,
@@ -45,8 +47,11 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
     source: { ...source },
     gameplayTags: { tags: [] },
     construction: { roads: [], decalGroups: [], decals: [] },
+    themeSeasons: [],
     lifeGuide: { categories: [], pages: [] },
     catalog: {
+      rewardDisplays: [],
+      categoryRewards: [],
       items: [],
       collections: [],
       inspoBoxes: [],

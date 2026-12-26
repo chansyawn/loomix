@@ -18,6 +18,7 @@ export function MaterialList({
       {materials.map(({ item, quantity }) => (
         <li key={item.id} className="min-w-0">
           <GameplayRelationItem
+            itemId={item.id}
             name={item.name}
             rarity={item.rarity}
             media={cardFaceMedia(item.image, item.card?.face)}

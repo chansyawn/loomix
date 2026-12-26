@@ -73,6 +73,7 @@ function RecipeIngredient({
   return (
     <GameplayRelationItem
       layout={inline ? "inline" : "row"}
+      itemId={item.id}
       name={item.name}
       media={item.image}
       rarity={item.rarity}

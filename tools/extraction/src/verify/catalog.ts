@@ -419,7 +419,23 @@ function verifyFormalAdmissions(
       ? [id]
       : [];
   });
+  const fruitIds = tables.rows(369).map((row) => {
+    const id = tables.id(row);
+    assert.equal(tables.uint(main.get(id), 2), 59, `Luca fruit identity ${id}`);
+    assert.equal(tables.text(main.get(id), 1), tables.text(row, 1));
+    verifyFieldSources(fieldEvidence, "catalog.items", id, "kind", [
+      fieldSource(row, [0, 1, 2]),
+      fieldSource(main.get(id)!, [0, 1, 2]),
+    ]);
+    return id;
+  });
+  assert.deepEqual(
+    sorted(dataset.catalog.items.filter((item) => item.kind === "lucaFruit").map(({ id }) => id)),
+    sorted(fruitIds),
+    "Exact Luca fruit admission",
+  );
   const expectedFormal = new Set([
+    ...fruitIds,
     ...verifyConstruction(dataset, tables),
     ...expectedBase,
     ...verifyHarvestablePlants(

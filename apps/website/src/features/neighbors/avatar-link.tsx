@@ -1,5 +1,28 @@
+import type { LinkComponentProps } from "@tanstack/react-router";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { EntryIconLink } from "@/features/entry-relations/links";
+import { ResourceImage } from "@/features/resources/resource-image";
+
 type NeighborAvatar = { id: number; name: string; avatar: string | null };
+
+export function NeighborAvatarLink({
+  neighbor,
+  destination = { to: "/neighbors/$id", params: { id: String(neighbor.id) } },
+}: {
+  neighbor: NeighborAvatar;
+  destination?: LinkComponentProps<"a">;
+}) {
+  return (
+    <EntryIconLink label={neighbor.name} destination={destination} className="size-8">
+      <ResourceImage
+        image={neighbor.avatar}
+        alt=""
+        variant="thumbnail"
+        className="size-8 artwork-lift"
+      />
+    </EntryIconLink>
+  );
+}
 
 export function NeighborAvatars({
   neighbors,

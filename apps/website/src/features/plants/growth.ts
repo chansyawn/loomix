@@ -11,7 +11,7 @@ export type GrowthGroup =
       kind: "sequence";
       seed: Pick<PlantSeed, "id" | "name">;
       stages: GrowthStep[];
-      mature: EntrySummary[];
+      mature: GrowthStep[];
       regrowth: EntrySummary[];
     };
 
@@ -74,20 +74,32 @@ export function seedGrowth(
     growth.kind === "crop"
       ? cropGrowthStages(growth, currentId)
       : { sequence: growth.stages, mature: [], regrowth: [] };
+  function stageWithHarvest(stage: Stage): GrowthStep {
+    const item = stageEntry(stage);
+    if (stage.relatedPlantId === null) return item;
+    const stock = stocks.find((stock) => stock.id === item.id);
+    return stock && "harvest" in stock ? { ...item, harvest: stock.harvest } : item;
+  }
   return {
     kind: "sequence",
     seed: { id, name },
-    stages: sequence.map((stage) => {
-      const item = stageEntry(stage);
-      if (stage.relatedPlantId === null) return item;
-      // 代表株只在查看共同的收获物时标明产出，避免其余形态被误认为产出相同。
-      if (mature.length && stage.relatedPlantId !== currentId) return item;
-      const stock = stocks.find((stock) => stock.id === item.id);
-      return stock && "harvest" in stock ? { ...item, harvest: stock.harvest } : item;
-    }),
-    mature: mature.map(stageEntry),
+    // 代表株只在查看共同的收获物时标明产出，各成熟形态按植株单独取收获物。
+    stages: sequence.map((stage) =>
+      mature.length && stage.relatedPlantId !== currentId
+        ? stageEntry(stage)
+        : stageWithHarvest(stage),
+    ),
+    mature: mature.map(stageWithHarvest),
     regrowth: regrowth.map(stageEntry),
   };
+}
+
+export function matureFormsCoverHarvests(groups: GrowthGroup[], harvests: EntrySummary[]) {
+  const [group] = groups;
+  if (groups.length !== 1 || group?.kind !== "sequence" || group.mature.length !== harvests.length)
+    return false;
+  const ids = new Set(group.mature.map((form) => form.harvest?.id));
+  return harvests.length > 1 && harvests.every(({ id }) => ids.has(id));
 }
 
 export function plantGrowth(data: PlantsData, id: number, stocks: readonly PlantStock[]) {

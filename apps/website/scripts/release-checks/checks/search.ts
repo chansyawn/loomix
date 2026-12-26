@@ -13,6 +13,7 @@ export const searchCheck: ReleaseCheck = {
       blueprint: catalog.items.filter((item) => item.kind === "neighborHouseBlueprint"),
       collection: catalog.collections,
       neighbor: neighbors.neighbors,
+      themeSeason: dataset.themeSeasons,
       region: starsea.regions,
       islet: starsea.islets,
       vignette: vignettes.templates,
@@ -71,6 +72,10 @@ export const searchCheck: ReleaseCheck = {
       for (const { id } of expected[kind])
         if (!seen.has(`${kind}/${id}`))
           issues.push({ path: `${kind}/${id}`, message: "缺少建设样式搜索记录" });
+    for (const season of expected.themeSeason) {
+      const path = `themeSeason/${season.id}`;
+      if (!seen.has(path)) issues.push({ path, message: "缺少奇季搜索记录" });
+    }
     for (const id of cards.keys()) {
       const path = `card/${id}`;
       if (!seen.has(path)) issues.push({ path, message: "缺少卡片搜索记录" });

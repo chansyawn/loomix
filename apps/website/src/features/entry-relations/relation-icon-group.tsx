@@ -5,6 +5,7 @@ import { OverflowListContent, OverflowListTrigger } from "@/ui/components/overfl
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { GameplayRelationItem } from "./gameplay-relation-item";
+import { EntryIconLink } from "./links";
 
 type RelationIcon = {
   id: number;
@@ -12,17 +13,37 @@ type RelationIcon = {
   image: string | null;
 };
 
-export function RelationIconStack({ items }: { items: readonly RelationIcon[] }) {
+export function RelationIconLinks({
+  items,
+  label,
+  layout,
+  destination,
+}: {
+  items: readonly RelationIcon[];
+  label: string;
+  layout: "corner" | "inline";
+  destination: (item: RelationIcon) => LinkComponentProps<"a">;
+}) {
+  if (!items.length) return null;
+  const corner = layout === "corner";
   return (
-    <span className="flex">
+    <span role="group" aria-label={label} className={cn("flex", !corner && "flex-wrap gap-0.5")}>
       {items.map((item) => (
-        <ResourceImage
+        <EntryIconLink
           key={item.id}
-          image={item.image}
-          alt={item.name}
-          variant="sticker"
-          className="size-[clamp(1.5rem,14cqw,2.75rem)] not-first:-ms-1"
-        />
+          label={item.name}
+          destination={destination(item)}
+          className={
+            corner ? "size-[clamp(1.5rem,13cqw,2.5rem)] hover:z-10 focus-visible:z-10" : "size-6"
+          }
+        >
+          <ResourceImage
+            image={item.image}
+            alt=""
+            variant={corner ? "sticker" : "thumbnail"}
+            className={cn("artwork-corner", corner ? "absolute size-[110%]" : "size-full")}
+          />
+        </EntryIconLink>
       ))}
     </span>
   );

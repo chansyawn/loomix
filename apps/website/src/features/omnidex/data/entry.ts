@@ -1,8 +1,9 @@
+import type { SeasonTagged } from "@/features/seasons/relations";
 import type { Rarity } from "@loomix/schema/catalog";
 import type { OmnidexCategory } from "../category";
 import type { CardReference } from "../cards/data";
 
-export interface OmnidexEntrySummary {
+export interface OmnidexEntrySummary extends SeasonTagged {
   id: number;
   name: string;
   aliases?: string[];

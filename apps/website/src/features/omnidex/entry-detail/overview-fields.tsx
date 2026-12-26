@@ -75,6 +75,7 @@ export function overviewFieldGroups(
   presentation: OmnidexDetailPresentation,
   {
     basicFields = [],
+    completion,
     acquisitionFields = [],
     sourceFields = [],
     priceFields = [],
@@ -84,6 +85,7 @@ export function overviewFieldGroups(
     giftPreferences,
   }: {
     basicFields?: readonly DetailField[];
+    completion?: DetailField;
     acquisitionFields?: readonly DetailField[];
     sourceFields?: readonly DetailField[];
     priceFields?: readonly DetailField[];
@@ -115,9 +117,11 @@ export function overviewFieldGroups(
       ...Object.values(overview.detailTags).flat(),
     ].map((tag) => tag.id),
   );
-  const remaining = overview.filterTags.filter((tag) => !shown.has(tag.id));
+  // 「虚拟道具」只用于列表筛选，详情保留货币、限时道具等更具体的用途。
+  const remaining = overview.filterTags.filter((tag) => tag.id !== 45 && !shown.has(tag.id));
   if (remaining.length) tags.push({ ...omnidexTagField(m.filter_tags(), remaining), wide: true });
   const fields = [...basicFields, ...(presentation.fields ?? [])];
+  if (completion) fields.push(completion);
   for (const group of overview.tagGroups) {
     if (group.classification && group.tags.length === 1) continue;
     fields.push(omnidexTagField(group.label, group.tags));
@@ -156,7 +160,6 @@ export function overviewFieldGroups(
     {
       title: m.related_entries(),
       anchor: giftPreferences?.anchor,
-      titleHint: giftPreferences?.titleHint,
       fields: [
         ...(presentation.relatedFields ?? []),
         ...relatedFields,

@@ -16,7 +16,11 @@ import {
   miscellaneousSearchSchema,
   miscellaneousSearchMiddleware,
 } from "@/features/miscellaneous/search";
-import { omnidexSearchSchema, omnidexSearchMiddleware } from "@/features/omnidex/browse/search";
+import {
+  omnidexSearchSchema,
+  omnidexSearchMiddleware,
+  omnidexTabSearch,
+} from "@/features/omnidex/browse/search";
 import { neighborsSearchSchema, neighborsSearchMiddleware } from "@/features/neighbors/search";
 import {
   isletMapLocation,
@@ -27,6 +31,7 @@ import {
   updateStarseaSearch,
 } from "@/features/starsea/search";
 import { vignetteSearchSchema, vignetteSearchMiddleware } from "@/features/vignettes/search";
+import { listNavigation } from "./layout";
 const root = createRootRoute();
 const routeTree = root.addChildren([
   createRoute({
@@ -117,7 +122,12 @@ test.each([
   {
     path: "/dishes",
     schema: dishesSearchSchema,
-    filter: { view: "ingredients", ingredientColors: ["21"], sort: "recipes-desc" },
+    filter: {
+      view: "ingredients",
+      themeSeasons: ["1"],
+      ingredientColors: ["21"],
+      sort: "recipes-desc",
+    },
   },
   { path: "/dishes", schema: dishesSearchSchema, filter: { view: "series", rarities: ["2"] } },
   {
@@ -220,6 +230,24 @@ test("星海跨区定位后切换布局再返回地图，分享地址保持一�
   const map = updateStarseaSearch(resolveStarseaSearch(data, table), { layout: "map" });
   expect(router.buildLocation({ to: "/starsea", search: map }).searchStr).toBe(initial);
 });
+test("万象收藏从物品列表切到奖励页签，后退恢复列表的奇季筛选和排序", () => {
+  const history = createMemoryHistory({ initialEntries: ["/omnidex"] });
+  const router = createRouter({ routeTree, history });
+  const items = omnidexSearchSchema.parse({ themeSeasons: ["1"], sort: "name-desc" });
+  const table = { ...items, layout: "table" } as const;
+  const list = router.buildLocation({ to: "/omnidex", search: table });
+  history.replace(list.href);
+  const rewards = listNavigation(table, omnidexTabSearch("categories", table));
+  expect(rewards).toMatchObject({ replace: false, resetScroll: true });
+  history.push(router.buildLocation({ to: "/omnidex", search: rewards.search }).href);
+  expect(defaultParseSearch(history.location.search)).toMatchObject({
+    view: "rewards",
+    categories: ["season-1"],
+  });
+  history.back();
+  expect(omnidexSearchSchema.parse(defaultParseSearch(history.location.search))).toEqual(table);
+});
+
 test("切换布局替换当前记录，切换页签保留布局，后退恢复原页签查询", async () => {
   const router = createRouter({
     routeTree,

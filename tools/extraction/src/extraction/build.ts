@@ -35,6 +35,7 @@ import { verifyCandidate } from "./verify.ts";
 import { writeAssembly, sealExtraction } from "./bundle.ts";
 import type { VerifiedExtraction } from "./bundle.ts";
 import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
+import { parseSeasonCalendar, seasonCalendarFile } from "./external/season-calendar.ts";
 import { parseStarseaMaps, starseaMapsFile } from "./external/starsea-maps.ts";
 
 export interface ExtractionStage extends StageLocation {
@@ -76,6 +77,8 @@ export async function extract(
   const flowerBreeding = parseFlowerBreeding(flowerBytes);
   const mapBytes = fs.readFileSync(new URL(`../../data/${starseaMapsFile}`, import.meta.url));
   const maps = parseStarseaMaps(mapBytes);
+  const seasonBytes = fs.readFileSync(new URL(`../../data/${seasonCalendarFile}`, import.meta.url));
+  const calendar = parseSeasonCalendar(seasonBytes);
   const identityInputs: ExtractionIdentity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: DATASET_FORMAT_VERSION,
@@ -88,6 +91,7 @@ export async function extract(
     external: [
       { path: `source/${flowerBreedingFile}`, sha256: flowerBreeding.sha256 },
       { path: `source/${starseaMapsFile}`, sha256: maps.sha256 },
+      { path: `source/${seasonCalendarFile}`, sha256: calendar.sha256 },
     ],
   };
   const id = extractionId(identityInputs);
@@ -133,6 +137,7 @@ export async function extract(
       fs.mkdirSync(path.dirname(flowerFile), { recursive: true });
       fs.writeFileSync(flowerFile, flowerBytes);
       fs.writeFileSync(path.join(source, starseaMapsFile), mapBytes);
+      fs.writeFileSync(path.join(source, seasonCalendarFile), seasonBytes);
       fs.copyFileSync(
         new URL("./source/neighbors/additional-images.json", import.meta.url),
         path.join(source, "additional-images.json"),

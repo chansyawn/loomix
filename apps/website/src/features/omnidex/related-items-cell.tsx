@@ -27,13 +27,14 @@ export function RelatedItemsCell({
           <GameplayRelationItem
             layout={mode === "expanded" ? "row" : "inline"}
             lines={mode === "expanded" ? "all" : mode === "preview" ? 1 : 2}
+            itemId={item.id}
             name={item.name}
             rarity={item.rarity}
             media={cardFaceMedia(item.image, item.card?.face)}
             destination={relatedItemLocation(item)}
           />
         ) : (
-          <span data-static-entry="" className="text-muted-foreground">
+          <span className="text-muted-foreground">
             {mode === "expanded" ? (
               m.not_listed()
             ) : (

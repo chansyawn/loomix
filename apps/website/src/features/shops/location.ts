@@ -22,7 +22,7 @@ export function shopLocation(id: ShopId, query?: string) {
     to: shopDetailPath,
     params: { shopSlug: shopSlugs[id] },
     search: query === undefined ? {} : { q: query },
-  };
+  } as const;
 }
 
 export function purchaseShopLocation(id: ShopId, name: string, prices: readonly PurchaseQuote[]) {

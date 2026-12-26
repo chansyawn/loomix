@@ -36,12 +36,6 @@
 }
 
 @utility link-label {
-  :where(ul:has(> li > [data-static-entry], > li > * > [data-static-entry]))
-    > li
-    &:is(a[href], a[href] *) {
-    @apply link-underline;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     transition:
       color 120ms,
@@ -69,6 +63,10 @@
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
+@utility chapter-link {
+  @apply inline-flex min-h-8 max-w-full items-center gap-1 rounded-sm link-label type-body wrap-anywhere focus-visible:control-focus;
+}
+
 @utility inline-link {
   @apply rounded-sm link-label link-underline text-foreground focus-visible:control-focus;
 }
@@ -76,6 +74,10 @@
 @utility inline-hint {
   @apply rounded-xs cursor-help focus-visible:control-focus;
   --hint-line: color-mix(in srgb, currentColor 55%, transparent);
+
+  & [data-hint-label] {
+    padding-bottom: 2px;
+  }
 
   &:not(:has([data-hint-label])),
   & [data-hint-label] {

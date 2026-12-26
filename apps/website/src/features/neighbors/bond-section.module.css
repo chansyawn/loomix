@@ -1,0 +1,17 @@
+@reference "../../app/styles.css";
+
+.levels tbody :is(th, td) {
+  vertical-align: baseline;
+  align-items: baseline;
+}
+
+@container table (width >= 36rem) {
+  .levels [data-slot="table-value"] {
+    align-content: start;
+  }
+
+  /* 图文奖励用名称提供行基线，避免按贴纸底边对齐其他列。 */
+  .levels [data-slot="relation-name"] {
+    @apply min-h-10 self-baseline content-center;
+  }
+}

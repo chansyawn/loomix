@@ -1,4 +1,5 @@
 import { entrySummary } from "@/features/omnidex/data/entry";
+import { withCardAliases } from "@/features/omnidex/cards/data";
 import { ingredientExpressionTagIds, recipeSlotItemIds } from "@loomix/schema/catalog";
 import { notFound } from "@tanstack/react-router";
 import type { DishesData } from "./data";
@@ -45,7 +46,10 @@ export function dishesDetail(data: DishesData, view: View, id: number) {
     items:
       series.dishIds === null
         ? null
-        : series.dishIds.map((dishId) => entrySummary(items.get(dishId)!)),
+        : series.dishIds.map((dishId) => {
+            const dish = items.get(dishId)!;
+            return withCardAliases(entrySummary(dish), dish.recipeItems);
+          }),
   };
 }
 

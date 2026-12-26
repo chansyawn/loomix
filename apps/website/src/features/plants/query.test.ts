@@ -264,6 +264,25 @@ describe("plant catalog", () => {
   });
 });
 
+it("植株可按收获物名称和别名检索，主体与收获物同时命中只统计一次", () => {
+  const harvest = item(1, { name: "Пшеница", aliases: ["小麦"] });
+  const plants = plantsDataFixture({ items: [harvest], series: [] });
+  plants.stocks = [
+    { ...item(2, { name: "Куст пшеницы" }), stockCategory: "cropPlant", harvest },
+    { ...item(3, { name: "幼苗" }), stockCategory: "growthStage" },
+  ];
+  const stocks = projectPlantsView(plants, "stocks");
+  for (const q of ["Пшеница", "小麦", "пшениц", "Куст"]) {
+    const result = queryPlantTab(stocks, { ...emptyQuery(), q });
+    expect(ids(result.rows)).toEqual([2]);
+    expect(result.total).toBe(1);
+    expect(result.groups[0]?.options.find(({ value }) => value === "cropPlant")?.count).toBe(1);
+  }
+  expect(
+    queryPlantTab(stocks, { ...emptyQuery(), q: "小麦", categories: ["growthStage"] }).total,
+  ).toBe(0);
+});
+
 describe("seed catalog", () => {
   const querySeeds = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
     queryPlants(seedData, "seeds", { ...emptyQuery(), ...patch });

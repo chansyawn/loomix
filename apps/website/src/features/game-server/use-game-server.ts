@@ -14,10 +14,10 @@ export const gameServerPreference = createLocalPreference({
   defaultValue: null,
 });
 
-// 在市集链接出现前核对本机选择，防止慢网下先跳到服务端默认的发行区域。
+// 在首屏时间和外链出现前核对本机选择，避免慢网下展示默认区服的内容。
 export function initialGameServerScript() {
   return `(() => {
-    const home = document.currentScript.parentElement;
+    const container = document.currentScript.parentElement;
     let selected;
     try {
       const saved = JSON.parse(localStorage.getItem(${JSON.stringify(storageKey)}));
@@ -26,7 +26,7 @@ export function initialGameServerScript() {
     } catch {}
     const suggest = ${suggestedServer.toString()};
     const server = selected ?? suggest(document.documentElement.lang, Intl.DateTimeFormat().resolvedOptions().timeZone);
-    if (server !== home.dataset.initialServer) home.dataset.initialServer = "pending";
+    if (server !== container.dataset.initialServer) container.dataset.initialServer = "pending";
   })()`;
 }
 

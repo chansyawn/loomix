@@ -81,6 +81,7 @@ export function ListExample() {
                 presentation={presentation}
                 label={m.plant_items()}
                 layout={layout}
+                quickFilter="groups"
                 onChange={(next) => {
                   setState("");
                   setSearch({ ...next, view: "items" });

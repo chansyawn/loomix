@@ -1,9 +1,26 @@
 import { m } from "@/paraglide/messages.js";
-import { Badge } from "@/ui/components/badge";
 import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { renderBondRewards } from "./bond-rewards";
+import styles from "./bond-section.module.css";
 import type { NeighborDetail } from "./data";
+import type { NeighborRewards } from "./reward-data";
 
 type BondLevel = NeighborDetail["bondLevels"][number];
+
+function LevelHeading({ level, unlocks }: BondLevel) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 @min-[36rem]/table:flex-col @min-[36rem]/table:items-start">
+      <span className="tabular-nums">{m.number_level({ level })}</span>
+      {unlocks
+        .filter((unlock) => !unlock.personal)
+        .map(({ name }, index) => (
+          <span key={index} className="max-w-full min-w-0 type-caption text-muted-foreground">
+            {name ?? m.unnamed_ability()}
+          </span>
+        ))}
+    </div>
+  );
+}
 
 function UpgradeConditions({ level, conditions }: Pick<BondLevel, "level" | "conditions">) {
   if (level === 1) return m.initial_level();
@@ -25,46 +42,35 @@ function UpgradeConditions({ level, conditions }: Pick<BondLevel, "level" | "con
   );
 }
 
-function Unlocks({ unlocks }: Pick<BondLevel, "unlocks">) {
-  if (!unlocks.length) return "—";
+export function NeighborBondSection({
+  levels,
+  exclusive,
+}: { levels: BondLevel[] } & Pick<NeighborRewards, "exclusive">) {
   return (
-    <ul className="grid gap-2">
-      {unlocks.map((unlock, index) => (
-        <li key={index} className="grid gap-1">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 type-name">
-            {unlock.personal && <Badge>{m.exclusive()}</Badge>}
-            <span>{unlock.name ?? m.unnamed_ability()}</span>
-          </div>
-          {unlock.description && <p className="text-muted-foreground">{unlock.description}</p>}
-          {unlock.additionalRequirement && <p>{unlock.additionalRequirement.description}</p>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function NeighborBondSection({ levels }: { levels: BondLevel[] }) {
-  return (
-    <DetailComparison
-      label={m.bond_requirements_hint()}
-      rows={levels}
-      getKey={(row) => row.level}
-      identity={{
-        label: m.bond(),
-        width: "15%",
-        render: ({ level }) => <span className="tabular-nums">{m.number_level({ level })}</span>,
-      }}
-      columns={[
-        {
-          label: m.bond_upgrade(),
-          width: "32%",
-          render: (row) => <UpgradeConditions level={row.level} conditions={row.conditions} />,
-        },
-        {
-          label: m.unlock_content(),
-          render: (row) => <Unlocks unlocks={row.unlocks} />,
-        },
-      ]}
-    />
+    <div id="personal-gifts" tabIndex={-1} data-anchor-highlight="" className={styles.levels}>
+      <DetailComparison
+        label={m.bond_requirements_hint()}
+        rows={levels}
+        getKey={(row) => row.level}
+        identity={{
+          label: m.bond(),
+          width: "21%",
+          render: (row) => <LevelHeading {...row} />,
+        }}
+        columns={[
+          {
+            label: m.bond_upgrade(),
+            shortLabel: m.bond_upgrade_short(),
+            width: "32%",
+            render: (row) => <UpgradeConditions level={row.level} conditions={row.conditions} />,
+          },
+          {
+            label: m.bond_exclusives(),
+            shortLabel: null,
+            render: (row) => renderBondRewards(row, exclusive),
+          },
+        ]}
+      />
+    </div>
   );
 }

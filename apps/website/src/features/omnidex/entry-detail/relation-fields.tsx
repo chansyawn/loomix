@@ -6,13 +6,18 @@ import type { CardReference } from "../cards/data";
 import { relatedItemLocation } from "../entry-location";
 import { collectionLabels } from "../collection-labels";
 import { ItemDisplayCard } from "../display/item-display-card";
+import { ItemWithCornerSticker } from "../display/item-with-corner-sticker";
 import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-page/field-model";
+
+type CollectionMember = EntrySummary & {
+  inspoCard?: EntrySummary & { card: CardReference };
+};
 
 export function memberSection(
   id: string,
   title: string,
-  items: readonly EntrySummary[],
-): DetailSection {
+  items: readonly CollectionMember[],
+): Extract<DetailSection, { relations: readonly unknown[] }> {
   return {
     id,
     title,
@@ -20,15 +25,21 @@ export function memberSection(
     relations: items.map((item) => ({
       key: item.id,
       name: item.name,
-      aliases: item.aliases,
-      content: <ItemDisplayCard item={item} variant="member" />,
+      aliases: item.inspoCard
+        ? [...(item.aliases ?? []), item.inspoCard.name, ...(item.inspoCard.aliases ?? [])]
+        : item.aliases,
+      content: (
+        <ItemWithCornerSticker sticker={item.inspoCard}>
+          <ItemDisplayCard item={item} variant="member" />
+        </ItemWithCornerSticker>
+      ),
     })),
   };
 }
 
 export function collectionMembers(
   kind: CollectionMemberKind,
-  items: readonly EntrySummary[] | null,
+  items: readonly CollectionMember[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor } = collectionLabels[kind];
   const title = m.group_members({ group });
@@ -74,6 +85,7 @@ export function addRelationField(
 export function omnidexRelationEntry(item: RelatedEntry): DetailEntry {
   return {
     key: item.id,
+    itemId: item.id,
     name: item.name,
     image: item.image,
     rarity: item.rarity,

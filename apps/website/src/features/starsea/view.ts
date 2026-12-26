@@ -1,9 +1,10 @@
+import type { SeasonMarks } from "@/features/seasons/relations";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
-import { neighborAvatar } from "@/features/neighbors/portrait";
+import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { createCardProjector } from "@/features/omnidex/cards/data";
@@ -110,6 +111,7 @@ export function toStarseaList(
   imageIndex: ImageIndex,
   catalog: Catalog,
   neighbors: Neighbors,
+  seasons?: SeasonMarks,
 ) {
   const items = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -121,13 +123,19 @@ export function toStarseaList(
     });
   }
   function listNeighbor(id: number) {
-    const avatar = neighborAvatar(requireEntry(neighborById, id, "neighbor"), image);
-    return { id, name: avatar.name, image: avatar.avatar };
+    const neighbor = requireEntry(neighborById, id, "neighbor");
+    const { name, avatar } = neighborAvatar(neighbor, image);
+    return { id, name, image: avatar, ...neighborAliases(neighbor) };
   }
   const { isletById, membershipsByIslet, summarize } = indexStarsea(starsea, image);
   return {
     regions: starsea.regions.map(({ id, name, stationImage, map }) => {
-      const region = { id, name, stationImage: image(stationImage) };
+      const region = {
+        id,
+        name,
+        stationImage: image(stationImage),
+        ...(seasons?.has(id) && { themeSeasons: seasons.get(id) }),
+      };
       if (!map) return { ...region, map: null };
       const background = imageIndex.images.find(
         (entry) =>
@@ -156,6 +164,7 @@ export function toStarseaList(
         creatures: listItems(islet.displayedCreatureIds),
         regions: memberships.map(({ region, neighborIds }) => ({
           ...region,
+          ...(seasons?.has(region.id) && { themeSeasons: seasons.get(region.id) }),
           neighbors: Array.from(neighborIds, listNeighbor),
         })),
       };
@@ -241,6 +250,7 @@ export function toIsletDetail(
   catalog: Catalog,
   neighbors: Neighbors,
   tags: GameplayTagIndex,
+  seasons?: SeasonMarks,
 ) {
   const image = createImageResolver(imageIndex);
   const { isletById, membershipsByIslet, summarize } = indexStarsea(starsea, image);
@@ -288,6 +298,7 @@ export function toIsletDetail(
     specialties: displayItems(islet.displayedSpecialtyIds),
     regions: memberships.map(({ region, neighborIds }) => ({
       ...region,
+      ...(seasons?.has(region.id) && { themeSeasons: seasons.get(region.id) }),
       encounterAnchor: encounterAnchor(memberships, region),
       neighbors: Array.from(neighborIds, (id) =>
         neighborAvatar(requireEntry(neighborById, id, "neighbor"), image),
