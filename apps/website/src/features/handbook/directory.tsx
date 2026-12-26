@@ -23,6 +23,7 @@ import {
   SheetTrigger,
 } from "@/ui/components/sheet";
 import { cn } from "@/ui/lib/utils";
+import { duplicateTitleExcerpts } from "./life-guide/page-text";
 import type { GuideResult, resolveGuide } from "./life-guide/search";
 import { ActivityDirectory } from "./activities/directory";
 import type { ActivityResult, ActivitySelection } from "./activities/model";
@@ -75,6 +76,7 @@ function DirectoryList({
   const directoryId = sheetBody ? "sheet" : compact ? "mobile" : "desktop";
   function entries(results: GuideResult[], label: string) {
     const showMatch = results === model.results;
+    const excerpts = duplicateTitleExcerpts(results.map(({ article }) => article.pages[0]!));
     const current = !selected && (!model.results || showMatch) ? model.article : undefined;
     const list = (
       <div className={cn("flex min-w-0 flex-col gap-0.5", compact && "-mx-1")}>
@@ -82,6 +84,10 @@ function DirectoryList({
           const { article, target, excerpt } = entry;
           const first = article.pages[0]!;
           const selected = article === current;
+          const caption =
+            excerpt ??
+            excerpts.get(first.id) ??
+            (showMatch && (first.title === target.title ? article.category.name : target.title));
           return (
             <button
               key={first.id}
@@ -92,11 +98,8 @@ function DirectoryList({
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
                 <span className="type-body">{first.title}</span>
-                {showMatch && (
-                  <span className="line-clamp-2 type-caption text-muted-foreground">
-                    {excerpt ??
-                      (first.title === target.title ? article.category.name : target.title)}
-                  </span>
+                {caption && (
+                  <span className="line-clamp-2 type-caption text-muted-foreground">{caption}</span>
                 )}
               </span>
               {selected && <ChevronRightIcon className="size-4 shrink-0" aria-hidden />}

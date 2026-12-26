@@ -8,7 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { cn } from "@/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import type { Article, GuideSection } from "./search";
-import { keyLabel } from "./keys";
+import { keyLabel } from "./page-text";
 import { RelatedActivities } from "../activities/related";
 import { GuideVideo } from "./video";
 

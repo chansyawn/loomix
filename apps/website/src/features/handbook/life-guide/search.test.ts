@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { resolveGuideLinks } from "../guide-pages";
+import { duplicateTitleExcerpts } from "./page-text";
 import { guideSearchSchema, resolveGuide, type GuideSection } from "./search";
 
 function content(title: string, text: string, video: GuideSection["video"] = null) {
@@ -39,7 +40,7 @@ const data: GuideView = {
       categoryId: 2,
       groupId: 1,
       page: 1,
-      keyboard: content("如何钓鱼？", "装备钓竿", keyboardVideo),
+      keyboard: content("如何钓鱼？", "装备钓竿\n面向水面", keyboardVideo),
       touch: null,
     },
     {
@@ -68,14 +69,23 @@ test("按关联顺序定位分页并去重，触屏目录取对应的标题、�
   const fishing = data.pages[1]!;
   const reeling = data.pages[2]!;
   expect(resolveGuideLinks([reeling, fishing, reeling], data, "touch")).toEqual([
-    { id: 37, title: "怎样收竿？", video: touchVideo },
-    { id: 36, title: "如何钓鱼？", video: keyboardVideo },
+    { id: 37, ...reeling.touch },
+    { id: 36, ...fishing.keyboard },
   ]);
-  expect(resolveGuideLinks([reeling], data, "keyboard")).toEqual([
-    { id: 37, title: "如何钓鱼？", video: keyboardVideo },
-  ]);
+  expect(resolveGuideLinks([reeling], data, "keyboard")).toEqual([{ id: 37, ...reeling.keyboard }]);
   expect(resolveGuideLinks([{ ...fishing, page: 2 }], data, "touch")).toEqual([]);
   expect(resolveGuideLinks([], data, "keyboard")).toEqual([]);
+});
+
+test("仅给当前目录下重名的指南附上对应设备的首行说明", () => {
+  const targets = data.pages.slice(1);
+  const keyboard = resolveGuideLinks(targets, data, "keyboard");
+  expect([...duplicateTitleExcerpts(keyboard)]).toEqual([
+    [36, "装备钓竿"],
+    [37, "按住F拉扯鱼线"],
+  ]);
+  expect(duplicateTitleExcerpts(resolveGuideLinks(targets, data, "touch")).size).toBe(0);
+  expect(duplicateTitleExcerpts(keyboard.slice(1)).size).toBe(0);
 });
 
 test("目录遵循篇目顺序，按分类区分相同组号，上次阅读位置仅对当前列表生效", () => {

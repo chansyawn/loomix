@@ -113,8 +113,7 @@ export function resolveGuideLinks(
     const page = guide.pages.find((page) => matchesGuidePage(target, page));
     if (!page) continue;
     seen.add(target.id);
-    const { title, video } = page[input] ?? page.keyboard;
-    links.push({ id: target.id, title, video });
+    links.push({ id: page.id, ...(page[input] ?? page.keyboard) });
   }
   return links;
 }

@@ -3,7 +3,7 @@ import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { prepareNameQuery } from "@/features/name-search/matcher";
 import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
-import { keyLabel } from "./keys";
+import { guideText } from "./page-text";
 
 export const guideSearchSchema = z.object({
   q: searchTerm,
@@ -53,7 +53,7 @@ function findArticles(articles: Article[], keyword: string) {
       continue;
     }
     for (const page of article.pages) {
-      const text = page.body.map((part) => (part.key ? keyLabel(part.text) : part.text)).join("");
+      const text = guideText(page);
       const line = text.split("\n").find((line) => normalize(line).includes(term));
       if (!line) continue;
       const start = Math.max(0, normalize(line).indexOf(term) - 14);

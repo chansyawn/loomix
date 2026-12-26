@@ -13,6 +13,7 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { durationLabel } from "./life-guide/duration";
+import { duplicateTitleExcerpts } from "./life-guide/page-text";
 import { useGuideInput } from "./life-guide/use-guide-input";
 import { resolveGuideLinks, type GuideTarget } from "./guide-pages";
 import { guideLocation, relatedLocation } from "./location";
@@ -106,16 +107,25 @@ function GuideDirectory({ pages, handbook }: GuideLinksProps) {
         {m.loading()}
       </p>
     );
+  const links = resolveGuideLinks(pages, guide, input);
+  const excerpts = duplicateTitleExcerpts(links);
   return (
     <ul className="grid gap-0.5">
-      {resolveGuideLinks(pages, guide, input).map(({ id, title, video }) => (
+      {links.map(({ id, title, video }) => (
         <li key={id}>
           <Link
             {...destination(id, handbook)}
             className="control-row flex min-h-10 items-center gap-2 rounded-lg p-2 type-body wrap-anywhere hyphens-auto focus-visible:control-focus-inset"
           >
             <VideoPreview video={video} />
-            <span className="min-w-0 flex-1">{title}</span>
+            <span className="min-w-0 flex-1">
+              {title}
+              {excerpts.has(id) && (
+                <span className="line-clamp-2 type-caption text-muted-foreground">
+                  {excerpts.get(id)}
+                </span>
+              )}
+            </span>
             <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           </Link>
         </li>
