@@ -85,7 +85,6 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   addRelationField(sourceFields, m.source_seed(), "tree-seeds", sourceSeeds);
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields,
-    basicGuides: fertilizer.guides,
     completion: rewards.completion,
     sourceFields,
     encounterFields,
@@ -118,6 +117,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     image: <OmnidexArtwork entry={entry} model={model} />,
     imageAspect: omnidexDetailImageAspect(entry),
     title: entry.name,
+    guides: fertilizer.guides ?? presentation.guides,
     titleLeading: entry.rarity !== null && <RarityMarker rarity={entry.rarity} />,
     titleMetadata: (
       <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />

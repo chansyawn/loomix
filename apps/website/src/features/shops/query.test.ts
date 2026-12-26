@@ -1,4 +1,5 @@
 import { itemLocation } from "@/features/omnidex/entry-location";
+import { shopGuides } from "./guides";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type {
   CookingRecipe,
@@ -32,6 +33,16 @@ import {
 const tags = createGameplayTagIndex([
   { id: 850176971, internalName: "发型", displayName: "发型", parentId: null },
 ]);
+test("格连教程按当前品类收窄，避免向无关店铺推荐菜市和菜价", () => {
+  const pages = (...args: Parameters<typeof shopGuides>) =>
+    shopGuides(...args).map((page) => page.id);
+  expect(pages("glennsGoods", "plants")).toEqual([33, 311, 313, 315, 28]);
+  expect(pages("glennsGoods", "dishes")).toEqual([33, 49]);
+  expect(pages("glennsGoods", "furniture")).toEqual([33]);
+  expect(pages("neighborWardrobe", "")).toEqual([348, 349, 350, 351]);
+  expect(pages("giftarium", "")).toEqual([]);
+});
+
 function glennsSell(itemId: number, price: SellPriceValue): SellPrice {
   return {
     id: `glennsGoods:${itemId}`,

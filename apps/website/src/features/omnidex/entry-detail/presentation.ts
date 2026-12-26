@@ -9,7 +9,7 @@ import { constructionPresentation, fruitPresentation } from "@/features/construc
 import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
 import type { DetailField, DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 
-export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections"> & {
+export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections" | "guides"> & {
   classification?: string | null;
   fields?: readonly DetailField[];
   sourceFields?: readonly DetailField[];

@@ -3,6 +3,7 @@ import { projectTagFacet } from "../../../src/features/omnidex/data/tag-facets.t
 import { indexCultivation } from "../../../src/features/plants/cultivation.ts";
 import { captureGuides } from "../../../src/features/creatures/guides.ts";
 import { guidePages, matchesGuidePage } from "../../../src/features/handbook/guide-pages.ts";
+import { jellyItemId } from "../../../src/features/shops/guides.ts";
 import { activityIds } from "../../../src/features/handbook/location.ts";
 import type { ReleaseCheck, ReleaseCheckIssue } from "../types.ts";
 
@@ -31,6 +32,18 @@ export const handbookCheck: ReleaseCheck = {
           issues.push({ path: `${path}/${input}`, message: "关联的生活指南缺少标题或正文" });
       }
     }
+    if (
+      !catalog.purchaseOffers.some(
+        (offer) =>
+          offer.shopId === "galacticBazaar" &&
+          offer.currencyItemId === jellyItemId &&
+          offer.deliveredItemId === 200007,
+      )
+    )
+      issues.push({
+        path: `items/${jellyItemId}`,
+        message: "星空街市的魔术券兑换关系已变更，请复核街乐果冻指南",
+      });
     const index = createGameplayTagIndex(gameplayTags.tags);
     for (const item of catalog.items) {
       if (item.kind !== "creature") continue;

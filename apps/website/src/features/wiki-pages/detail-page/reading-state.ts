@@ -15,6 +15,7 @@ type ReadingState = {
   dyeGroups: number[];
   dyeRegion: number | undefined;
   zoom: number;
+  angle: number;
   sort: ListSort;
   accordion: { hash: string; value: string[] };
   searchExpansion: { hash: string; search: string; value?: string[] };

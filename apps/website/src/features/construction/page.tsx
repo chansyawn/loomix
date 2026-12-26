@@ -1,5 +1,6 @@
 import { LeafIcon, PaintRollerIcon, StampIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { OmnidexList, type ListPresentation } from "@/features/omnidex/list";
 import { OmnidexListLoading } from "@/features/omnidex/list-loading";
 import {
@@ -164,6 +165,7 @@ export function ConstructionPage({
   if (search.view === "lucaFruits")
     return (
       <OmnidexList
+        guides={[guidePages.lucaFruit]}
         presentation={presentation(search.view)}
         search={search}
         onSearchChange={onSearchChange}
@@ -177,6 +179,7 @@ export function ConstructionPage({
     );
   return (
     <OmnidexList
+      guides={[guidePages.planetBuilding, guidePages.roads, guidePages.roller, guidePages.capacity]}
       presentation={presentation(search.view)}
       search={search}
       onSearchChange={onSearchChange}

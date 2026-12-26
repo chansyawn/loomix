@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { useHydrated, useNavigate, useRouterState } from "@tanstack/react-router";
 import { RotateCwIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
@@ -12,7 +13,7 @@ import type { Pattern, ConstructionView, LucaFruit } from "./data";
 
 type Decals = Pattern["decals"];
 function DecalPreview({ selected }: { selected: Decals[number] }) {
-  const [angle, rotate] = useState(0);
+  const [angle, rotate] = useReadingState("angle", 0, `decal-${selected.id}`);
   return (
     <div className="flex w-full items-center gap-4 card-panel @xl/detail-content:flex-col @xl/detail-content:gap-3">
       <div
@@ -112,6 +113,7 @@ export function PatternImage({
 export function fruitPresentation(fruit: LucaFruit): OmnidexDetailPresentation {
   return {
     classification: m.luca_fruits(),
+    guides: [guidePages.lucaFruit],
     fields: [{ kind: "text", label: m.fruit_position(), value: fruit.positionName }],
     sections: [],
   };
@@ -120,6 +122,7 @@ export function fruitPresentation(fruit: LucaFruit): OmnidexDetailPresentation {
 export function constructionPresentation(view: Pattern["view"], decals: Decals) {
   return {
     classification: view === "roads" ? m.construction_roads() : m.decal_groups(),
+    guides: [guidePages.roads, guidePages.roller],
     sections: decals.length
       ? [
           {
@@ -134,12 +137,16 @@ export function constructionPresentation(view: Pattern["view"], decals: Decals) 
 }
 
 export function PatternDetail({ pattern }: { pattern: Pattern }) {
-  const { classification, sections } = constructionPresentation(pattern.view, pattern.decals);
+  const { classification, sections, guides } = constructionPresentation(
+    pattern.view,
+    pattern.decals,
+  );
   return (
     <DetailPage
       image={<PatternImage record={pattern} view={pattern.view} />}
       imageAspect={pattern.view === "roads" ? "aspect-square" : "aspect-2/1"}
       title={pattern.name}
+      guides={guides}
       titleMetadata={<span className="type-body text-muted-foreground">{classification}</span>}
       fieldGroups={[]}
       sections={sections}

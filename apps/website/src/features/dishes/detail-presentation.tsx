@@ -3,6 +3,7 @@ import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-pag
 import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { DishesDetail } from "./detail";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "@/features/omnidex/entry-location";
 import { textField } from "@/features/wiki-pages/detail-page/field-model";
@@ -31,11 +32,15 @@ export function dishesDetailPresentation(
     sections.push({
       id: dishRecipeAnchor,
       title: m.cooking_recipe(),
+      guides: record.slots.length
+        ? [guidePages.cookbook, guidePages.proficiency, guidePages.dishQuality]
+        : undefined,
       content: <DishRecipe detail={detail} prices={ingredientPrices} />,
     });
   if (record.recipeItems.length)
     sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards, exclusive));
   return {
+    guides: record.effects?.length ? [guidePages.dishEffects] : undefined,
     fields: [
       textField(m.label_taste(), formatTastes(record.tastes)),
       omnidexTagField(m.label_galactic_flavor(), origins),

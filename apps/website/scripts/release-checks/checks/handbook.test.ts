@@ -11,6 +11,9 @@ function resources() {
       gameplayTags: { tags: [] as GameplayTag[] },
       catalog: {
         items: [] as Item[],
+        purchaseOffers: [
+          { shopId: "galacticBazaar", currencyItemId: 200006, deliveredItemId: 200007 },
+        ],
         gathering: [{ activity: "mining" }, { activity: "felling" }, { activity: "digging" }],
         hangoutGames: [{ activity: "fish" }, { activity: "treasure" }],
       },

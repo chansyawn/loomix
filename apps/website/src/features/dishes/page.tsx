@@ -1,4 +1,6 @@
 import { restoreIngredientBrowse } from "./ingredients/model";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { GuideLinks } from "@/features/handbook/guide-links";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { IngredientsBrowser } from "./ingredients/browser";
 import type { DishesTab } from "./data";
@@ -24,6 +26,20 @@ export function DishesPage({
       view={data.view}
       onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view, layout: search.layout })}
     >
+      <GuideLinks
+        header
+        pages={
+          data.view === "ingredients"
+            ? [guidePages.freeCooking, guidePages.dishQuality]
+            : [
+                guidePages.cooking,
+                guidePages.cookbook,
+                guidePages.freeCooking,
+                guidePages.proficiency,
+                guidePages.dishQuality,
+              ]
+        }
+      />
       {data.view === "ingredients" ? (
         <IngredientsBrowser
           data={restoreIngredientBrowse(data)}

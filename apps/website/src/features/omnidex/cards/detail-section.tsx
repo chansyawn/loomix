@@ -8,6 +8,7 @@ import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexRelationEntry } from "../entry-detail/relation-fields";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
 import { sourceGiftBoxFields } from "../entry-detail/gift-box-fields";
 import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
@@ -26,6 +27,7 @@ export function omnidexCardsSection(
   return {
     ...omnidexCardChapters[kind],
     count: cards.length,
+    guides: kind === "inspoCard" ? [guidePages.creatingFurniture] : undefined,
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
