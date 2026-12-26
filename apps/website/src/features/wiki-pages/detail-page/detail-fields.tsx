@@ -1,5 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
+import { GuideLinks } from "@/features/handbook/guide-links";
 import { DetailFieldList } from "./detail-field-list";
 import type { DetailFieldGroup } from "./field-model";
 export type { DetailField, DetailFieldGroup } from "./field-model";
@@ -37,6 +38,12 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
         aria-label={group.title}
         className="grid min-w-0 gap-1 not-first-of-type:border-t not-first-of-type:border-dashed not-first-of-type:pt-3"
       >
+        {!!group.guides?.length && (
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h2 className="min-w-0 type-name wrap-anywhere">{group.title}</h2>
+            <GuideLinks pages={group.guides} />
+          </div>
+        )}
         <DetailFieldList fields={fields} />
       </section>
     );

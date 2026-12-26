@@ -148,6 +148,7 @@ export function overviewFieldGroups(
     { title: m.basic_info(), fields },
     {
       title: m.acquisition_requirements(),
+      guides: presentation.sourceGuides,
       fields: [
         ...acquisitionFields,
         ...(presentation.sourceFields ?? []),

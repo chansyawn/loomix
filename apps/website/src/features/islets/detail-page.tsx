@@ -12,6 +12,7 @@ import { IsletIcon } from "@/features/starsea/islet-icon";
 import { isletMapLocation } from "@/features/starsea/search";
 import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { LandingLevels } from "@/features/starsea/flower-levels";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/links";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { IsletTime } from "@/features/starsea/islet-time";
@@ -94,6 +95,12 @@ export function IsletDetailPage({
       fieldGroups={[
         {
           title: m.basic_info(),
+          guides: [
+            ...(islet.explorationRegions.length
+              ? [guidePages.companions, guidePages.abilities]
+              : []),
+            ...(lastEncounter ? [guidePages.encounters] : []),
+          ],
           fields: [
             {
               kind: "content",

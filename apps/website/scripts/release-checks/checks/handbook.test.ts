@@ -1,3 +1,5 @@
+import type { Item } from "@loomix/schema/catalog";
+import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
 import { guidePages } from "../../../src/features/handbook/guide-pages.ts";
@@ -6,7 +8,9 @@ import { handbookCheck } from "./handbook.ts";
 function resources() {
   return {
     dataset: {
+      gameplayTags: { tags: [] as GameplayTag[] },
       catalog: {
+        items: [] as Item[],
         gathering: [{ activity: "mining" }, { activity: "felling" }, { activity: "digging" }],
         hangoutGames: [{ activity: "fish" }, { activity: "treasure" }],
       },

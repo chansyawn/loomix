@@ -1,3 +1,4 @@
+import { guidePages } from "@/features/handbook/guide-pages";
 import { OmnidexList } from "@/features/omnidex/list";
 import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-values";
 import { creatureSizeLabel } from "./size";
@@ -25,6 +26,12 @@ export function CreaturesPage({
   return (
     <OmnidexList
       presentation={listPresentation(search.view)}
+      guides={[
+        guidePages.fishing,
+        guidePages.catchingInsects,
+        guidePages.beachcombing,
+        guidePages.seasonAndWeather,
+      ]}
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}

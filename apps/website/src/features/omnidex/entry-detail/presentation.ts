@@ -1,3 +1,4 @@
+import type { GuideTarget } from "@/features/handbook/guide-pages";
 import type { OmnidexDetailDocument } from "./document";
 import { clothingDetailPresentation } from "@/features/clothing/detail-presentation";
 import { creaturesDetailPresentation } from "@/features/creatures/detail-presentation";
@@ -12,6 +13,7 @@ export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections"> & {
   classification?: string | null;
   fields?: readonly DetailField[];
   sourceFields?: readonly DetailField[];
+  sourceGuides?: readonly GuideTarget[];
   resultFields?: readonly DetailField[];
   relatedFields?: readonly DetailField[];
 };

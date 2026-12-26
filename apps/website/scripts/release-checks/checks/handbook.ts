@@ -1,10 +1,13 @@
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { projectTagFacet } from "../../../src/features/omnidex/data/tag-facets.ts";
+import { captureGuides } from "../../../src/features/creatures/guides.ts";
 import { guidePages, matchesGuidePage } from "../../../src/features/handbook/guide-pages.ts";
 import { activityIds } from "../../../src/features/handbook/location.ts";
 import type { ReleaseCheck, ReleaseCheckIssue } from "../types.ts";
 
 export const handbookCheck: ReleaseCheck = {
   id: "handbook/activities",
-  run({ dataset: { catalog, lifeGuide } }) {
+  run({ dataset: { catalog, lifeGuide, gameplayTags } }) {
     const issues: ReleaseCheckIssue[] = [];
     const pages = new Map(lifeGuide.pages.map((page) => [page.id, page]));
     for (const activity of activityIds) {
@@ -26,6 +29,16 @@ export const handbookCheck: ReleaseCheck = {
         if (!content.title.trim() || !content.body.some((span) => span.text.trim()))
           issues.push({ path: `${path}/${input}`, message: "关联的生活指南缺少标题或正文" });
       }
+    }
+    const index = createGameplayTagIndex(gameplayTags.tags);
+    for (const item of catalog.items) {
+      if (item.kind !== "creature") continue;
+      const tags = projectTagFacet(index, item.tagIds, "动物");
+      if (captureGuides(tags).length !== 1)
+        issues.push({
+          path: `creatures/${item.id}`,
+          message: "生物的捕获教程缺失或存在多种匹配，请复核分类",
+        });
     }
     return { issues };
   },

@@ -7,6 +7,8 @@ import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { CardSize, GridLayout } from "@/features/wiki-pages/list-page/grid-layout";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
+import { GuideLinks } from "@/features/handbook/guide-links";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls, type ListSort } from "@/features/wiki-pages/list-page/sort";
@@ -51,11 +53,13 @@ export function OmnidexList<
   Row extends { id: number },
 >({
   presentation,
+  guides,
   search: { view, layout },
   onSearchChange,
   ...results
 }: ResultsProps<Key, Query, Row> & {
   presentation: ListPresentation<View>;
+  guides?: readonly GuideTarget[];
   search: { view: View; layout: ListLayout };
   onSearchChange: ListSearchChange<Query & { view: View; layout: ListLayout }>;
 }) {
@@ -71,6 +75,7 @@ export function OmnidexList<
         void onSearchChange({ ...results.emptyQuery(), themeSeasons, view: next, layout })
       }
     >
+      {guides && <GuideLinks header pages={guides} />}
       <OmnidexResults
         {...results}
         presentation={presentation}
