@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Perhitungan setiap level mencakup semua makhluk dalam grup. Peluang tangkapan sebenarnya belum diketahui.",
   "starsea_shares_hint": "Grup diperkirakan dari kondisi siang atau malam di Islet, sedangkan tingkat sumber daya diperkirakan dari level pendaratan. Pengaruh Vignette yang belum selesai belum diketahui.",
   "starsea_resource_type": "Jenis sumber daya",
+  "starsea_time": "Siang atau malam",
   "starsea_spawn_shares": "Persentase bobot dalam grup",
   "starsea_vignette": "Syarat Vignette",
   "starsea_deposits": "Titik tambang",

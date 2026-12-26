@@ -8,6 +8,7 @@ import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
 
+export const isletTimes = ["day", "night"] as const;
 const positionId = z.int().positive().optional().catch(undefined);
 
 export const starseaSearchSchema = z.object({
@@ -20,7 +21,10 @@ export const starseaSearchSchema = z.object({
   region: filterId,
   themeSeasons: idList,
   resource: filterId,
-  time: z.enum(["", "day", "night"]).catch("").default(""),
+  time: z
+    .enum(["", ...isletTimes])
+    .catch("")
+    .default(""),
   mapRegion: positionId,
   islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
@@ -29,6 +33,10 @@ export const starseaSearchSchema = z.object({
 export type StarseaSearch = z.output<typeof starseaSearchSchema>;
 export const starseaSearchDefaults = starseaSearchSchema.parse({});
 export const starseaSearchMiddleware = stripSearchParams<StarseaSearch>(starseaSearchDefaults);
+
+export function starseaFilterCount({ region, scope, resource, time, themeSeasons }: StarseaSearch) {
+  return [region, scope, resource, time].filter(Boolean).length + themeSeasons.length;
+}
 
 export function isletMapLocation(region: number, islet: number) {
   return { to: "/starsea", search: { region, islet } } as const;

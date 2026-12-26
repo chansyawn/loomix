@@ -572,6 +572,7 @@
   "starsea_tier_hint": "El cálculo de cada nivel incluye a todas las criaturas del grupo. Se desconoce la probabilidad real de captura.",
   "starsea_shares_hint": "El grupo se deduce de si es de día o de noche en el islastro y el tramo de recursos, del nivel al desembarcar. Se desconoce el efecto de una escena sin completar.",
   "starsea_resource_type": "Tipo de recurso",
+  "starsea_time": "Día o noche",
   "starsea_spawn_shares": "Peso relativo en el grupo",
   "starsea_vignette": "Condición de escena",
   "starsea_deposits": "Yacimientos",

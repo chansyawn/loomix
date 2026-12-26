@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Il calcolo include tutte le creature del gruppo per ogni livello. La probabilità effettiva di cattura è sconosciuta.",
   "starsea_shares_hint": "Il gruppo si deduce dalla presenza del giorno o della notte sull’isoletta e la fascia di risorse dal livello allo sbarco. L’effetto di un’ambientazione incompleta è ancora da verificare.",
   "starsea_resource_type": "Tipo di risorsa",
+  "starsea_time": "Giorno o notte",
   "starsea_spawn_shares": "Peso relativo nel gruppo",
   "starsea_vignette": "Requisito di ambientazione",
   "starsea_deposits": "Giacimenti",

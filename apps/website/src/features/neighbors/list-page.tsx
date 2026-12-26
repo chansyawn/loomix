@@ -79,7 +79,6 @@ export function NeighborsPage({
           <>
             <ListChoiceToggle {...galaxyFilter} inToolbar />
             <SeasonFilterMenu
-              wideAt="5xl"
               group={seasonGroup}
               selected={themeSeasons}
               totalSelected={chips.length}

@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Each level includes all creatures in the group. Actual catch rates are unknown.",
   "starsea_shares_hint": "The group is inferred from whether it’s day or night on the islet. The resource tier is inferred from the landing level. The effect of an unfinished vignette is unknown.",
   "starsea_resource_type": "Resource type",
+  "starsea_time": "Day or night",
   "starsea_spawn_shares": "Share of group weight",
   "starsea_vignette": "Vignette condition",
   "starsea_deposits": "Deposits",

@@ -572,6 +572,7 @@
   "starsea_tier_hint": "각 등급의 비율은 그룹 내 모든 생물을 기준으로 계산했어요. 실제 포획 확률은 아직 확인되지 않았어요.",
   "starsea_shares_hint": "아일랜드의 낮과 밤에 따라 생물 그룹을, 상륙 등급에 따라 자원 단계를 추정했어요. 보금자리를 완성하기 전의 처리 방식은 아직 확인되지 않았어요.",
   "starsea_resource_type": "자원 종류",
+  "starsea_time": "섬의 낮과 밤",
   "starsea_spawn_shares": "그룹 내 가중치 비율",
   "starsea_vignette": "보금자리 조건",
   "starsea_deposits": "광맥",

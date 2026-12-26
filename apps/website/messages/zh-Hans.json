@@ -572,6 +572,7 @@
   "starsea_tier_hint": "每档按同组全部生物计算，实际捕获概率待确认。",
   "starsea_shares_hint": "根据岛内昼夜推断生物组，按登岛等级推断资源档位。尚不清楚小栖地布景未完成时如何处理。",
   "starsea_resource_type": "资源类别",
+  "starsea_time": "岛内昼夜",
   "starsea_spawn_shares": "组内权重占比",
   "starsea_vignette": "小栖地条件",
   "starsea_deposits": "矿点",

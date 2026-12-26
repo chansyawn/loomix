@@ -209,13 +209,37 @@ test("区域查找范围按生物时段匹配星屿，搜索与图鉴回链的�
   expect(creatureSpawnSources(starsea, 13, templates, tags)?.[0].isletCount).toBe(
     result.isletCount,
   );
-  expect(filterIslets(islets, { ...search, q, time: "night" }, regions).regional).toEqual([]);
+  const night = filterIslets(islets, { ...search, q, time: "night" }, regions);
+  expect(night.regional).toEqual([]);
+  expect(night.timeCounts.get("day")).toBe(1);
+  expect(night.timeCounts.get("")).toBe(1);
+  expect(night.resourceCounts.get("37")).toBeUndefined();
   expect(filterIslets(islets, { ...search, time: result.time }).rows.map(({ id }) => id)).toEqual([
     125,
   ]);
-  expect(filterIslets(islets, { ...search, time: "night" }).rows.map(({ id }) => id)).toEqual([24]);
+  const filtered = filterIslets(islets, { ...search, time: "night" });
+  expect(filtered.rows.map(({ id }) => id)).toEqual([24]);
+  expect(Object.fromEntries(filtered.timeCounts)).toEqual({ "": 2, day: 1, night: 1 });
   expect(filterIslets(islets, search).rows).toHaveLength(2);
   expect(creatureSpawnSources(starsea, 11, templates, tags)?.[0].isletCount).toBe(2);
+});
+
+test("全天区域候选分别计入昼夜，选定时段缩小查找范围，跨区星屿只计一次", () => {
+  const { starsea, catalog, tags } = spawnFixture();
+  const [day, night] = starsea.regions[0].creatureSpawns;
+  night.candidates = structuredClone(day.candidates);
+  const island = starsea.islets.find(({ id }) => id === 24)!;
+  island.lockedHour = 0;
+  island.displayedCreatureIds = [11];
+  const { regions, islets } = toStarseaList(starsea, imageIndex, catalog, neighbors, tags);
+  const search = { ...starseaSearchDefaults, q: "河鱼丙", region: 1, resource: 37 };
+  const all = filterIslets(islets, search, regions);
+  expect(all.regional).toMatchObject([{ time: "", isletCount: 2 }]);
+  const filtered = filterIslets(islets, { ...search, time: "night" }, regions);
+  expect(filtered.regional).toMatchObject([{ time: "night", isletCount: 1 }]);
+  expect(Object.fromEntries(filtered.timeCounts)).toEqual({ "": 1, day: 1, night: 1 });
+  const acrossRegions = filterIslets(islets, starseaSearchDefaults, regions);
+  expect(Object.fromEntries(acrossRegions.timeCounts)).toEqual({ "": 4, day: 3, night: 1 });
 });
 
 test("花色按资源档位和完整的三色名单匹配，第四级复用丰饶，单档和混色不推算", () => {

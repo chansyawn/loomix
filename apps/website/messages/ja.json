@@ -572,6 +572,7 @@
   "starsea_tier_hint": "各レベルの割合はグループ内の全生物を対象に算出しています。実際の捕獲確率は未確認です。",
   "starsea_shares_hint": "島の昼夜から生物のグループを、上陸レベルから資源の段階を推定しています。ヴィネットの完成前にどう扱われるかは未確認です。",
   "starsea_resource_type": "資源の種類",
+  "starsea_time": "島の昼夜",
   "starsea_spawn_shares": "グループ内の重みの割合",
   "starsea_vignette": "ヴィネットの条件",
   "starsea_deposits": "採掘ポイント",

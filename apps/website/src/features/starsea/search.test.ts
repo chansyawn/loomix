@@ -2,6 +2,7 @@ import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-rout
 import { expect, test } from "vite-plus/test";
 import {
   resolveStarseaSearch,
+  starseaFilterCount,
   starseaSearchDefaults,
   starseaSearchSchema,
   updateStarseaSearch,
@@ -43,7 +44,9 @@ test("星海的名称查询、区域和排序可通过 URL 还原", () => {
 test("区域查找链接保留指定昼夜，未知时段回到全天", () => {
   for (const time of ["day", "night"]) {
     const query = defaultParseSearch(`?region=1&resource=38&time=${time}`);
-    expect(starseaSearchSchema.parse(query)).toMatchObject({ region: 1, resource: 38, time });
+    const resolved = starseaSearchSchema.parse(query);
+    expect(resolved).toMatchObject({ region: 1, resource: 38, time });
+    expect(starseaFilterCount(resolved)).toBe(3);
   }
   expect(starseaSearchSchema.parse({ time: "unknown" })).toEqual(starseaSearchDefaults);
 });

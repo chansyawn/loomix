@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Her seviye için gruptaki tüm canlılar hesaba katılır. Gerçek yakalama olasılığı bilinmiyor.",
   "starsea_shares_hint": "Canlı grubu adacıkta gece veya gündüz olmasına göre, kaynak kademesi ise iniş seviyesine göre tahmin edilir. Tamamlanmamış bir peyzajın etkisi bilinmiyor.",
   "starsea_resource_type": "Kaynak türü",
+  "starsea_time": "Gündüz veya gece",
   "starsea_spawn_shares": "Grup içindeki ağırlık payı",
   "starsea_vignette": "Peyzaj koşulu",
   "starsea_deposits": "Maden yatakları",

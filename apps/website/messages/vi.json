@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Tỉ trọng mỗi cấp được tính trên toàn bộ sinh vật trong nhóm. Chưa rõ xác suất bắt được trên thực tế.",
   "starsea_shares_hint": "Nhóm sinh vật được suy ra từ ngày hoặc đêm trên đảo, còn bậc tài nguyên dựa vào cấp khi lên đảo. Chưa rõ việc chưa hoàn thành Không Gian Sống có ảnh hưởng gì.",
   "starsea_resource_type": "Loại tài nguyên",
+  "starsea_time": "Ngày hoặc đêm",
   "starsea_spawn_shares": "Tỉ trọng trong nhóm",
   "starsea_vignette": "Điều kiện Không Gian Sống",
   "starsea_deposits": "Mỏ quặng",

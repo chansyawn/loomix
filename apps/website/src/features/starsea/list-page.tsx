@@ -40,6 +40,7 @@ export function StarseaListPage({
     scopes,
     resources: categories,
     resourceCounts,
+    timeCounts,
     seasonCounts,
   } = result;
   const resources = categories.map((category) =>
@@ -106,6 +107,7 @@ export function StarseaListPage({
             counts={counts}
             resources={resources}
             resourceCounts={resourceCounts}
+            timeCounts={timeCounts}
             scopes={scopes}
             seasons={seasons}
             onChange={onChange}

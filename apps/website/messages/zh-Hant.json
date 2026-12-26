@@ -572,6 +572,7 @@
   "starsea_tier_hint": "各等級的占比以同組所有生物計算，實際捕獲機率仍待確認。",
   "starsea_shares_hint": "依星嶼的晝夜環境推論生物群組，再由登島等級推論資源級距。小棲地尚未布置完成時的處理方式仍待確認。",
   "starsea_resource_type": "資源類別",
+  "starsea_time": "島上晝夜",
   "starsea_spawn_shares": "組內權重占比",
   "starsea_vignette": "小棲地條件",
   "starsea_deposits": "礦點",

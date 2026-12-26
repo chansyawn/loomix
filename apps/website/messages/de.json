@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Die Anteile je Stufe beziehen alle Kreaturen der Gruppe ein. Die tatsächliche Fangchance ist unbekannt.",
   "starsea_shares_hint": "Die Gruppe wird aus der Tageszeit auf der Insel abgeleitet, die Ressourcenstufe aus der Landestufe. Wie sich eine unfertige Szene auswirkt, ist noch unklar.",
   "starsea_resource_type": "Ressourcenart",
+  "starsea_time": "Tageszeit",
   "starsea_spawn_shares": "Gewichtsanteil in der Gruppe",
   "starsea_vignette": "Szenenbedingung",
   "starsea_deposits": "Erzvorkommen",

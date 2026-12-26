@@ -572,6 +572,7 @@
   "starsea_tier_hint": "Le calcul inclut toutes les créatures du groupe à chaque niveau. Les chances réelles de capture restent inconnues.",
   "starsea_shares_hint": "Le groupe est déduit du jour ou de la nuit sur l’îlot, et le palier de ressources du niveau à l’arrivée. L’effet d’un espace inachevé reste à confirmer.",
   "starsea_resource_type": "Type de ressource",
+  "starsea_time": "Jour ou nuit",
   "starsea_spawn_shares": "Poids relatif dans le groupe",
   "starsea_vignette": "Condition liée à l’espace",
   "starsea_deposits": "Gisements",

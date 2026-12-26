@@ -3,7 +3,7 @@ import { distinctSeasons, seasonValues } from "@/features/seasons/filter";
 import { regionSeasonEnded } from "@/features/seasons/calendar";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
-import type { StarseaSearch } from "./search";
+import { isletTimes, type StarseaSearch } from "./search";
 import { isletTime, resourceTagIds, spawnTime } from "./spawns";
 import type { StarseaIslet, StarseaRegionSummary } from "./view";
 
@@ -38,6 +38,7 @@ export function filterIslets(
     region: selection(search.region),
     scope: selection(search.scope),
     resource: selection(search.resource),
+    time: selection(search.time),
     themeSeasons: search.themeSeasons,
   });
   const resources = uniqueById(
@@ -46,7 +47,6 @@ export function filterIslets(
     ),
   ).sort((a, b) => resourceTagIds.indexOf(a.id) - resourceTagIds.indexOf(b.id));
   const rows = islets.flatMap((islet) => {
-    if (search.time && search.time !== isletTime(islet.lockedHour)) return [];
     const byName = match(islet.name);
     const specialty = byName ? undefined : islet.specialties.find(match);
     const creature = byName ? undefined : islet.creatures.find(match);
@@ -72,6 +72,7 @@ export function filterIslets(
       matchesRegion({
         region: ["", String(region.id)],
         scope: ["", region.exploration ? "exploration" : "encounter"],
+        time: ["", isletTime(islet.lockedHour)],
         resource: ["", ...(region.resources?.categories.map(({ id }) => String(id)) ?? [])],
         themeSeasons: seasonValues(region),
       }),
@@ -96,15 +97,16 @@ export function filterIslets(
     ? regions.flatMap((region) =>
         region.regionalCreatures.flatMap((item) => {
           if (!match(item)) return [];
-          const time = spawnTime(item.variant) || search.time;
-          if (search.time && search.time !== time) return [];
+          const activeTime = spawnTime(item.variant);
           const visible = counter.matches({
             region: ["", String(region.id)],
             scope: ["", "exploration"],
+            time: activeTime ? ["", activeTime] : ["", ...isletTimes],
             resource: ["", String(item.category.id)],
             themeSeasons: seasonValues(region),
           });
           if (!visible) return [];
+          const time = activeTime || search.time;
           const isletCount = islets.filter(
             (islet) =>
               (!time || isletTime(islet.lockedHour) === time) &&
@@ -126,6 +128,7 @@ export function filterIslets(
     seasonCounts: counter.countsFor("themeSeasons"),
     resources,
     resourceCounts: counter.countsFor("resource"),
+    timeCounts: counter.countsFor("time"),
   };
 }
 
