@@ -139,6 +139,8 @@ export function createDatasetProjection(
         );
       for (const key of ["name", "subtitle", "passDescription"] as const)
         season[key] = localize(key, season[key]);
+      for (const key of ["entryQuest", "storyQuest"] as const)
+        if (season[key]) season[key] = localize(key, season[key]);
       season.volumes.forEach((volume, i) => {
         for (const key of ["name", "summary"] as const) {
           volume[key] = localize(`volumes.${i}.${key}`, volume[key]);

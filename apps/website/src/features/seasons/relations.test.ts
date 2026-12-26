@@ -21,8 +21,9 @@ import {
   collectionSources,
   groupKeepsakeSources,
 } from "@/features/omnidex/entry-detail/reward-model";
+import { seasonsByDate, seasonStatus, selectSeason } from "./calendar";
 import { indexSeasons } from "./relations";
-import { markLocation, seasonLocation, seasonsSearch, selectSeason } from "./search";
+import { markLocation, seasonLocation, seasonsSearch, seasonViewSearch } from "./search";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -108,6 +109,9 @@ function fixture() {
     image: { assetId: "star", variant: "illustration" },
     markImage: { assetId: "item", variant: "icon" },
     calendar: null,
+    entryQuest: null,
+    storyQuest: null,
+    postSeasonInvitation: null,
     creatureIds: [1],
     collectionIds: [10],
     neighborIds: [2],
@@ -158,7 +162,7 @@ test("物品按直接关系去重，通用物品、同区域生物和日常赠�
     omnidexSearchSchema.parse({ themeSeasons: ["1", "1", "2", 1, "01"] }),
   );
   expect(result.query.themeSeasons).toEqual(["1"]);
-  expect(result.rows.map((item) => item.id)).toEqual([1, 3, 6, 7, 11, 12]);
+  expect(result.rows.map((item) => item.id)).toEqual([1, 3, 6, 11, 12]);
   expect(season.groups.reduce((total, group) => total + group.count, 0)).toBe(result.total);
   expect(season.collections[0]).toMatchObject({
     id: 10,
@@ -170,7 +174,8 @@ test("物品按直接关系去重，通用物品、同区域生物和日常赠�
     search: { view: "keepsakes", neighbor: 2, season: 1 },
     hash: "keepsake-32",
   });
-  expect(markLocation(index.byId.get(7)!.themeSeasons![0]!)).toEqual(seasonLocation(1));
+  expect(markLocation(index.byId.get(6)!.themeSeasons![0]!)).toEqual(seasonLocation(1));
+  expect(index.byId.get(7)?.themeSeasons).toBeUndefined();
 });
 
 test("纪念礼按货币分档，季卡赠品沿用普通首价，季卡独立档和再次兑换各自计价", () => {
@@ -410,7 +415,7 @@ test("果实叠加位置、来源和奇季，合法的零结果保留选择", ()
   });
 });
 
-test("奇季按开始时间和编号回退，显式选择优先，分区切换清除失效定位", () => {
+test("奇季按国服公告的整秒边界切换状态，优先显式选择，再按活动时间回退", () => {
   const { season } = project();
   const dated = {
     ...season,
@@ -427,13 +432,38 @@ test("奇季按开始时间和编号回退，显式选择优先，分区切换�
   const future = {
     ...dated,
     id: 9,
-    calendar: { ...dated.calendar, startsAt: "2027-02-12T06:00:00+08:00" },
+    calendar: {
+      ...dated.calendar,
+      startsAt: "2027-03-01T06:00:00+08:00",
+      endsAt: "2027-04-01T05:59:59+08:00",
+      purchaseEndsAt: "2027-04-01T02:59:59+08:00",
+    },
   };
-  const now = Date.parse("2026-12-10T22:00:00Z");
-  expect(selectSeason([future, dated, season], 999, now)?.id).toBe(5);
-  expect(selectSeason([future, dated, season], 9, now)?.id).toBe(9);
-  expect(selectSeason([season, { ...season, id: 2 }], null, now)?.id).toBe(2);
-  expect(selectSeason([], null, now)).toBeUndefined();
+  const seasons = [season, dated, future];
+  const start = Date.parse("2026-12-10T22:00:00Z");
+  const close = Date.parse("2027-02-21T22:00:00Z");
+  const next = Date.parse(future.calendar.startsAt);
+  expect(seasonStatus(dated.calendar, start - 1)).toBe("upcoming");
+  expect(seasonStatus(dated.calendar, start)).toBe("active");
+  expect(seasonStatus(dated.calendar, close - 1)).toBe("active");
+  expect(seasonStatus(dated.calendar, close)).toBe("ended");
+  expect(seasonsByDate(seasons).map(({ id }) => id)).toEqual([9, 5, 1]);
+  expect(selectSeason(seasons, 999, start - 1)).toBe(dated);
+  expect(selectSeason(seasons, null, start)).toBe(dated);
+  expect(selectSeason(seasons, null, close)).toBe(dated);
+  expect(selectSeason(seasons, null, next)).toBe(future);
+  expect(selectSeason(seasons, null, Date.parse("2027-05-01"))).toBe(future);
+  expect(selectSeason(seasons, 5, next)).toBe(dated);
+  expect(selectSeason(seasons, 9, start)).toBe(future);
+  expect(selectSeason(seasons, 1, start)).toBe(season);
+  expect(selectSeason([season, { ...season, id: 2 }], null, start)?.id).toBe(2);
+  expect(selectSeason([], null, start)).toBeUndefined();
+});
+
+test("切换奇季保留页签并清除友邻与故事章节，直接访问只读取当前页签的定位", () => {
+  for (const view of ["story", "keepsakes", "rewards", "overview"] as const) {
+    expect(seasonViewSearch(2, view)).toEqual({ season: 2, view, chapter: null, neighbor: null });
+  }
   expect(seasonsSearch.parse({ season: 1, view: "story", chapter: 12, neighbor: 2 })).toEqual({
     season: 1,
     view: "story",

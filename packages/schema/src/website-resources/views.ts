@@ -4,9 +4,18 @@ import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
+import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 80;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 82;
+export const seasonGroupKinds = [
+  "creature",
+  "furniture",
+  "clothing",
+  "lucaFruit",
+  "utilityItem",
+  "toolSkin",
+] as const;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -181,13 +190,24 @@ const staticViewSchemas = {
     ordinaryCurrencies: list,
     seasons: namedRecord
       .extend({
-        neighbors: namedRecord.extend({ keepsakes: list, hasCompanionGifts: z.boolean() }).array(),
+        calendar: SeasonCalendarSchema.nullable(),
+        entryQuest: z.string().nullable(),
+        storyQuest: z.string().nullable(),
+        postSeasonInvitation: SeasonInvitationSchema.nullable(),
+        neighbors: namedRecord
+          .extend({
+            portrait: z.string().nullable(),
+            keepsakes: list,
+            hasCompanionGifts: z.boolean(),
+          })
+          .array(),
         region: namedRecord.extend({
           explorationCount: z.int().nonnegative(),
           encounterCount: z.int().nonnegative(),
         }),
-        groups: z.array(z.object({ kind: z.string(), count: IdSchema, preview: list })),
-        toolSkinCount: z.int().nonnegative(),
+        groups: z.array(
+          z.object({ kind: z.enum(seasonGroupKinds), count: IdSchema, preview: list }),
+        ),
         collections: rewardCollections,
         currency: namedRecord,
         endReturn: namedRecord.nullable(),

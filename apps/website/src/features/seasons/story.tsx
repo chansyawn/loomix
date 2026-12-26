@@ -7,7 +7,6 @@ import { DetailChapter } from "@/features/wiki-pages/detail-page/chapter";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { cn } from "@/ui/lib/utils";
 import type { Season } from "./data";
-import { StoryInstructions } from "./header";
 import { seasonLocation } from "./search";
 
 function chapterLocation(season: number, chapter: number) {
@@ -23,7 +22,11 @@ export function Story({ season, chapter }: { season: Season; chapter: number | n
   const next = chapters[position + 1];
   return (
     <>
-      <StoryInstructions />
+      {season.storyQuest && (
+        <p className="text-muted-foreground">
+          {m.season_story_start({ quest: season.storyQuest })}
+        </p>
+      )}
       {active && (
         <article
           key={active.id}

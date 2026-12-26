@@ -3,14 +3,28 @@ import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RewardLink, Rewards } from "@/features/entry-relations/reward-item";
 import { Keepsakes } from "@/features/neighbors/keepsakes";
+import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { DetailChapter } from "@/features/wiki-pages/detail-page/chapter";
 import { cn } from "@/ui/lib/utils";
 import type { Season, SeasonsData } from "./data";
 import { SeasonTime } from "./header";
-import { OrdinaryKeepsakes } from "./overview";
 import { seasonLocation, wonderAnchor } from "./search";
 import { WonderTrade } from "./wonder-trade";
+
+function OrdinaryKeepsakes({ ordinaryCurrencies }: Pick<SeasonsData, "ordinaryCurrencies">) {
+  return ordinaryCurrencies.map((currency) => (
+    <EntryLink
+      key={currency.id}
+      {...omnidexEntryLocation(currency)}
+      hash="keepsake-payments"
+      className="inline-link"
+    >
+      {m.ordinary_keepsakes()}
+      {ordinaryCurrencies.length > 1 && ` · ${currency.name}`}
+    </EntryLink>
+  ));
+}
 
 function Passes({ season }: { season: Season }) {
   const { calendar, passDescription, dailyPassRewards, wonderPassRewards, currency, endReturn } =
@@ -68,10 +82,12 @@ function Passes({ season }: { season: Season }) {
 
 export function SeasonKeepsakes({
   season,
+  ended,
   neighbor,
   ordinaryCurrencies,
 }: {
   season: Season;
+  ended: boolean;
   neighbor: number | null;
   ordinaryCurrencies: SeasonsData["ordinaryCurrencies"];
 }) {
@@ -79,6 +95,9 @@ export function SeasonKeepsakes({
   const selected = neighbors.find((person) => person.id === neighbor) ?? neighbors[0];
   return (
     <>
+      {ended && (
+        <p className="border-s-2 ps-3 text-muted-foreground">{m.season_exchange_ended()}</p>
+      )}
       {!!season.wonderKeepsakes.length && (
         <DetailChapter
           id="wonder"

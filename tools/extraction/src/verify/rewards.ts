@@ -76,14 +76,13 @@ export function verifyRewards(dataset: Dataset, tables: Tables, calendar: Season
   for (const season of themeSeasons) {
     const row = seasons.get(season.id);
     assert.equal(season.eventId, tables.uint(row, 1));
-    assert.deepEqual(
-      season.calendar,
-      calendar.seasons.find((entry) => entry.id === season.id)?.calendar ?? null,
-    );
-    assert.equal(
-      season.endReturnItemId,
-      calendar.seasons.find((entry) => entry.id === season.id)?.endReturnItemId ?? null,
-    );
+    const announcement = calendar.seasons.find((entry) => entry.id === season.id);
+    assert.deepEqual(season.calendar, announcement?.calendar ?? null);
+    assert.equal(season.endReturnItemId, announcement?.endReturnItemId ?? null);
+    assert.deepEqual(season.postSeasonInvitation, announcement?.postSeasonInvitation ?? null);
+    const quest = (key?: number) => (key ? plainText(tables.textmap[key]?.nameZh) : null);
+    assert.equal(season.entryQuest, quest(announcement?.entryQuestTextId));
+    assert.equal(season.storyQuest, quest(announcement?.storyQuestTextId));
     assert.deepEqual(season.neighborIds, tables.string(row, 5)?.split(",").map(Number));
     assert.deepEqual(
       [season.currencyItemId, season.bellItemId, season.regionId],
@@ -257,6 +256,9 @@ function verifyLaunchRewards({ catalog, themeSeasons, neighbors: { neighbors } }
   );
   const snowfall = themeSeasons.find((season) => season.id === 1);
   assert.ok(snowfall?.calendar);
+  assert.equal(snowfall.entryQuest, "初次星海旅行");
+  assert.equal(snowfall.storyQuest, "崭新的星球站点");
+  assert.deepEqual(snowfall.postSeasonInvitation, { encounters: 2, bondLevel: 2 });
   assert.equal(catalog.items.find((item) => item.id === snowfall.endReturnItemId)?.name, "足迹");
   assert.deepEqual(
     snowfall.milestones.map((tier) => tier.threshold),

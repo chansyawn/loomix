@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { BookOpenIcon, GiftIcon, LayoutGridIcon, TrophyIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { TabsContent } from "@/ui/components/tabs";
@@ -7,33 +7,37 @@ import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageTabs, type PageTab } from "@/features/wiki-pages/page-tabs";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import type { SeasonsData } from "./data";
+import { seasonStatus, selectSeason, useSeasonTime } from "./calendar";
 import { SeasonHeader } from "./header";
 import { SeasonKeepsakes } from "./keepsakes";
 import { Overview } from "./overview";
 import { SeasonRewards } from "./rewards";
-import { seasonLocation, selectSeason, type SeasonsSearch } from "./search";
+import { seasonViewSearch, type SeasonsSearch } from "./search";
 import { Story } from "./story";
 
 function seasonTabs(): PageTab<SeasonsSearch["view"]>[] {
   return [
-    { value: "overview", label: m.overview() },
-    { value: "keepsakes", label: m.keepsakes() },
-    { value: "rewards", label: m.omnidex_reward() },
-    { value: "story", label: m.season_story() },
+    { value: "overview", label: m.overview(), icon: <LayoutGridIcon /> },
+    { value: "keepsakes", label: m.keepsakes(), icon: <GiftIcon /> },
+    { value: "rewards", label: m.collection_rewards(), icon: <TrophyIcon /> },
+    { value: "story", label: m.season_story(), icon: <BookOpenIcon /> },
   ];
 }
 
 export function SeasonsPage({
   data,
+  initialTime,
   search,
   onChange,
 }: {
   data: SeasonsData;
+  initialTime: number;
   search: SeasonsSearch;
   onChange: (next: SeasonsSearch) => void;
 }) {
   const { seasons, ordinaryCurrencies } = data;
-  const season = selectSeason(seasons, search.season);
+  const now = useSeasonTime(seasons, initialTime);
+  const season = selectSeason(seasons, search.season, now);
   const title = m.nav_seasons();
   if (!season)
     return (
@@ -42,46 +46,35 @@ export function SeasonsPage({
       </PageFrame>
     );
   const { view } = search;
+  const ended = season.calendar !== null && seasonStatus(season.calendar, now) === "ended";
   return (
     <PageFrame
       title={title}
-      action={
-        seasons.length > 1 && (
-          <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label={title}>
-            {seasons.map((item) => (
-              <Link
-                key={item.id}
-                {...seasonLocation(item.id)}
-                aria-current={item.id === season.id ? "page" : undefined}
-                className={item.id === season.id ? "type-name" : "inline-link type-body"}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
-        )
+      heading={
+        <SeasonHeader
+          season={season}
+          seasons={seasons}
+          now={now}
+          onSelect={(id) => onChange(seasonViewSearch(id, view))}
+        />
       }
     >
-      <SeasonHeader key={season.id} season={season} />
       <PageTabs
         tabs={seasonTabs()}
         view={view}
         label={m.list_views_aria({ title })}
-        onViewChange={(next) =>
-          onChange({ season: season.id, view: next, neighbor: null, chapter: null })
-        }
+        onViewChange={(next) => onChange(seasonViewSearch(season.id, next))}
       >
-        <TabsContent key={view} value={view} className="min-w-0">
+        <TabsContent key={`${season.id}-${view}`} value={view} className="min-w-0">
           <AnchorContent
             key={search.chapter ?? search.neighbor}
-            className="grid min-w-0 gap-6 pt-2 wrap-anywhere"
+            className="grid min-w-0 gap-4 border-t pt-3 wrap-anywhere @lg/page:gap-6 @lg/page:pt-4"
           >
-            {view === "overview" && (
-              <Overview season={season} ordinaryCurrencies={ordinaryCurrencies} />
-            )}
+            {view === "overview" && <Overview season={season} ended={ended} />}
             {view === "keepsakes" && (
               <SeasonKeepsakes
                 season={season}
+                ended={ended}
                 neighbor={search.neighbor}
                 ordinaryCurrencies={ordinaryCurrencies}
               />
@@ -97,13 +90,11 @@ export function SeasonsPage({
 
 export function SeasonsLoading() {
   return (
-    <PageFrame title={m.nav_seasons()} loading>
-      <Skeleton className="mb-4 h-56 w-full" />
+    <PageFrame title={m.nav_seasons()} heading={<Skeleton className="mb-3 h-16 w-full" />} loading>
       <Skeleton className="mb-5 h-10 w-full max-w-md" />
-      <div className="grid grid-cols-3 gap-3">
-        {[0, 1, 2].map((id) => (
-          <Skeleton key={id} className="h-28" />
-        ))}
+      <div className="grid gap-4 @2xl/page:grid-cols-[1.45fr_1fr]">
+        <Skeleton className="h-52" />
+        <Skeleton className="h-28 @2xl/page:h-52" />
       </div>
     </PageFrame>
   );

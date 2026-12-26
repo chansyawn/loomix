@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { ThemeSeason } from "@loomix/schema/seasons";
 import { profile } from "../../../profile.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
-import { fieldSource } from "../../evidence/table.ts";
+import { fieldSource, textSource } from "../../evidence/table.ts";
 import { seasonCalendarFile, type SeasonCalendarSource } from "../../external/season-calendar.ts";
 import type { CatalogObservation, WithImageUses } from "../../model.ts";
 import type { TableRow } from "../../types.ts";
@@ -75,16 +75,24 @@ export function readSeasonRewards(
 
     const dateIndex = dates.seasons.findIndex((entry) => entry.id === id);
     const date = dates.seasons[dateIndex];
+    const announcement: EvidenceSource = {
+      kind: "manual",
+      file: seasonCalendarFile,
+      pointer: `/seasons/${dateIndex}`,
+      sha256: dates.sha256,
+    };
+    function quest(path: string, key?: number) {
+      if (key === undefined) return null;
+      const name = plainText(tables.textmap[key]?.nameZh);
+      assert.ok(name, `奇季 ${id} 前置任务文本缺失：${key}`);
+      proof(path, [announcement, textSource(tables, key, name)]);
+      return name;
+    }
     if (date) {
       assert.equal(date.eventId, eventId, `请复核奇季 ${id} 公告`);
-      const evidence: EvidenceSource = {
-        kind: "manual",
-        file: seasonCalendarFile,
-        pointer: `/seasons/${dateIndex}`,
-        sha256: dates.sha256,
-      };
-      proof("calendar", [evidence]);
-      proof("endReturnItemId", [evidence]);
+      proof("calendar", [announcement]);
+      proof("endReturnItemId", [announcement]);
+      if (date.postSeasonInvitation) proof("postSeasonInvitation", [announcement]);
     }
     const entries = tables
       .rows(profile.roots.content)
@@ -149,6 +157,9 @@ export function readSeasonRewards(
       image: image(row, 6, "image", "icon"),
       markImage: image(row, 32, "markImage", "icon"),
       calendar: date?.calendar ?? null,
+      entryQuest: quest("entryQuest", date?.entryQuestTextId),
+      storyQuest: quest("storyQuest", date?.storyQuestTextId),
+      postSeasonInvitation: date?.postSeasonInvitation ?? null,
       endReturnItemId: date?.endReturnItemId ?? null,
       neighborIds: idList(tables, row, 5),
       regionId: number(18, "regionId"),

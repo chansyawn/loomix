@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { IdSchema } from "@loomix/schema/common";
-import { SeasonCalendarSchema } from "@loomix/schema/seasons";
+import { SeasonCalendarSchema, SeasonInvitationSchema } from "@loomix/schema/seasons";
 import { digest } from "../../workflow/hashing.ts";
 
 export const seasonCalendarFile = "external/season-calendar.json";
@@ -12,6 +12,9 @@ const sourceSchema = z.strictObject({
       id: IdSchema,
       eventId: IdSchema,
       calendar: SeasonCalendarSchema,
+      entryQuestTextId: z.uint32().positive().optional(),
+      storyQuestTextId: z.uint32().positive().optional(),
+      postSeasonInvitation: SeasonInvitationSchema.optional(),
       endReturnItemId: IdSchema.nullable(),
     })
     .array(),

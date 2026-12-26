@@ -1,10 +1,36 @@
 import type { Dataset } from "@loomix/schema/dataset";
 import type { SeasonIndex } from "./relations";
-import type { RewardProjector } from "@/features/entry-relations/reward-data";
+import type { RewardItem, RewardProjector } from "@/features/entry-relations/reward-data";
 import type { NeighborRewards } from "@/features/neighbors/reward-data";
 import { neighborAvatar } from "@/features/neighbors/portrait";
 import type { RewardCollection } from "@/features/omnidex/rewards/data";
 import type { OmnidexIndex } from "@/features/omnidex/data/omnidex";
+import { projectTagFacet } from "@/features/omnidex/data/tag-facets";
+
+function previewItems(items: RewardItem[], seasonId: number, index: OmnidexIndex) {
+  const illustrated = items.filter((item) => item.image);
+  if (illustrated.length <= 3) return illustrated;
+  // 生物和果实优先覆盖不同大类和装扮位置，其他物品优先展示各友邻靠后的纪念礼。
+  const representatives = new Map<string | number, RewardItem>();
+  for (const item of illustrated) {
+    const record = index.byId.get(item.id)!.record;
+    if (!("kind" in record)) continue;
+    if (record.kind !== "creature" && record.kind !== "lucaFruit") {
+      const source = item.themeSeasons?.find((mark) => mark.id === seasonId)?.exchange;
+      if (source) representatives.set(source.neighborId, item);
+      continue;
+    }
+    const category =
+      record.kind === "creature"
+        ? projectTagFacet(index.tagIndex, record.tagIds, "动物")[0]?.value
+        : record.position;
+    if (category === undefined) continue;
+    const previous = representatives.get(category);
+    if (!previous || (item.rarity ?? 0) > (previous.rarity ?? 0))
+      representatives.set(category, item);
+  }
+  return [...new Set([...representatives.values(), ...illustrated])].slice(0, 3);
+}
 
 export function projectSeasons(
   dataset: Dataset,
@@ -12,8 +38,9 @@ export function projectSeasons(
   { item, amount }: RewardProjector,
   neighborRewards: ReadonlyMap<number, NeighborRewards>,
   collections: RewardCollection[],
-  image: OmnidexIndex["image"],
+  omnidex: OmnidexIndex,
 ) {
+  const { image } = omnidex;
   const neighbors = new Map(dataset.neighbors.neighbors.map((neighbor) => [neighbor.id, neighbor]));
   const regions = new Map(dataset.starsea.regions.map((region) => [region.id, region]));
   const collectionsById = new Map(collections.map((collection) => [collection.id, collection]));
@@ -24,7 +51,7 @@ export function projectSeasons(
       if (!seasonalCurrencies.has(cost.item.id)) ordinaryCurrencies.add(cost.item.id);
     }
   }
-  const seasons = index.seasons.map(({ season, groups, toolSkinCount }) => {
+  const seasons = index.seasons.map(({ season, groups }) => {
     const region = regions.get(season.regionId)!;
     const encounters = new Set(
       region.encounters.flatMap((encounter) => encounter.candidateIsletIds ?? []),
@@ -35,13 +62,19 @@ export function projectSeasons(
       image: image(season.image),
       subtitle: season.subtitle,
       calendar: season.calendar,
-      neighbors: season.neighborIds.map((id) => ({
-        ...neighborAvatar(neighbors.get(id)!, image),
-        hasCompanionGifts: !!neighborRewards.get(id)?.exclusive?.furniture,
-        keepsakes: neighborRewards
-          .get(id)!
-          .keepsakes.filter((row) => row.cost.item.id === season.currencyItemId),
-      })),
+      entryQuest: season.entryQuest,
+      storyQuest: season.storyQuest,
+      postSeasonInvitation: season.postSeasonInvitation,
+      neighbors: season.neighborIds.map((id) => {
+        const neighbor = neighbors.get(id)!;
+        const rewards = neighborRewards.get(id)!;
+        return {
+          ...neighborAvatar(neighbor, image),
+          portrait: image(neighbor.images.favour),
+          hasCompanionGifts: !!rewards.exclusive?.furniture,
+          keepsakes: rewards.keepsakes.filter((row) => row.cost.item.id === season.currencyItemId),
+        };
+      }),
       region: {
         id: region.id,
         name: region.name,
@@ -49,11 +82,10 @@ export function projectSeasons(
         explorationCount: region.explorationIsletIds.length,
         encounterCount: encounters.size,
       },
-      toolSkinCount,
       groups: groups.map(({ kind, ids }) => ({
         kind,
         count: ids.length,
-        preview: ids.slice(0, 3).map(item),
+        preview: previewItems(ids.map(item), season.id, omnidex),
       })),
       collections: season.collectionIds.map((id) => {
         const collection = collectionsById.get(id);

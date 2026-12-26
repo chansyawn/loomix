@@ -116,7 +116,7 @@ export function indexRewards(
     project,
     byNeighbor,
     rewards.collections,
-    index.image,
+    index,
   );
   for (const {
     id,

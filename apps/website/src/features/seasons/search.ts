@@ -2,7 +2,6 @@ import { stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { filterId } from "@/features/wiki-pages/list-page/search";
 import type { SeasonMark } from "./relations";
-import type { Season } from "./data";
 
 export const seasonsSearch = z
   .object({
@@ -22,17 +21,8 @@ export const seasonsSearch = z
 export type SeasonsSearch = z.output<typeof seasonsSearch>;
 export const seasonsMiddleware = stripSearchParams<SeasonsSearch>(seasonsSearch.parse({}));
 
-export function selectSeason(seasons: Season[], id: number | null, now = Date.now()) {
-  const requested = seasons.find((season) => season.id === id);
-  if (requested) return requested;
-  const started = seasons.filter(
-    ({ calendar }) => calendar && Date.parse(calendar.startsAt) <= now,
-  );
-  return (
-    started.sort(
-      (a, b) => Date.parse(b.calendar!.startsAt) - Date.parse(a.calendar!.startsAt) || b.id - a.id,
-    )[0] ?? [...seasons].sort((a, b) => b.id - a.id)[0]
-  );
+export function seasonViewSearch(season: number, view: SeasonsSearch["view"]): SeasonsSearch {
+  return { season, view, neighbor: null, chapter: null };
 }
 export function seasonLocation(season: number, view: SeasonsSearch["view"] = "overview") {
   return { to: "/seasons", search: { season, view } } as const;

@@ -9,7 +9,8 @@ export const datasetSections = {
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
-  themeSeasons: "Seasonal events, regional schedules, story chapters, pass benefits and rewards.",
+  themeSeasons:
+    "Seasonal events, regional schedules, participation requirements, stories, pass benefits and rewards.",
   starsea: "Regions, islets and map icon styles.",
   vignettes: "Vignette templates and fallback items.",
   hairDyeing: "Hair dye colors and formulas.",

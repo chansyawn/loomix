@@ -44,8 +44,6 @@ export const messageSources = {
   neighbor_event: [180227323, "完成友邻事件"],
   bond_tasks: [180227414, "完成友邻亲密度事项"],
   player_title: [1975480030, "称号"],
-  first_starsea_voyage: [1173767633, "初次星海旅行"],
-  new_planet_station: [2618105046, "崭新的星球站点"],
   daily_footprints: [515978961, "每日足迹"],
   nav_starsea: [4039613267, "星海"],
   nav_vignettes: [3582133855, "小栖地"],

@@ -11,6 +11,12 @@
         "announcement": "https://www.miyoushe.com/planet/article/80151618",
         "passAnnouncement": "https://planet.hoyoverse.com/m/zh-cn/news/168255"
       },
+      "entryQuestTextId": 1173767633,
+      "storyQuestTextId": 2618105046,
+      "postSeasonInvitation": {
+        "encounters": 2,
+        "bondLevel": 2
+      },
       "endReturnItemId": 200003
     }
   ]

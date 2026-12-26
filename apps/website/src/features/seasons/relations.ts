@@ -1,6 +1,7 @@
 import type { Dataset } from "@loomix/schema/dataset";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { ThemeSeason } from "@loomix/schema/seasons";
+import { seasonGroupKinds } from "@loomix/schema/website-resources";
 import { isToolSkin } from "../clothing/tool-skin.ts";
 
 export type SeasonMark = {
@@ -11,8 +12,7 @@ export type SeasonMark = {
 };
 export type SeasonTagged = { themeSeasons?: SeasonMark[] };
 export type SeasonMarks = ReadonlyMap<number, SeasonMark[]>;
-const groupKinds = ["creature", "furniture", "lucaFruit", "utilityItem", "clothing"] as const;
-export type SeasonGroup = (typeof groupKinds)[number];
+type SeasonGroup = (typeof seasonGroupKinds)[number];
 
 export function seasonKeepsakes(
   neighbor: Dataset["neighbors"]["neighbors"][number],
@@ -37,12 +37,12 @@ export function indexSeasons(dataset: Dataset, image: ReturnType<typeof createIm
   const seasons = dataset.themeSeasons.map((season) => {
     const mark: SeasonMark = { id: season.id, name: season.name, image: image(season.markImage) };
     const groups = new Map<SeasonGroup, Set<number>>(
-      groupKinds.map((kind) => [kind, new Set<number>()]),
+      seasonGroupKinds.map((kind) => [kind, new Set<number>()]),
     );
-    const toolSkins = new Set<number>();
     const exchanges = new Map<number, NonNullable<SeasonMark["exchange"]>[]>();
     for (const id of season.creatureIds) groups.get("creature")!.add(id);
-    groups.get("utilityItem")!.add(season.currencyItemId).add(season.bellItemId);
+    // 阿奇宝归属当季。星铃的兑换用途由纪念礼记录保留。
+    groups.get("utilityItem")!.add(season.currencyItemId);
     for (const id of season.collectionIds) add(entries, id, mark);
     add(regions, season.regionId, mark);
 
@@ -52,8 +52,7 @@ export function indexSeasons(dataset: Dataset, image: ReturnType<typeof createIm
       if (!prize) return;
       const { kind } = prize;
       if (kind === "furniture" || kind === "clothing" || kind === "lucaFruit")
-        groups.get(kind)!.add(id);
-      if (kind === "clothing" && isToolSkin(prize)) toolSkins.add(id);
+        groups.get(isToolSkin(prize) ? "toolSkin" : kind)!.add(id);
     }
     for (const neighborId of season.neighborIds) {
       add(neighbors, neighborId, mark);
@@ -78,7 +77,6 @@ export function indexSeasons(dataset: Dataset, image: ReturnType<typeof createIm
     }
     return {
       season,
-      toolSkinCount: toolSkins.size,
       groups: Array.from(groups, ([kind, ids]) => ({ kind, ids: [...ids] })).filter(
         (group) => group.ids.length,
       ),

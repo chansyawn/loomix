@@ -29,3 +29,18 @@ test("按区服和奇季核对公告，购买截止须位于活动期间", () =>
   ])
     expect(() => read({ ...season, calendar: { ...calendar, ...patch } })).toThrow();
 });
+
+test("参与条件按奇季独立补录，邀请门槛须同时提供相遇次数和亲密度等级", () => {
+  const first = {
+    ...season,
+    entryQuestTextId: 123,
+    storyQuestTextId: 456,
+    postSeasonInvitation: { encounters: 2, bondLevel: 2 },
+  };
+  const next = { ...season, id: 2, eventId: 40002 };
+  expect(read(first, next).seasons).toEqual([first, next]);
+  for (const postSeasonInvitation of [{ encounters: 2 }, { encounters: 0, bondLevel: 2 }]) {
+    const invalid = { ...first, postSeasonInvitation };
+    expect(() => read(invalid)).toThrow();
+  }
+});

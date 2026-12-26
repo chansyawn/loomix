@@ -20,6 +20,10 @@ export const SeasonCalendarSchema = z
       Date.parse(startsAt) < Date.parse(purchaseEndsAt) &&
       Date.parse(purchaseEndsAt) <= Date.parse(endsAt),
   );
+export const SeasonInvitationSchema = z.strictObject({
+  encounters: z.int().positive(),
+  bondLevel: z.int().positive(),
+});
 const chapter = z.strictObject({
   id: IdSchema,
   name: text,
@@ -40,12 +44,19 @@ export const ThemeSeasonSchema = z.strictObject({
   image: ImageRefSchema.nullable().describe("Main menu icon for this season."),
   markImage: ImageRefSchema.nullable().describe("Season mark for associated entries."),
   calendar: SeasonCalendarSchema.nullable(),
+  entryQuest: text.nullable().describe("Quest required to enter the event, when confirmed."),
+  storyQuest: text.nullable().describe("Quest required to start the season story, when confirmed."),
+  postSeasonInvitation: SeasonInvitationSchema.nullable().describe(
+    "Requirements to meet before the season ends to keep inviting its neighbors.",
+  ),
   neighborIds: IdSchema.array().describe("References neighbors.neighbors[].id."),
   regionId: IdSchema.describe("References starsea.regions[].id."),
   creatureIds: IdSchema.array().describe("Event-linked creatures in catalog.items[].id."),
   collectionIds: IdSchema.array().describe("Event-linked series in catalog.collections[].id."),
   currencyItemId: IdSchema,
-  bellItemId: IdSchema,
+  bellItemId: IdSchema.describe(
+    "Currency for wonder keepsakes. Its use does not imply season exclusivity.",
+  ),
   endReturnItemId: IdSchema.nullable().describe(
     "Item granted for remaining season currency after the event. No conversion rate is implied.",
   ),

@@ -1,4 +1,5 @@
 import { createImageResolver } from "@loomix/schema/assets";
+import { isToolSkin } from "../../../src/features/clothing/tool-skin.ts";
 import { indexSeasons } from "../../../src/features/seasons/relations.ts";
 import type { ReleaseCheck, ReleaseCheckIssue } from "../types.ts";
 
@@ -11,13 +12,16 @@ export const seasonCheck: ReleaseCheck = {
     const people = new Map(neighbors.neighbors.map((neighbor) => [neighbor.id, neighbor]));
     const issues: ReleaseCheckIssue[] = [];
     const summary: string[] = [];
-    for (const { season, groups, toolSkinCount } of seasons) {
+    for (const { season, groups } of seasons) {
       const path = `themeSeasons/${season.id}`;
       const ids = new Set<number>();
       for (const { kind, ids: members } of groups) {
         for (const id of members) {
           const marks = entries.get(id)?.filter((mark) => mark.id === season.id);
-          if (marks?.length !== 1 || ids.has(id) || items.get(id)?.kind !== kind)
+          const item = items.get(id);
+          const expectedKind =
+            item?.kind === "clothing" && isToolSkin(item) ? "toolSkin" : item?.kind;
+          if (marks?.length !== 1 || ids.has(id) || expectedKind !== kind)
             issues.push({ path, message: `物品 ${id} 的季标与奇季分组不符` });
           ids.add(id);
           const exchange = marks?.[0]?.exchange;
@@ -57,12 +61,12 @@ export const seasonCheck: ReleaseCheck = {
         const expected = {
           creature: 48,
           furniture: 11,
-          clothing: 10,
+          clothing: 9,
           lucaFruit: 4,
-          utilityItem: 2,
+          utilityItem: 1,
+          toolSkin: 1,
         };
         if (
-          toolSkinCount !== 1 ||
           groups.length !== Object.keys(expected).length ||
           groups.some((group) => group.ids.length !== expected[group.kind])
         )
@@ -71,6 +75,7 @@ export const seasonCheck: ReleaseCheck = {
           season.neighborIds.map((id) => people.get(id)?.exclusiveRewards?.furnitureCollectionId),
         );
         const unrelated = [
+          season.bellItemId,
           200025,
           200005,
           200003,

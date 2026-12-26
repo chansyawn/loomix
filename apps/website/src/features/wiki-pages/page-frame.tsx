@@ -5,18 +5,20 @@ import tableStyles from "./list-page/table.module.css";
 
 export function PageFrame({
   title,
+  heading,
   action,
   mode = "flow",
   loading = false,
   children,
 }: {
   title: string;
+  heading?: ReactNode;
   action?: ReactNode;
   mode?: "flow" | "fill" | "wide";
   loading?: boolean;
   children: ReactNode;
 }) {
-  const heading = (
+  const pageHeading = heading ?? (
     <h1
       className={cn(
         "shrink-0 type-page wrap-anywhere",
@@ -35,11 +37,11 @@ export function PageFrame({
       <div className={mode === "wide" ? tableStyles.track : "contents"}>
         {action ? (
           <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 md:mb-4">
-            {heading}
+            {pageHeading}
             {action}
           </div>
         ) : (
-          heading
+          pageHeading
         )}
         {children}
       </div>
