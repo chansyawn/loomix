@@ -156,19 +156,28 @@ export function verifyEvidence(
     ["catalog.rewardDisplays", dataset.catalog.rewardDisplays],
   ] as const)
     for (const entry of entries)
-      for (const field of Object.keys(entry))
-        if (
-          field !== "id" &&
-          !(
-            (field === "calendar" || field === "endReturnItemId") &&
-            "calendar" in entry &&
-            entry.calendar === null
+      for (const [field, value] of Object.entries(entry)) {
+        if (field === "id") continue;
+        if ("calendar" in entry) {
+          if (field === "limitedTitleIds" && !entry.calendar && !entry.limitedTitleIds.length)
+            continue;
+          if (
+            value === null &&
+            [
+              "calendar",
+              "entryQuest",
+              "storyQuest",
+              "postSeasonInvitation",
+              "endReturnItemId",
+            ].includes(field)
           )
-        )
-          assert.ok(
-            covered.has(`${collection}:${entry.id}:${field}`),
-            `Missing reward evidence ${collection}:${entry.id}.${field}`,
-          );
+            continue;
+        }
+        assert.ok(
+          covered.has(`${collection}:${entry.id}:${field}`),
+          `Missing reward evidence ${collection}:${entry.id}.${field}`,
+        );
+      }
   for (const tier of dataset.catalog.categoryRewards)
     assert.ok(covered.has(`catalog.categoryRewards:${tier.id}:$`));
   for (const neighbor of dataset.neighbors.neighbors) {

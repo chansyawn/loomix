@@ -9,16 +9,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
-import { gameServers, serverIds, type GameServer } from "./servers";
+import { gameServers, serverIds, serverNames, type GameServer } from "./servers";
 import { gameServerPreference, useGameServer } from "./use-game-server";
-
-const serverNames = {
-  cn: m.server_heart_of_luca,
-  asia: m.server_asia,
-  "tw-hk-mo": m.server_tw_hk_mo,
-  europe: m.server_europe,
-  america: m.server_america,
-};
 
 function regionName(server: GameServer) {
   return gameServers[server].region === "cn" ? m.server_region_cn() : m.server_region_global();

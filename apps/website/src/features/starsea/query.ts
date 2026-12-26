@@ -25,7 +25,11 @@ function relationMatch(
   return entry && { kind, id: entry.id, name: entry.name };
 }
 
-export function filterIslets(islets: StarseaIslet[], search: StarseaSearch, now = -Infinity) {
+export function filterIslets(
+  islets: StarseaIslet[],
+  search: StarseaSearch,
+  ended: ReadonlySet<number> = new Set(),
+) {
   const match = createNameMatcher(search.q);
   const counts = new Map<string, number>();
   const scopes = new Map<string, number>();
@@ -46,7 +50,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch, now 
           neighbors: prioritize(region.neighbors, neighbor),
           matched,
           exploration,
-          encounterEnded: !exploration && regionSeasonEnded(region, now),
+          encounterEnded: !exploration && regionSeasonEnded(region, ended),
         },
       ];
     });

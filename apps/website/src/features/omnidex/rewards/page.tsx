@@ -42,7 +42,7 @@ function QuantityRewards({ sections }: { sections: QuantityGroup[] }) {
               <span className="journal-marker">{label}</span>
             )}
           </h2>
-          <Milestones tiers={tiers} seasonName={season?.name} seasonId={season?.id} />
+          <Milestones tiers={tiers} season={season} />
         </section>
       ))}
     </div>

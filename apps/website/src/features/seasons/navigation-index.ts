@@ -22,7 +22,12 @@ export function seasonNavigation(seasons: readonly Season[]) {
       return [
         id,
         {
-          calendar: calendar && { startsAt: calendar.startsAt, endsAt: calendar.endsAt },
+          periods:
+            calendar?.periods.map(({ server, startsAt, endsAt }) => ({
+              server,
+              startsAt,
+              endsAt,
+            })) ?? [],
           rewards,
         },
       ] as const;

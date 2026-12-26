@@ -7,7 +7,8 @@ import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageTabs, type PageTab } from "@/features/wiki-pages/page-tabs";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import type { SeasonsData } from "./data";
-import { seasonStatus, selectSeason, useSeasonTime } from "./calendar";
+import { useGameServer } from "@/features/game-server/use-game-server";
+import { seasonOnServer, seasonStatus, selectSeason, useSeasonTime } from "./calendar";
 import { SeasonHeader } from "./header";
 import { SeasonKeepsakes } from "./keepsakes";
 import { Overview } from "./overview";
@@ -35,7 +36,8 @@ export function SeasonsPage({
   search: SeasonsSearch;
   onChange: (next: SeasonsSearch) => void;
 }) {
-  const { seasons } = data;
+  const server = useGameServer();
+  const seasons = data.seasons.map((season) => seasonOnServer(season, server));
   const now = useSeasonTime(seasons, initialTime);
   const season = selectSeason(seasons, search.season, now);
   const title = m.nav_seasons();
@@ -46,7 +48,7 @@ export function SeasonsPage({
       </PageFrame>
     );
   const { view } = search;
-  const ended = season.calendar !== null && seasonStatus(season.calendar, now) === "ended";
+  const ended = !!season.period && seasonStatus(season.period, now) === "ended";
   return (
     <PageFrame
       title={title}

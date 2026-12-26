@@ -216,6 +216,9 @@ test("奇季、区域、邂逅范围匹配同一条归属，跨区星屿去重�
   expect(rows.map((row) => row.id)).toEqual([125, 79]);
   expect(rows.every((row) => row.regions.length === 1 && row.regions[0]?.id === 2)).toBe(true);
   expect(seasonCounts.get("1")).toBe(2);
+  const after = filterIslets(islets, search, new Set([1]));
+  expect(after.rows.filter((row) => row.encounterEnded).map((row) => row.id)).toEqual([125, 79]);
+  expect(after.rows.find((row) => row.id === 24)?.encounterEnded).toBe(false);
   const stale = resolveMapPosition(rows, { ...search, mapRegion: 1, islet: 24 });
   expect(stale.mapRegion).toBeUndefined();
   expect(stale.islet).toBeUndefined();

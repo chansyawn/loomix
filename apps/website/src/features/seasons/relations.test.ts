@@ -1,5 +1,5 @@
 import { createImageResolver } from "@loomix/schema/assets";
-import { emptyDataset } from "@loomix/schema/dataset";
+import { emptyDataset, validateDataset } from "@loomix/schema/dataset";
 import type { ThemeSeason } from "@loomix/schema/seasons";
 import { expect, test } from "vite-plus/test";
 import { projectConstruction } from "@/features/construction/data";
@@ -21,7 +21,15 @@ import {
   collectionSources,
   groupKeepsakeSources,
 } from "@/features/omnidex/entry-detail/reward-model";
-import { regionSeasonEnded, seasonsByDate, seasonStatus, selectSeason } from "./calendar";
+import {
+  endedSeasons,
+  regionPeriods,
+  regionSeasonEnded,
+  seasonOnServer,
+  seasonsByDate,
+  seasonStatus,
+  selectSeason,
+} from "./calendar";
 import { indexSeasons } from "./relations";
 import { seasonNavigation } from "./navigation-index";
 import { keepsakeDifferences, sharedCompletion, wonderExchange } from "./reward-comparison";
@@ -114,6 +122,7 @@ function fixture() {
     entryQuest: null,
     storyQuest: null,
     postSeasonInvitation: null,
+    limitedTitleIds: [],
     creatureIds: [1],
     collectionIds: [10],
     neighborIds: [2],
@@ -519,9 +528,24 @@ test("数量奖励按各季独立分组，纯数字仅匹配完整门槛，筛�
   expect(search("沐雪季", ["aquatic"]).total).toBe(0);
 });
 
-test("称号类型或名称命中时保留同档全部奖品，整档只计一次", () => {
+test("当季限定只接受本季收集档位中的称号，排除同档普通奖品、季卡称号和重复标记", () => {
+  const { dataset, season } = fixture();
+  const title = season.wonderPassRewards[0]!;
+  const tier = season.milestones[0]!;
+  const issues = () =>
+    validateDataset(dataset).filter(({ path }) => path.includes("limitedTitleIds"));
+  season.limitedTitleIds = [title.itemId];
+  expect(issues()).toHaveLength(1);
+  tier.rewards.push(title);
+  expect(issues()).toHaveLength(0);
+  season.limitedTitleIds.push(tier.rewards[0]!.itemId, title.itemId);
+  expect(issues()).toHaveLength(2);
+});
+
+test("称号类型或名称命中时保留同档全部奖品和限定范围，整档只计一次", () => {
   const { rewards, season } = project();
   const tier = season.milestones[0]!;
+  season.limitedTitleIds = [19, 20];
   tier.rewards.push(
     {
       item: { ...season.wonderPassRewards[0]!.item, name: "探索者", displayKind: "titleSuffix" },
@@ -542,6 +566,7 @@ test("称号类型或名称命中时保留同档全部奖品，整档只计一�
     const result = queryRewards(rewards.rewards, query, [season]);
     expect(result.total).toBe(1);
     expect(result.sections[0]?.tiers).toEqual([tier]);
+    expect(result.sections[0]?.season?.limitedTitleIds).toEqual([19, 20]);
   }
 });
 
@@ -574,45 +599,61 @@ test("果实叠加位置、来源和奇季，合法的零结果保留选择", ()
   });
 });
 
-test("奇季按国服公告的整秒边界切换状态，优先显式选择，再按活动时间回退", () => {
-  const { season } = project();
-  const dated = {
-    ...season,
-    id: 5,
-    calendar: {
-      server: "CN" as const,
-      startsAt: "2026-12-11T06:00:00+08:00",
-      endsAt: "2027-02-22T05:59:59+08:00",
-      purchaseEndsAt: "2027-02-22T02:59:59+08:00",
-      announcement: "https://example.org/event",
-      passAnnouncement: "https://example.org/pass",
+const cn = { guide: "https://example.cn/guide", pass: "https://example.cn/pass" };
+const global = { guide: "https://example.org/guide", pass: "https://example.org/pass" };
+const period = {
+  server: "cn" as const,
+  startsAt: "2026-12-11T06:00:00+08:00",
+  endsAt: "2027-02-22T05:59:59+08:00",
+  purchaseEndsAt: "2027-02-22T02:59:59+08:00",
+  passEndsAt: "2027-02-22T05:59:59+08:00",
+};
+
+test("奇季按区服的整秒边界切换状态，优先显式选择，再按活动时间回退", () => {
+  const season = seasonOnServer(project().season, "cn");
+  const dated = seasonOnServer(
+    {
+      ...season,
+      id: 5,
+      calendar: { cn, periods: [period] },
     },
-  };
-  const future = {
-    ...dated,
-    id: 9,
-    calendar: {
-      ...dated.calendar,
-      startsAt: "2027-03-01T06:00:00+08:00",
-      endsAt: "2027-04-01T05:59:59+08:00",
-      purchaseEndsAt: "2027-04-01T02:59:59+08:00",
+    "cn",
+  );
+  const future = seasonOnServer(
+    {
+      ...season,
+      id: 9,
+      calendar: {
+        cn,
+        periods: [
+          {
+            server: "cn",
+            startsAt: "2027-03-01T06:00:00+08:00",
+            endsAt: "2027-04-01T05:59:59+08:00",
+            purchaseEndsAt: "2027-04-01T02:59:59+08:00",
+            passEndsAt: "2027-04-01T05:59:59+08:00",
+          },
+        ],
+      },
     },
-  };
+    "cn",
+  );
   const seasons = [season, dated, future];
   const start = Date.parse("2026-12-10T22:00:00Z");
   const close = Date.parse("2027-02-21T22:00:00Z");
-  const next = Date.parse(future.calendar.startsAt);
-  expect(seasonStatus(dated.calendar, start - 1)).toBe("upcoming");
-  expect(seasonStatus(dated.calendar, start)).toBe("active");
-  expect(seasonStatus(dated.calendar, close - 1)).toBe("active");
-  expect(seasonStatus(dated.calendar, close)).toBe("ended");
-  const index = seasonNavigation(seasons);
+  const next = Date.parse(future.period!.startsAt);
+  expect(seasonStatus(period, start - 1)).toBe("upcoming");
+  expect(seasonStatus(period, start)).toBe("active");
+  expect(seasonStatus(period, close - 1)).toBe("active");
+  expect(seasonStatus(period, close)).toBe("ended");
+  const periods = regionPeriods("cn", seasonNavigation(seasons));
   const region = { themeSeasons: [dated] };
-  expect(regionSeasonEnded(region, close - 1, index)).toBe(false);
-  expect(regionSeasonEnded(region, close, index)).toBe(true);
-  expect(regionSeasonEnded({ themeSeasons: [dated, future] }, close, index)).toBe(false);
-  expect(regionSeasonEnded({ themeSeasons: [dated, season] }, close, index)).toBe(false);
-  expect(regionSeasonEnded({}, close, index)).toBe(false);
+  const ended = endedSeasons(periods, close);
+  expect(regionSeasonEnded(region, endedSeasons(periods, close - 1))).toBe(false);
+  expect(regionSeasonEnded(region, ended)).toBe(true);
+  expect(regionSeasonEnded({ themeSeasons: [dated, future] }, ended)).toBe(false);
+  expect(regionSeasonEnded({ themeSeasons: [dated, season] }, ended)).toBe(false);
+  expect(regionSeasonEnded({}, ended)).toBe(false);
   expect(seasonsByDate(seasons).map(({ id }) => id)).toEqual([9, 5, 1]);
   expect(selectSeason(seasons, 999, start - 1)).toBe(dated);
   expect(selectSeason(seasons, null, start)).toBe(dated);
@@ -624,6 +665,32 @@ test("奇季按国服公告的整秒边界切换状态，优先显式选择，�
   expect(selectSeason(seasons, 1, start)).toBe(season);
   expect(selectSeason([season, { ...season, id: 2 }], null, start)?.id).toBe(2);
   expect(selectSeason([], null, start)).toBeUndefined();
+});
+
+test("切换区服同步切换活动、公告和邂逅状态，未公布日期时仍能查阅资料", () => {
+  const america = {
+    server: "america" as const,
+    startsAt: "2026-12-11T06:00:00-05:00",
+    endsAt: "2027-02-22T05:59:59-05:00",
+    purchaseEndsAt: "2027-02-22T02:59:59-05:00",
+    passEndsAt: "2027-02-22T05:59:59-05:00",
+  };
+  const season = { ...project().season, calendar: { cn, global, periods: [period, america] } };
+  const index = seasonNavigation([season]);
+  const now = Date.parse("2027-02-22T00:00:00Z");
+  const region = { themeSeasons: [season] };
+  for (const [server, status, sources] of [
+    ["cn", "ended", cn],
+    ["america", "active", global],
+    ["europe", undefined, undefined],
+  ] as const) {
+    const local = seasonOnServer(season, server);
+    expect(local.announcements).toEqual(sources);
+    expect(local.period && seasonStatus(local.period, now)).toBe(status);
+    expect(selectSeason([local], null, now)?.neighbors).toEqual(season.neighbors);
+    const ended = endedSeasons(regionPeriods(server, index), now);
+    expect(regionSeasonEnded(region, ended)).toBe(status === "ended");
+  }
 });
 
 test("切换奇季重置友邻、对比和章节，直接访问只读取当前页签的定位", () => {

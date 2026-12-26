@@ -12,6 +12,10 @@
     text-wrap: pretty;
     hyphens: auto;
   }
+
+  &[data-initial-server="pending"] :is(.dates, .instructions, dl) {
+    visibility: hidden;
+  }
 }
 
 .icon {

@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { ScriptOnce, useHydrated } from "@tanstack/react-router";
+import type { SeasonPeriod } from "@loomix/schema/seasons";
 import {
   ArrowUpRightIcon,
   BookOpenTextIcon,
@@ -16,15 +18,17 @@ import {
   SelectTrigger,
 } from "@/ui/components/select";
 import { cn } from "@/ui/lib/utils";
+import { serverTimeLabel } from "@/features/game-server/servers";
+import { initialGameServerScript } from "@/features/game-server/use-game-server";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
-import { seasonsByDate, seasonStatus } from "./calendar";
-import type { Season } from "./data";
+import { seasonsByDate, seasonStatus, type ServerSeason } from "./calendar";
 import styles from "./season.module.css";
 
 export function SeasonTime({ date, short = false }: { date: string; short?: boolean }) {
+  // 资料中的年月日和时分秒已按区服换算，格式化时保留这些值，避免再次换到设备时区。
   const format = new Intl.DateTimeFormat(getLocale(), {
-    timeZone: "Asia/Shanghai",
+    timeZone: "UTC",
     calendar: "gregory",
     ...(short
       ? { year: "numeric", month: "2-digit", day: "2-digit" }
@@ -32,26 +36,26 @@ export function SeasonTime({ date, short = false }: { date: string; short?: bool
   });
   return (
     <time dateTime={date} className="tabular-nums">
-      {format.format(new Date(date))}
+      {format.format(new Date(date.slice(0, 19) + "Z"))}
     </time>
   );
 }
 
-type Calendar = NonNullable<Season["calendar"]>;
-
-function DateRange({ calendar, short }: { calendar: Calendar; short?: boolean }) {
+function DateRange({ period, short }: { period: SeasonPeriod; short?: boolean }) {
   return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-1">
-      <SeasonTime date={calendar.startsAt} short={short} />
+    <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1">
+      <SeasonTime date={period.startsAt} short={short} />
       <span>
-        – <SeasonTime date={calendar.endsAt} short={short} />
+        – <SeasonTime date={period.endsAt} short={short} />
       </span>
     </span>
   );
 }
 
-function Status({ calendar, now }: { calendar: Calendar; now: number }) {
-  const status = seasonStatus(calendar, now);
+function Status({ period, now }: { period: SeasonPeriod | undefined; now: number }) {
+  if (!period)
+    return <span className="type-caption text-muted-foreground">{m.season_pending()}</span>;
+  const status = seasonStatus(period, now);
   const labels = { active: m.season_active, upcoming: m.season_upcoming, ended: m.season_ended };
   return (
     <span
@@ -67,8 +71,8 @@ function Status({ calendar, now }: { calendar: Calendar; now: number }) {
 }
 
 type HeaderProps = {
-  season: Season;
-  seasons: Season[];
+  season: ServerSeason;
+  seasons: ServerSeason[];
   now: number;
   onSelect: (id: number) => void;
 };
@@ -102,11 +106,11 @@ function SeasonName({ season, seasons, now, onSelect }: HeaderProps) {
               <span className="grid min-w-0 gap-0.5 text-start wrap-anywhere whitespace-normal">
                 <span className="flex flex-wrap items-center gap-x-3">
                   <span className="type-name">{option.name}</span>
-                  {option.calendar && <Status calendar={option.calendar} now={now} />}
+                  <Status period={option.period} now={now} />
                 </span>
-                {option.calendar && (
+                {option.period && (
                   <span className="type-caption text-muted-foreground">
-                    <DateRange calendar={option.calendar} short />
+                    <DateRange period={option.period} short />
                   </span>
                 )}
               </span>
@@ -118,11 +122,11 @@ function SeasonName({ season, seasons, now, onSelect }: HeaderProps) {
   );
 }
 
-function Instructions({ season }: { season: Season }) {
+function Instructions({ season }: { season: ServerSeason }) {
   const [expanded, setExpanded] = useReadingState("expanded", false, `instructions-${season.id}`);
   const id = useId();
-  const { calendar, entryQuest, postSeasonInvitation } = season;
-  if (!calendar) return null;
+  const { period, announcements, entryQuest, postSeasonInvitation } = season;
+  if (!period || !announcements) return null;
   return (
     <>
       <Button
@@ -145,7 +149,7 @@ function Instructions({ season }: { season: Season }) {
       >
         <dt>{m.event_period()}</dt>
         <dd>
-          <DateRange calendar={calendar} />
+          <DateRange period={period} />
         </dd>
         {entryQuest && (
           <>
@@ -163,15 +167,10 @@ function Instructions({ season }: { season: Season }) {
         <dd>{m.season_after()}</dd>
         <dt>{m.season_sources()}</dt>
         <dd className="flex flex-wrap gap-x-5 gap-y-2">
-          <a className="inline-link" href={calendar.announcement} target="_blank" rel="noreferrer">
+          <a className="inline-link" href={announcements.guide} target="_blank" rel="noreferrer">
             {m.season_guide()} <ArrowUpRightIcon aria-hidden="true" className="inline size-3.5" />
           </a>
-          <a
-            className="inline-link"
-            href={calendar.passAnnouncement}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="inline-link" href={announcements.pass} target="_blank" rel="noreferrer">
             {m.travel_pass()} <ArrowUpRightIcon aria-hidden="true" className="inline size-3.5" />
           </a>
         </dd>
@@ -182,9 +181,15 @@ function Instructions({ season }: { season: Season }) {
 
 export function SeasonHeader(props: HeaderProps) {
   const { season, now } = props;
-  const { calendar } = season;
+  const { period, server } = season;
+  const hydrated = useHydrated();
   return (
-    <header className={styles.header}>
+    <header
+      className={styles.header}
+      data-initial-server={hydrated ? undefined : server}
+      suppressHydrationWarning
+    >
+      {import.meta.env.SSR && <ScriptOnce>{initialGameServerScript()}</ScriptOnce>}
       <ResourceImage variant="sticker" image={season.image} alt="" className={styles.icon} eager />
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 wrap-anywhere">
         <h1 className="min-w-0 type-page">
@@ -194,16 +199,16 @@ export function SeasonHeader(props: HeaderProps) {
           {season.subtitle}
         </p>
       </div>
-      {calendar && (
-        <div className={styles.dates}>
-          <Status calendar={calendar} now={now} />
-          <span className="inline-flex items-center gap-1.5">
+      <div className={styles.dates}>
+        <Status period={period} now={now} />
+        {period && (
+          <span className="inline-flex min-w-0 items-center gap-1.5">
             <CalendarDaysIcon aria-hidden="true" className="size-3.5 shrink-0" />
-            <DateRange calendar={calendar} short />
+            <DateRange period={period} short />
           </span>
-          <span>{m.server_cn()} UTC+8</span>
-        </div>
-      )}
+        )}
+        <span className="wrap-anywhere">{serverTimeLabel(server)}</span>
+      </div>
       <Instructions key={season.id} season={season} />
     </header>
   );

@@ -1,24 +1,51 @@
 import { z } from "zod";
 import { ImageRefSchema } from "../assets/index.ts";
 import { IdSchema } from "../common/identity.ts";
+import { gameServers, serverIds, serverOffset } from "../common/game-servers.ts";
 import { MilestoneSchema, RewardSchema } from "../catalog/rewards.ts";
 import { ItemAmountSchema } from "../catalog/recipes.ts";
 
 const text = z.string().min(1);
-const dateTime = z.iso.datetime({ offset: true });
-export const SeasonCalendarSchema = z
+const dateTime = z.iso.datetime({ offset: true, precision: 0 });
+const url = z.url({ protocol: /^https$/ });
+export const SeasonAnnouncementsSchema = z.strictObject({ guide: url, pass: url });
+
+const period = z
   .strictObject({
-    server: z.literal("CN"),
+    server: z.enum(serverIds),
     startsAt: dateTime,
     endsAt: dateTime,
     purchaseEndsAt: dateTime,
-    announcement: z.url({ protocol: /^https$/ }),
-    passAnnouncement: z.url({ protocol: /^https$/ }),
+    passEndsAt: dateTime,
   })
   .refine(
-    ({ startsAt, endsAt, purchaseEndsAt }) =>
-      Date.parse(startsAt) < Date.parse(purchaseEndsAt) &&
-      Date.parse(purchaseEndsAt) <= Date.parse(endsAt),
+    ({ server, startsAt, endsAt, purchaseEndsAt, passEndsAt }) =>
+      [startsAt, endsAt, purchaseEndsAt, passEndsAt].every((value) =>
+        value.endsWith(serverOffset(server)),
+      ) &&
+      startsAt < purchaseEndsAt &&
+      purchaseEndsAt <= passEndsAt &&
+      passEndsAt <= endsAt,
+    "Season dates must use the server offset and follow the announced order",
+  );
+export const SeasonCalendarSchema = z
+  .strictObject({
+    periods: period
+      .array()
+      .min(1)
+      .describe(
+        "Confirmed times in each server's fixed UTC offset. End times include the last second. Omitted servers have no confirmed schedule.",
+      ),
+    cn: SeasonAnnouncementsSchema.optional(),
+    global: SeasonAnnouncementsSchema.optional(),
+  })
+  .refine(
+    ({ periods }) => new Set(periods.map(({ server }) => server)).size === periods.length,
+    "Duplicate season schedule for a server",
+  )
+  .refine(
+    (calendar) => calendar.periods.every(({ server }) => calendar[gameServers[server].region]),
+    "Missing official sources for a scheduled region",
   );
 export const SeasonInvitationSchema = z.strictObject({
   encounters: z.int().positive(),
@@ -71,7 +98,11 @@ export const ThemeSeasonSchema = z.strictObject({
     })
     .array(),
   milestones: MilestoneSchema.array(),
+  limitedTitleIds: IdSchema.array().describe(
+    "Title rewards in this season's milestones that require completing the collection before the season ends. References catalog.rewardDisplays[].id.",
+  ),
   volumes: volume.array(),
 });
 export type ThemeSeason = z.infer<typeof ThemeSeasonSchema>;
 export type SeasonCalendar = z.infer<typeof SeasonCalendarSchema>;
+export type SeasonPeriod = z.infer<typeof period>;

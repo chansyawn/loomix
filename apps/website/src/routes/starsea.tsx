@@ -2,7 +2,7 @@ import { usePageView } from "@/features/resources/page-view";
 import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
-import { useRegionSeasonTime } from "@/features/seasons/calendar";
+import { useEndedSeasons } from "@/features/seasons/calendar";
 import { filterIslets, resolveMapPosition } from "@/features/starsea/query";
 import { StarseaListPage } from "@/features/starsea/list-page";
 import {
@@ -28,9 +28,9 @@ export const Route = createFileRoute("/starsea")({
 function StarseaRoute() {
   const { view, now } = Route.useLoaderData();
   const data = usePageView(view);
-  const time = useRegionSeasonTime(now);
+  const ended = useEndedSeasons(now);
   const input = resolveStarseaSearch(data, Route.useSearch());
-  const result = filterIslets(data.islets, input, time);
+  const result = filterIslets(data.islets, input, ended);
   const search = resolveMapPosition(result.rows, input);
   const navigate = Route.useNavigate();
   return (

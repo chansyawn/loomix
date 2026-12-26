@@ -141,6 +141,14 @@ export function validateRewards(
     milestones.forEach((tier, i) =>
       tier.rewards.forEach((entry, j) => reward(entry, [...path, "milestones", i, "rewards", j])),
     );
+    unique(season.limitedTitleIds, String, [...path, "limitedTitleIds"]);
+    for (const id of season.limitedTitleIds) {
+      if (
+        !displays.get(id)?.kind.startsWith("title") ||
+        !milestones.some((tier) => tier.rewards.some(({ itemId }) => itemId === id))
+      )
+        issue([...path, "limitedTitleIds"], `Unknown season milestone title ${id}`);
+    }
     unique(volumes, (entry) => entry.id, [...path, "volumes"]);
     unique(
       volumes.flatMap((entry) => entry.chapters),

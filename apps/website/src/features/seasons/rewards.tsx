@@ -80,7 +80,7 @@ export function SeasonRewards({ season }: { season: Season }) {
           <p className="mb-2 type-body text-pretty text-muted-foreground">
             {m.season_threshold({ season: season.name })}
           </p>
-          <Milestones tiers={milestones} seasonName={season.name} detailed />
+          <Milestones tiers={milestones} season={season} detailed />
         </DetailChapter>
       )}
       {!!collections.length && (

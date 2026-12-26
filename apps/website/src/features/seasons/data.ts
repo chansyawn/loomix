@@ -62,6 +62,7 @@ export function projectSeasons(
       image: image(season.image),
       subtitle: season.subtitle,
       calendar: season.calendar,
+      limitedTitleIds: season.limitedTitleIds,
       entryQuest: season.entryQuest,
       storyQuest: season.storyQuest,
       postSeasonInvitation: season.postSeasonInvitation,

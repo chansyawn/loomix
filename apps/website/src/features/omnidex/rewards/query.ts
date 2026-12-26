@@ -17,7 +17,7 @@ export type CompletionResult = RewardCollection & { matchingMembers: RewardColle
 export type QuantityGroup = {
   value: string;
   label: string;
-  season?: Pick<Season, "id" | "name" | "image">;
+  season?: Pick<Season, "id" | "name" | "image" | "limitedTitleIds">;
   tiers: (CategoryTier | Season["milestones"][number])[];
 };
 

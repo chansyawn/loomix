@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { regionSeasonEnded, useRegionSeasonTime } from "@/features/seasons/calendar";
+import { regionSeasonEnded, useEndedSeasons } from "@/features/seasons/calendar";
 import { SeasonIcons } from "@/features/seasons/marks";
 import { TagLink } from "@/features/entry-relations/links";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
@@ -25,7 +25,7 @@ export function IsletDetailPage({
   islet: IsletDetail;
   initialTime: number;
 }) {
-  const now = useRegionSeasonTime(initialTime);
+  const ended = useEndedSeasons(initialTime);
   const imageAspect = isletDetailImageAspect(islet.illustrated);
   const percent = new Intl.NumberFormat(getLocale(), {
     style: "percent",
@@ -120,7 +120,7 @@ export function IsletDetailPage({
                           <span className="type-caption text-muted-foreground">
                             {m.encounter_neighbors()}
                             {!islet.explorationRegions.includes(region.id) &&
-                              regionSeasonEnded(region, now) &&
+                              regionSeasonEnded(region, ended) &&
                               ` · ${m.season_ended()}`}
                           </span>
                           <NeighborAvatars neighbors={region.neighbors} />

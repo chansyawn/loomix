@@ -91,7 +91,8 @@ export function readSeasonRewards(
     if (date) {
       assert.equal(date.eventId, eventId, `请复核奇季 ${id} 公告`);
       proof("calendar", [announcement]);
-      proof("endReturnItemId", [announcement]);
+      proof("limitedTitleIds", [announcement]);
+      if (date.endReturnItemId !== null) proof("endReturnItemId", [announcement]);
       if (date.postSeasonInvitation) proof("postSeasonInvitation", [announcement]);
     }
     const entries = tables
@@ -172,13 +173,14 @@ export function readSeasonRewards(
       collectionIds: membership("collectionIds", series),
       wonderKeepsakes,
       milestones,
+      limitedTitleIds: date?.limitedTitleIds ?? [],
       volumes: story,
     };
   });
   for (const date of dates.seasons)
     assert.ok(
       data.some((entry) => entry.id === date.id),
-      `国服公告引用未知奇季 ${date.id}`,
+      `公告引用未知奇季 ${date.id}`,
     );
   return {
     data,

@@ -3,10 +3,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { RewardLink, Rewards } from "@/features/entry-relations/reward-item";
+import { serverTimeLabel } from "@/features/game-server/servers";
 import { DetailChapter } from "@/features/wiki-pages/detail-page/chapter";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { useAnchorHash } from "@/features/wiki-pages/detail-page/use-reading-section";
 import type { Season } from "./data";
+import type { ServerSeason } from "./calendar";
 import { SeasonTime } from "./header";
 import { NeighborKeepsakes } from "./neighbor-keepsakes";
 import { wonderExchange } from "./reward-comparison";
@@ -69,7 +71,7 @@ function WonderKeepsakes({ season }: { season: Season }) {
   );
 }
 
-function Passes({ season }: { season: Season }) {
+function Passes({ season }: { season: ServerSeason }) {
   const hash = useAnchorHash();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useReadingState("expanded", false, `passes-${season.id}`);
@@ -87,7 +89,7 @@ function Passes({ season }: { season: Season }) {
         resetScroll: false,
       });
   }
-  const { calendar, passDescription, dailyPassRewards, wonderPassRewards, currency, endReturn } =
+  const { period, passDescription, dailyPassRewards, wonderPassRewards, currency, endReturn } =
     season;
   return (
     <div className="grid min-w-0 gap-2">
@@ -117,14 +119,14 @@ function Passes({ season }: { season: Season }) {
             <Rewards entries={wonderPassRewards} hideSingleQuantity />
           </section>
         </div>
-        {calendar && (
+        {period && (
           <div className="flex flex-wrap gap-x-5 gap-y-1 border-y border-dashed py-3">
-            <strong>{m.server_cn()} UTC+8</strong>
+            <strong>{serverTimeLabel(period.server)}</strong>
             <span>
-              {m.pass_sale_end()} <SeasonTime date={calendar.purchaseEndsAt} />
+              {m.pass_sale_end()} <SeasonTime date={period.purchaseEndsAt} />
             </span>
             <span>
-              {m.pass_valid_end()} <SeasonTime date={calendar.endsAt} />
+              {m.pass_valid_end()} <SeasonTime date={period.passEndsAt} />
             </span>
           </div>
         )}
@@ -157,7 +159,7 @@ export function SeasonKeepsakes({
   compare,
   onCompare,
 }: {
-  season: Season;
+  season: ServerSeason;
   ended: boolean;
   neighbor: number | null;
   compare: boolean;

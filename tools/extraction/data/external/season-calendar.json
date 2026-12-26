@@ -4,12 +4,82 @@
       "id": 1,
       "eventId": 40001,
       "calendar": {
-        "server": "CN",
-        "startsAt": "2026-12-11T06:00:00+08:00",
-        "endsAt": "2027-02-22T05:59:59+08:00",
-        "purchaseEndsAt": "2027-02-22T02:59:59+08:00",
-        "announcement": "https://www.miyoushe.com/planet/article/80151618",
-        "passAnnouncement": "https://planet.hoyoverse.com/m/zh-cn/news/168255"
+        "periods": [
+          {
+            "clock": "fixed",
+            "servers": ["cn", "asia", "tw-hk-mo", "europe", "america"],
+            "startsAt": "2026-12-11T06:00:00+08:00",
+            "endsAt": "2027-02-22T05:59:59+08:00",
+            "purchaseEndsAt": "2027-02-22T02:59:59+08:00",
+            "passEndsAt": "2027-02-22T05:59:59+08:00"
+          }
+        ],
+        "cn": {
+          "guide": "https://www.miyoushe.com/planet/article/80151618",
+          "pass": "https://www.miyoushe.com/planet/article/80159591"
+        },
+        "global": {
+          "guide": "https://www.hoyolab.com/article/47743405?lang=en-us",
+          "pass": "https://planet.hoyoverse.com/en-us/news/168255",
+          "translations": {
+            "zh-CN": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=zh-cn",
+              "pass": "https://planet.hoyoverse.com/zh-cn/news/168255"
+            },
+            "zh-Hant": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=zh-tw",
+              "pass": "https://planet.hoyoverse.com/zh-tw/news/168255"
+            },
+            "ja": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=ja-jp",
+              "pass": "https://planet.hoyoverse.com/ja-jp/news/168255"
+            },
+            "fr": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=fr-fr",
+              "pass": "https://planet.hoyoverse.com/fr-fr/news/168255"
+            },
+            "de": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=de-de",
+              "pass": "https://planet.hoyoverse.com/de-de/news/168255"
+            },
+            "es": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=es-es",
+              "pass": "https://planet.hoyoverse.com/es-es/news/168255"
+            },
+            "pt": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=pt-pt",
+              "pass": "https://planet.hoyoverse.com/pt-pt/news/168255"
+            },
+            "ru": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=ru-ru",
+              "pass": "https://planet.hoyoverse.com/ru-ru/news/168255"
+            },
+            "ko": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=ko-kr",
+              "pass": "https://planet.hoyoverse.com/ko-kr/news/168255"
+            },
+            "th": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=th-th",
+              "pass": "https://planet.hoyoverse.com/th-th/news/168255"
+            },
+            "vi": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=vi-vn",
+              "pass": "https://planet.hoyoverse.com/vi-vn/news/168255"
+            },
+            "id": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=id-id",
+              "pass": "https://planet.hoyoverse.com/id-id/news/168255"
+            },
+            "tr": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=tr-tr",
+              "pass": "https://planet.hoyoverse.com/tr-tr/news/168255"
+            },
+            "it": {
+              "guide": "https://www.hoyolab.com/article/47743405?lang=it-it",
+              "pass": "https://planet.hoyoverse.com/it-it/news/168255"
+            }
+          }
+        }
       },
       "entryQuestTextId": 1173767633,
       "storyQuestTextId": 2618105046,
@@ -17,7 +87,8 @@
         "encounters": 2,
         "bondLevel": 2
       },
-      "endReturnItemId": 200003
+      "endReturnItemId": 200003,
+      "limitedTitleIds": [70054, 70055]
     }
   ]
 }

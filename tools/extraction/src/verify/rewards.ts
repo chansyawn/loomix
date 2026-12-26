@@ -77,7 +77,9 @@ export function verifyRewards(dataset: Dataset, tables: Tables, calendar: Season
     const row = seasons.get(season.id);
     assert.equal(season.eventId, tables.uint(row, 1));
     const announcement = calendar.seasons.find((entry) => entry.id === season.id);
+    if (announcement) assert.equal(announcement.eventId, season.eventId);
     assert.deepEqual(season.calendar, announcement?.calendar ?? null);
+    assert.deepEqual(season.limitedTitleIds, announcement?.limitedTitleIds ?? []);
     assert.equal(season.endReturnItemId, announcement?.endReturnItemId ?? null);
     assert.deepEqual(season.postSeasonInvitation, announcement?.postSeasonInvitation ?? null);
     const quest = (key?: number) => (key ? plainText(tables.textmap[key]?.nameZh) : null);
@@ -256,6 +258,7 @@ function verifyLaunchRewards({ catalog, themeSeasons, neighbors: { neighbors } }
   );
   const snowfall = themeSeasons.find((season) => season.id === 1);
   assert.ok(snowfall?.calendar);
+  assert.deepEqual(snowfall.limitedTitleIds, [70054, 70055]);
   assert.equal(snowfall.entryQuest, "初次星海旅行");
   assert.equal(snowfall.storyQuest, "崭新的星球站点");
   assert.deepEqual(snowfall.postSeasonInvitation, { encounters: 2, bondLevel: 2 });

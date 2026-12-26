@@ -8,7 +8,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 88;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 89;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -193,6 +193,7 @@ const staticViewSchemas = {
     seasons: namedRecord
       .extend({
         calendar: SeasonCalendarSchema.nullable(),
+        limitedTitleIds: IdSchema.array(),
         entryQuest: z.string().nullable(),
         storyQuest: z.string().nullable(),
         postSeasonInvitation: SeasonInvitationSchema.nullable(),

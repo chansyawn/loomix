@@ -7,6 +7,11 @@ import type { BinDataAsset } from "../../extraction/types.ts";
 import { guideTranslation } from "./life-guide.ts";
 import { catalogTranslation } from "./catalog.ts";
 import { FIELD_EVIDENCE_FILE } from "../../extraction/files.ts";
+import {
+  globalAnnouncements,
+  readSeasonCalendar,
+  type SeasonCalendarSource,
+} from "../../extraction/external/season-calendar.ts";
 import { groupBy } from "../../workflow/group-by.ts";
 import { readJson } from "../../workflow/json.ts";
 import { loadClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
@@ -32,6 +37,7 @@ export function createDatasetProjection(
   evidence: readonly FieldEvidence[],
   client: ClientGameplayTags,
   display: CreatureDisplayMap,
+  calendar: SeasonCalendarSource,
 ) {
   const translations = clientTranslation(tables, evidence);
   const inlineDescriptions = translations.inlineCreatureDescriptions(
@@ -135,6 +141,9 @@ export function createDatasetProjection(
         );
     }
     for (const season of result.themeSeasons) {
+      const source = calendar.seasons.find((entry) => entry.id === season.id);
+      if (season.calendar && source?.global)
+        season.calendar.global = globalAnnouncements(source.global, locale);
       const localize = (path: string, original: string) =>
         required(
           field("themeSeasons", season.id, path, original),
@@ -383,5 +392,12 @@ export function readProjector(directory: string, dataset: Dataset) {
   const asset = assets.find((entry) => entry.Name === profile.binData.creatureDisplay);
   if (!asset) throw new Error("缺少生物展示配置");
   const display = parseCreatureDisplay(readJson(path.resolve(source, asset.file)));
-  return createDatasetProjection(dataset, tables, fields, client, display);
+  return createDatasetProjection(
+    dataset,
+    tables,
+    fields,
+    client,
+    display,
+    readSeasonCalendar(source),
+  );
 }

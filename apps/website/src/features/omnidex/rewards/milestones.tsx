@@ -1,8 +1,10 @@
 import type { RewardAmount } from "@/features/entry-relations/reward-data";
 import { RewardLink, Rewards } from "@/features/entry-relations/reward-item";
 import { m } from "@/paraglide/messages.js";
+import type { Season } from "@/features/seasons/data";
 import { milestoneAnchor } from "@/features/seasons/search";
 import { useAnchorHash } from "@/features/wiki-pages/detail-page/use-reading-section";
+import { HintTooltip } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { categoryAnchor, rewardCategoryLabels, rewardThreshold, seasonRewardLabel } from "./labels";
 import type { CategoryTier } from "./data";
@@ -10,22 +12,67 @@ import type { CategoryTier } from "./data";
 type Tier = Pick<CategoryTier, "id" | "threshold"> &
   Partial<Pick<CategoryTier, "category">> & { rewards: RewardAmount[] };
 
+function MilestoneRewards({
+  rewards,
+  limitedTitleIds,
+  large,
+}: {
+  rewards: RewardAmount[];
+  limitedTitleIds?: number[];
+  large: boolean;
+}) {
+  const limited: RewardAmount[] = [];
+  const regular: RewardAmount[] = [];
+  for (const reward of rewards) {
+    if (limitedTitleIds?.includes(reward.item.id)) limited.push(reward);
+    else regular.push(reward);
+  }
+  function group(entries: RewardAmount[]) {
+    if (!large) return <Rewards entries={entries} hideSingleQuantity />;
+    return (
+      <div className="flex min-w-0 flex-wrap items-start gap-3">
+        {entries.map(({ item, quantity }) => (
+          <div key={item.id} className="max-w-full min-w-0 flex-[1_1_max-content]">
+            <RewardLink
+              item={item}
+              quantity={quantity === 1 ? undefined : quantity}
+              layout="primary"
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (!limited.length) return group(regular);
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      {!!regular.length && group(regular)}
+      <div className="grid min-w-0 gap-0.5">
+        <span className="type-caption text-muted-foreground">
+          <HintTooltip label={m.season_limited()} content={m.season_title_deadline()} />
+        </span>
+        {group(limited)}
+      </div>
+    </div>
+  );
+}
+
 export function Milestones({
   tiers,
-  seasonName,
-  seasonId,
+  season,
   detailed = false,
 }: {
   tiers: Tier[];
-  seasonName?: string;
-  seasonId?: number;
+  season?: Pick<Season, "id" | "name" | "limitedTitleIds">;
   detailed?: boolean;
 }) {
   const hash = useAnchorHash();
   return (
     <ul className="@container grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-2 divide-y divide-dashed divide-border @sm/page:gap-x-3">
       {tiers.map(({ id, category, threshold, rewards }) => {
-        const anchor = category ? categoryAnchor(id) : milestoneAnchor(id, seasonId);
+        const anchor = category
+          ? categoryAnchor(id)
+          : milestoneAnchor(id, detailed ? undefined : season?.id);
         const multiple = detailed && rewards.length > 1;
         return (
           <li
@@ -49,31 +96,18 @@ export function Milestones({
                 <span className="block type-caption text-link">
                   {category
                     ? rewardCategoryLabels[category]()
-                    : seasonName && seasonRewardLabel(seasonName)}
+                    : season && seasonRewardLabel(season.name)}
                 </span>
               )}
               {category
                 ? rewardThreshold(category, threshold)
                 : m.variety_count({ count: threshold })}
             </strong>
-            {multiple ? (
-              <div className="flex min-w-0 flex-wrap items-start gap-3">
-                {rewards.map(({ item, quantity }) => (
-                  <div
-                    key={item.id}
-                    className="max-w-full min-w-0 flex-[1_1_max-content] first:basis-full"
-                  >
-                    <RewardLink
-                      item={item}
-                      quantity={quantity === 1 ? undefined : quantity}
-                      layout="primary"
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <Rewards entries={rewards} hideSingleQuantity />
-            )}
+            <MilestoneRewards
+              rewards={rewards}
+              limitedTitleIds={season?.limitedTitleIds}
+              large={multiple}
+            />
           </li>
         );
       })}
