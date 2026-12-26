@@ -22,6 +22,8 @@ import type { EvidenceSource } from "../evidence/domain-schema.ts";
 import type { ClientReadRecords } from "../model.ts";
 import { imageCollector } from "./images.ts";
 import { readCatalog } from "./catalog/read.ts";
+import { readDiggingRules } from "./catalog/digging.ts";
+import { readFixedConfig } from "./decode/config-assets.ts";
 import { readPurchaseOffers } from "./catalog/purchases/read.ts";
 import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
@@ -29,7 +31,9 @@ import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { readSeasonRewards } from "./seasons/read.ts";
 import { readSeasonCalendar } from "../external/season-calendar.ts";
+import { readStarseaSceneTimes } from "./starsea/inputs.ts";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
+import { readRandomPoolRecords } from "./random-pools/read.ts";
 import { readStarseaMaps } from "../external/starsea-maps.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
 import { readLifeGuide } from "./life-guide/read.ts";
@@ -200,6 +204,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     new Set(neighbors.database.neighbors.map((neighbor) => neighbor.id)),
     images,
     readStarseaMaps(source),
+    readStarseaSceneTimes(source, index),
   );
   const hairDyeing = readHairDyeing(
     source,
@@ -227,6 +232,15 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ),
   );
   const discovery = readVignetteDiscovery(source, index);
+  const randomPools = readRandomPoolRecords(
+    context,
+    new Set(
+      collection.catalog.items
+        .filter((record) => record.kind === "item" && record.category === "plants")
+        .map(({ id }) => id),
+    ),
+    discovery,
+  );
   const neighborImages = readNeighborImages(
     context.tables,
     neighbors.database.neighbors,
@@ -235,8 +249,12 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const catalog = readCatalog({
     assetIndex: index,
-    purchases: purchases.data,
-    purchaseProofs: purchases.proofs,
+    diggingRules: readDiggingRules(
+      context.tables,
+      readFixedConfig(source, index, "meteorShowerParty"),
+    ),
+    purchases,
+    randomPools,
     hairDyeing,
     observations: collection.catalog,
     context,
@@ -291,6 +309,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     reasonCode: null,
   }));
   return {
+    randomPools,
     clientIcons: readClientIcons(
       context.tables,
       context.recipesByProduct,
@@ -309,6 +328,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     construction: catalog.construction,
     purchaseProofs: purchases.proofs,
     sellProofs: selling.proofs,
+    activityProofs: catalog.activityProofs,
     ingredientItemIds: [
       ...new Set(context.ingredientCategoryBuild.associations.map((entry) => entry.itemId)),
     ].sort((a, b) => a - b),

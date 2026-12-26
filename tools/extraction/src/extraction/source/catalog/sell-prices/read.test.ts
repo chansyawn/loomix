@@ -104,6 +104,8 @@ function fixture() {
     inspoBoxes: [],
     rewardDisplays: [],
     categoryRewards: [],
+    hangoutGames: [],
+    gathering: [],
     sellPrices: [],
   } satisfies Catalog;
   return { catalog, tables, add };

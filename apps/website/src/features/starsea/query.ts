@@ -1,12 +1,14 @@
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { distinctSeasons, seasonValues } from "@/features/seasons/filter";
 import { regionSeasonEnded } from "@/features/seasons/calendar";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import type { StarseaSearch } from "./search";
+import { isletTime, resourceTagIds, spawnTime } from "./spawns";
 import type { StarseaIslet, StarseaRegionSummary } from "./view";
 
-function increment(counts: Map<string, number>, value: string) {
-  counts.set(value, (counts.get(value) ?? 0) + 1);
+function selection(value: string | number | null) {
+  return value ? [String(value)] : [];
 }
 
 function uniqueById<Entry extends { id: number }>(entries: Entry[]) {
@@ -28,13 +30,23 @@ function relationMatch(
 export function filterIslets(
   islets: StarseaIslet[],
   search: StarseaSearch,
+  regions: StarseaRegionSummary[] = [],
   ended: ReadonlySet<number> = new Set(),
 ) {
   const match = createNameMatcher(search.q);
-  const counts = new Map<string, number>();
-  const scopes = new Map<string, number>();
-  const seasonCounts = new Map<string, number>();
+  const counter = createFilterCounter({
+    region: selection(search.region),
+    scope: selection(search.scope),
+    resource: selection(search.resource),
+    themeSeasons: search.themeSeasons,
+  });
+  const resources = uniqueById(
+    islets.flatMap(({ regions }) =>
+      regions.flatMap(({ resources }) => resources?.categories ?? []),
+    ),
+  ).sort((a, b) => resourceTagIds.indexOf(a.id) - resourceTagIds.indexOf(b.id));
   const rows = islets.flatMap((islet) => {
+    if (search.time && search.time !== isletTime(islet.lockedHour)) return [];
     const byName = match(islet.name);
     const specialty = byName ? undefined : islet.specialties.find(match);
     const creature = byName ? undefined : islet.creatures.find(match);
@@ -54,29 +66,16 @@ export function filterIslets(
         },
       ];
     });
-    const scope = (region: (typeof regions)[number]) =>
-      region.exploration ? "exploration" : "encounter";
-    const inScope = (region: (typeof regions)[number]) =>
-      !search.scope || scope(region) === search.scope;
-    // 同一星屿可能属于多个区域。先在同一条区域关系上匹配全部条件，再按星屿计数。
-    const inRegion = (region: (typeof regions)[number]) =>
-      !search.region || region.id === search.region;
-    const seasonIds = regions
-      .filter((region) => inRegion(region) && inScope(region))
-      .flatMap(seasonValues);
-    for (const id of new Set(seasonIds)) increment(seasonCounts, id);
-    const seasonal = regions.filter(
-      (region) =>
-        !search.themeSeasons.length ||
-        seasonValues(region).some((id) => search.themeSeasons.includes(id)),
+    // 同一星屿可以属于多个区域。各条件须命中同一条归属，每个选项按星屿去重。
+    const matchesRegion = counter.forItem();
+    const visible = regions.filter((region) =>
+      matchesRegion({
+        region: ["", String(region.id)],
+        scope: ["", region.exploration ? "exploration" : "encounter"],
+        resource: ["", ...(region.resources?.categories.map(({ id }) => String(id)) ?? [])],
+        themeSeasons: seasonValues(region),
+      }),
     );
-    const available = seasonal.filter(inScope);
-    if (available.length) increment(counts, "");
-    for (const region of available) increment(counts, String(region.id));
-    const local = seasonal.filter(inRegion);
-    if (local.length) increment(scopes, "");
-    for (const value of new Set(local.map(scope))) increment(scopes, value);
-    const visible = local.filter(inScope);
     if (!visible.length) return [];
     return [
       {
@@ -92,9 +91,45 @@ export function filterIslets(
       },
     ];
   });
-  return { rows: sortRecords(rows, search.sort), counts, scopes, seasonCounts };
+  // 区域命中单独列出。查找范围只统计同区、同类且时段匹配的探索星屿。
+  const regional = search.q.trim()
+    ? regions.flatMap((region) =>
+        region.regionalCreatures.flatMap((item) => {
+          if (!match(item)) return [];
+          const time = spawnTime(item.variant) || search.time;
+          if (search.time && search.time !== time) return [];
+          const visible = counter.matches({
+            region: ["", String(region.id)],
+            scope: ["", "exploration"],
+            resource: ["", String(item.category.id)],
+            themeSeasons: seasonValues(region),
+          });
+          if (!visible) return [];
+          const isletCount = islets.filter(
+            (islet) =>
+              (!time || isletTime(islet.lockedHour) === time) &&
+              islet.regions.some(
+                ({ id, resources }) =>
+                  id === region.id &&
+                  resources?.categories.some(({ id }) => id === item.category.id),
+              ),
+          ).length;
+          return [{ item, region: { id: region.id, name: region.name }, isletCount, time }];
+        }),
+      )
+    : [];
+  return {
+    rows: sortRecords(rows, search.sort),
+    regional,
+    counts: counter.countsFor("region"),
+    scopes: counter.countsFor("scope"),
+    seasonCounts: counter.countsFor("themeSeasons"),
+    resources,
+    resourceCounts: counter.countsFor("resource"),
+  };
 }
 
+export type RegionalResult = ReturnType<typeof filterIslets>["regional"][number];
 export type IsletResult = ReturnType<typeof filterIslets>["rows"][number];
 
 export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]) {

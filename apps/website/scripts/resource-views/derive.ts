@@ -65,7 +65,14 @@ export function* deriveWebsiteViews({
     publicTagIds,
     seasons.neighbors,
   );
-  const isletView = toStarseaList(starsea, imageIndex, catalog, neighbors, seasons.regions);
+  const isletView = toStarseaList(
+    starsea,
+    imageIndex,
+    catalog,
+    neighbors,
+    index.tagIndex,
+    seasons.regions,
+  );
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
   const houses = new Map(
@@ -90,6 +97,8 @@ export function* deriveWebsiteViews({
   yield ["miscellaneous/index", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["neighbors/index", projectNeighborList(neighborView)];
   yield ["starsea/index", isletView];
+  yield ["handbook/gathering", detail.gathering.groups];
+  yield ["handbook/hangouts", detail.hangouts.rewards];
   yield ["vignettes/index", vignetteView];
   for (const key of ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const)
     yield [clothingViewPaths[key], projectClothingView(view.clothing, key, publicSlotIds)];
@@ -123,6 +132,7 @@ export function* deriveWebsiteViews({
         catalog,
         neighbors,
         index.tagIndex,
+        vignettes.templates,
         seasons.regions,
       );
       if (!entry) throw new Error(`星屿详情不存在：${id}`);
@@ -168,6 +178,6 @@ export function* deriveWebsiteViews({
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
   ];
-  yield ["life-guide/index", projectLifeGuide(dataset.lifeGuide, imageIndex)];
+  yield ["handbook/guide", projectLifeGuide(dataset.lifeGuide, imageIndex)];
   yield ["fertilizer/index", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

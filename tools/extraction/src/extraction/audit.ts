@@ -12,6 +12,7 @@ import { readJson, writeJson } from "../workflow/json.ts";
 import { hashFile } from "../workflow/hashing.ts";
 import { manifestEntry, readManifestMaps } from "../client/versions.ts";
 import { dyeingSourceFiles } from "./source/hair-dyeing/inputs.ts";
+import { starseaSourceFiles } from "./source/starsea/inputs.ts";
 import { vignetteSourceFiles } from "./source/vignettes/inputs.ts";
 
 export async function audit(
@@ -28,6 +29,7 @@ export async function audit(
     ...bindata.map((asset) => asset.Source),
     ...dyeingSourceFiles(sourceRoot),
     ...vignetteSourceFiles(sourceRoot),
+    ...starseaSourceFiles(sourceRoot),
   ]);
   const records: SourceCheck[] = [];
   const configChecks: SourceAudit["configChecks"] = [];

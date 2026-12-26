@@ -58,6 +58,14 @@ export const profile = {
   vignettes: {
     trackerName: "4f3420ed",
   },
+  gathering: {
+    meteorShowerParty: "e28573c9",
+    meteorShowerTaskName: "quest_chapter_8_task_8024_step_0_name",
+    openStates: 525,
+    planetTreeLevels: 553,
+    planetTreeUnlocks: 554,
+    planetSettings: 558,
+  },
   purchases: {
     npcLabels: 49,
     npcShops: 50,
@@ -89,12 +97,26 @@ export const profile = {
     encounters: 666,
     islets: 667,
     resourceProfiles: 668,
-    dropGroups: 575,
+    // 表 668 的同一标签可跨区域复用，按池号分区，用展示名单、图鉴特产与区域套组独立校验。
+    spawnRegions: [
+      { id: 1, prefix: 7100, codex: "Hexia", collectionIds: [94005, 94006, 94021, 94015] },
+      { id: 2, prefix: 7101, codex: "S1", collectionIds: [94026, 94027, 94028, 94029] },
+      { id: 3, prefix: 7200, codex: "Tafa", collectionIds: [94010, 94011, 94025, 94017] },
+    ],
     testIsletIds: [101],
   },
   roots: {
     textmap: 1,
     items: 327,
+    randomPools: 575,
+    ecologyRules: 200,
+    ecologyMappings: 202,
+    ecologySelections: 201,
+    cropPests: 139,
+    mineralDrops: 192,
+    sceneRewards: 573,
+    neighborHangouts: 459,
+    visitorGifts: 285,
     ui: 334,
     types: 730,
     creatures: 189,

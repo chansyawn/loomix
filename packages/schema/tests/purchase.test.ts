@@ -8,6 +8,8 @@ const catalog: Catalog = {
   inspoBoxes: [],
   rewardDisplays: [],
   categoryRewards: [],
+  hangoutGames: [],
+  gathering: [],
   sellPrices: [],
   shops: [
     {

@@ -28,6 +28,20 @@ const third: MiscellaneousItem = {
 const data: MiscellaneousData = [first, second, third];
 
 describe("miscellaneous queries", () => {
+  it("按礼盒身份筛选，与稀有度取交集，材料列表忽略道具筛选", () => {
+    const utilities: MiscellaneousData = [
+      { ...first, utilityType: "giftBox", name: "访客的赠礼" },
+      { ...second, utilityType: "giftBox", name: "家具礼盒" },
+      { ...third, utilityType: "other", name: "礼盒兑换券" },
+    ];
+    const search = { ...emptyQuery(), utilityTypes: ["giftBox"] };
+    expect(queryMiscellaneous(utilities, search).rows.map(({ id }) => id)).toEqual([1, 2]);
+    expect(queryMiscellaneous(utilities, { ...search, rarities: ["0"] }).rows).toEqual([
+      utilities[1],
+    ]);
+    expect(queryMiscellaneous(data, search).rows).toEqual(data);
+  });
+
   it("只搜索杂物的名称，并与稀有度筛选取交集", () => {
     const result = queryMiscellaneous(data, { ...emptyQuery(), q: "yinxingmu", rarities: ["1"] });
     expect(result.rows.map((item) => item.id)).toEqual([1]);

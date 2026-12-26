@@ -1,0 +1,100 @@
+import { expect, test } from "vite-plus/test";
+import { emptyDataset } from "@loomix/schema/dataset";
+import { createViewEncoder, decodeView } from "@loomix/schema/website-resources";
+import {
+  addFixtureRecords,
+  fixtureContext,
+  fixtureSource,
+  imageIndexFixture,
+  omnidexDetailFixture,
+} from "@/features/omnidex/data/fixture";
+import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
+
+function fixture() {
+  const dataset = emptyDataset(fixtureContext, fixtureSource);
+  const { catalog, gameplayTags } = dataset;
+  const win = [{ itemId: 1, quantity: 1, weight: 10000 }];
+  const draw = [{ itemId: 2, quantity: 50, weight: 10000 }];
+  const lose = [
+    { itemId: 3, quantity: 3, weight: 100 },
+    { itemId: 4, quantity: 5, weight: 100 },
+  ];
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    {
+      id: 1,
+      name: "家具礼盒",
+      kind: "utilityItem",
+      giftBox: {
+        kind: "random",
+        rewards: [{ itemId: 5, quantity: 1, weight: 10 }],
+        sources: [],
+      },
+    },
+    { id: 2, name: "碎钱", kind: "utilityItem" },
+    { id: 3, name: "铁矿石", kind: "material" },
+    { id: 4, name: "碎石", kind: "material" },
+    { id: 5, name: "家具", kind: "furniture" },
+  );
+  catalog.hangoutGames = [
+    { id: 3, activity: "fish", win, draw, lose },
+    { id: 4, activity: "treasure", reward: { itemId: 1, quantity: 1 } },
+    { id: 5, activity: "insect", win, draw, lose: [...lose].reverse() },
+    { id: 6, activity: "beach", win, draw, lose },
+  ];
+  const images = imageIndexFixture(catalog);
+  const build = () => omnidexDetailFixture(catalog, images, gameplayTags);
+  return { dataset, images, build };
+}
+
+test("相同比赛合并，挖宝独立，反查仅指向直接奖励且保留开盒关系", () => {
+  const { dataset, images, build } = fixture();
+  const data = build();
+  const { rewards } = data.hangouts;
+  const encode = createViewEncoder(images, "zh-CN");
+  const path = "handbook/hangouts";
+  expect(decodeView(encode(path, rewards), "zh-CN", path).data).toEqual(rewards);
+  const activities = ["fish", "insect", "beach"];
+  expect(rewards.matches).toMatchObject([
+    {
+      activities,
+      win: [{ id: 1, quantity: 1, probability: 1 }],
+      draw: [{ id: 2, quantity: 50, probability: 1 }],
+      lose: [
+        { id: 3, quantity: 3, probability: 0.5 },
+        { id: 4, quantity: 5, probability: 0.5 },
+      ],
+    },
+  ]);
+  expect(rewards.treasure).toMatchObject({ id: 1, quantity: 1 });
+  expect(rewards.matches[0].uniformMaterialChance).toBe(0.5);
+  const relations = (id: number) => buildOmnidexDetailDocument(data, id, dataset).itemRelations;
+  expect(relations(1)?.hangoutSources).toEqual([
+    { activities, outcome: "win", quantity: 1, probability: 1 },
+    { outcome: "participate", quantity: 1 },
+  ]);
+  expect(relations(3)?.hangoutSources).toEqual([
+    { activities, outcome: "lose", quantity: 3, probability: 0.5 },
+  ]);
+  expect(relations(5)?.hangoutSources).toBeUndefined();
+  expect(relations(5)?.sourceGiftBoxes).toMatchObject([{ id: 1 }]);
+});
+
+test("单个结果的数量或权重变化即拆分玩法，按各自总权重反查", () => {
+  const { dataset, build } = fixture();
+  const first = dataset.catalog.hangoutGames[0];
+  if (first.activity !== "fish") throw new Error("缺少钓鱼比赛");
+  first.lose = [{ ...first.lose[0], weight: 200 }, first.lose[1]];
+  const { rewards, byReward } = build().hangouts;
+  expect(rewards.matches.map(({ activities }) => activities)).toEqual([
+    ["fish"],
+    ["insect", "beach"],
+  ]);
+  expect(byReward.get(3)).toMatchObject([{ probability: 2 / 3 }, { probability: 0.5 }]);
+  expect(rewards.matches[0].uniformMaterialChance).toBeNull();
+  first.lose[0] = { ...first.lose[0], weight: 100, quantity: 2 };
+  expect(build().hangouts.byReward.get(3)).toMatchObject([{ quantity: 2 }, { quantity: 3 }]);
+  first.lose[0].itemId = 99;
+  expect(build).toThrow("缺少物品详情入口");
+});

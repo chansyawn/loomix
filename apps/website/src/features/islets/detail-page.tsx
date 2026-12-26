@@ -10,13 +10,13 @@ import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { IsletIcon } from "@/features/starsea/islet-icon";
 import { isletMapLocation } from "@/features/starsea/search";
-import {
-  isletDetailImageAspect,
-  levelProbabilities,
-  type IsletDetail,
-} from "@/features/starsea/view";
-import { getLocale } from "@/paraglide/runtime.js";
+import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
+import { LandingLevels } from "@/features/starsea/flower-levels";
+import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/links";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
+import { IsletTime } from "@/features/starsea/islet-time";
+import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
+import { MineralSpawns } from "./mineral-spawns";
 
 export function IsletDetailPage({
   islet,
@@ -27,50 +27,50 @@ export function IsletDetailPage({
 }) {
   const ended = useEndedSeasons(initialTime);
   const imageAspect = isletDetailImageAspect(islet.illustrated);
-  const percent = new Intl.NumberFormat(getLocale(), {
-    style: "percent",
-    maximumFractionDigits: 2,
-  });
-  const levels = [
-    m.islet_normal(),
-    m.islet_rich(),
-    m.islet_abundant(),
-    m.number_level({ level: 4 }),
-  ];
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
+  const lastEncounter = islet.regions.filter((region) => region.neighbors.length).at(-1);
   const sections: DetailSection[] = [];
-  for (const [id, title, items] of [
-    ["specialties", m.islet_specialty_heading(), islet.specialties],
-    ["creatures", m.nav_creatures(), islet.creatures],
-  ] as const) {
-    if (items?.length)
-      sections.push({
-        id,
-        title,
-        hint: sections.length === 0 ? m.islet_count_hint() : undefined,
-        relations: items.map((item) => ({
-          key: item.id,
-          name: item.name,
-          group: id === "creatures" ? item.group : null,
-          aliases: item.aliases,
-          content: (
-            <GameplayRelationItem
-              itemId={item.id}
-              name={item.name}
-              note={[
-                id === "specialties" && item.group?.label,
-                m.islet_count({ count: item.explorationCount }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              rarity={item.rarity}
-              media={cardFaceMedia(item.image, item.card?.face)}
-              destination={relatedItemLocation(item)}
-            />
-          ),
-        })),
-      });
-  }
+  if (islet.specialties?.length)
+    sections.push({
+      id: "specialties",
+      title: m.islet_specialty_heading(),
+      hint: m.islet_count_hint(),
+      relations: islet.specialties.map((item) => ({
+        key: item.id,
+        name: item.name,
+        aliases: item.aliases,
+        content: (
+          <GameplayRelationItem
+            itemId={item.id}
+            name={item.name}
+            note={`${item.group.label} · ${m.islet_count({ count: item.explorationCount })}`}
+            rarity={item.rarity}
+            media={cardFaceMedia(item.image, item.card?.face)}
+            destination={relatedItemLocation(item)}
+          />
+        ),
+      })),
+    });
+  if (islet.mineralSpawns.length)
+    sections.push({
+      id: "mineral-spawns",
+      title: m.starsea_deposits(),
+      renderChapter: (heading) => <MineralSpawns {...heading} groups={islet.mineralSpawns} />,
+    });
+  if (islet.creatures?.length)
+    sections.push({
+      id: "creatures",
+      title: m.nav_creatures(),
+      hint: islet.specialties?.length ? undefined : m.islet_count_hint(),
+      footer: <IsletSpawnWeights islet={islet} />,
+      relations: islet.creatures.map((item) => ({
+        key: item.id,
+        name: item.name,
+        group: item.group,
+        aliases: item.aliases,
+        content: <IsletCreature item={item} islet={islet} />,
+      })),
+    });
   return (
     <DetailPage
       imageAspect={imageAspect}
@@ -79,7 +79,12 @@ export function IsletDetailPage({
       titleLeading={islet.icon && <IsletIcon image={islet.icon} className="size-8" />}
       titleMetadata={
         <DetailTitleMetadata
-          category={islet.explorationRegions.length ? m.islet_explorable() : m.islet_encounter()}
+          category={
+            <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+              {islet.explorationRegions.length ? m.islet_explorable() : m.islet_encounter()}
+              <IsletTime hour={islet.lockedHour} />
+            </span>
+          }
         >
           {galaxies.length
             ? galaxies.map((galaxy) => m.galaxy_name({ name: galaxy })).join(m.list_separator())
@@ -124,6 +129,9 @@ export function IsletDetailPage({
                               ` · ${m.season_ended()}`}
                           </span>
                           <NeighborAvatars neighbors={region.neighbors} />
+                          {region === lastEncounter && (
+                            <HangoutRewardsLink label={m.hangout_view_rewards()} />
+                          )}
                         </div>
                       )}
                     </li>
@@ -142,15 +150,7 @@ export function IsletDetailPage({
               kind: "content",
               label: m.islet_odds(),
               wide: true,
-              value: islet.levelWeights.length ? (
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 py-1 tabular-nums">
-                  {levelProbabilities(islet.levelWeights).map((chance, index) => (
-                    <li key={index}>
-                      {levels[index]} {percent.format(chance)}
-                    </li>
-                  ))}
-                </ul>
-              ) : null,
+              value: islet.levelWeights.length ? <LandingLevels islet={islet} /> : null,
             },
           ],
         },

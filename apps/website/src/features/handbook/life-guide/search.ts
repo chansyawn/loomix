@@ -1,4 +1,3 @@
-import { stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView } from "@loomix/schema/website-resources";
@@ -13,7 +12,6 @@ export const guideSearchSchema = z.object({
   input: z.enum(["keyboard", "touch"]).nullable().catch(null).default(null),
 });
 export type GuideSearch = z.output<typeof guideSearchSchema>;
-export const guideSearchMiddleware = stripSearchParams<GuideSearch>(guideSearchSchema.parse({}));
 
 type Page = GuideView["pages"][number];
 export type GuideSection = Page["keyboard"] & { id: number };
@@ -27,6 +25,7 @@ export type GuideResult = {
   article: Article;
   target: GuideSection;
   excerpt?: string;
+  input?: GuideInput;
 };
 
 function articlesFor(data: GuideView, input: GuideInput): Article[] {
@@ -88,7 +87,15 @@ export function resolveGuide(
       .map((article) => ({ article, target: article.pages[0]! })),
   }));
   const results = search.q.trim() ? findArticles(articles, search.q) : null;
-  const visible = results ?? groups.find((group) => group.category === category)?.results ?? [];
+  if (results) {
+    // 优先保留当前操作方式的命中。另一套文案独有的结果需要切到能看到原文的操作方式。
+    const seen = new Set(results.map(({ article }) => article.pages[0]!.id));
+    const alternate = input === "touch" ? "keyboard" : "touch";
+    for (const result of findArticles(articlesFor(data, alternate), search.q))
+      if (!seen.has(result.article.pages[0]!.id)) results.push({ ...result, input: alternate });
+  }
+  const visible: GuideResult[] =
+    results ?? groups.find((group) => group.category === category)?.results ?? [];
   const preview =
     visible.find(({ target }) => target.id === bookmark) ?? (compact ? undefined : visible[0]);
   return {
@@ -96,6 +103,7 @@ export function resolveGuide(
     category,
     results,
     article: selected ?? preview?.article,
+    input: selected ? input : (preview?.input ?? input),
     page: selected ? search.page : preview?.target.id,
     reading: !!selected,
   };

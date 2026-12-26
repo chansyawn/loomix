@@ -36,10 +36,19 @@ export function groupKeepsakeSources(entries: readonly Exchange[]) {
 export type KeepsakeSourceGroup = ReturnType<typeof groupKeepsakeSources>[number];
 
 export function acquisitionHints(
-  { entry, model, rewards }: Pick<OmnidexDetailDocument, "entry" | "model" | "rewards">,
+  {
+    entry,
+    model,
+    rewards,
+    itemRelations,
+  }: Pick<OmnidexDetailDocument, "entry" | "model" | "rewards" | "itemRelations">,
   collectionCount: number,
 ) {
   const hints = new Set(entry.acquisitionHints);
+  if (itemRelations?.giftBox && entry.description) {
+    const description = entry.description.replace(/\p{P}+$/u, "");
+    for (const hint of hints) if (hint.replace(/\p{P}+$/u, "") === description) hints.delete(hint);
+  }
   // 只替换客户端同一条获取提示，保留花箱的制作方式等并行来源。
   if (collectionCount === 1) hints.delete(m.omnidex_reward());
   if (collectionCount > 1) hints.add(m.omnidex_reward());

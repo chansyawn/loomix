@@ -11,9 +11,12 @@ import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/lib/utils";
 import type { IsletResult } from "./query";
 import { isletMapLocation } from "./search";
+import { IsletTime } from "./islet-time";
+import { mineralTagId } from "./spawns";
 import styles from "./workspace.module.css";
 
 export function IsletPreview({ islet, single }: { islet: IsletResult; single: boolean }) {
+  const resources = islet.regions[0]?.resources;
   return (
     <section aria-label={islet.name} className={cn("min-w-0 space-y-2", !single && styles.preview)}>
       <div className={cn("flex items-center gap-3", styles.previewHeader)}>
@@ -49,6 +52,16 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
           {m.islet_visits({ count: islet.requiredDistinctVisits })}
         </p>
       )}
+      <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption wrap-anywhere">
+        <IsletTime hour={islet.lockedHour} />
+        {resources && (
+          <span>
+            {resources.categories
+              .map(({ id, name }) => (id === mineralTagId ? m.starsea_deposits() : name))
+              .join(m.list_separator())}
+          </span>
+        )}
+      </p>
       {[
         { id: "specialties", label: m.islet_specialty_heading(), items: islet.specialties },
         { id: "creatures", label: m.nav_creatures(), items: islet.creatures },

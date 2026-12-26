@@ -19,6 +19,8 @@ export const starseaSearchSchema = z.object({
   sort: nameSort.schema,
   region: filterId,
   themeSeasons: idList,
+  resource: filterId,
+  time: z.enum(["", "day", "night"]).catch("").default(""),
   mapRegion: positionId,
   islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
@@ -46,12 +48,25 @@ export function resolveStarseaSearch(
     islets,
   }: {
     regions: readonly ({ id: number } & SeasonTagged)[];
-    islets: readonly { id: number; regions: readonly { id: number }[] }[];
+    islets: readonly {
+      id: number;
+      regions: readonly {
+        id: number;
+        resources?: { categories: readonly { id: number }[] } | null;
+      }[];
+    }[];
   },
   search: StarseaSearch,
 ): StarseaSearch {
   const next = resolveFilterQuery([seasonFilter(regions)], search);
   if (!regions.some(({ id }) => id === next.region)) next.region = null;
+  if (
+    next.resource &&
+    !islets.some(({ regions }) =>
+      regions.some(({ resources }) => resources?.categories.some(({ id }) => id === next.resource)),
+    )
+  )
+    next.resource = null;
   if (next.region || !regions.some(({ id }) => id === next.mapRegion)) delete next.mapRegion;
   if (next.islet !== undefined) {
     const region = next.region ?? next.mapRegion;
@@ -66,7 +81,9 @@ export function updateStarseaSearch(previous: StarseaSearch, patch: Partial<Star
   if (
     next.region !== previous.region ||
     next.q !== previous.q ||
+    next.time !== previous.time ||
     next.scope !== previous.scope ||
+    next.resource !== previous.resource ||
     next.themeSeasons.join() !== previous.themeSeasons.join()
   ) {
     delete next.islet;

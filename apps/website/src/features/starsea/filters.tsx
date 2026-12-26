@@ -12,7 +12,7 @@ import type { StarseaRegionSummary } from "./view";
 
 export const isletScopes = () =>
   [
-    { value: "exploration", label: m.islet_exploration() },
+    { value: "exploration", label: m.starsea_exploration_scope() },
     { value: "encounter", label: m.islet_encounter() },
   ] as const;
 
@@ -22,6 +22,8 @@ export function StarseaFilters({
   counts,
   scopes,
   seasons,
+  resources = [],
+  resourceCounts,
   onChange,
 }: {
   search: StarseaSearch;
@@ -29,6 +31,8 @@ export function StarseaFilters({
   counts?: ReadonlyMap<string, number>;
   scopes?: ReadonlyMap<string, number>;
   seasons?: FilterGroup<"themeSeasons">;
+  resources?: { id: number; name: string }[];
+  resourceCounts?: ReadonlyMap<string, number>;
   onChange?: (patch: Partial<StarseaSearch>) => void;
 }) {
   const region = {
@@ -40,6 +44,13 @@ export function StarseaFilters({
     onChange: (value: string) => onChange?.({ region: value ? Number(value) : null }),
   };
   const options = isletScopes();
+  const resource = {
+    label: m.starsea_resource_type(),
+    options: resources.map(({ id, name }) => ({ value: String(id), label: name })),
+    value: String(search.resource ?? ""),
+    counts: resourceCounts,
+    onChange: (value: string) => onChange?.({ resource: value ? Number(value) : null }),
+  };
   const scope = {
     label: m.search_islet(),
     options,
@@ -50,23 +61,24 @@ export function StarseaFilters({
   };
   return (
     <>
-      <div className="flex min-w-0 items-center gap-2 @max-3xl/toolbar:hidden">
+      <div className="flex min-w-0 items-center gap-2 @max-5xl/toolbar:hidden">
         <ListChoiceSelect {...region} disabled={!onChange} />
-        <div className="contents @5xl/toolbar:hidden">
-          <ListChoiceSelect {...scope} disabled={!onChange} />
-        </div>
+        <ListChoiceSelect {...resource} disabled={!onChange} />
         <ListChoiceToggle {...scope} inToolbar disabled={!onChange} />
       </div>
       <SeasonFilterMenu
-        wideAt="3xl"
+        wideAt="5xl"
         group={seasons}
         selected={search.themeSeasons}
         totalSelected={
-          Number(!!search.region) + Number(!!search.scope) + search.themeSeasons.length
+          [search.region, search.scope, search.resource].filter(Boolean).length +
+          search.themeSeasons.length
         }
         onChange={onChange && ((themeSeasons) => onChange({ themeSeasons }))}
       >
         <ListChoiceMenuGroup {...region} />
+        <DropdownMenuSeparator />
+        <ListChoiceMenuGroup {...resource} />
         <DropdownMenuSeparator />
         <ListChoiceMenuGroup {...scope} />
       </SeasonFilterMenu>

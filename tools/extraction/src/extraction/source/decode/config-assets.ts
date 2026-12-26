@@ -5,6 +5,7 @@ import { exportAssets } from "../../../client/anime-studio/index.ts";
 import type { ClientSnapshot } from "../../../client/snapshot.ts";
 import { profile } from "../../../profile.ts";
 import { forEachConcurrent } from "../../../workflow/concurrency.ts";
+import { digest } from "../../../workflow/hashing.ts";
 import { readJson } from "../../../workflow/json.ts";
 import type { ConfigSource, IndexedAsset } from "../../types.ts";
 
@@ -28,6 +29,56 @@ export interface ExportedConfigAsset {
   source: string;
   pathId: string;
   file: string;
+}
+
+// 已定位的单个配置对象按原字节封存，共用导出、定位和复验入口。
+const fixedConfigs = {
+  glennsShopUi: { name: profile.purchases.glennsShopUi, file: "prepared/glenns-shop-ui.json" },
+  meteorShowerParty: {
+    name: profile.gathering.meteorShowerParty,
+    file: "prepared/meteor-shower-party.json",
+  },
+};
+
+function exportedFile(assets: readonly ExportedConfigAsset[], name: string) {
+  const matches = assets.filter((asset) => asset.name === name);
+  assert.equal(matches.length, 1, `配置对象 ${name} 的导出文件不唯一或缺失`);
+  return matches[0].file;
+}
+
+export function writeFixedConfigs(work: string, assets: readonly ExportedConfigAsset[]) {
+  for (const { name, file } of Object.values(fixedConfigs))
+    fs.copyFileSync(exportedFile(assets, name), path.join(work, file));
+}
+
+export function verifyFixedConfigs(work: string, assets: readonly ExportedConfigAsset[]) {
+  for (const { name, file } of Object.values(fixedConfigs))
+    assert.ok(
+      fs.readFileSync(path.join(work, file)).equals(fs.readFileSync(exportedFile(assets, name))),
+      `封存配置与客户端不一致 ${name}`,
+    );
+}
+
+export function readFixedConfig(
+  work: string,
+  index: readonly IndexedAsset[],
+  key: keyof typeof fixedConfigs,
+) {
+  const { name, file } = fixedConfigs[key];
+  const matches = readConfigAssets(work, index).filter((asset) => asset.Name === name);
+  assert.equal(matches.length, 1, `配置对象 ${name} 的来源不唯一或缺失`);
+  const asset = matches[0];
+  const bytes = fs.readFileSync(path.join(work, file));
+  return {
+    data: JSON.parse(bytes.toString()) as unknown,
+    source: {
+      kind: "assetJson" as const,
+      file,
+      source: asset.Source,
+      pathId: asset.PathID,
+      sha256: digest(bytes),
+    },
+  };
 }
 
 export async function withConfigAssets<T>(

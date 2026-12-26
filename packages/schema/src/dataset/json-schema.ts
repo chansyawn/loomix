@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  DiggingTriggerSchema,
+  GatheringProbabilityConfirmationSchema,
+  GatheringRewardSchema,
+} from "../catalog/gathering.ts";
+import { GiftBoxSchema } from "../catalog/items.ts";
+import { HangoutGameSchema, HangoutRewardsSchema } from "../catalog/hangouts.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
 import { DatasetSchema, type Dataset } from "./index.ts";
 
@@ -6,7 +13,7 @@ export const datasetSections = {
   context: "Dataset identity, format version and language.",
   source: "Game version and source revisions.",
   catalog:
-    "Items, collections, card sets, shops, purchase offers, sell prices, collection rewards and display-only prizes.",
+    "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers, sell prices, collection rewards and display-only prizes.",
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
@@ -14,7 +21,8 @@ export const datasetSections = {
   neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
   themeSeasons:
     "Seasonal events, regional schedules, participation requirements, stories, pass benefits and rewards.",
-  starsea: "Regions, islets and map icon styles.",
+  starsea:
+    "Regions, islets, map icon styles, regional creature pools, mineral deposit pools and flower colors.",
   vignettes: "Vignette templates and fallback items.",
   hairDyeing: "Hair dye colors and formulas.",
   fertilizerBlend: "Fertilizer ingredients, effects and level thresholds.",
@@ -45,6 +53,78 @@ export function datasetJsonSchema() {
   metadata.add(offer.sources, {
     description:
       "Each source pairs a purchase method with a shop level and its location. onDisplay indicates an in-store display. tabIds reference the shop's tabs. An empty tab list alone does not identify a display.",
+  });
+  metadata.add(DatasetSchema.shape.catalog.shape.gathering, {
+    description:
+      "Mining and felling target an item. gatherCount is the usual number of hits per deposit or daily harvests per tree. Felling excludes fruit. Each digging rule has its own trigger and reward list.",
+  });
+  metadata.add(DiggingTriggerSchema, {
+    description:
+      "Regular mounds unlock at the specified Luca Arbor level. storyLevel identifies the meteor shower storyline. Ending the party changes mound spawns for the rest of that day.",
+  });
+  metadata.add(GatheringProbabilityConfirmationSchema, {
+    description:
+      "Applies only to the chance per draw. An inferred chance uses base weights and may change under special mineral rules or Inspo Card limits. An unresolved chance has no published weights.",
+  });
+  metadata.add(GatheringRewardSchema.shape.itemId, {
+    description:
+      "References catalog.items[].id. Different quantities of the same item are separate outcomes.",
+  });
+  metadata.add(GatheringRewardSchema.shape.weight, {
+    description:
+      "Relative weight for one draw within this group, or null across the group when extra conditions are unresolved.",
+  });
+  const box = GiftBoxSchema.shape;
+  metadata.add(box.rewards.element.shape.itemId, {
+    description: "Possible reward. References the item or card itself in catalog.items[].id.",
+  });
+  metadata.add(box.rewards.element.shape.weight, {
+    description: "Relative selection weight within this box.",
+  });
+  metadata.add(box.sources, {
+    description:
+      "Extra ways to obtain this box. Item IDs identify the gift sent by a visitor or the box containing this one. See catalog.purchaseOffers for confirmed prices and catalog.hangoutGames for minigame rewards.",
+  });
+  metadata.add(HangoutRewardsSchema.element.shape.itemId, {
+    description: "One possible reward for this match outcome. References catalog.items[].id.",
+  });
+  metadata.add(HangoutRewardsSchema.element.shape.weight, {
+    description: "Relative selection weight within this game's win, draw or lose list.",
+  });
+  metadata.add(HangoutGameSchema.options[1].shape.reward.shape.itemId, {
+    description:
+      "Gift box received directly for participating in treasure hunting. References catalog.items[].id.",
+  });
+  const starsea = DatasetSchema.shape.starsea.shape;
+  metadata.add(starsea.islets.element.shape.lockedHour, {
+    description: "Fixed hour in the enabled scene environment. 0 is night and 12 is day.",
+  });
+  metadata.add(starsea.flowerSpawns.element.shape.id, {
+    description: "References a flower collection in catalog.collections[].id.",
+  });
+  metadata.add(starsea.flowerSpawns.element.shape.itemIds, {
+    description:
+      "Harvested flower IDs in resource tier order. The fourth profile tier reuses the third.",
+  });
+  const spawns = starsea.regions.element.shape.creatureSpawns;
+  metadata.add(spawns, {
+    description:
+      "Regional pools matched to islet lists, creature records and collections. Selection by the fixed scene hour is inferred.",
+  });
+  metadata.add(spawns.element.shape.tagId, { description: "References gameplayTags.tags[].id." });
+  const candidate = spawns.element.shape.candidates.element.shape;
+  metadata.add(candidate.itemId, { description: "References a creature in catalog.items[].id." });
+  metadata.add(candidate.weights, {
+    description:
+      "Relative weights for three resource tiers, in order. Normalize each tier over the entire pool. The mapping to landing levels is inferred.",
+  });
+  metadata.add(candidate.vignetteId, {
+    description:
+      "References vignettes.templates[].id when the pool checks for a restored vignette. The effect of an unmet condition is unknown.",
+  });
+  metadata.add(starsea.mineralSpawns.element.shape.candidates.element.shape.itemId, {
+    description:
+      "References a mining target in catalog.gathering[].itemId. Its weight applies to spawning the deposit.",
   });
   return z.toJSONSchema(DatasetSchema, { target: "draft-2020-12", io: "input", metadata });
 }

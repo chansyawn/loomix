@@ -10,10 +10,11 @@ import type { MiscellaneousData } from "./data";
 import { missing } from "./search";
 import type { MiscellaneousQuery } from "./search";
 
-export type FilterGroup = ListFilterGroup<"rarities" | "themeSeasons">;
+type FilterKey = "rarities" | "utilityTypes" | "themeSeasons";
+export type FilterGroup = ListFilterGroup<FilterKey>;
 
 export function filterGroups(data: MiscellaneousData): FilterGroup[] {
-  return [
+  const groups: FilterGroup[] = [
     {
       key: "rarities",
       label: m.rarity(),
@@ -25,17 +26,32 @@ export function filterGroups(data: MiscellaneousData): FilterGroup[] {
     },
     seasonFilter(data),
   ];
+  if (data.some((item) => item.utilityType === "giftBox"))
+    groups.unshift({
+      key: "utilityTypes",
+      label: m.type(),
+      options: [
+        { value: "giftBox", label: m.gift_boxes() },
+        { value: "other", label: m.other_utility_items() },
+      ],
+    });
+  return groups;
 }
 
 export function queryMiscellaneous(data: MiscellaneousData, search: MiscellaneousQuery) {
   const groups = filterGroups(data);
   const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
-  const counter = createFilterCounter<"rarities" | "themeSeasons">(query);
+  const counter = createFilterCounter<FilterKey>(query);
   const rows = data.filter((item) => {
     const rarity = item.rarity === null ? missing : String(item.rarity);
     return (
-      matchesName(item) && counter.matches({ rarities: [rarity], themeSeasons: seasonValues(item) })
+      matchesName(item) &&
+      counter.matches({
+        rarities: [rarity],
+        themeSeasons: seasonValues(item),
+        ...(item.utilityType && { utilityTypes: [item.utilityType] }),
+      })
     );
   });
 

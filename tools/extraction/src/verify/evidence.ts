@@ -54,10 +54,15 @@ export function verifyEvidence(
   evidence: FieldEvidenceReport,
   tables: Tables,
 ): void {
-  const assets = readJson<{ Source: string; PathID: string }[]>(
+  const assets = readJson<{ Source: string; PathID: string; Container?: string; Type?: string }[]>(
     path.join(directory, "source/prepared/asset-index.json"),
   );
   const assetLocators = new Set(assets.map((asset) => `${asset.Source}:${asset.PathID}`));
+  const prefabs = new Set(
+    assets
+      .filter((asset) => asset.Type === "MonoBehaviour")
+      .map((asset) => `${asset.Source}:${asset.Container}`),
+  );
   const textRows = new Set(Object.values(tables.textmap).map((entry) => entry.rowOffset));
   const rowOffsets = new Map<number, Set<number>>();
   const jsonFiles = new Map<string, { sha256: string; value: unknown }>();
@@ -76,11 +81,20 @@ export function verifyEvidence(
           assetLocators.has(`${source.file}:${source.pathId}`),
           "Exact evidence asset locator",
         );
-      } else if (source.kind === "manual" || source.kind === "assetJson") {
+      } else if (
+        source.kind === "manual" ||
+        source.kind === "assetJson" ||
+        source.kind === "prefabJson"
+      ) {
         if (source.kind === "assetJson")
           assert.ok(
             assetLocators.has(`${source.source}:${source.pathId}`),
             "Exact JSON asset locator",
+          );
+        if (source.kind === "prefabJson")
+          assert.ok(
+            prefabs.has(`${source.source}:${source.container}`),
+            "Exact prefab container locator",
           );
         let file = jsonFiles.get(source.file);
         if (!file) {
@@ -200,7 +214,13 @@ export function verifyEvidence(
             covered.has(`construction.${key}:${entry.id}:${field}`),
             `Missing construction evidence ${key}:${entry.id}.${field}`,
           );
-  for (const collection of ["regions", "islets", "iconStyles"] as const)
+  for (const collection of [
+    "regions",
+    "islets",
+    "iconStyles",
+    "mineralSpawns",
+    "flowerSpawns",
+  ] as const)
     for (const entry of dataset.starsea[collection])
       for (const field of Object.keys(entry)) {
         if (field === "id") continue;

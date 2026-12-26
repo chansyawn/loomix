@@ -23,10 +23,16 @@ import {
   SheetTrigger,
 } from "@/ui/components/sheet";
 import { cn } from "@/ui/lib/utils";
-import type { GuideResult, GuideSearch, resolveGuide } from "./search";
+import type { GuideResult, resolveGuide } from "./life-guide/search";
+import { ActivityDirectory } from "./activities/directory";
+import type { ActivityResult, ActivitySelection } from "./activities/model";
+import type { HandbookSearch } from "./search";
 
 type DirectoryProps = {
-  search: GuideSearch;
+  search: HandbookSearch;
+  activityResults: ActivityResult[] | null;
+  selected?: ActivitySelection;
+  onActivity: (result: ActivitySelection) => void;
   model: ReturnType<typeof resolveGuide>;
   expanded: number | null;
   onExpand: (category: number | null) => void;
@@ -37,8 +43,8 @@ type DirectoryProps = {
 function DirectorySearch({ search, onSearch }: DirectoryProps) {
   return (
     <SearchInput
-      ariaLabel={m.filter_search_label({ label: m.nav_life_guide() })}
-      placeholder={m.life_guide_search()}
+      ariaLabel={m.filter_search_label({ label: m.nav_handbook() })}
+      placeholder={m.handbook_search()}
       value={search.q}
       onValueChange={onSearch}
     />
@@ -47,6 +53,10 @@ function DirectorySearch({ search, onSearch }: DirectoryProps) {
 
 function DirectoryList({
   model,
+  search,
+  selected,
+  activityResults,
+  onActivity,
   expanded,
   onExpand,
   onSelect,
@@ -64,7 +74,7 @@ function DirectoryList({
       };
   function entries(results: GuideResult[], label: string) {
     const showMatch = results === model.results;
-    const current = !model.results || showMatch ? model.article : undefined;
+    const current = !selected && (!model.results || showMatch) ? model.article : undefined;
     const list = (
       <div className={cn("flex min-w-0 flex-col gap-0.5", compact && "-mx-1")}>
         {results.map((entry) => {
@@ -94,54 +104,71 @@ function DirectoryList({
         })}
       </div>
     );
-    if (compact) return list;
+    if (compact || showMatch) return list;
     return (
       <ScrollableMenu label={label} activeValue={current?.pages[0]?.id} className="-mx-1">
         {list}
       </ScrollableMenu>
     );
   }
+  const activities = (
+    <ActivityDirectory selected={selected} results={activityResults} onSelect={onActivity} />
+  );
   return (
     <>
       {/* 搜索时隐藏原目录，保留分类和篇目列表各自的滚动位置。 */}
       <Viewport {...viewportProps} ref={model.results ? null : sheetBody} hidden={!!model.results}>
-        <Accordion
-          value={expanded === null ? [] : [expanded]}
-          className="min-h-0"
-          onValueChange={([category]: number[]) => onExpand(category ?? null)}
-        >
-          {model.groups.map(({ category, results }) => (
-            <AccordionItem
-              key={category.id}
-              value={category.id}
-              className={cn(
-                "flex shrink-0 flex-col",
-                !compact && "data-open:min-h-36 data-open:shrink",
-              )}
-            >
-              <AccordionTrigger>
-                <ResourceImage
-                  image={category.icon}
-                  alt=""
-                  variant="sticker"
-                  className="size-7 shrink-0"
-                />
-                <AccordionTitle>{category.name}</AccordionTitle>
-                <FilterCount count={results.length} />
-              </AccordionTrigger>
-              <AccordionContent contained={!compact}>
-                {entries(results, category.name)}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        {search.view === "activities" ? (
+          activities
+        ) : (
+          <Accordion
+            value={expanded === null ? [] : [expanded]}
+            className="min-h-0"
+            onValueChange={([category]: number[]) => onExpand(category ?? null)}
+          >
+            {model.groups.map(({ category, results }) => (
+              <AccordionItem
+                key={category.id}
+                value={category.id}
+                className={cn(
+                  "flex shrink-0 flex-col",
+                  !compact && "data-open:min-h-36 data-open:shrink",
+                )}
+              >
+                <AccordionTrigger>
+                  <ResourceImage
+                    image={category.icon}
+                    alt=""
+                    variant="sticker"
+                    className="size-7 shrink-0"
+                  />
+                  <AccordionTitle>{category.name}</AccordionTitle>
+                  <FilterCount count={results.length} />
+                </AccordionTrigger>
+                <AccordionContent contained={!compact}>
+                  {entries(results, category.name)}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        )}
       </Viewport>
       {model.results && (
         <Viewport {...viewportProps} ref={sheetBody}>
-          {model.results.length ? (
-            entries(model.results, m.filter_search_label({ label: m.nav_life_guide() }))
-          ) : (
-            <PageEmpty title={m.list_no_matches({ title: m.nav_life_guide() })} />
+          {!!activityResults?.length && (
+            <section className="grid gap-1 pb-3">
+              <h2 className="px-2 py-1 type-name">{m.handbook_activities()}</h2>
+              {activities}
+            </section>
+          )}
+          {!!model.results.length && (
+            <section className="grid gap-1 not-first:border-t not-first:border-dashed not-first:pt-3">
+              <h2 className="px-2 py-1 type-name">{m.nav_life_guide()}</h2>
+              {entries(model.results, m.nav_life_guide())}
+            </section>
+          )}
+          {!activityResults?.length && !model.results.length && (
+            <PageEmpty title={m.handbook_no_results()} />
           )}
         </Viewport>
       )}
@@ -149,7 +176,7 @@ function DirectoryList({
   );
 }
 
-export function GuideDirectory({ compact, ...props }: DirectoryProps & { compact?: boolean }) {
+export function HandbookDirectory({ compact, ...props }: DirectoryProps & { compact?: boolean }) {
   // 预渲染时还没有容器宽度。先由 CSS 选中对应的目录，接管后只保留当前布局。
   return (
     <>
@@ -166,19 +193,19 @@ export function GuideDirectory({ compact, ...props }: DirectoryProps & { compact
   );
 }
 
-export function GuideDirectorySheet(props: DirectoryProps) {
+export function HandbookDirectorySheet(props: DirectoryProps) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const label = m.table_of_contents();
   useLayoutEffect(() => {
     setOpen(false);
-  }, [props.model.page]);
+  }, [props.search.view, props.search.page, props.search.activity]);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button size="sm" className="-ms-2 @3xl/page:hidden" />}>
         <ListIcon aria-hidden />
-        {label}
+        <span className="@max-sm/reader:sr-only">{label}</span>
       </SheetTrigger>
       <SheetContent
         side="bottom"
@@ -199,6 +226,10 @@ export function GuideDirectorySheet(props: DirectoryProps) {
           {...props}
           compact
           sheetBody={body}
+          onActivity={(result) => {
+            setOpen(false);
+            props.onActivity(result);
+          }}
           onSelect={(result) => {
             setOpen(false);
             props.onSelect(result);

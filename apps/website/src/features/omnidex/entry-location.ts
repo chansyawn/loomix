@@ -12,6 +12,7 @@ export function gameplayAnchor(kind: GameplayAnchorKind, id: number) {
   return `${kind}-${id}`;
 }
 export const plantDropsAnchor = "plant-drops";
+export const giftBoxRewardsAnchor = "gift-box-rewards";
 export const omnidexCardChapters = {
   inspoCard: {
     id: "inspo-cards",

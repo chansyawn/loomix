@@ -16,6 +16,7 @@ import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyFlowerStages } from "./flower-stages.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
+import { verifyGiftBoxes } from "./gift-boxes.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
@@ -467,7 +468,15 @@ function verifyFormalAdmissions(
     "Exact additional growth stage admission",
   );
   for (const id of extraStages) expectedFormal.add(id);
-  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal, tagSources))
+  const giftBoxes = verifyGiftBoxes(dataset.catalog, observations, tables, fieldEvidence);
+  for (const id of verifyUtilityItems(
+    dataset,
+    tables,
+    fieldEvidence,
+    expectedFormal,
+    tagSources,
+    giftBoxes,
+  ))
     expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),
@@ -570,12 +579,13 @@ function verifyDropsAndRecipes(
         .find((row) => tables.id(row) === item.id);
       const fruit = tables.uint(treeRow, 1),
         group = tables.uint(treeRow, 5);
+      const products = tables
+        .rows(profile.roots.randomPools)
+        .filter((row) => group !== null && tables.id(row) === group)
+        .map((row) => tables.uint(row, 2));
       const expected = [
         ...(fruit === null ? [] : [{ itemId: fruit, source: "fruit" }]),
-        ...tables
-          .rows(profile.starsea.dropGroups)
-          .filter((row) => group !== null && tables.id(row) === group)
-          .map((row) => ({ itemId: tables.uint(row, 2), source: "felling" })),
+        ...[...new Set(products)].map((itemId) => ({ itemId, source: "felling" })),
       ];
       assert.deepEqual(
         item.drops,
@@ -691,6 +701,9 @@ function verifyReferenceItems(
   directIngredientIds: ReadonlySet<number>,
 ) {
   const references = new Set([
+    ...dataset.catalog.gathering.flatMap((group) =>
+      group.activity === "mining" ? [group.itemId] : [],
+    ),
     ...dataset.catalog.purchaseOffers.flatMap((offer) => [
       offer.deliveredItemId,
       offer.currencyItemId,
@@ -739,6 +752,9 @@ function verifyReferenceItems(
       for (const material of item.craftingRecipe.craftingMaterials ?? [])
         references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "utilityItem" && item.giftBox)
+      for (const source of item.giftBox.sources)
+        if ("itemId" in source) references.add(source.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
   }

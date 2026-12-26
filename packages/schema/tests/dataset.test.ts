@@ -2,7 +2,7 @@ import { emptyConceptIcons } from "../src/assets/index.ts";
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
-import type { ItemOf } from "../src/catalog/index.ts";
+import type { GiftBox, ItemOf } from "../src/catalog/index.ts";
 import {
   staticViewPaths,
   websiteViewLocales,
@@ -39,6 +39,138 @@ test("小栖地的生物和友邻只能是单个 ID 或空值", () => {
 
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
+
+test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅供引用", () => {
+  const dataset = datasetFixture();
+  const reward = { itemId: 2, quantity: 1, weight: 20 };
+  const giftBox: GiftBox = {
+    kind: "random",
+    rewards: [reward],
+    sources: [{ kind: "visitorGift", itemId: 3 }],
+  };
+  dataset.catalog.items = [
+    { ...material(1), kind: "utilityItem", giftBox },
+    material(2),
+    reference(3),
+  ];
+  expect(parseDataset(dataset).catalog.items[0]).toMatchObject({ giftBox });
+  for (const rewards of [
+    [],
+    [reward, reward],
+    [{ ...reward, weight: 0 }],
+    [{ ...reward, quantity: 0 }],
+    ...[1, 3, 4].map((itemId) => [{ ...reward, itemId }]),
+  ]) {
+    giftBox.rewards = rewards;
+    expect(() => parseDataset(dataset)).toThrow();
+  }
+  giftBox.rewards = [reward];
+  giftBox.sources = [{ kind: "otherBox", itemId: 4 }];
+  expect(messages(dataset)).toContain("Invalid source item 4");
+  giftBox.sources = [{ kind: "otherBox", itemId: 3 }];
+  expect(messages(dataset)).toContain("Gift box has no acquisition source");
+  giftBox.sources = [
+    { kind: "visitorGift", itemId: 3 },
+    { kind: "visitorGift", itemId: 3 },
+  ];
+  expect(() => parseDataset(dataset)).toThrow();
+  giftBox.sources = [{ kind: "shop", shopId: "galacticBazaar" }];
+  expect(messages(dataset)).toContain("Unknown shop");
+  dataset.catalog.shops = [{ id: "galacticBazaar", name: "星空街市" }];
+  expect(messages(dataset)).toEqual([]);
+  giftBox.sources = [];
+  expect(messages(dataset)).toContain("Gift box has no acquisition source");
+  dataset.catalog.purchaseOffers.push({
+    id: "galacticBazaar:1",
+    shopId: "galacticBazaar",
+    deliveredItemId: 1,
+    currencyItemId: 2,
+    price: { kind: "fixed", amount: 30 },
+  });
+  expect(messages(dataset)).toEqual([]);
+});
+
+test("采集奖励允许同物不同数量，拒绝部分权重、未收录的产物和与树木冲突的来源", () => {
+  const dataset = datasetFixture();
+  const { catalog } = dataset;
+  const reward = { itemId: 2, quantity: 1, weight: 80 };
+  const group = {
+    id: "mining:1",
+    activity: "mining" as const,
+    itemId: 1,
+    gatherCount: 5,
+    probabilityConfirmation: { status: "confirmed" as const },
+    rewards: [reward],
+  };
+  catalog.items = [reference(1), material(2), plant(3)];
+  catalog.gathering = [{ ...group, rewards: [reward, { ...reward, quantity: 2, weight: 20 }] }];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering = [
+    { ...group, probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" } },
+  ];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering[0].probabilityConfirmation = { status: "inferred", reason: "inspoCardLimit" };
+  expect(() => parseDataset(dataset)).toThrow("probability reason");
+  catalog.gathering[0].probabilityConfirmation = {
+    status: "unresolved",
+    reason: "unknownDropRules",
+  };
+  expect(() => parseDataset(dataset)).toThrow("probability status");
+  catalog.gathering[0].rewards = [{ ...reward, weight: null }];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering[0].probabilityConfirmation = { status: "confirmed" };
+  expect(() => parseDataset(dataset)).toThrow("probability status");
+  for (const entry of [
+    reward,
+    { ...reward, itemId: 1 },
+    { ...reward, quantity: 3, weight: null },
+  ]) {
+    catalog.gathering = [{ ...group, rewards: [reward, entry] }];
+    expect(() => parseDataset(dataset)).toThrow();
+  }
+  catalog.gathering = [{ ...group, id: "felling:3", activity: "felling", itemId: 3 }];
+  expect(() => parseDataset(dataset)).toThrow("Felling rewards");
+});
+
+test("小游戏直接提供礼盒获取依据，每种玩法和结果下的正式奖励必须唯一", () => {
+  const dataset = datasetFixture();
+  const { catalog } = dataset;
+  const reward = { itemId: 2, quantity: 1, weight: 100 };
+  catalog.items = [
+    {
+      ...material(1),
+      kind: "utilityItem",
+      giftBox: { kind: "random", rewards: [reward], sources: [] },
+    },
+    material(2),
+    reference(3),
+  ];
+  const match = {
+    id: 1,
+    activity: "fish" as const,
+    win: [{ ...reward, itemId: 1 }],
+    draw: [reward],
+    lose: [reward],
+  };
+  catalog.hangoutGames = [match];
+  expect(parseDataset(dataset).catalog.hangoutGames).toEqual([match]);
+  for (const lose of [
+    [],
+    [reward, reward],
+    [{ ...reward, weight: 0 }],
+    [{ ...reward, itemId: 3 }],
+  ]) {
+    catalog.hangoutGames = [{ ...match, lose }];
+    expect(() => parseDataset(dataset)).toThrow();
+  }
+  catalog.hangoutGames = [match, { ...match, id: 2 }];
+  expect(() => parseDataset(dataset)).toThrow("Duplicate identity fish");
+  catalog.hangoutGames = [{ id: 2, activity: "treasure", reward: { itemId: 1, quantity: 1 } }];
+  expect(messages(dataset)).toEqual([]);
+  catalog.hangoutGames[0] = { id: 2, activity: "treasure", reward: { itemId: 2, quantity: 1 } };
+  expect(messages(dataset)).toContain("Expected treasure gift box 2");
+  expect(messages(dataset)).toContain("Gift box has no acquisition source");
+});
 
 test("施肥道具须有肥料分支的用途标签及说明", () => {
   const dataset = datasetFixture();
@@ -241,6 +373,8 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     inspoBoxes: [],
     rewardDisplays: [],
     categoryRewards: [],
+    hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
@@ -409,6 +543,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     id: 2,
     name: "星屿",
     iconStyleId: 1,
+    lockedHour: 12,
     requiredDistinctVisits: null,
     levelWeights: [100],
     illustration: null,
@@ -423,6 +558,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     map: null,
     stationImage: null,
     explorationIsletIds: [2],
+    creatureSpawns: [],
     encounters: [{ neighborId: 11, candidateIsletIds: null }],
   });
   expect(messages(dataset)).toEqual([]);
@@ -451,6 +587,19 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
   region.map = null;
   region.explorationIsletIds.push(2, 9);
   region.encounters.push({ neighborId: 14, candidateIsletIds: [8] });
+  region.creatureSpawns.push({
+    tagId: 37,
+    variant: "regular",
+    candidates: [
+      { itemId: 5, weights: [1, 2, 3], vignetteId: 2001 },
+      { itemId: 5, weights: [1, 2, 3], vignetteId: null },
+    ],
+  });
+  dataset.starsea.mineralSpawns.push({
+    id: "standard",
+    candidates: [{ itemId: 6, weight: 1 }],
+  });
+  dataset.starsea.flowerSpawns.push({ id: 99, itemIds: [6, 7, 8] });
   dataset.starsea.islets[0].displayedCreatureIds = [6, 7];
   expect(messages(dataset)).toEqual(
     expect.arrayContaining([
@@ -458,6 +607,12 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
       "Unknown islet 9",
       "Unknown neighbor 14",
       "Unknown islet 8",
+      "Unknown spawn category 37",
+      "Expected flower 6 in collection 99",
+      "Duplicate identity 5",
+      "Expected creature 5",
+      "Unknown vignette 2001",
+      "Unknown mining target 6",
       "Expected creature or reference item 6",
       "Unknown item 7",
     ]),

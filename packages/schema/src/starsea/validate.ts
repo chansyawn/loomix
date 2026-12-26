@@ -1,9 +1,9 @@
 import type { Item } from "../catalog/index.ts";
 import { createIssueCollector } from "../common/identity.ts";
-import type { Starsea } from "./index.ts";
+import type { Dataset } from "../dataset/index.ts";
 
 export function validateStarsea(
-  starsea: Starsea,
+  { starsea, vignettes, catalog, gameplayTags }: Dataset,
   items: ReadonlyMap<number, Item>,
   neighbors: ReadonlySet<number>,
 ) {
@@ -11,6 +11,36 @@ export function validateStarsea(
   unique(starsea.regions, (region) => region.id, ["regions"]);
   unique(starsea.islets, (islet) => islet.id, ["islets"]);
   unique(starsea.iconStyles, (style) => style.id, ["iconStyles"]);
+  const templates = new Set(vignettes.templates.map(({ id }) => id));
+  const tags = new Set(gameplayTags.tags.map(({ id }) => id));
+  const deposits = new Set(
+    catalog.gathering.flatMap((group) => (group.activity === "mining" ? [group.itemId] : [])),
+  );
+  unique(starsea.mineralSpawns, (group) => group.id, ["mineralSpawns"]);
+  starsea.mineralSpawns.forEach(({ candidates }, index) => {
+    const path = ["mineralSpawns", index, "candidates"];
+    unique(candidates, (candidate) => candidate.itemId, path);
+    candidates.forEach(({ itemId }, position) => {
+      if (!deposits.has(itemId)) issue([...path, position], `Unknown mining target ${itemId}`);
+    });
+  });
+  unique(starsea.flowerSpawns, (group) => group.id, ["flowerSpawns"]);
+  starsea.flowerSpawns.forEach(({ id, itemIds }, index) => {
+    const path = ["flowerSpawns", index, "itemIds"];
+    const collection = catalog.collections.find(
+      (entry) => entry.id === id && entry.memberKind === "plant",
+    );
+    unique(itemIds, (itemId) => itemId, path);
+    itemIds.forEach((itemId, position) => {
+      const item = items.get(itemId);
+      if (
+        item?.kind !== "plant" ||
+        item.plantType !== "flower" ||
+        !collection?.memberIds?.includes(itemId)
+      )
+        issue([...path, position], `Expected flower ${itemId} in collection ${id}`);
+    });
+  });
   const islets = new Set(starsea.islets.map((islet) => islet.id));
   const styles = new Set(starsea.iconStyles.map((style) => style.id));
   const linkedIslets = new Set<number>();
@@ -24,6 +54,22 @@ export function validateStarsea(
   starsea.regions.forEach((region, index) => {
     const path = ["regions", index];
     checkIslets(region.explorationIsletIds, [...path, "explorationIsletIds"]);
+    unique(region.creatureSpawns, (group) => `${group.tagId}:${group.variant}`, [
+      ...path,
+      "creatureSpawns",
+    ]);
+    region.creatureSpawns.forEach(({ tagId, candidates }, groupIndex) => {
+      const groupPath = [...path, "creatureSpawns", groupIndex];
+      if (!tags.has(tagId)) issue([...groupPath, "tagId"], `Unknown spawn category ${tagId}`);
+      const candidatePath = [...groupPath, "candidates"];
+      unique(candidates, (candidate) => candidate.itemId, candidatePath);
+      candidates.forEach(({ itemId, vignetteId }, position) => {
+        if (items.get(itemId)?.kind !== "creature")
+          issue([...candidatePath, position, "itemId"], `Expected creature ${itemId}`);
+        if (vignetteId !== null && !templates.has(vignetteId))
+          issue([...candidatePath, position, "vignetteId"], `Unknown vignette ${vignetteId}`);
+      });
+    });
     if (region.map) {
       const { station, islets, gates } = region.map;
       unique([station, ...islets, ...gates], ({ x, y }) => `${x},${y}`, [...path, "map"]);

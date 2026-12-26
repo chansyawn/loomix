@@ -8,6 +8,7 @@ import { cn } from "@/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import type { Article, GuideSection } from "./search";
 import { keyLabel } from "./keys";
+import { RelatedActivities } from "../activities/related";
 
 function Instructions({ body }: Pick<GuideSection, "body">) {
   return (
@@ -28,12 +29,14 @@ export function GuideReader({
   article,
   page,
   input,
+  markTarget,
   onInput,
   children,
 }: {
   article: Article;
   page: number;
   input: GuideInput;
+  markTarget: boolean;
   onInput: (input: GuideInput) => void;
   children: ReactNode;
 }) {
@@ -91,14 +94,13 @@ export function GuideReader({
             <section
               key={part.id}
               ref={page === part.id ? section : null}
-              className="flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1"
+              data-current={
+                (markTarget && article.pages.length > 1 && part.id === page) || undefined
+              }
+              className="flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1 data-current:[&>p]:border-s-4 data-current:[&>p]:border-(--marker) data-current:[&>p]:ps-3"
             >
               {part.title !== article.pages[index - 1]?.title && (
-                <h2 className="type-section wrap-anywhere">
-                  <span className={cn(page === part.id && index > 0 && "journal-marker")}>
-                    {part.title}
-                  </span>
-                </h2>
+                <h2 className="type-section wrap-anywhere">{part.title}</h2>
               )}
               {part.image && (
                 <ResourceImage
@@ -109,6 +111,7 @@ export function GuideReader({
                 />
               )}
               <Instructions body={part.body} />
+              <RelatedActivities page={part.id} />
             </section>
           ))}
         </div>

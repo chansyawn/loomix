@@ -8,6 +8,7 @@ import {
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
+import { activityLocation } from "@/features/handbook/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
@@ -33,6 +34,14 @@ export function plantsDetailPresentation(
       sections.push({
         id: plantDropsAnchor,
         title: m.produce_and_drops(),
+        link: drops.groups.some((group) =>
+          group.entries.some((entry) => entry.source === "felling"),
+        )
+          ? {
+              label: m.handbook_open(),
+              destination: activityLocation("felling", { source: detail.record.id }),
+            }
+          : undefined,
         content: <PlantDropsInfo drops={drops} />,
       });
   }

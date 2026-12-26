@@ -152,7 +152,11 @@ function RelationContent({
   const description = caption && (
     <span
       aria-hidden={note === undefined}
-      className={cn("type-caption text-muted-foreground tabular-nums", !inline && "block")}
+      className={cn(
+        "type-caption text-muted-foreground tabular-nums",
+        !inline && "block",
+        inline && lines === "all" && "inline-block max-w-full",
+      )}
     >
       {layout === "primary" && lines !== "all" ? (
         <OverflowText lines={1}>{caption}</OverflowText>

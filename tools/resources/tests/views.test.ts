@@ -151,6 +151,23 @@ test("校验非首条详情的正文与图片引用", () => {
   );
 });
 
+test("礼盒奖励、物品来源和创想卡来源都需要大于 0 且不超过 1 的概率", () => {
+  const entry = detail(1);
+  const box = { id: 2, name: "礼盒" };
+  const reward = { id: 3, name: "木材", quantity: 2 };
+  for (const fields of [
+    { itemRelations: { giftBox: { rewards: [reward], sources: [] } } },
+    { itemRelations: { sourceGiftBoxes: [{ ...box, probability: 25 }] } },
+    { cardDetails: { 4: { sourceGiftBoxes: [{ ...box, probability: 0 }] } } },
+  ]) {
+    const bytes = shard([{ ...entry, data: { ...entry.data, ...fields } }]);
+    const { resources, file } = fixture(bytes);
+    expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).toThrow(
+      "probability",
+    );
+  }
+});
+
 test("只允许单条详情独占超出目标大小的分片", () => {
   const large = detail(1, "a".repeat(OMNIDEX_SHARD_BYTES));
   const single = shard([large]);

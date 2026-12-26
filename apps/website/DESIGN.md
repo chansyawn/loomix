@@ -68,6 +68,7 @@
 - 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。季标和友邻头像等独立小图入口用 `EntryIconLink`，让提示和可访问名称一致。同组同目的地的图文合为一个可聚焦的链接，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
 - [详情锚点](src/features/wiki-pages/detail-page/use-reading-section.ts)默认只定位。跨页指向具体字段或条目时，用 `highlightAnchor` 或 `data-anchor-highlight` 让目标行的底色短暂渐隐，展开的候选列表保持原样。
 - [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx) 默认用 `row`，表格主列用 `primary`，行内并列用 `inline`，展开后用 `lines="all"`。物品传入 `itemId`，由 [ItemSticker](src/features/omnidex/display/item-sticker.tsx) 统一收小道具原图，保留图位、稀有度底色和点击范围。悬停或键盘聚焦时，贴纸与名称同步反馈。混合列表参照[搜索缩略图](src/features/global-search/thumbnail.tsx)统一预留图位，横图保留原比例，缺图仍对齐名称。
+- [ConfirmationBadge](src/features/wiki-pages/confirmation-badge.tsx) 紧跟推算或待确认的字段，点击后说明推算前提或缺失的依据。共用同一前提的一组数值在字段标题旁标记一次。已确认的内容直接展示。
 
 ### 列表与比较
 

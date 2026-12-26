@@ -1,5 +1,6 @@
 import type { Catalog, InspoBox, Item } from "@loomix/schema/catalog";
-import { purchaseItemIds, recipeSlotItemIds } from "@loomix/schema/catalog";
+import { purchaseItemIds } from "@loomix/schema/catalog";
+import { catalogItemReferences } from "../source/catalog/references.ts";
 import type { ImageRef } from "@loomix/schema/assets";
 import type { CatalogObservation, ClientReadRecords } from "../model.ts";
 
@@ -87,22 +88,12 @@ export function assembleCatalog(
     [...items.filter((item) => item.kind !== "reference"), ...collections].map((entry) => entry.id),
   );
   const references = new Set([
+    ...catalogItemReferences(items, observed.gathering),
     ...ingredientIds,
     ...referencedItemIds,
     ...purchaseItemIds(observed),
     ...observed.sellPrices.map(({ currencyItemId }) => currencyItemId),
   ]);
-  for (const item of items) {
-    if (item.kind === "dish")
-      for (const id of item.cookingRecipe?.slots.flatMap(recipeSlotItemIds) ?? [])
-        references.add(id);
-    if (item.kind === "inspoCard")
-      for (const material of item.craftingRecipe.craftingMaterials ?? [])
-        references.add(material.itemId);
-    if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
-    if (item.kind === "neighborOutfit" && item.playerItemId !== null)
-      references.add(item.playerItemId);
-  }
   const available = new Map(items.map((item) => [item.id, item]));
   for (const id of references)
     if (!available.has(id) && !formal.has(id)) throw new Error(`Missing reference identity ${id}`);
@@ -120,6 +111,8 @@ export function assembleCatalog(
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
     sellPrices: observed.sellPrices,
+    hangoutGames: observed.hangoutGames,
+    gathering: observed.gathering,
     items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),

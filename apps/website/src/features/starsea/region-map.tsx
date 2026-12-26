@@ -6,6 +6,7 @@ import { ZoomControls } from "@/ui/components/zoom-controls";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
+import { isletTimeName } from "./islet-time";
 import { MapArt } from "./map-art";
 import styles from "./map.module.css";
 import { placeMapLabels } from "./map-layout";
@@ -247,9 +248,9 @@ export function RegionMap({
                 <button
                   key={islet.id}
                   type="button"
-                  aria-label={islet.name}
+                  aria-label={`${islet.name} · ${isletTimeName(islet.lockedHour)}`}
                   aria-pressed={active}
-                  title={islet.name}
+                  title={`${islet.name} · ${isletTimeName(islet.lockedHour)}`}
                   disabled={hit === false}
                   data-match={hit || undefined}
                   data-photo={!islet.icon || undefined}

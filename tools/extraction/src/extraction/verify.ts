@@ -4,6 +4,8 @@ import type { readCandidate } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
 import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
+import { readDiggingRules } from "./source/catalog/digging.ts";
+import { readFixedConfig } from "./source/decode/config-assets.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
@@ -25,7 +27,14 @@ import { verifyEvidence } from "../verify/evidence.ts";
 import { verifyNeighborDetails } from "./source/neighbors/verify-details.ts";
 import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
+import { readStarseaSceneTimes } from "./source/starsea/inputs.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
+import { verifyStarseaSpawns } from "../verify/starsea-spawns.ts";
+import { verifyRandomPools } from "../verify/random-pools.ts";
+import { verifyDiggingRules, verifyGathering } from "../verify/gathering.ts";
+import { verifyHangoutGames } from "../verify/hangouts.ts";
+import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
+import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
 import { verifyRewards } from "../verify/rewards.ts";
@@ -74,7 +83,30 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifySellPrices(dataset.catalog, fieldEvidence.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
-  verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
+  verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);
+  const party = readFixedConfig(source, index, "meteorShowerParty");
+  const diggingRules = readDiggingRules(tables, party);
+  verifyDiggingRules(diggingRules, tables, party);
+  verifyGathering(
+    dataset.catalog.gathering,
+    observations.randomPools,
+    fieldEvidence.fields,
+    tables,
+    diggingRules,
+  );
+  verifyHangoutGames(dataset.catalog.hangoutGames, observations.randomPools, fieldEvidence.fields);
+  verifyTreeInvestigation(
+    tables,
+    detailInvestigationSchema.parse(observations.diagnostics.investigation.details).records,
+  );
+  verifyStarseaSources(
+    dataset,
+    observations.starsea.diagnostics,
+    tables,
+    readStarseaSceneTimes(source, index),
+    fieldEvidence.fields,
+  );
+  verifyStarseaSpawns(dataset, observations.randomPools, fieldEvidence.fields);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
   verifyVignettes(
     tables,

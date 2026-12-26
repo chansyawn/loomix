@@ -18,11 +18,16 @@ import { openClientSnapshot } from "./client/snapshot.ts";
 import type { SnapshotCheckpoint } from "./client/snapshot.ts";
 import { profile } from "./profile.ts";
 import { profileHash } from "./workflow/identity.ts";
+import { openSource } from "./extraction/source/decode.ts";
+import { verifyStarseaExport, writeStarseaInputs } from "./extraction/source/starsea/inputs.ts";
 import { verifyDyeingExport } from "./extraction/source/hair-dyeing/inputs.ts";
 import { verifyVignetteDiscoveryExport } from "./extraction/source/vignettes/inputs.ts";
-import { verifyGlennsShopUiExport } from "./extraction/source/catalog/purchases/glenns-ui.ts";
 import { verifyBinDataExport } from "./extraction/source/decode/bin-assets.ts";
-import { readConfigAssets, withConfigAssets } from "./extraction/source/decode/config-assets.ts";
+import {
+  readConfigAssets,
+  verifyFixedConfigs,
+  withConfigAssets,
+} from "./extraction/source/decode/config-assets.ts";
 import { readJson } from "./workflow/json.ts";
 import type { ConfigSource } from "./environment/config-source.ts";
 import type { IndexedAsset } from "./extraction/types.ts";
@@ -95,10 +100,19 @@ export async function verifyResourcePackage(
         readConfigAssets(source, index),
         work,
         snapshot.resolvePath,
-        (exported) => {
+        async (exported) => {
           verifyDyeingExport(source, { cs: active("cs.obb"), ed: active("ed.obb") }, exported);
           verifyVignetteDiscoveryExport(source, exported);
-          verifyGlennsShopUiExport(source, exported);
+          verifyFixedConfigs(source, exported);
+          await writeStarseaInputs(
+            work,
+            openSource(source),
+            index,
+            exported,
+            snapshot.resolvePath,
+            jobs,
+          );
+          verifyStarseaExport(source, work);
         },
         jobs,
       );

@@ -3,7 +3,8 @@ import { IdSchema, NullableTextSchema } from "../common/identity.ts";
 import { ImageRefSchema } from "../assets/index.ts";
 import { RewardSchema } from "./rewards.ts";
 import { GrowthSchema } from "./growth.ts";
-import { CookingRecipeSchema, CraftingRecipeSchema } from "./recipes.ts";
+import { CookingRecipeSchema, CraftingRecipeSchema, ItemAmountSchema } from "./recipes.ts";
+import { ShopIdSchema } from "./purchase.ts";
 
 const tab = z.strictObject({ id: IdSchema, label: z.string().min(1) }).optional();
 const displays = z
@@ -42,6 +43,25 @@ const listed = {
   rarity: RaritySchema.nullable(),
 };
 const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
+
+const giftBoxSource = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("visitorGift"), itemId: IdSchema }),
+  z.strictObject({ kind: z.literal("otherBox"), itemId: IdSchema }),
+  z.strictObject({ kind: z.literal("shop"), shopId: ShopIdSchema }),
+]);
+
+export const GiftBoxSchema = z.strictObject({
+  kind: z.literal("random"),
+  rewards: ItemAmountSchema.extend({
+    itemId: IdSchema.clone(),
+    weight: IdSchema.clone(),
+  })
+    .array()
+    .min(1),
+  sources: giftBoxSource.array(),
+});
+export type GiftBox = z.infer<typeof GiftBoxSchema>;
+export type GiftBoxSource = GiftBox["sources"][number];
 
 const cardFront = z.strictObject({
   background: ImageRefSchema.extend({ variant: z.literal("card-background") }),
@@ -126,7 +146,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     cookingRecipe: CookingRecipeSchema.nullable(),
   }),
   item.extend({ kind: z.literal("material") }),
-  item.extend({ kind: z.literal("utilityItem") }),
+  item.extend({ kind: z.literal("utilityItem"), giftBox: GiftBoxSchema.optional() }),
   item.extend({
     kind: z.literal("lucaFruit"),
     position: z.enum(["grass", "coast", "river", "cliff", "sky"]),

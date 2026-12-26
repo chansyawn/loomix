@@ -6,10 +6,11 @@ import type { WithImageUses } from "../../model.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
-import { readResourceGroups } from "./resources.ts";
 import { mapBackground, regionPositions, type StarseaMaps } from "../../external/starsea-maps.ts";
+import type { StarseaSceneTimes } from "./inputs.ts";
 
 const roots = profile.starsea;
+type Region = Omit<Starsea["regions"][number], "creatureSpawns">;
 const weightFields = [3, 6, 9, 12];
 const visitCondition = z.strictObject({
   childList: z.strictObject({
@@ -36,6 +37,7 @@ export function readStarsea(
   neighborIds: ReadonlySet<number>,
   images: Pick<ReturnType<typeof imageCollector>, "configured">,
   maps: StarseaMaps | null,
+  sceneTimes: StarseaSceneTimes,
 ) {
   const rows = (root: number) =>
     [...tables.byId(root).values()].sort((first, second) => tables.id(first) - tables.id(second));
@@ -118,7 +120,7 @@ export function readStarsea(
 
   const activeIslets = new Set<number>();
   const display = profile.fields.starseaIslets;
-  const regions: WithImageUses<Starsea["regions"]> = regionRows.map((row) => {
+  const regions: WithImageUses<Region[]> = regionRows.map((row) => {
     const id = tables.id(row);
     const galaxyId = tables.uint(row, 1);
     const layer = tables.uint(row, 3);
@@ -260,6 +262,9 @@ export function readStarsea(
     const collection = "starsea.islets";
     recordProof(collection, id, "name", [tableSource(row, 1)]);
     recordProof(collection, id, "iconStyleId", [tableSource(row, 17)]);
+    const scene = sceneTimes.get(islet.sceneId ?? 0);
+    if (!scene) throw new Error(`星屿 ${id} 缺少场景 ${islet.sceneId} 的锁时配置`);
+    recordProof(collection, id, "lockedHour", [tableSource(row, 16), ...scene.sources]);
     const requiredDistinctVisits = readVisitCondition(islet.condition);
     const levelWeights = weightFields.map((field) => tables.uint(row, field, 0));
     while (levelWeights.at(-1) === 0) levelWeights.pop();
@@ -297,6 +302,7 @@ export function readStarsea(
         id,
         name,
         iconStyleId,
+        lockedHour: scene.lockedHour,
         requiredDistinctVisits,
         levelWeights,
         displayedCreatureIds,
@@ -348,7 +354,6 @@ export function readStarsea(
         variantPath: asset(row, 4),
         source: tableSource(row, 0, 2, 3, 4),
       })),
-      ...readResourceGroups(tables, tableSource),
     },
   };
 }

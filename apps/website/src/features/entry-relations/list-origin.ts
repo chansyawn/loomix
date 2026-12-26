@@ -17,6 +17,7 @@ export function listPath(href: string) {
   if (pathname && shopIdFromPath(pathname)) return shopsPath;
   if (
     pathname === "/seasons" ||
+    pathname === "/handbook" ||
     pathname === "/neighbors" ||
     pathname === "/starsea" ||
     pathname === "/vignettes"

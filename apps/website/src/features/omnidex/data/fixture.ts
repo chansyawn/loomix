@@ -68,6 +68,8 @@ export function catalogFixture(
     inspoBoxes: [],
     rewardDisplays: [],
     categoryRewards: [],
+    hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
@@ -263,7 +265,7 @@ export function fixtureRequest({
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
   neighbors = { commonUnlocks: [], neighbors: [] },
-  starsea = { regions: [], islets: [], iconStyles: [] },
+  starsea = { regions: [], islets: [], iconStyles: [], mineralSpawns: [], flowerSpawns: [] },
   imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {
   catalog: Catalog;

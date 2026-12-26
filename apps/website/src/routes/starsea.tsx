@@ -30,7 +30,7 @@ function StarseaRoute() {
   const data = usePageView(view);
   const ended = useEndedSeasons(now);
   const input = resolveStarseaSearch(data, Route.useSearch());
-  const result = filterIslets(data.islets, input, ended);
+  const result = filterIslets(data.islets, input, data.regions, ended);
   const search = resolveMapPosition(result.rows, input);
   const navigate = Route.useNavigate();
   return (

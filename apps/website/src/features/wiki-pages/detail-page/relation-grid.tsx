@@ -19,6 +19,7 @@ export function RelationGrid({
   relations: items,
   layout = "standard",
   hint,
+  footer,
 }: Extract<DetailSection, { relations: readonly unknown[] }>) {
   const [{ expanded, keyword }, setGrid] = useReadingState(
     "grid",
@@ -101,6 +102,7 @@ export function RelationGrid({
         {!filtered.length && (
           <p className="type-body text-muted-foreground">{m.list_no_matches({ title })}</p>
         )}
+        {footer}
       </div>
     </DetailChapter>
   );

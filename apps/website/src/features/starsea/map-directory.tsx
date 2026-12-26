@@ -11,6 +11,7 @@ import {
 } from "@/ui/components/accordion";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
+import { IsletTime } from "./islet-time";
 import { IsletIcon } from "./islet-icon";
 import { isletSummary } from "./islet-summary";
 import styles from "./workspace.module.css";
@@ -43,8 +44,9 @@ function DirectoryEntry({
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block type-name">
+          <span className="flex min-w-0 items-center gap-1.5 type-name">
             <OverflowText>{islet.name}</OverflowText>
+            <IsletTime hour={islet.lockedHour} compact />
           </span>
           <span className="block type-caption text-muted-foreground tabular-nums">
             <OverflowText lines={1}>{isletSummary(islet, showRegion)}</OverflowText>

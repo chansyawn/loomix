@@ -3,6 +3,8 @@ import type { ValidationIssue } from "../common/identity.ts";
 import { growthPlantIds, validateGrowth } from "./growth.ts";
 import type { Catalog } from "./index.ts";
 import type { Item, ItemKind } from "./items.ts";
+import { CatchOutcomeSchema } from "./hangouts.ts";
+import { matchesGatheringActivity } from "./gathering.ts";
 
 export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const { issues, issue, unique } = createIssueCollector("invalid_reference", ["catalog"]);
@@ -35,6 +37,60 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   catalog.categoryRewards.forEach((entry, index) =>
     checkRewards(entry.rewards, ["categoryRewards", index, "rewards"]),
   );
+  unique(catalog.gathering, (group) => group.id, ["gathering"]);
+  catalog.gathering.forEach((group, index) => {
+    const path = ["gathering", index];
+    const target = group.activity === "digging" ? group.ruleId : group.itemId;
+    if (group.id !== `${group.activity}:${target}`)
+      issue([...path, "id"], "Gathering identity must match its activity and target");
+    if (group.activity !== "digging") {
+      const item = items.get(group.itemId);
+      if (group.activity === "mining" ? item?.kind !== "reference" : item?.kind !== "plant")
+        issue([...path, "itemId"], `Invalid gathering target ${group.itemId}`);
+      if (item?.kind === "plant") {
+        const drops = new Set(
+          item.drops?.filter((drop) => drop.source === "felling").map((drop) => drop.itemId),
+        );
+        const rewards = new Set(group.rewards.map((reward) => reward.itemId));
+        if (drops.size !== rewards.size || [...drops].some((id) => !rewards.has(id)))
+          issue([...path, "rewards"], "Felling rewards must match plant drops");
+      }
+    }
+    unique(group.rewards, (reward) => `${reward.itemId}:${reward.quantity}`, [...path, "rewards"]);
+    if (!matchesGatheringActivity(group))
+      issue([...path, "probabilityConfirmation"], "Incompatible gathering probability reason");
+    const weighted = group.probabilityConfirmation.status !== "unresolved";
+    group.rewards.forEach(({ itemId, weight }, position) => {
+      const item = items.get(itemId);
+      if (!item || item.kind === "reference")
+        issue([...path, "rewards", position, "itemId"], `Invalid gathering reward ${itemId}`);
+      if (weighted !== (weight !== null))
+        issue([...path, "rewards", position, "weight"], "Weight conflicts with probability status");
+    });
+  });
+  const hangoutItems = new Set<number>();
+  unique(catalog.hangoutGames, (game) => game.id, ["hangoutGames"]);
+  unique(catalog.hangoutGames, (game) => game.activity, ["hangoutGames"]);
+  catalog.hangoutGames.forEach((game, index) => {
+    const path = ["hangoutGames", index];
+    if (game.activity === "treasure") {
+      const { itemId } = game.reward;
+      const box = items.get(itemId);
+      if (box?.kind !== "utilityItem" || !box.giftBox)
+        issue([...path, "reward", "itemId"], `Expected treasure gift box ${itemId}`);
+      hangoutItems.add(itemId);
+      return;
+    }
+    for (const outcome of CatchOutcomeSchema.options) {
+      unique(game[outcome], (reward) => reward.itemId, [...path, outcome]);
+      game[outcome].forEach(({ itemId }, position) => {
+        const item = items.get(itemId);
+        if (!item || item.kind === "reference")
+          issue([...path, outcome, position, "itemId"], `Invalid hangout reward ${itemId}`);
+        hangoutItems.add(itemId);
+      });
+    }
+  });
   const stageIds = new Set<number>();
   const flowerStages = new Map<number, number>();
   for (const [index, stock] of catalog.items.entries()) {
@@ -124,6 +180,32 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     if (item.kind === "reference") return;
     unique(item.tagIds, (id) => id, [...path, "tagIds"]);
     switch (item.kind) {
+      case "utilityItem": {
+        if (!item.giftBox) break;
+        const { rewards, sources } = item.giftBox;
+        const boxPath = [...path, "giftBox"];
+        if (
+          !sources.some((source) => source.kind !== "otherBox") &&
+          !hangoutItems.has(item.id) &&
+          !catalog.purchaseOffers.some((offer) => offer.deliveredItemId === item.id)
+        )
+          issue([...boxPath, "sources"], "Gift box has no acquisition source");
+        unique(rewards, (reward) => reward.itemId, [...boxPath, "rewards"]);
+        rewards.forEach(({ itemId }, position) => {
+          const reward = items.get(itemId);
+          if (!reward || reward.kind === "reference" || itemId === item.id)
+            issue([...boxPath, "rewards", position, "itemId"], `Invalid gift box reward ${itemId}`);
+        });
+        unique(sources, (source) => JSON.stringify(source), [...boxPath, "sources"]);
+        sources.forEach((source, position) => {
+          const sourcePath = [...boxPath, "sources", position];
+          if ("itemId" in source && (source.itemId === item.id || !items.has(source.itemId)))
+            issue([...sourcePath, "itemId"], `Invalid source item ${source.itemId}`);
+          if (source.kind === "shop" && !shops.has(source.shopId))
+            issue([...sourcePath, "shopId"], "Unknown shop");
+        });
+        break;
+      }
       case "appearanceUnlockCard": {
         const appearance = items.get(item.unlocksAppearanceId);
         if (appearance?.kind !== "appearance")

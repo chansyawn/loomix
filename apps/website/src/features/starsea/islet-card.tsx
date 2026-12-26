@@ -2,6 +2,7 @@ import { SeasonMarked } from "@/features/seasons/marks";
 import { RelationIconLinks } from "@/features/entry-relations/relation-icon-group";
 import { m } from "@/paraglide/messages.js";
 import { CardPhoto, WideCard } from "@/features/wiki-pages/list-page/wide-card";
+import { IsletTime } from "./islet-time";
 import { IsletIcon } from "./islet-icon";
 import { isletSummary } from "./islet-summary";
 import styles from "./map.module.css";
@@ -34,7 +35,7 @@ export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegio
                 <IsletIcon image={islet.icon} className="absolute inset-0 m-auto size-4.5" />
               </span>
             )}
-            {islet.name}
+            {islet.name} <IsletTime hour={islet.lockedHour} compact />
           </>
         }
       >

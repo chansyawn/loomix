@@ -4,6 +4,9 @@ import type { createOmnidexIndex } from "../data/omnidex";
 import { createOmnidexProjections } from "../data/projections";
 import { buildIngredientsData, type IngredientsData } from "@/features/dishes/ingredients/model";
 import { createMemberRelations } from "./member-relations";
+import { indexGiftBoxes } from "./gift-boxes";
+import { indexHangoutRewards } from "@/features/handbook/activities/hangouts/data";
+import { indexGathering } from "@/features/handbook/activities/gathering/data";
 import type { ConstructionData } from "@/features/construction/data";
 
 export function createOmnidexDetailData(
@@ -18,6 +21,9 @@ export function createOmnidexDetailData(
     index,
     construction,
     view,
+    giftBoxes: indexGiftBoxes(index.indexes),
+    gathering: indexGathering(index.indexes),
+    hangouts: indexHangoutRewards(index.indexes),
     ...createMemberRelations(index, () => view.plants),
     get flowerDyeing() {
       return (flowerDyeing ??= buildFlowerDyeing(

@@ -10,6 +10,11 @@ import { createFixture } from "../neighbors/fixtures/tables.ts";
 import type { FixtureRows } from "../neighbors/fixtures/tables.ts";
 import { readStarsea } from "./read.ts";
 
+const sceneTimes = new Map([
+  [1001, { lockedHour: 12 as const, sources: [] }],
+  [1002, { lockedHour: 0 as const, sources: [] }],
+]);
+
 function fixtureRows(): FixtureRows {
   const islet = (
     id: number,
@@ -33,7 +38,6 @@ function fixtureRows(): FixtureRows {
   };
   return {
     327: [[20, { text: "贝壳" }]],
-    575: [[81, 2, 20, null, 1, 100]],
     641: [
       [1, { text: "昆虫" }],
       [10, { text: "NPC岛" }],
@@ -51,7 +55,6 @@ function fixtureRows(): FixtureRows {
       [14, 100, null, { vector: [] }, { vector: [2] }],
     ],
     667: [islet(1, 1, "20,20"), islet(2, 10, null), islet(3, 10, null), islet(101, 1, null)],
-    668: [[1, 1, null, "特产:81"]],
   };
 }
 
@@ -66,6 +69,7 @@ test("星屿出现条件出现未知结构时拒绝提取", () => {
         new Set([11, 12, 13, 14]),
         imageCollector([], new Map()),
         null,
+        sceneTimes,
       ),
     ).toThrow("unknown");
   } finally {
@@ -80,7 +84,7 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
     const observations = clientReadRecordsFixture();
     const ids = [11, 12, 13, 14];
     const images = imageCollector([], new Map());
-    observations.starsea = readStarsea(tables, new Set(ids), images, null);
+    observations.starsea = readStarsea(tables, new Set(ids), images, null, sceneTimes);
     observations.imageNeeds = images.needs;
     observations.neighbors.neighbors = ids.map((id) => ({
       id,
@@ -107,8 +111,8 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
     ]);
     expect(starsea.islets.map((entry) => entry.id)).toEqual([1, 2]);
     expect(starsea.islets).toMatchObject([
-      { levelWeights: [100, 35, 10], requiredDistinctVisits: 8 },
-      { levelWeights: [100], requiredDistinctVisits: null },
+      { lockedHour: 12, levelWeights: [100, 35, 10], requiredDistinctVisits: 8 },
+      { lockedHour: 0, levelWeights: [100], requiredDistinctVisits: null },
     ]);
     expect(
       starsea.islets
@@ -123,12 +127,21 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
       "unplaced",
       "test",
     ]);
-    verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
+    const verify = () =>
+      verifyStarseaSources(
+        dataset,
+        observations.starsea.diagnostics,
+        tables,
+        sceneTimes,
+        observations.starsea.proofs,
+      );
+    verify();
+    starsea.islets[0].lockedHour = 0;
+    expect(verify).toThrow("Independent starsea islets and display lists");
+    starsea.islets[0].lockedHour = 12;
     starsea.regions[0].encounters[0].candidateIsletIds = [1];
     observations.starsea.data.regions[0].encounters[0].candidateIsletIds = [1];
-    expect(() => verifyStarseaSources(dataset, observations.starsea.diagnostics, tables)).toThrow(
-      "Independent starsea region and encounter configuration",
-    );
+    expect(verify).toThrow("Independent starsea region and encounter configuration");
   } finally {
     fixture.cleanup();
   }

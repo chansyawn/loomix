@@ -14,6 +14,7 @@ import {
   RelationIconLinks,
 } from "@/features/entry-relations/relation-icon-group";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { isletTimeName } from "./islet-time";
 import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
 import { MapIcon } from "lucide-react";
@@ -69,11 +70,14 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
               )
             }
             thumbnailSize="wide"
-            note={
+            note={[
+              isletTimeName(islet.lockedHour),
               islet.encounterEnded
                 ? `${m.islet_encounter()} · ${m.season_ended()}`
-                : (islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter()))
-            }
+                : (islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
           />
         </SeasonMarked>
