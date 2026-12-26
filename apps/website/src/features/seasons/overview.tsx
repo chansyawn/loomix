@@ -62,7 +62,7 @@ function SeasonNeighbors({ season }: { season: Season }) {
 
 function SeasonalRegion({ season, ended }: { season: Season; ended: boolean }) {
   const { region } = season;
-  const search = { region: region.id, themeSeasons: [String(season.id)] };
+  const search = { region: region.id };
   return (
     <DetailChapter id="starsea" title={m.season_starsea()}>
       <div className={styles.starsea}>

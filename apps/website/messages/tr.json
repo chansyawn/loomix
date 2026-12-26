@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Eşya başına",
   "wonder_source": "Her komşunun {rank}. kademedeki kart yadigarından {count} adet alabilirsin.",
   "season_exchange_guide": "Seyahat Kartı ve takas",
-  "wonder_requirement": "Takası açmak için Sezon Hikayesini deneyimle",
-  "wonder_exchange_price": "Takası açmak için Sezon Hikayesini deneyimle. Her eşya için {count} {currency} gerekir.",
   "pass_daily": "Günlük ek ödül",
   "pass_instant": "Satın alır almaz",
   "pass_upgrade": "Tüm “{pass}” avantajlarına ek olarak satın alır almaz şu ödülleri alırsın.",

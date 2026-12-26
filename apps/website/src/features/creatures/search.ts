@@ -13,9 +13,9 @@ import { z } from "zod";
 
 export const filterKeys = [
   "categories",
+  "themeSeasons",
   "regions",
   "habitats",
-  "themeSeasons",
   "seasons",
   "times",
   "weather",

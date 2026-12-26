@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Coste por objeto",
   "wonder_source": "Consigues {count} al canjear el recuerdo del pase de nivel {rank} de cada vecino.",
   "season_exchange_guide": "Pase de viaje y canjes",
-  "wonder_requirement": "Vive la historia de temporada para desbloquear el canje",
-  "wonder_exchange_price": "Vive la historia de temporada para desbloquear el canje. Cada objeto cuesta {currency} ×{count}.",
   "pass_daily": "Bonificación diaria",
   "pass_instant": "Al comprar el pase",
   "pass_upgrade": "Incluye todas las ventajas del «{pass}» y estas recompensas inmediatas al comprarlo.",

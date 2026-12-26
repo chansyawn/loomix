@@ -25,7 +25,7 @@ export const Route = createFileRoute("/islets/$id")({
   loader: async ({ context, params }) => {
     const islet = await (context.pending ?? isletDetailRequest(params.id)).request;
     const navigation: DetailNavigationData = { title: islet.name };
-    return { islet, navigation };
+    return { islet, navigation, now: Date.now() };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -68,6 +68,6 @@ function IsletDetailLoading() {
 }
 
 function IsletRoute() {
-  const { islet } = Route.useLoaderData();
-  return <IsletDetailPage key={islet.id} islet={islet} />;
+  const { islet, now } = Route.useLoaderData();
+  return <IsletDetailPage key={islet.id} islet={islet} initialTime={now} />;
 }

@@ -67,6 +67,7 @@ export function omnidexDetailImageAspect({
   kind?: ItemKind;
 }) {
   return kind === "decalGroupUnlock" ||
+    kind === "lucaFruit" ||
     memberKind === "dish" ||
     memberKind === "creature" ||
     memberKind === "furniture"

@@ -1,7 +1,9 @@
 import { searchIndexFile, SearchIndexSchema } from "@loomix/schema/website-resources";
 import { readResourceJson } from "@/features/resources/read-json";
-import { currentResourceLocale } from "@/features/resources/views";
-import { prepareSearch, type SearchTarget } from "./search";
+import { currentResourceLocale, readWebsiteView } from "@/features/resources/views";
+import type { SeasonsData } from "@/features/seasons/data";
+import { prepareSearch, prepareTargets, type SearchTarget } from "./search";
+import { seasonTargets } from "./season-targets";
 
 type SearchImages = Record<string, string>;
 let images: SearchImages | undefined;
@@ -15,6 +17,7 @@ export async function loadSearchImages() {
 }
 
 export function searchImage(images: SearchImages | undefined, target: SearchTarget) {
+  if (target.kind === "seasonSection") return target.image;
   const kind =
     target.kind === "blueprint" || target.kind === "card"
       ? "item"
@@ -26,6 +29,11 @@ export function searchImage(images: SearchImages | undefined, target: SearchTarg
     (target.kind === "card" ? images?.[`item/${target.targetId}`] : null) ??
     null
   );
+}
+
+export async function loadSeasonRows() {
+  const { seasons } = await readWebsiteView<SeasonsData>("seasons/index");
+  return prepareTargets(seasons.flatMap(seasonTargets));
 }
 
 export function loadSearchRows(request: typeof fetch = fetch) {

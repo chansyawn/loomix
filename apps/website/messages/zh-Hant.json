@@ -327,8 +327,6 @@
   "wonder_unit_cost": "每件所需",
   "wonder_source": "每位友鄰的第 {rank} 階季卡紀念禮都包含 {count} 枚。",
   "season_exchange_guide": "旅行季卡與兌換說明",
-  "wonder_requirement": "體驗奇季故事後即可兌換",
-  "wonder_exchange_price": "體驗奇季故事後即可兌換，每件需消耗 {count} 枚{currency}。",
   "pass_daily": "每日額外獲得",
   "pass_instant": "購買後立即獲得",
   "pass_upgrade": "享有「{pass}」的所有權益，購買時還可立即獲得以下獎勵。",

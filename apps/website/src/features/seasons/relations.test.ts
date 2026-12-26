@@ -21,8 +21,9 @@ import {
   collectionSources,
   groupKeepsakeSources,
 } from "@/features/omnidex/entry-detail/reward-model";
-import { seasonsByDate, seasonStatus, selectSeason } from "./calendar";
+import { regionSeasonEnded, seasonsByDate, seasonStatus, selectSeason } from "./calendar";
 import { indexSeasons } from "./relations";
+import { seasonNavigation } from "./navigation-index";
 import { keepsakeDifferences, sharedCompletion, wonderExchange } from "./reward-comparison";
 import { markLocation, seasonLocation, seasonsSearch, seasonViewSearch } from "./search";
 
@@ -177,6 +178,38 @@ test("物品按直接关系去重，通用物品、同区域生物和日常赠�
   });
   expect(markLocation(index.byId.get(6)!.themeSeasons![0]!)).toEqual(seasonLocation(1));
   expect(index.byId.get(7)?.themeSeasons).toBeUndefined();
+});
+
+test("季标直达本季唯一的奇遇纪念礼或收集档位，跨来源冲突回到概览", () => {
+  const { index, season } = project();
+  const gift = season.wonderKeepsakes[0]!;
+  const wonder = index.byId.get(11)!.themeSeasons![0]!;
+  const furniture = index.byId.get(3)!.themeSeasons![0]!;
+  const navigation = seasonNavigation([season]);
+  expect(markLocation(wonder, 11, navigation)).toEqual({
+    ...seasonLocation(1, "keepsakes"),
+    hash: "wonder-41",
+  });
+  const milestone = { id: 21, threshold: 48, rewards: [gift.reward] };
+  const other = { ...season, id: 2, wonderKeepsakes: [], milestones: [milestone] };
+  const mixed = {
+    ...season,
+    milestones: [
+      milestone,
+      {
+        ...milestone,
+        id: 22,
+        rewards: [season.neighbors[0]!.keepsakes[1]!.reward],
+      },
+    ],
+  };
+  const multiple = seasonNavigation([mixed, other]);
+  expect(markLocation(wonder, 11, multiple)).toEqual(seasonLocation(1));
+  expect(markLocation(furniture, 3, multiple)).toEqual(seasonLocation(1));
+  expect(markLocation({ ...wonder, id: 2 }, 11, multiple)).toEqual({
+    ...seasonLocation(2, "rewards"),
+    hash: "milestone-21",
+  });
 });
 
 test("纪念礼按货币分档，季卡赠品沿用普通首价，季卡独立档和再次兑换各自计价", () => {
@@ -514,6 +547,12 @@ test("果实叠加位置、来源和奇季，合法的零结果保留选择", ()
     positions: ["sky"],
   });
   expect(queryFruits(data.lucaFruits, search).rows.map((item) => item.id)).toEqual([12]);
+  const neighbors = { 2: { name: "绵朵莉", aliases: ["咪朵"], avatar: null } };
+  for (const q of ["绵朵莉", "咪朵", "天空", "友邻纪念礼"]) {
+    expect(queryFruits(data.lucaFruits, { ...search, q }, neighbors).rows).toMatchObject([
+      { id: 12, neighbor: { name: "绵朵莉" } },
+    ]);
+  }
   const empty = queryFruits(data.lucaFruits, { ...search, sources: ["wonder", "galaxy"] });
   expect(empty.total).toBe(0);
   expect(empty.query).toMatchObject({
@@ -560,6 +599,13 @@ test("奇季按国服公告的整秒边界切换状态，优先显式选择，�
   expect(seasonStatus(dated.calendar, start)).toBe("active");
   expect(seasonStatus(dated.calendar, close - 1)).toBe("active");
   expect(seasonStatus(dated.calendar, close)).toBe("ended");
+  const index = seasonNavigation(seasons);
+  const region = { themeSeasons: [dated] };
+  expect(regionSeasonEnded(region, close - 1, index)).toBe(false);
+  expect(regionSeasonEnded(region, close, index)).toBe(true);
+  expect(regionSeasonEnded({ themeSeasons: [dated, future] }, close, index)).toBe(false);
+  expect(regionSeasonEnded({ themeSeasons: [dated, season] }, close, index)).toBe(false);
+  expect(regionSeasonEnded({}, close, index)).toBe(false);
   expect(seasonsByDate(seasons).map(({ id }) => id)).toEqual([9, 5, 1]);
   expect(selectSeason(seasons, 999, start - 1)).toBe(dated);
   expect(selectSeason(seasons, null, start)).toBe(dated);

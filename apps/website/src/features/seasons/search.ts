@@ -29,7 +29,17 @@ export function seasonViewSearch(season: number, view: SeasonsSearch["view"]): S
 export function seasonLocation(season: number, view: SeasonsSearch["view"] = "overview") {
   return { to: "/seasons", search: { season, view } } as const;
 }
-export function markLocation({ id, exchange }: SeasonMark) {
+export function markLocation(
+  { id, exchange }: SeasonMark,
+  itemId?: number,
+  index = __SEASON_NAVIGATION__,
+) {
+  const target = itemId === undefined ? undefined : index[id]?.rewards[itemId];
+  if (target === null) return seasonLocation(id);
+  if (target?.kind === "wonder")
+    return { ...seasonLocation(id, "keepsakes"), hash: wonderAnchor(target.id) };
+  if (target?.kind === "milestone")
+    return { ...seasonLocation(id, "rewards"), hash: milestoneAnchor(target.id) };
   if (!exchange) return seasonLocation(id);
   return {
     to: "/seasons",

@@ -66,7 +66,11 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
               )
             }
             thumbnailSize="wide"
-            note={islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())}
+            note={
+              islet.encounterEnded
+                ? `${m.islet_encounter()} · ${m.season_ended()}`
+                : (islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter()))
+            }
             destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
           />
         </SeasonMarked>

@@ -1,4 +1,5 @@
 import { ChevronDownIcon, TicketIcon } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
@@ -70,8 +71,22 @@ function WonderKeepsakes({ season }: { season: Season }) {
 
 function Passes({ season }: { season: Season }) {
   const hash = useAnchorHash();
-  const [expanded, setExpanded] = useState<boolean>();
-  const open = expanded ?? (hash === "passes" || hash === "pass-panel");
+  const navigate = useNavigate();
+  const [expanded, setExpanded] = useState(false);
+  const linked = hash === "passes" || hash === "pass-panel";
+  const open = expanded || linked;
+  function toggle() {
+    setExpanded(!open);
+    if (linked)
+      void navigate({
+        to: ".",
+        search: true,
+        hash: "",
+        state: true,
+        replace: true,
+        resetScroll: false,
+      });
+  }
   const { calendar, passDescription, dailyPassRewards, wonderPassRewards, currency, endReturn } =
     season;
   return (
@@ -82,7 +97,7 @@ function Passes({ season }: { season: Season }) {
         aria-expanded={open}
         aria-controls="pass-panel"
         className={`${styles.toggle} justify-self-start`}
-        onClick={() => setExpanded(!open)}
+        onClick={toggle}
       >
         <TicketIcon aria-hidden className="@max-xs/page:hidden" />
         {m.season_exchange_guide()}

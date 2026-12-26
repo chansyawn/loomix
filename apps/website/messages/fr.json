@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Coût par objet",
   "wonder_source": "Vous en obtenez {count} par voisin avec le souvenir du pass au palier {rank}.",
   "season_exchange_guide": "Pass de voyage et échanges",
-  "wonder_requirement": "Découvrez l’histoire saisonnière pour débloquer les échanges",
-  "wonder_exchange_price": "Découvrez l’histoire saisonnière pour débloquer les échanges. Chaque objet coûte {currency} × {count}.",
   "pass_daily": "Bonus quotidien",
   "pass_instant": "Dès l’achat",
   "pass_upgrade": "Tous les avantages du « {pass} », plus ces récompenses dès l’achat.",

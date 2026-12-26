@@ -5,8 +5,9 @@ import { omnidexDetailFixture } from "../data/fixture";
 import { omnidexEntryDetail } from "./model";
 import { omnidexDetailImageAspect } from "../category";
 
-test("印花组与横向集合使用宽幅封面，路面保留方形主图", () => {
+test("印花组、露卡果实与横向集合使用宽幅封面，路面保留方形主图", () => {
   expect(omnidexDetailImageAspect({ kind: "decalGroupUnlock" })).toBe("aspect-2/1");
+  expect(omnidexDetailImageAspect({ kind: "lucaFruit" })).toBe("aspect-2/1");
   expect(omnidexDetailImageAspect({ kind: "roadUnlock" })).toBe("aspect-square");
   expect(omnidexDetailImageAspect({})).toBe("aspect-square");
   for (const memberKind of ["plant", "clothing"] as const)

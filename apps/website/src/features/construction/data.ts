@@ -3,6 +3,7 @@ import type { Catalog } from "@loomix/schema/catalog";
 import type { OmnidexIndex } from "@/features/omnidex/data/omnidex";
 import { purchasePriceSummary } from "@/features/omnidex/data/purchase-quotes";
 import { loadPageView } from "@/features/resources/page-view";
+import { loadNeighborDirectory } from "@/features/neighbors/data";
 
 type Construction = Dataset["construction"];
 export type ConstructionView = "roads" | "decalGroups" | "lucaFruits";
@@ -62,6 +63,15 @@ export function projectConstruction(data: Construction, index: OmnidexIndex) {
 export type ConstructionData = ReturnType<typeof projectConstruction>;
 export type Pattern = ConstructionData["roads" | "decalGroups"][number];
 export type LucaFruit = ConstructionData["lucaFruits"][number];
+
 export function loadConstruction() {
   return loadPageView<ConstructionData>("construction/index");
+}
+
+export async function loadConstructionPage(view: ConstructionView) {
+  const [main, neighbors] = await Promise.all([
+    loadConstruction(),
+    view === "lucaFruits" ? loadNeighborDirectory().catch(() => undefined) : undefined,
+  ]);
+  return { main, neighbors };
 }

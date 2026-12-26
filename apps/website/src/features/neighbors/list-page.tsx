@@ -5,15 +5,8 @@ import {
   ListChoiceMenuGroup,
   ListChoiceToggle,
 } from "@/features/wiki-pages/list-page/choice-filter";
-import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
-import { SeasonMenuGroup } from "@/features/seasons/filter-menu";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/ui/components/dropdown-menu";
+import { SeasonFilterMenu } from "@/features/seasons/filter-menu";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -74,29 +67,15 @@ export function NeighborsPage({
         filters={
           <>
             <ListChoiceToggle {...galaxyFilter} inToolbar />
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <ListFilterButton
-                    count={chips.length}
-                    className={seasonGroup ? undefined : "@5xl/toolbar:hidden"}
-                  />
-                }
-              />
-              <DropdownMenuContent>
-                <ListChoiceMenuGroup {...galaxyFilter} />
-                {seasonGroup && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <SeasonMenuGroup
-                      group={seasonGroup}
-                      selected={themeSeasons}
-                      onChange={(values) => update({ themeSeasons: values })}
-                    />
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <SeasonFilterMenu
+              wideAt="5xl"
+              group={seasonGroup}
+              selected={themeSeasons}
+              totalSelected={chips.length}
+              onChange={(values) => update({ themeSeasons: values })}
+            >
+              <ListChoiceMenuGroup {...galaxyFilter} />
+            </SeasonFilterMenu>
           </>
         }
       />

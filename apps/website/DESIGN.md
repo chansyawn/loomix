@@ -63,19 +63,19 @@
 - [站点框架](src/features/site-shell/site-layout.tsx)保留深色封皮与点阵内页。手机使用导航抽屉。侧栏固定品牌、「帮助与反馈」和底部工具，只滚动菜单。收起时保留反馈图标，将底部工具并入「更多」。首页与搜索共用 [AppIcon](src/features/site-shell/app-icon.tsx)，域名只在首页署名。
 - [顶栏](src/features/site-shell/site-header.tsx)左侧是路径，最右是全站搜索。页面操作通过 `HeaderActionsContext` 挂载 [HeaderAction](src/features/site-shell/header-action.tsx)，筛选排序留在内容区。空间不足时先收起快捷键和按钮文字，路径可从当前页展开。
 - [PageFrame](src/features/wiki-pages/page-frame.tsx) 默认以页面名称为主标题。正文以当前条目为主时，通过 `heading` 提供包含唯一 `h1` 的页头，`title` 保留页面名称供辅助技术使用。
-- 页签负责切换同页内容。已列全且可逐项查看详情的集合，省去重复的列表入口。简短的条件和来源直接写明，优先保留能预选对象、带入筛选或定位具体条目的快捷入口。
+- 页签负责切换同页内容。同一图鉴内切换页签时，保留目标页签能等价表达的奇季筛选。已列全且可逐项查看详情的集合，省去重复的列表入口。简短的条件和来源直接写明，优先保留能预选对象、带入筛选或定位具体条目的快捷入口。
 - 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。同组同目的地的图文合为一个可聚焦的链接，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
 - [详情锚点](src/features/wiki-pages/detail-page/use-reading-section.ts)默认只定位。跨页指向具体字段或条目时，用 `highlightAnchor` 或 `data-anchor-highlight` 让目标行的底色短暂渐隐，展开的候选列表保持原样。
 - [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx) 默认用 `row`，表格主列用 `primary`，行内并列用 `inline`，展开后用 `lines="all"`。物品传入 `itemId`，由 [ItemSticker](src/features/omnidex/display/item-sticker.tsx) 统一收小道具原图，保留图位、稀有度底色和点击范围。悬停或键盘聚焦时，贴纸与名称同步反馈。混合列表参照[搜索缩略图](src/features/global-search/thumbnail.tsx)统一预留图位，横图保留原比例，缺图仍对齐名称。
 
 ### 列表与比较
 
-- [工具栏](src/features/wiki-pages/list-page/toolbar.tsx)左侧放搜索和筛选，右侧放排序和视图。窄屏先收起文字，再合并单选，必要时搜索独占一行。
+- [工具栏](src/features/wiki-pages/list-page/toolbar.tsx)左侧放搜索和筛选，右侧放排序和视图。常驻条件收进菜单或抽屉时只保留一个操作入口，筛选按钮只统计其中的选项。窄屏先收起文字，再合并选项，必要时搜索独占一行。
 - 多组条件用[右侧筛选抽屉](src/features/wiki-pages/list-page/filter-sheet.tsx)，底部固定清除和查看结果。少量单选组直接展示[选项与联动数量](src/features/wiki-pages/list-page/choice-filter.tsx)。[图鉴筛选面板](src/features/omnidex/filters/filter-panel.tsx)优先展开已选组，增删条件保持标题、选项和滚动位置稳定。
 - [摘要](src/features/wiki-pages/list-page/filter-summary.tsx)常驻一行，依次展示总数、可滚动的条件、清除操作。数值、缺失值和层级标签保留上下文。清除筛选保留搜索词和排序。加载、空结果与正常状态保持列表起点一致。
 - [卡片网格](src/features/wiki-pages/list-page/grid-layout.ts)按类型统一列数、间距和骨架。单品名称预留两行，角色与宽卡自然换行。同排图像和标题起点对齐。副标题另起一行，最多两个字段，用「·」分隔。优先完整展示当前比较项和单位，省去次要字段时一起省去分隔符。
 - [稀有度](src/features/omnidex/display/rarity.tsx)在详情标题前用星标，标题下保留稀有度名称。[贴纸色块](src/features/omnidex/display/rarity.css)以半透明颜色叠在所在区域的底色上，紧凑贴纸加深并扩大色块。表格用贴纸底色区分，横图条目在物品名称下展示稀有度或业务备注。筛选选项用色点和名称对照。
-- [季标](src/features/seasons/marks.tsx)和条目各自可聚焦和点击。卡片的季标对齐主图色斑或照片的左上角，表格叠放在缩略图左上角，悬停显示季名，详情用标签。角色与宽卡沿用主图、标题和副标题的三行子网格。多个奇季按各自的关联保留入口。
+- [季标](src/features/seasons/marks.tsx)和条目各自可聚焦和点击。卡片的季标对齐主图色斑或照片的左上角，表格叠放在缩略图左上角，悬停显示季名。列表季标优先[定位唯一奖励来源](src/features/seasons/search.ts)，详情中的季名标签进入概览。区域名已包含季名时配季标图案。角色与宽卡沿用主图、标题和副标题的三行子网格。多个奇季按各自的关联保留入口。
 - [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。纵向滚动条靠内页右缘，横向翻列以居中内容区为准。仅表头吸顶，横滚时固定首列和上方操作区。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
 - 按[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)把常用比较项放在名称旁，类别等放在名称下。合并字段保留独立排序。正文、占位和虚拟列表共用基准行高，仅需完整对照的多笔报价等内容撑开行。
 - 详情短表用 [DetailComparison](src/features/wiki-pages/detail-page/comparison.tsx)。窄屏按行标题分组，长列名可用 `shortLabel`，内容自明时设为 `null` 让字段占整行。空字段返回 `null`，宽屏显示占位，窄屏收起。行内有独立锚点时用 `data-anchor-context` 标明所属行，由详情页定位整行并高亮目标。
@@ -84,7 +84,7 @@
 
 - [详情](src/features/wiki-pages/detail-page/layout.tsx)统一左图右文。窄屏方图与标题并排，横图置于标题上方，目录移到顶栏。概览短字段两两并排，长文本、关联项及落单字段占整行。字段名已说明计数含义时直接显示数字。空字段随组收起。矮屏取消章节内吸顶。
 - [集合成员](src/features/wiki-pages/detail-page/relation-grid.tsx)和各详情中的同组成员共用 [`relationGrid.members`](src/features/entry-relations/grid.ts) 的自适应贴纸网格，用途和候选用图文行。长列表可以收起，搜索覆盖整组，清空后恢复展开状态。
-- 主物品只有一个可独立查看的附属物品时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 把收获物、创想卡或秘方贴在主图右下角。两个入口独立聚焦，贴纸提供可访问名称。需要补充名称时将提示放在整项外侧。多个附属物品或同等重要的奖励并列展示。
+- 主物品只有一个可独立查看的附属物品时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 把收获物、创想卡或秘方贴在主图右下角。两个入口独立聚焦，贴纸提供可访问名称。效果图与贴纸指向同一物品时复用 `CornerStickerArtwork`，整张卡片共用一个物品入口。需要补充名称时将提示放在整项外侧。多个附属物品或同等重要的奖励并列展示。
 - [阶段变化](src/features/wiki-pages/detail-page/sequence.tsx)按顺序并排，用箭头连接已确认的先后关系，只有归属依据的形态并列展示。窄屏按完整阶段横滚并优先露出当前项。[成长阶段](src/features/plants/growth-section.tsx)用整项底色标出当前阶段，与箭头留出间距。查看收获物时高亮对应植株所在的阶段。
 - [奖励条目](src/features/entry-relations/reward-item.tsx)沿用关联项的名称、数量和目标。单项奖励、获取条件和兑换消耗放进相应条目或卡片的概览，多个来源需要对照或展开时再独立成章。展示型奖品仅展示内容。兑换表保留同档普通礼和季卡礼各自的定位，并区分首次无额外消耗与该档缺项。
 - [双栏工具](src/features/wiki-pages/tool-workspace.tsx)从左到右操作，改选时保留列表位置。窄屏右栏收进抽屉，连续投料时只更新摘要。工具和详情共用[杂交图谱](src/features/plants/flower-breeding.tsx)与[染发色样](src/features/hair-dyeing/palette.tsx)。

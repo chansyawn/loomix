@@ -6,6 +6,7 @@ import { flowersItem, toolsNavigation } from "@/features/site-shell/tools-naviga
 import { omnidexCategory, categoryNames } from "@/features/omnidex/category";
 import { collectionLabels } from "@/features/omnidex/collection-labels";
 import { omnidexCardChapters } from "@/features/omnidex/entry-location";
+import type { SeasonTarget } from "./season-targets";
 
 export const scopes = [
   "all",
@@ -28,6 +29,7 @@ export const scopeLabels = {
 export type Scope = (typeof scopes)[number];
 export type SearchTarget =
   | SearchRecord
+  | SeasonTarget
   | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
   road: ["omnidex", m.construction_roads],
@@ -51,6 +53,7 @@ const examples = [
   `tool/${flowersItem.to}`,
 ];
 function classification(target: SearchTarget) {
+  if (target.kind === "seasonSection") return ["seasons", target.label, m.nav_seasons()] as const;
   if (target.kind === "item") {
     const category = omnidexCategory({ kind: target.itemKind });
     return ["omnidex", categoryNames[category], m.search_item()] as const;
@@ -63,15 +66,9 @@ function classification(target: SearchTarget) {
   return [scope, label()] as const;
 }
 
-export function prepareSearch(records: SearchRecord[]) {
+export function prepareTargets(targets: SearchTarget[]) {
   const normalizeSearchText = createSearchNormalizer();
-  const collator = new Intl.Collator(getLocale(), { numeric: true });
-  const tools: SearchTarget[] = toolsNavigation.items.map(({ to, title }) => ({
-    kind: "tool",
-    id: to,
-    name: title,
-  }));
-  const rows = [...records, ...tools].map((target) => {
+  return targets.map((target) => {
     const [scope, label, ...generalTerms] = classification(target);
     const name = normalizeSearchText(target.name);
     return {
@@ -88,7 +85,16 @@ export function prepareSearch(records: SearchRecord[]) {
       ].map(normalizeSearchText),
     };
   });
-  return rows.sort(
+}
+
+export function prepareSearch(records: SearchRecord[]) {
+  const collator = new Intl.Collator(getLocale(), { numeric: true });
+  const tools: SearchTarget[] = toolsNavigation.items.map(({ to, title }) => ({
+    kind: "tool",
+    id: to,
+    name: title,
+  }));
+  return prepareTargets([...records, ...tools]).sort(
     (left, right) =>
       collator.compare(left.name, right.name) || collator.compare(left.key, right.key),
   );

@@ -1,4 +1,5 @@
 import { distinctSeasons, seasonValues } from "@/features/seasons/filter";
+import { regionSeasonEnded } from "@/features/seasons/calendar";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import type { StarseaSearch } from "./search";
@@ -24,7 +25,7 @@ function relationMatch(
   return entry && { kind, id: entry.id, name: entry.name };
 }
 
-export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
+export function filterIslets(islets: StarseaIslet[], search: StarseaSearch, now = -Infinity) {
   const match = createNameMatcher(search.q);
   const counts = new Map<string, number>();
   const scopes = new Map<string, number>();
@@ -38,12 +39,14 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       const neighbor = byName ? undefined : region.neighbors.find(match);
       const matched = itemHit ?? relationMatch("neighbors", neighbor);
       if (!byName && !matched) return [];
+      const exploration = islet.explorationRegions.includes(region.id);
       return [
         {
           ...region,
           neighbors: prioritize(region.neighbors, neighbor),
           matched,
-          exploration: islet.explorationRegions.includes(region.id),
+          exploration,
+          encounterEnded: !exploration && regionSeasonEnded(region, now),
         },
       ];
     });
@@ -80,6 +83,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
         creatures: prioritize(islet.creatures, creature),
         neighbors: uniqueById(visible.flatMap((region) => region.neighbors)),
         exploration: visible.some((region) => region.exploration),
+        encounterEnded: visible.every((region) => region.encounterEnded),
         matched: visible[0]!.matched,
       },
     ];
@@ -94,7 +98,7 @@ export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]
     const local = rows.flatMap((row) => {
       const membership = row.regions.find(({ id }) => id === region.id);
       if (!membership) return [];
-      const { neighbors, exploration, matched } = membership;
+      const { neighbors, exploration, encounterEnded, matched } = membership;
       return [
         {
           ...row,
@@ -102,6 +106,7 @@ export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]
           themeSeasons: membership.themeSeasons ?? [],
           neighbors,
           exploration,
+          encounterEnded,
           matched,
         },
       ];

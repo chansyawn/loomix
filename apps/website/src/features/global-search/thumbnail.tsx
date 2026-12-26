@@ -5,7 +5,11 @@ import { AppIcon } from "@/features/site-shell/app-icon";
 import type { SearchTarget } from "./search";
 
 export function SearchThumbnail({ target, image }: { target: SearchTarget; image: string | null }) {
-  const photo = target.kind === "region" || target.kind === "islet" || target.kind === "vignette";
+  const photo =
+    target.kind === "region" ||
+    target.kind === "islet" ||
+    target.kind === "vignette" ||
+    (target.kind === "seasonSection" && target.search.chapter !== undefined);
   const tool = target.kind === "tool" ? appArtwork(target.id) : undefined;
   const src = photo && image ? (image.startsWith("/") ? image : resourceUrl(image)) : undefined;
   return (

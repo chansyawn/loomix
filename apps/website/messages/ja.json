@@ -327,8 +327,6 @@
   "wonder_unit_cost": "1個あたり",
   "wonder_source": "ご近所さんごとに第{rank}段階のパス限定ギフトで{count}個入手できます。",
   "season_exchange_guide": "トラベルパスと交換について",
-  "wonder_requirement": "シーズンストーリーを体験すると交換できます",
-  "wonder_exchange_price": "シーズンストーリーを体験すると、各アイテムを{currency}{count}個と交換できます。",
   "pass_daily": "毎日の追加報酬",
   "pass_instant": "購入時に獲得",
   "pass_upgrade": "「{pass}」のすべての特典に加えて、購入時に以下の報酬を受け取れます。",

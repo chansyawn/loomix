@@ -1,11 +1,9 @@
 import { m } from "@/paraglide/messages.js";
-import { distinctSeasons } from "@/features/seasons/filter";
-import { SeasonTags } from "@/features/seasons/marks";
+import { regionSeasonEnded, useRegionSeasonTime } from "@/features/seasons/calendar";
+import { SeasonIcons } from "@/features/seasons/marks";
+import { TagLink } from "@/features/entry-relations/links";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import {
-  DetailTitleMetadata,
-  type DetailField,
-} from "@/features/wiki-pages/detail-page/detail-fields";
+import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
@@ -20,7 +18,14 @@ import {
 import { getLocale } from "@/paraglide/runtime.js";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
-export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
+export function IsletDetailPage({
+  islet,
+  initialTime,
+}: {
+  islet: IsletDetail;
+  initialTime: number;
+}) {
+  const now = useRegionSeasonTime(initialTime);
   const imageAspect = isletDetailImageAspect(islet.illustrated);
   const percent = new Intl.NumberFormat(getLocale(), {
     style: "percent",
@@ -32,18 +37,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
     m.islet_abundant(),
     m.number_level({ level: 4 }),
   ];
-  const seasons = distinctSeasons(islet.regions);
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
-  const neighborFields = islet.regions.map<DetailField>((region) => ({
-    kind: "content",
-    label:
-      islet.regions.length > 1
-        ? m.encounter_in_region({ region: region.name })
-        : m.encounter_neighbors(),
-    anchor: region.encounterAnchor,
-    highlightAnchor: true,
-    value: region.neighbors.length ? <NeighborAvatars neighbors={region.neighbors} /> : null,
-  }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [
     ["specialties", m.islet_specialty_heading(), islet.specialties],
@@ -97,18 +91,45 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
           title: m.basic_info(),
           fields: [
             {
-              kind: "tags",
-              label: m.islet_region(),
-              value: islet.regions.map(({ id, name }) => ({
-                key: id,
-                name,
-                destination: isletMapLocation(id, islet.id),
-              })),
-            },
-            {
               kind: "content",
-              label: m.nav_seasons(),
-              value: seasons.length ? <SeasonTags themeSeasons={seasons} /> : null,
+              label: m.islet_region(),
+              wide: true,
+              value: (
+                <ul className="grid gap-2">
+                  {islet.regions.map((region) => (
+                    <li
+                      key={region.id}
+                      id={region.encounterAnchor}
+                      data-anchor-highlight=""
+                      tabIndex={-1}
+                      className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1"
+                    >
+                      <div className="flex min-w-0 items-center gap-1">
+                        <SeasonIcons themeSeasons={region.themeSeasons} />
+                        <TagLink
+                          name={region.name}
+                          destination={isletMapLocation(region.id, islet.id)}
+                        />
+                      </div>
+                      {region.neighbors.length > 0 && (
+                        <div
+                          role="group"
+                          aria-label={m.encounter_in_region({ region: region.name })}
+                          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+                        >
+                          <span className="type-caption text-muted-foreground">
+                            {m.encounter_neighbors()}
+                            {!islet.explorationRegions.includes(region.id) &&
+                              regionSeasonEnded(region, now) &&
+                              ` · ${m.season_ended()}`}
+                          </span>
+                          <NeighborAvatars neighbors={region.neighbors} />
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ),
             },
             {
               kind: "text",
@@ -133,7 +154,6 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
             },
           ],
         },
-        { title: m.related_entries(), fields: neighborFields },
       ]}
       sections={sections}
     />

@@ -1,13 +1,16 @@
 import { useSyncExternalStore } from "react";
 import type { SeasonCalendar } from "@loomix/schema/seasons";
 import type { Season } from "./data";
+import type { SeasonTagged } from "./relations";
+
+type SeasonDates = Pick<SeasonCalendar, "startsAt" | "endsAt">;
 
 // 公告的截止时间精确到秒，最后一秒仍在活动期内。
-function closesAt(calendar: SeasonCalendar) {
+function closesAt(calendar: SeasonDates) {
   return Date.parse(calendar.endsAt) + 1000;
 }
 
-export function seasonStatus(calendar: SeasonCalendar, now: number) {
+export function seasonStatus(calendar: SeasonDates, now: number) {
   if (now < Date.parse(calendar.startsAt)) return "upcoming";
   return now < closesAt(calendar) ? "active" : "ended";
 }
@@ -35,7 +38,30 @@ export function selectSeason(seasons: readonly Season[], id: number | null, now:
   return previous ?? upcoming ?? ordered[0];
 }
 
-export function useSeasonTime(seasons: readonly Season[], initialTime: number) {
+const indexedSeasons = Object.values(__SEASON_NAVIGATION__);
+
+export function useRegionSeasonTime(initialTime: number) {
+  return useSeasonTime(indexedSeasons, initialTime);
+}
+
+export function regionSeasonEnded(
+  { themeSeasons }: SeasonTagged,
+  now: number,
+  index = __SEASON_NAVIGATION__,
+) {
+  return (
+    !!themeSeasons?.length &&
+    themeSeasons.every(({ id }) => {
+      const calendar = index[id]?.calendar;
+      return calendar && seasonStatus(calendar, now) === "ended";
+    })
+  );
+}
+
+export function useSeasonTime(
+  seasons: readonly { calendar: SeasonDates | null }[],
+  initialTime: number,
+) {
   const boundaries = seasons
     .flatMap(({ calendar }) =>
       calendar ? [Date.parse(calendar.startsAt), closesAt(calendar)] : [],

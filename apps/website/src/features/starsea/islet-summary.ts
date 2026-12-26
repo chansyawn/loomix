@@ -4,6 +4,8 @@ import type { IsletResult } from "./query";
 
 export function isletSummary(islet: IsletResult, showRegion = false) {
   const { matched, specialties, creatures, neighbors } = islet;
+  if (islet.encounterEnded)
+    return [m.islet_encounter(), m.season_ended(), matched?.name].filter(Boolean).join(" · ");
   if (showRegion) {
     const label = islet.regions.map(({ name }) => name).join(m.list_separator());
     return matched ? m.with_detail({ label, detail: matched.name }) : label;

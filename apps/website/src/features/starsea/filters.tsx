@@ -4,15 +4,9 @@ import {
   ListChoiceToggle,
 } from "@/features/wiki-pages/list-page/choice-filter";
 import type { FilterGroup } from "@/features/omnidex/filters/filter-types";
-import { SeasonMenuGroup } from "@/features/seasons/filter-menu";
-import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
+import { SeasonFilterMenu } from "@/features/seasons/filter-menu";
 import { m } from "@/paraglide/messages.js";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/ui/components/dropdown-menu";
+import { DropdownMenuSeparator } from "@/ui/components/dropdown-menu";
 import type { StarseaSearch } from "./search";
 import type { StarseaRegionSummary } from "./view";
 
@@ -63,32 +57,19 @@ export function StarseaFilters({
         </div>
         <ListChoiceToggle {...scope} inToolbar disabled={!onChange} />
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          disabled={!onChange}
-          render={
-            <ListFilterButton
-              className={seasons?.options.length ? undefined : "@3xl/toolbar:hidden"}
-              count={Number(!!search.region) + Number(!!search.scope) + search.themeSeasons.length}
-            />
-          }
-        />
-        <DropdownMenuContent>
-          <ListChoiceMenuGroup {...region} />
-          <DropdownMenuSeparator />
-          <ListChoiceMenuGroup {...scope} />
-          {!!seasons?.options.length && (
-            <>
-              <DropdownMenuSeparator />
-              <SeasonMenuGroup
-                group={seasons}
-                selected={search.themeSeasons}
-                onChange={(themeSeasons) => onChange?.({ themeSeasons })}
-              />
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <SeasonFilterMenu
+        wideAt="3xl"
+        group={seasons}
+        selected={search.themeSeasons}
+        totalSelected={
+          Number(!!search.region) + Number(!!search.scope) + search.themeSeasons.length
+        }
+        onChange={onChange && ((themeSeasons) => onChange({ themeSeasons }))}
+      >
+        <ListChoiceMenuGroup {...region} />
+        <DropdownMenuSeparator />
+        <ListChoiceMenuGroup {...scope} />
+      </SeasonFilterMenu>
     </>
   );
 }

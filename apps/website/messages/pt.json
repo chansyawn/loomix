@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Custo por item",
   "wonder_source": "Você recebe {count} por vizinho ao resgatar a lembrança do passe na etapa {rank}.",
   "season_exchange_guide": "Passe de Viagem e resgates",
-  "wonder_requirement": "Vivencie a história da temporada para liberar as trocas",
-  "wonder_exchange_price": "Vivencie a história da temporada para liberar as trocas. Cada item custa {currency} ×{count}.",
   "pass_daily": "Bônus diário",
   "pass_instant": "Ao comprar o passe",
   "pass_upgrade": "Inclui todos os benefícios do “{pass}” e estas recompensas imediatas na compra.",

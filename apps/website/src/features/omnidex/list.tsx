@@ -1,6 +1,9 @@
 import type { ListLayout, ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
+import { ScrollStrip } from "@/ui/components/scroll-strip";
+import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
+import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { CardSize, GridLayout } from "@/features/wiki-pages/list-page/grid-layout";
@@ -26,7 +29,11 @@ export type ListPresentation<View extends string> = Presentation & {
   card: ReactNode;
 };
 
-type FilterQuery<Key extends string> = { q: string; sort: ListSort } & Record<Key, string[]>;
+type FilterQuery<Key extends string> = {
+  q: string;
+  sort: ListSort;
+  themeSeasons?: string[];
+} & Record<Key, string[]>;
 
 type ResultsProps<Key extends string, Query, Row> = {
   emptyQuery: () => Query;
@@ -34,6 +41,7 @@ type ResultsProps<Key extends string, Query, Row> = {
   result: { query: Query; rows: Row[]; total: number; groups: FilterGroup<Key>[] };
   columns: ListColumn<Row>[];
   renderCard: (row: Row) => ReactNode;
+  quickFilter?: Key;
 };
 
 export function OmnidexList<
@@ -52,13 +60,16 @@ export function OmnidexList<
   onSearchChange: ListSearchChange<Query & { view: View; layout: ListLayout }>;
 }) {
   const { title, tabs } = presentation;
+  const { themeSeasons } = results.result.query;
   return (
     <ListPage
       title={title}
       layout={layout}
       tabs={tabs}
       view={view}
-      onViewChange={(next) => void onSearchChange({ ...results.emptyQuery(), view: next, layout })}
+      onViewChange={(next) =>
+        void onSearchChange({ ...results.emptyQuery(), themeSeasons, view: next, layout })
+      }
     >
       <OmnidexResults
         {...results}
@@ -85,6 +96,7 @@ export function OmnidexResults<
   result: { query, groups, rows, total },
   columns,
   renderCard,
+  quickFilter,
   extraFilters,
   renderGroupControls,
   emptyTitle = label,
@@ -106,6 +118,33 @@ export function OmnidexResults<
   const onFilter = (key: Key, values: string[]) => update({ ...query, [key]: values });
   const chips = listFilterChips(groups, query, onFilter);
   if (extraFilters) chips.push(...extraFilters.chips);
+  const quick = groups.find((group) => group.key === quickFilter && !group.tree);
+  function panel(visible?: FilterGroup<Key>) {
+    return (
+      <FilterPanel
+        title={filterTitle}
+        groups={visible ? groups.filter((group) => group !== visible) : groups}
+        query={query}
+        total={total}
+        selectedCount={chips.length - (visible ? query[visible.key].length : 0)}
+        onFilter={onFilter}
+        onClear={
+          visible
+            ? () =>
+                update({
+                  ...emptyQuery(),
+                  q: query.q,
+                  sort: query.sort,
+                  [visible.key]: query[visible.key],
+                })
+            : clearFilters
+        }
+        renderGroupControls={renderGroupControls}
+      >
+        {extraFilters?.fields}
+      </FilterPanel>
+    );
+  }
   return (
     <>
       <ListToolbar
@@ -118,18 +157,35 @@ export function OmnidexResults<
         layout={layout}
         onLayoutChange={(next) => onChange({ ...query, layout: next })}
         filters={
-          <FilterPanel
-            title={filterTitle}
-            groups={groups}
-            query={query}
-            total={total}
-            selectedCount={chips.length}
-            onFilter={onFilter}
-            onClear={clearFilters}
-            renderGroupControls={renderGroupControls}
-          >
-            {extraFilters?.fields}
-          </FilterPanel>
+          quick ? (
+            <>
+              <div className="contents @5xl/toolbar:hidden">{panel()}</div>
+              <div className="flex min-w-0 items-center gap-2 @max-5xl/toolbar:hidden">
+                <ScrollStrip label={quick.label} className="min-w-0">
+                  <ToggleGroup
+                    multiple
+                    aria-label={quick.label}
+                    value={query[quick.key]}
+                    onValueChange={(values) => onFilter(quick.key, values)}
+                  >
+                    {quick.options.map(({ value, label, disabled, count }) => (
+                      <ToggleGroupItem
+                        key={value}
+                        value={value}
+                        disabled={disabled && !query[quick.key].includes(value)}
+                      >
+                        {label}
+                        <FilterCount count={count} />
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                </ScrollStrip>
+                {panel(quick)}
+              </div>
+            </>
+          ) : (
+            panel()
+          )
         }
       />
       <ListResults

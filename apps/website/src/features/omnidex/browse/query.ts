@@ -46,6 +46,7 @@ export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
         kinds.has(value) ? [{ value, label: label() }] : [],
       ),
     },
+    seasonFilter(data.rows),
     {
       key: "rarities",
       label: m.rarity(),
@@ -56,7 +57,6 @@ export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
           : []),
       ],
     },
-    seasonFilter(data.rows),
     {
       key: "tags",
       label: m.tag(),

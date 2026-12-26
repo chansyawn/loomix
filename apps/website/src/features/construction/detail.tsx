@@ -113,20 +113,7 @@ export function fruitPresentation(fruit: LucaFruit): OmnidexDetailPresentation {
   return {
     classification: m.luca_fruits(),
     fields: [{ kind: "text", label: m.fruit_position(), value: fruit.positionName }],
-    sections: [
-      {
-        id: "effect-preview",
-        title: m.effect_preview(),
-        content: (
-          <ResourceImage
-            image={fruit.preview}
-            alt={fruit.name}
-            variant="illustration"
-            className="mx-auto w-full max-w-2xl rounded-xl [&_img]:max-h-96"
-          />
-        ),
-      },
-    ],
+    sections: [],
   };
 }
 

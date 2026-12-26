@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Biaya per item",
   "wonder_source": "Kamu mendapat {count} dari setiap Tetangga saat menukar kenang-kenangan pass tahap {rank}.",
   "season_exchange_guide": "Travel Pass dan penukaran",
-  "wonder_requirement": "Ikuti Cerita Musim untuk membuka penukaran",
-  "wonder_exchange_price": "Ikuti Cerita Musim untuk membuka penukaran. Setiap item memerlukan {count} {currency}.",
   "pass_daily": "Bonus harian",
   "pass_instant": "Langsung didapat saat membeli",
   "pass_upgrade": "Termasuk semua manfaat {pass} dan hadiah berikut yang langsung didapat saat membeli.",

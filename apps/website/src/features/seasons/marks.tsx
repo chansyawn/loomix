@@ -36,33 +36,45 @@ export function SeasonMarked({
   themeSeasons,
   children,
   layout,
-}: SeasonTagged & { children: ReactNode; layout: keyof typeof markPositions }) {
+  itemId,
+}: SeasonTagged & { children: ReactNode; layout: keyof typeof markPositions; itemId?: number }) {
   if (!themeSeasons?.length) return children;
   return (
     <div className={cn("relative min-w-0", layout in captionedPositions && captionedCardGrid)}>
       {children}
       <div className={cn("pointer-events-none absolute flex flex-wrap", markPositions[layout])}>
-        {themeSeasons.map((mark) => (
-          <EntryLink
-            key={mark.id}
-            {...markLocation(mark)}
-            title={mark.name}
-            aria-label={mark.name}
-            className="group pointer-events-auto grid min-h-6 max-w-full min-w-6 place-items-center rounded-full focus-visible:control-focus"
-          >
-            {mark.image ? (
-              <ResourceImage
-                image={mark.image}
-                variant="thumbnail"
-                alt=""
-                className={cn("artwork-lift", layout === "table" ? "size-4" : "size-5")}
-              />
-            ) : (
-              <span className="max-w-full truncate px-1 type-caption link-label">{mark.name}</span>
-            )}
-          </EntryLink>
-        ))}
+        <SeasonIcons themeSeasons={themeSeasons} itemId={itemId} compact={layout === "table"} />
       </div>
     </div>
   );
+}
+
+export function SeasonIcons({
+  themeSeasons,
+  itemId,
+  compact,
+}: SeasonTagged & {
+  itemId?: number;
+  compact?: boolean;
+}) {
+  return themeSeasons?.map((mark) => (
+    <EntryLink
+      key={mark.id}
+      {...markLocation(mark, itemId)}
+      title={mark.name}
+      aria-label={mark.name}
+      className="group pointer-events-auto grid min-h-6 max-w-full min-w-6 place-items-center rounded-full focus-visible:control-focus"
+    >
+      {mark.image ? (
+        <ResourceImage
+          image={mark.image}
+          variant="thumbnail"
+          alt=""
+          className={cn("artwork-lift", compact ? "size-4" : "size-5")}
+        />
+      ) : (
+        <span className="max-w-full truncate px-1 type-caption link-label">{mark.name}</span>
+      )}
+    </EntryLink>
+  ));
 }

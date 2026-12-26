@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import { EntryLink } from "@/features/entry-relations/links";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { m } from "@/paraglide/messages.js";
@@ -8,6 +8,25 @@ import type { EntrySummary } from "../data/entry";
 import { itemLocation, type ItemDestination } from "../entry-location";
 import { ItemSticker } from "./item-sticker";
 import { rarityNames } from "./rarity";
+
+export function CornerStickerArtwork({
+  item,
+  interactive,
+  className,
+}: ComponentProps<typeof ItemSticker>) {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none artwork-swatch scale-110 bg-background",
+          interactive && "artwork-bloom",
+        )}
+      />
+      <ItemSticker item={item} interactive={interactive} className={className} />
+    </>
+  );
+}
 
 export function ItemWithCornerSticker({
   children,
@@ -49,20 +68,11 @@ export function ItemWithCornerSticker({
     ),
   };
   const artwork = (
-    <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none artwork-swatch scale-110 bg-background",
-          !current && "artwork-bloom",
-        )}
-      />
-      <ItemSticker
-        item={{ id: sticker.id, image, rarity: sticker.rarity }}
-        interactive={!current}
-        className={inline ? "size-6" : "size-7"}
-      />
-    </>
+    <CornerStickerArtwork
+      item={{ id: sticker.id, image, rarity: sticker.rarity }}
+      interactive={!current}
+      className={inline ? "size-6" : "size-7"}
+    />
   );
   const control = current ? (
     <button type="button" aria-current="page" {...controlProps}>

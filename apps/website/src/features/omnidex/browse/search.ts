@@ -10,7 +10,7 @@ import { itemKindLabels } from "./kinds";
 import { filterList, idList, rarityList } from "../filters/search-fields";
 const browseSort = defineSort("name", "kind", "rarity");
 export const sortOptions = browseSort.options;
-export const filterKeys = ["kinds", "rarities", "themeSeasons", "tags"] as const;
+export const filterKeys = ["kinds", "themeSeasons", "rarities", "tags"] as const;
 export type FilterKey = (typeof filterKeys)[number];
 const omnidexSearchFields = z.object({
   view: z.enum(["items", "rewards"]).catch("items").default("items"),
@@ -47,13 +47,21 @@ export const omnidexSearchSchema = omnidexSearchFields.transform((input): typeof
 });
 export type OmnidexSearch = z.output<typeof omnidexSearchSchema>;
 export function omnidexTabSearch(tab: OmnidexTab, current: OmnidexSearch): OmnidexSearch {
-  if (tab === "items") return emptyQuery();
+  // 数量奖励把奇季和普通类别放在同一组选项中。混选表示并集，不能只带走其中的奇季。
+  const themeSeasons =
+    current.scope === "categories" && current.categories.every((key) => key.startsWith("season-"))
+      ? current.categories.map((key) => key.slice("season-".length))
+      : current.themeSeasons;
+  if (tab === "items") return { ...emptyQuery(), themeSeasons };
   return {
     ...emptyQuery(),
     view: "rewards",
     scope: tab,
     q: current.view === "rewards" ? current.q : "",
     rewardIds: current.rewardIds,
+    ...(tab === "categories"
+      ? { categories: themeSeasons.map((id) => `season-${id}`) }
+      : { themeSeasons }),
   };
 }
 export function omnidexSearchForTag(id: number) {

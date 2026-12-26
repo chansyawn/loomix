@@ -15,6 +15,7 @@ import { filterList, idList, missing, rarityList } from "@/features/omnidex/filt
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { recordSort, sortRecords } from "@/features/wiki-pages/list-page/sort";
+import type { NeighborDirectory } from "@/features/neighbors/data";
 import type { Pattern, LucaFruit } from "./data";
 
 const query = z.object({
@@ -50,7 +51,11 @@ export const fruitSource = {
   galaxy: m.visit_galaxy,
   wonder: m.wonder_keepsakes,
 };
-export function queryFruits(entries: LucaFruit[], search: ConstructionSearch) {
+export function queryFruits(
+  entries: LucaFruit[],
+  search: ConstructionSearch,
+  neighbors?: NeighborDirectory,
+) {
   type Key = "positions" | "sources" | "themeSeasons" | "rarities";
   const positions = new Map(entries.map((entry) => [entry.position, entry.positionName]));
   const sources = new Set(entries.map((entry) => entry.source));
@@ -60,12 +65,12 @@ export function queryFruits(entries: LucaFruit[], search: ConstructionSearch) {
       label: m.fruit_position(),
       options: Array.from(positions, ([value, label]) => ({ value, label })),
     },
+    seasonFilter(entries),
     {
       key: "sources",
       label: m.acquisition(),
       options: Array.from(sources, (value) => ({ value, label: fruitSource[value]() })),
     },
-    seasonFilter(entries),
     {
       key: "rarities",
       label: m.rarity(),
@@ -82,16 +87,26 @@ export function queryFruits(entries: LucaFruit[], search: ConstructionSearch) {
   const query = resolveFilterQuery(groups, search);
   const matches = createNameMatcher(query.q);
   const counter = createFilterCounter<Key>(query);
-  const rows = entries.filter(
-    (entry) =>
-      matches(entry) &&
-      counter.matches({
+  const rows = entries.flatMap((entry) => {
+    const neighbor = entry.neighborId === null ? undefined : neighbors?.[entry.neighborId];
+    if (
+      !matches(entry) &&
+      !matches(entry.positionName) &&
+      !matches(fruitSource[entry.source]()) &&
+      !(neighbor && matches(neighbor))
+    )
+      return [];
+    if (
+      !counter.matches({
         positions: [entry.position],
         sources: [entry.source],
         themeSeasons: seasonValues(entry),
         rarities: [entry.rarity === null ? missing : String(entry.rarity)],
-      }),
-  );
+      })
+    )
+      return [];
+    return [{ ...entry, neighbor }];
+  });
   sortRecords(rows, query.sort);
   return { query, rows, total: rows.length, groups: counter.groups(groups) };
 }

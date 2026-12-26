@@ -8,22 +8,22 @@ import {
 } from "@/features/omnidex/display/item-display-card";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { SeasonMarked } from "@/features/seasons/marks";
-import { ResourceImage } from "@/features/resources/resource-image";
-import {
-  WideCard,
-  CardPhoto,
-  wideCardPresentation,
-} from "@/features/wiki-pages/list-page/wide-card";
+import { ResourceImage, ResourcePhoto } from "@/features/resources/resource-image";
+import type { NeighborDirectory } from "@/features/neighbors/data";
+import { FruitArtwork } from "./fruit-artwork";
+import { WideCard, wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { DecalGroupCard } from "./decal-group-card";
 import { omnidexNameColumn } from "@/features/omnidex/table-columns";
 import {
   numericColumn,
+  TextCell,
+  type ListColumn,
   textListColumn,
   textColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
 import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
-import type { ConstructionData, ConstructionView, LucaFruit } from "./data";
+import type { ConstructionData, ConstructionView } from "./data";
 import { constructionLocation } from "./location";
 import {
   constructionSearch,
@@ -35,6 +35,7 @@ import {
 } from "./search";
 
 type Row = ReturnType<typeof queryConstruction>["rows"][number];
+type Fruit = ReturnType<typeof queryFruits>["rows"][number];
 const destination = (row: Row) => constructionLocation(row, row.match?.id);
 function presentation(view: ConstructionView): ListPresentation<ConstructionView> {
   const label =
@@ -50,44 +51,74 @@ function presentation(view: ConstructionView): ListPresentation<ConstructionView
       { value: "decalGroups", label: m.decal_groups(), icon: <StampIcon /> },
       { value: "lucaFruits", label: m.luca_fruits(), icon: <LeafIcon /> },
     ],
-    searchLabel: m.search_name({ label }),
+    searchLabel:
+      view === "lucaFruits"
+        ? m.with_detail({
+            label: m.search(),
+            detail: [label, m.fruit_position(), m.acquisition(), m.nav_neighbors()].join(
+              m.list_separator(),
+            ),
+          })
+        : m.search_name({ label }),
     options: recordSort.options(),
     ...(view === "roads" ? itemDisplayPresentation({ showSubtitle: false }) : wideCardPresentation),
     virtualCardSize: undefined,
   };
 }
-function fruitColumns() {
+function FruitSource({ fruit }: { fruit: Fruit }) {
+  const label = fruitSource[fruit.source]();
+  if (!fruit.neighbor) return label;
+  return (
+    <span className="inline-flex max-w-full items-center gap-1 align-middle">
+      <span className="sr-only">{label} · </span>
+      {fruit.neighbor.avatar && (
+        <ResourceImage
+          image={fruit.neighbor.avatar}
+          alt=""
+          variant="thumbnail"
+          className="size-5 shrink-0"
+        />
+      )}
+      <span className="min-w-0 wrap-anywhere">{fruit.neighbor.name}</span>
+    </span>
+  );
+}
+
+function fruitColumns(): ListColumn<Fruit>[] {
   return [
-    omnidexNameColumn<LucaFruit>(),
-    textColumn<LucaFruit>(
-      "position",
-      m.fruit_position(),
-      "attribute",
-      (entry) => entry.positionName,
-    ),
-    textColumn<LucaFruit>("source", m.acquisition(), "relation", (entry) =>
-      fruitSource[entry.source](),
-    ),
-    textColumn<LucaFruit>("effect", m.effect_preview(), "long", (entry) => entry.description),
+    omnidexNameColumn<Fruit>(),
+    textColumn<Fruit>("position", m.fruit_position(), "short", (entry) => entry.positionName),
+    {
+      id: "source",
+      header: m.acquisition(),
+      width: "relation",
+      cell: (fruit) => <FruitSource fruit={fruit} />,
+    },
+    {
+      id: "effect",
+      header: m.effect_preview(),
+      width: "attribute",
+      cell: (fruit) =>
+        fruit.preview ? (
+          <span className="block aspect-2/1 w-24 max-w-full drop-shadow-photo">
+            <ResourcePhoto image={fruit.preview} alt={fruit.description ?? fruit.name} />
+          </span>
+        ) : (
+          <TextCell value={fruit.description} />
+        ),
+    },
   ];
 }
 
-function FruitCard({ fruit }: { fruit: LucaFruit }) {
+function FruitCard({ fruit }: { fruit: Fruit }) {
   return (
-    <SeasonMarked layout="photo" themeSeasons={fruit.themeSeasons}>
+    <SeasonMarked layout="photo" itemId={fruit.id} themeSeasons={fruit.themeSeasons}>
       <WideCard
         name={fruit.name}
         destination={omnidexEntryLocation(fruit)}
-        subtitle={[fruit.positionName, fruitSource[fruit.source]()]}
+        subtitle={[fruit.positionName, <FruitSource key="source" fruit={fruit} />]}
       >
-        <CardPhoto image={fruit.preview}>
-          <ResourceImage
-            variant="sticker"
-            image={fruit.image}
-            alt=""
-            className="absolute inset-e-1 bottom-1 size-10"
-          />
-        </CardPhoto>
+        <FruitArtwork fruit={fruit} />
       </WideCard>
     </SeasonMarked>
   );
@@ -121,10 +152,12 @@ export function ConstructionLoading() {
 }
 export function ConstructionPage({
   data,
+  neighbors,
   search,
   onSearchChange,
 }: {
   data: ConstructionData;
+  neighbors?: NeighborDirectory;
   search: ConstructionSearch;
   onSearchChange: ListSearchChange<ConstructionSearch>;
 }) {
@@ -136,7 +169,8 @@ export function ConstructionPage({
         onSearchChange={onSearchChange}
         emptyQuery={emptyQuery}
         hasEntries={data.lucaFruits.length > 0}
-        result={queryFruits(data.lucaFruits, search)}
+        result={queryFruits(data.lucaFruits, search, neighbors)}
+        quickFilter="positions"
         columns={fruitColumns()}
         renderCard={(fruit) => <FruitCard fruit={fruit} />}
       />

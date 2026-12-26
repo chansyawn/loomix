@@ -74,9 +74,12 @@ function wonderSection(entries: WonderExchanges): DetailSection {
     content: (
       <div className="grid min-w-0 gap-3">
         <p className="type-body text-muted-foreground">
-          {samePrice
-            ? m.wonder_exchange_price({ count: cost.quantity, currency: cost.item.name })
-            : m.wonder_requirement()}
+          {m.wonder_condition({ pass: m.travel_pass() })}
+          {samePrice && (
+            <span className="ms-1 inline-flex flex-wrap gap-x-1">
+              {m.wonder_unit_cost()} {cost.item.name} ×{cost.quantity}
+            </span>
+          )}
         </p>
         <div className={relationGrid.members}>
           {entries.map(({ season, row }) => {

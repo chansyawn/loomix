@@ -9,7 +9,7 @@ import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { omnidexTabs } from "../browse/presentation";
-import { omnidexTabSearch, type OmnidexSearch } from "../browse/search";
+import { emptyQuery, omnidexTabSearch, type OmnidexSearch } from "../browse/search";
 import { listFilterChips } from "../filters/filter-chips";
 import { FilterPanel } from "../filters/filter-panel";
 import { omnidexTabLabels } from "../list-navigation";
@@ -70,8 +70,7 @@ export function RewardPage({
   const changeFilter = (key: (typeof groups)[number]["key"], values: string[]) =>
     update({ [key]: values });
   const chips = listFilterChips(groups, query, changeFilter);
-  const reset = (q: string) =>
-    update({ ...omnidexTabSearch(query.scope, query), rewardIds: [], q });
+  const reset = (q: string) => update({ ...emptyQuery(), view: "rewards", scope: query.scope, q });
   const clear = () => reset(query.q);
   const label = omnidexTabLabels[query.scope]();
   const keyword = rewardSearchLabel(query.scope);

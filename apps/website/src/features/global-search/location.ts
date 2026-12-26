@@ -54,6 +54,8 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
       return { to: "/vignettes/$id", params, state } as const;
     case "themeSeason":
       return seasonLocation(target.id);
+    case "seasonSection":
+      return { to: "/seasons", search: target.search, hash: target.hash } as const;
     case "region":
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":

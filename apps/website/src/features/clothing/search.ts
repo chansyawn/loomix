@@ -12,11 +12,11 @@ import { z } from "zod";
 
 export const filterKeys = [
   "categories",
+  "themeSeasons",
   "colors",
   "styles",
   "materialTagIds",
   "rarities",
-  "themeSeasons",
   "outfits",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];

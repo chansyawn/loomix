@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Pro Gegenstand",
   "wonder_source": "Mit der Reisekarte erhältst du auf Stufe {rank} bei jedem Nachbarn {count} davon.",
   "season_exchange_guide": "Reisekarten und Tausch",
-  "wonder_requirement": "Erlebe die Saison-Geschichte, um den Tausch freizuschalten",
-  "wonder_exchange_price": "Erlebe die Saison-Geschichte, um den Tausch freizuschalten. Pro Gegenstand benötigst du {currency} × {count}.",
   "pass_daily": "Täglicher Bonus",
   "pass_instant": "Sofort beim Kauf",
   "pass_upgrade": "Alle Vorteile der „{pass}“ und diese zusätzlichen Belohnungen sofort beim Kauf.",

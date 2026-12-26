@@ -214,7 +214,7 @@ function wonderFields(entries: RewardRelations["wonder"] = []) {
           name={
             entries.length > 1 ? `${season.name} · ${m.wonder_keepsakes()}` : m.wonder_keepsakes()
           }
-          note={m.wonder_requirement()}
+          note={m.wonder_condition({ pass: m.travel_pass() })}
           destination={{ ...seasonLocation(season.id, "keepsakes"), hash: wonderAnchor(row.id) }}
         />,
       ),

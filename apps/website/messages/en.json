@@ -327,8 +327,6 @@
   "wonder_unit_cost": "Cost per item",
   "wonder_source": "You get {count} from each neighbor’s Tier {rank} Pass Keepsake.",
   "season_exchange_guide": "Travel Pass and exchanges",
-  "wonder_requirement": "Play the Season Story to unlock exchanges",
-  "wonder_exchange_price": "Play the Season Story to unlock exchanges. Each item costs {currency} ×{count}.",
   "pass_daily": "Daily bonus",
   "pass_instant": "Granted on purchase",
   "pass_upgrade": "Includes all {pass} benefits plus these rewards on purchase.",

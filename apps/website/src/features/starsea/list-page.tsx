@@ -49,10 +49,10 @@ export function StarseaListPage({
   const chips = listFilterChips([seasons], search, (_key, themeSeasons) =>
     onChange({ themeSeasons }),
   );
-  if (region)
-    chips.push({ key: "region", label: region.name, remove: () => onChange({ region: null }) });
   if (scope)
     chips.push({ key: "scope", label: scope.label, remove: () => onChange({ scope: "" }) });
+  if (region)
+    chips.push({ key: "region", label: region.name, remove: () => onChange({ region: null }) });
   const empty = (
     <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
   );

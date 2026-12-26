@@ -31,6 +31,8 @@ import {
   type Locale,
 } from "../src/features/localization/locales.ts";
 import { shopCanonicalPath } from "../src/features/shops/location.ts";
+import { seasonNavigation } from "../src/features/seasons/navigation-index.ts";
+import type { SeasonsData } from "../src/features/seasons/data.ts";
 import { datasetDocuments, documentTypes } from "./dataset-documents.ts";
 import { sitemapLocations, sitemapXml } from "../src/features/site-seo/sitemap.ts";
 import {
@@ -113,6 +115,14 @@ async function languageIndex(source: IndexSource, locale: Locale) {
 
 const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 
+async function seasonIndex({ manifest, files, read }: IndexSource) {
+  const key = "seasons/index";
+  const file = files.get(viewFile(manifest.locale, key))!;
+  const document = await read(file.path, file);
+  const { seasons } = decodeView(document, manifest.locale, key).data as SeasonsData;
+  return seasonNavigation(seasons);
+}
+
 async function searchImages(
   { manifest, read, readBytes }: Awaited<ReturnType<typeof indexSource>>,
   thumbnails?: Map<string, Buffer>,
@@ -172,15 +182,17 @@ async function searchImages(
 export async function buildSiteIndex(resources: ResourceConfig) {
   const source = await indexSource(resources);
   const thumbnails = new Map<string, Buffer>();
-  const [images, pages] = await Promise.all([
+  const [images, pages, seasons] = await Promise.all([
     searchImages(source, thumbnails),
     Promise.all(locales.map((locale) => languageIndex(source, locale))),
+    seasonIndex(source),
   ]);
   return {
     documents: datasetDocuments(source.manifest, resources.resourceBaseUrl, source.publishedAt),
     images,
     thumbnails,
     pages,
+    seasons,
   };
 }
 
@@ -195,13 +207,16 @@ export function siteIndex(
   return {
     name: "website-site-index",
     async config(_, { mode }) {
+      const source = !indexes && mode !== "test" ? await indexSource(resources) : undefined;
       const ids =
         indexes?.pages[0]?.utilityItemIds ??
-        (mode === "test" ? [] : utilityItemIds(await searchRecords(await indexSource(resources))));
+        (source ? utilityItemIds(await searchRecords(source)) : []);
+      const seasons = indexes?.seasons ?? (source ? await seasonIndex(source) : {});
       return {
         define: {
           __SEARCH_IMAGES_URL__: JSON.stringify(imagePath),
           __UTILITY_ITEM_IDS__: JSON.stringify(ids),
+          __SEASON_NAVIGATION__: JSON.stringify(seasons),
         },
       };
     },

@@ -1,5 +1,5 @@
 import { rewardPresentation } from "./reward-fields";
-import { markLocation } from "@/features/seasons/search";
+import { seasonLocation } from "@/features/seasons/search";
 import { omnidexDetailPresentation } from "./presentation";
 import { m } from "@/paraglide/messages.js";
 import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
@@ -43,7 +43,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
       value: entry.themeSeasons.map((mark) => ({
         key: mark.id,
         name: mark.name,
-        destination: markLocation(mark),
+        destination: seasonLocation(mark.id),
       })),
     });
   const { counterparts, sourceSeeds, groups: memberGroups } = model.memberRelations;

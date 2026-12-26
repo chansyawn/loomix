@@ -6,7 +6,7 @@ import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/ui/compo
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { SearchThumbnail } from "./thumbnail";
 import { useResource } from "@/features/resources/use-resource";
-import { loadSearchImages, loadSearchRows, searchImage } from "./data";
+import { loadSearchImages, loadSearchRows, loadSeasonRows, searchImage } from "./data";
 import { searchLocation } from "./location";
 import { findResults, scopes, scopeLabels, type Scope, type SearchTarget } from "./search";
 
@@ -25,8 +25,15 @@ export function SearchPanel({
   const router = useRouter();
   const [scope, setScope] = useState<Scope>("all");
   const data = useResource(loadSearchRows);
+  const seasons = useResource(loadSeasonRows);
   const images = useResource(loadSearchImages);
-  const rows = data?.status === "ready" ? findResults(data.value, keyword, scope) : [];
+  const entries = data?.status === "ready" ? data.value : [];
+  const includeSeasons = scope === "seasons" || (scope === "all" && !!keyword.trim());
+  const candidates =
+    includeSeasons && seasons?.status === "ready" ? [...entries, ...seasons.value] : entries;
+  const rows = findResults(candidates, keyword, scope);
+  const waitingForSeasons = scope === "seasons" || (includeSeasons && !rows.length);
+  const pending = data?.status === "ready" && waitingForSeasons ? seasons : data;
   function select(target: SearchTarget) {
     const location = searchLocation(target, pageLocation(router.state));
     close();
@@ -72,13 +79,13 @@ export function SearchPanel({
           label={m.search_results()}
           className="max-h-96 min-h-0 overscroll-contain"
         >
-          {!data || data.status === "loading" ? (
+          {!pending || pending.status === "loading" ? (
             <div role="status" className="py-6 text-center">
               {m.search_loading()}
             </div>
-          ) : data.status === "error" ? (
+          ) : pending.status === "error" ? (
             <CommandGroup heading={m.search_error()}>
-              <CommandItem value="retry" onSelect={data.retry}>
+              <CommandItem value="retry" onSelect={pending.retry}>
                 {m.reload()}
               </CommandItem>
             </CommandGroup>
