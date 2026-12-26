@@ -27,6 +27,9 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
     router.buildLocation({ to: "/handbook", search: handbookSearchSchema.parse({}) }).href,
   ).toBe("/handbook");
   expect(router.buildLocation(activityLocation("mining")).href).toBe("/handbook?activity=mining");
+  expect(router.buildLocation(activityLocation("digging", { source: 22 })).href).toBe(
+    "/handbook?activity=digging&source=22",
+  );
   expect(router.buildLocation(guideLocation(15)).href).toBe("/handbook?view=guide&page=15");
   const search = {
     activity: "mining",

@@ -1,3 +1,5 @@
+import { profile } from "../../profile.ts";
+
 export type MessageSource = readonly [
   key: string | number,
   original: string,
@@ -25,7 +27,7 @@ export const messageSources = {
   handbook_shovel: [1023450389, "铲子"],
   handbook_tool: [3799520228, "工具"],
   handbook_mound: [1022528791, "土包"],
-  handbook_mound_description: [3872384290, "露卡树成长后星球产生的土包， 挖掘后可能有意外惊喜。"],
+  handbook_meteor_party_quest: [profile.gathering.meteorShowerTaskName, "观星露营地的流星雨聚会"],
   life_guide_keyboard: [1960265442, "键鼠"],
   nav_vignettes: [3582133855, "小栖地"],
   nav_flowers: [3356279653, "花卉杂交"],

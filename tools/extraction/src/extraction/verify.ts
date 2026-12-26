@@ -4,6 +4,8 @@ import type { readCandidate } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
 import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
+import { readDiggingRules } from "./source/catalog/digging.ts";
+import { readFixedConfig } from "./source/decode/config-assets.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
@@ -27,7 +29,7 @@ import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
 import { verifyRandomPools } from "../verify/random-pools.ts";
-import { verifyGathering } from "../verify/gathering.ts";
+import { verifyDiggingRules, verifyGathering } from "../verify/gathering.ts";
 import { verifyHangoutGames } from "../verify/hangouts.ts";
 import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
 import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
@@ -79,11 +81,15 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
   verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);
+  const party = readFixedConfig(source, index, "meteorShowerParty");
+  const diggingRules = readDiggingRules(tables, party);
+  verifyDiggingRules(diggingRules, tables, party);
   verifyGathering(
     dataset.catalog.gathering,
     observations.randomPools,
     fieldEvidence.fields,
     tables,
+    diggingRules,
   );
   verifyHangoutGames(dataset.catalog.hangoutGames, observations.randomPools, fieldEvidence.fields);
   verifyTreeInvestigation(

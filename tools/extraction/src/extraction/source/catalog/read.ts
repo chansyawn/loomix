@@ -12,6 +12,7 @@ import type { readPurchaseOffers } from "./purchases/read.ts";
 import type { RandomPoolRecords } from "../random-pools/model.ts";
 import { readGiftBoxes } from "./gift-boxes.ts";
 import { readGathering } from "./gathering.ts";
+import type { DiggingRule } from "./digging.ts";
 import { readHangoutGames } from "./hangouts.ts";
 import { catalogItemReferences, readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
@@ -76,6 +77,7 @@ function toGrowth(growth: ObservedGrowth): Growth {
 export function readCatalog({
   purchases,
   randomPools,
+  diggingRules,
   hairDyeing,
   observations,
   context,
@@ -90,6 +92,7 @@ export function readCatalog({
 }: {
   purchases: ReturnType<typeof readPurchaseOffers>;
   randomPools: RandomPoolRecords;
+  diggingRules: readonly DiggingRule[];
   hairDyeing: Pick<DyeingObservation, "data" | "proofs">;
   observations: CollectionObservations;
   context: ContentContext;
@@ -356,7 +359,7 @@ export function readCatalog({
     items.push(item);
   }
   proofs.push(...unlockCards.proofs, ...blueprints.proofs, ...building.itemProofs);
-  const gathering = readGathering(context, randomPools);
+  const gathering = readGathering(context, randomPools, diggingRules);
   const hangouts = readHangoutGames(context.randomPools, randomPools);
   const utility = readUtilityItems(
     context,

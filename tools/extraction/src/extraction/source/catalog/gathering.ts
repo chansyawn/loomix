@@ -6,6 +6,7 @@ import { fieldSource } from "../../evidence/table.ts";
 import type { RandomPool, RandomPoolRecords } from "../random-pools/model.ts";
 import { simpleEntry } from "../random-pools/rewards.ts";
 import type { ContentContext } from "./context.ts";
+import type { DiggingRule } from "./digging.ts";
 
 // 生成矿点的池只用来确认矿点身份，不能拿它的权重计算敲矿掉落。
 function mineralSpawns(
@@ -42,8 +43,55 @@ function mineralSpawns(
   return spawns;
 }
 
-export function gatheringRewards(pool: RandomPool): GatheringReward[] {
-  const weighted = pool.entries.every(simpleEntry);
+function probabilityConfirmation(
+  activity: Gathering["activity"],
+  { entries }: RandomPool,
+  { tables, main }: Pick<ContentContext, "tables" | "main">,
+  sources: EvidenceSource[],
+): Gathering["probabilityConfirmation"] {
+  if (entries.every(simpleEntry)) return { status: "confirmed" };
+  const unresolved = { status: "unresolved", reason: "unknownDropRules" } as const;
+  if (!entries.some(simpleEntry) || entries.some((entry) => entry.quantity !== 1))
+    return unresolved;
+
+  // 只解释已核对的单一标记组合，其他限制可能改变整组的候选范围。
+  const type = profile.fields.items.type;
+  const candidates = entries.map((entry) => {
+    const row = main.get(entry.itemId)!;
+    sources.push(fieldSource(row, [0, type]));
+    return { entry, itemType: tables.uint(row, type) };
+  });
+  if (
+    activity === "mining" &&
+    candidates.every(
+      ({ entry, itemType }) =>
+        itemType === 8 &&
+        (entry.field6 === null || entry.field6 === 1) &&
+        simpleEntry({ ...entry, field6: null }),
+    )
+  )
+    return { status: "inferred", reason: "mineralSpecialDrop" };
+
+  if (
+    activity === "felling" &&
+    candidates.every(({ entry, itemType }) =>
+      simpleEntry(entry)
+        ? itemType === 8
+        : itemType === 19 && entry.limitCode === 1 && simpleEntry({ ...entry, limitCode: null }),
+    )
+  ) {
+    const limit = tables.byId(profile.roots.treeDrops).get(1);
+    assert.ok(
+      limit && tables.uint(limit, 1) === 2 && tables.uint(limit, 2) === 2,
+      "伐木创想卡限制需复核",
+    );
+    sources.push(fieldSource(limit, [0, 1, 2]));
+    return { status: "inferred", reason: "inspoCardLimit" };
+  }
+  return unresolved;
+}
+
+function gatheringRewards(pool: RandomPool, weighted: boolean): GatheringReward[] {
   const results = new Map<string, GatheringReward>();
   for (const { policy, itemId, quantity, weight } of pool.entries) {
     assert.ok(policy === 2 && quantity && weight, `采集池 ${pool.id} 的策略、数量或权重需复核`);
@@ -57,9 +105,11 @@ export function gatheringRewards(pool: RandomPool): GatheringReward[] {
 }
 
 export function readGathering(
-  { tables, main, randomPools }: Pick<ContentContext, "tables" | "main" | "randomPools">,
+  context: Pick<ContentContext, "tables" | "main" | "randomPools">,
   records: RandomPoolRecords,
+  diggingRules: readonly DiggingRule[],
 ) {
+  const { tables, main, randomPools } = context;
   const spawns = mineralSpawns(records, randomPools);
   const groups: Gathering[] = [];
   const proofs: FieldEvidence[] = [];
@@ -85,11 +135,26 @@ export function readGathering(
     }
     const pool = randomPools.get(ref.poolId);
     assert.ok(pool?.entries.length, `缺少采集奖励池 ${ref.poolId}`);
-    const rewards = gatheringRewards(pool);
+    const confirmation = probabilityConfirmation(ref.kind, pool, context, sources);
+    const rewards = gatheringRewards(pool, confirmation.status !== "unresolved");
     const id = `${ref.kind}:${ref.kind === "digging" ? ref.ruleId : ref.itemId}`;
-    if (ref.kind === "digging")
-      groups.push({ id, activity: ref.kind, ruleId: ref.ruleId, rewards });
-    else groups.push({ id, activity: ref.kind, itemId: ref.itemId, rewards });
+    const group = { id, probabilityConfirmation: confirmation, rewards };
+    if (ref.kind === "digging") {
+      const rule = diggingRules.find((entry) => entry.ruleId === ref.ruleId);
+      assert.ok(
+        rule && rule.poolId === ref.poolId,
+        `土包规则 ${ref.ruleId} 的触发条件或奖励池需复核`,
+      );
+      groups.push({ ...group, activity: ref.kind, ruleId: ref.ruleId, trigger: rule.trigger });
+      sources.push(...rule.sources);
+    } else {
+      groups.push({
+        ...group,
+        activity: ref.kind,
+        itemId: ref.itemId,
+        gatherCount: ref.gatherCount,
+      });
+    }
     proofs.push({
       entity: { collection: "catalog.gathering", id },
       fieldPath: "$",

@@ -168,9 +168,9 @@ export function verifyPoolReferences(
     ),
     "星海资源配置和标签",
   );
-  for (const [kind, root, field] of [
-    ["felling", roots.treeGrowth, 5],
-    ["mining", roots.mineralDrops, 4],
+  for (const [kind, root, field, count] of [
+    ["felling", roots.treeGrowth, 5, 6],
+    ["mining", roots.mineralDrops, 4, 5],
   ] as const) {
     const rows = tables
       .rows(root)
@@ -180,9 +180,14 @@ export function verifyPoolReferences(
       );
     assert.deepEqual(
       references.flatMap((ref) =>
-        ref.kind === kind ? [[ref.source, ref.itemId, ref.poolId]] : [],
+        ref.kind === kind ? [[ref.source, ref.itemId, ref.poolId, ref.gatherCount]] : [],
       ),
-      rows.map((row) => [fieldSource(row, [0, field]), tables.id(row), tables.uint(row, field)]),
+      rows.map((row) => [
+        fieldSource(row, [0, field, count]),
+        tables.id(row),
+        tables.uint(row, field),
+        tables.uint(row, count),
+      ]),
       `采集产物引用 ${kind}`,
     );
   }

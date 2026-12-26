@@ -4,6 +4,7 @@ import { growthPlantIds, validateGrowth } from "./growth.ts";
 import type { Catalog } from "./index.ts";
 import type { Item, ItemKind } from "./items.ts";
 import { CatchOutcomeSchema } from "./hangouts.ts";
+import { matchesGatheringActivity } from "./gathering.ts";
 
 export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const { issues, issue, unique } = createIssueCollector("invalid_reference", ["catalog"]);
@@ -32,13 +33,15 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       }
     }
     unique(group.rewards, (reward) => `${reward.itemId}:${reward.quantity}`, [...path, "rewards"]);
-    const weighted = group.rewards[0]?.weight != null;
+    if (!matchesGatheringActivity(group))
+      issue([...path, "probabilityConfirmation"], "Incompatible gathering probability reason");
+    const weighted = group.probabilityConfirmation.status !== "unresolved";
     group.rewards.forEach(({ itemId, weight }, position) => {
       const item = items.get(itemId);
       if (!item || item.kind === "reference")
         issue([...path, "rewards", position, "itemId"], `Invalid gathering reward ${itemId}`);
       if (weighted !== (weight !== null))
-        issue([...path, "rewards", position, "weight"], "Partial gathering weights");
+        issue([...path, "rewards", position, "weight"], "Weight conflicts with probability status");
     });
   });
   const hangoutItems = new Set<number>();

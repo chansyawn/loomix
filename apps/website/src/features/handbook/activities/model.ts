@@ -2,6 +2,7 @@ import type { GatheringGroup, GuideView, HangoutRewards } from "@loomix/schema/w
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { activityNames, outcomeLabels } from "./hangouts/labels";
+import { gatheringTitle } from "./gathering/labels";
 import { activityGuidePages, activityIds, type Activity } from "../location";
 
 export type ActivitiesData = { gathering: GatheringGroup[]; hangouts: HangoutRewards };
@@ -68,8 +69,10 @@ export function findActivities({ gathering, hangouts }: ActivitiesData, query: s
     } else {
       for (const group of gathering) {
         if (group.activity !== activity) continue;
-        if (group.name && matches(group.name))
-          results.push({ activity, name: group.name, source: group.id });
+        const title = gatheringTitle(group);
+        const party = group.activity === "digging" && group.trigger.kind === "meteorShowerPartyEnd";
+        if (matches(title) || (party && matches(m.handbook_meteor_party_quest())))
+          results.push({ activity, name: title, source: group.id });
         for (const reward of group.rewards) matchItem(reward);
       }
     }

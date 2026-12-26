@@ -7,7 +7,6 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
   const byReward = new Map<number, GatheringSources>();
   const groups = catalog.gathering.map((group): GatheringGroup => {
     const target = group.activity === "digging" ? null : items.get(group.itemId);
-    if (target === undefined) throw new Error(`缺少采集对象 ${group.id}`);
     const total = group.rewards.reduce((sum, reward) => sum + (reward.weight ?? 0), 0);
     const rewards = group.rewards.map(({ itemId, quantity, weight }) => {
       const item = ingredientItemsById.get(itemId);
@@ -29,12 +28,17 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
         probability: weight === null ? null : weight / total,
       };
     });
+    const common = { probabilityConfirmation: group.probabilityConfirmation, rewards };
+    if (group.activity === "digging")
+      return { ...common, activity: group.activity, id: group.ruleId, trigger: group.trigger };
+    if (!target) throw new Error(`缺少采集对象 ${group.id}`);
     return {
+      ...common,
       activity: group.activity,
-      id: group.activity === "digging" ? group.ruleId : group.itemId,
-      name: target?.name ?? null,
-      image: target ? image(target.image) : null,
-      rewards,
+      id: group.itemId,
+      name: target.name,
+      image: image(target.image),
+      gatherCount: group.gatherCount,
     };
   });
   return { groups, byReward };

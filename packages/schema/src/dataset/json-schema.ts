@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { GatheringRewardSchema } from "../catalog/gathering.ts";
+import {
+  DiggingTriggerSchema,
+  GatheringProbabilityConfirmationSchema,
+  GatheringRewardSchema,
+} from "../catalog/gathering.ts";
 import { GiftBoxSchema } from "../catalog/items.ts";
 import { HangoutGameSchema, HangoutRewardsSchema } from "../catalog/hangouts.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
@@ -49,7 +53,15 @@ export function datasetJsonSchema() {
   });
   metadata.add(DatasetSchema.shape.catalog.shape.gathering, {
     description:
-      "Mining and felling target an item. Digging uses separate buried-pit rules whose trigger conditions are unknown. Felling excludes fruit.",
+      "Mining and felling target an item. gatherCount is the usual number of hits per deposit or daily harvests per tree. Felling excludes fruit. Each digging rule has its own trigger and reward list.",
+  });
+  metadata.add(DiggingTriggerSchema, {
+    description:
+      "Regular mounds unlock at the specified Luca Arbor level. storyLevel identifies the meteor shower storyline. Ending the party changes mound spawns for the rest of that day.",
+  });
+  metadata.add(GatheringProbabilityConfirmationSchema, {
+    description:
+      "Applies only to the chance per draw. An inferred chance uses base weights and may change under special mineral rules or Inspo Card limits. An unresolved chance has no published weights.",
   });
   metadata.add(GatheringRewardSchema.shape.itemId, {
     description:

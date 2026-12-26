@@ -16,7 +16,13 @@ function harvestReferences(tables: Tables, plants: ReadonlySet<number>) {
     const itemId = tables.id(row);
     const poolId = tables.uint(row, 5);
     if (plants.has(itemId) && poolId !== null)
-      references.push({ kind: "felling", itemId, poolId, source: fieldSource(row, [0, 5]) });
+      references.push({
+        kind: "felling",
+        itemId,
+        poolId,
+        gatherCount: IdSchema.parse(tables.uint(row, 6)),
+        source: fieldSource(row, [0, 5, 6]),
+      });
   }
   for (const row of tables.rows(roots.mineralDrops)) {
     const poolId = tables.uint(row, 4);
@@ -25,7 +31,8 @@ function harvestReferences(tables: Tables, plants: ReadonlySet<number>) {
         kind: "mining",
         itemId: tables.id(row),
         poolId,
-        source: fieldSource(row, [0, 4]),
+        gatherCount: IdSchema.parse(tables.uint(row, 5)),
+        source: fieldSource(row, [0, 4, 5]),
       });
   }
   return references;

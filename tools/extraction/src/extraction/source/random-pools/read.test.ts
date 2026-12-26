@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { material, plant } from "../../../../../../packages/schema/tests/fixture.ts";
 import { verifyRandomPools } from "../../../verify/random-pools.ts";
 import { readGathering } from "../catalog/gathering.ts";
+import type { DiggingRule } from "../catalog/digging.ts";
 import { verifyGathering } from "../../../verify/gathering.ts";
 import { verifyHangoutGames } from "../../../verify/hangouts.ts";
 import { readHangoutGames } from "../catalog/hangouts.ts";
@@ -47,10 +48,11 @@ function fixtureRows(): FixtureRows {
     139: [[1, 35, 103]],
     668: [[7, 1, null, "矿石:102,河鱼:100,河鱼黑夜:100"]],
     722: [
-      [13, 15, null, null, null, 101],
+      [13, 15, null, null, null, 101, 3],
       [18, null, null, null, null, 999],
     ],
-    192: [[12, null, null, null, 101], [12]],
+    192: [[12, null, null, null, 101, 5], [12]],
+    334: [[12, null, null, null, null, null, null, null, null, null, 5]],
     573: [[16, null, 11, "101"]],
     343: [
       [14, "ITEM_USE_EFFECT_OPEN_RANDOM_BOX", "102"],
@@ -182,8 +184,8 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
   const rows = fixtureRows();
   rows[327][2][2] = 15;
   rows[192] = [
-    [12, null, null, null, 100],
-    [11, null, null, null, 101],
+    [12, null, null, null, 100, 5],
+    [11, null, null, null, 101, 1],
   ];
   rows[722][0][5] = 104;
   rows[200][1][2] = "ECOLOGY_SOURCE_MAIN_LAND_BURIED_PIT";
@@ -194,13 +196,24 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
   const { tables } = fixture.input;
   const records = read(tables);
   const randomPools = readPoolIndex(tables);
-  const project = () => readGathering({ tables, main: tables.byId(327), randomPools }, records);
+  const rules: DiggingRule[] = [
+    {
+      ruleId: 2,
+      poolId: 105,
+      trigger: { kind: "lucaTreeLevel", level: 9 },
+      sources: [],
+    },
+  ];
+  const project = () =>
+    readGathering({ tables, main: tables.byId(327), randomPools }, records, rules);
   const { groups, proofs } = project();
   expect(groups).toEqual([
     {
       id: "digging:2",
       activity: "digging",
       ruleId: 2,
+      trigger: { kind: "lucaTreeLevel", level: 9 },
+      probabilityConfirmation: { status: "confirmed" },
       rewards: [
         { itemId: 11, quantity: 2, weight: 85 },
         { itemId: 11, quantity: 1, weight: 15 },
@@ -210,24 +223,90 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
       id: "felling:13",
       activity: "felling",
       itemId: 13,
+      gatherCount: 3,
+      probabilityConfirmation: { status: "confirmed" },
       rewards: [{ itemId: 17, quantity: 1, weight: 10 }],
     },
     {
       id: "mining:12",
       activity: "mining",
       itemId: 12,
+      gatherCount: 5,
+      probabilityConfirmation: { status: "unresolved", reason: "unknownDropRules" },
       rewards: [
         { itemId: 10, quantity: 1, weight: null },
         { itemId: 10, quantity: 2, weight: null },
       ],
     },
   ]);
-  verifyGathering(groups, records, proofs, tables);
-  expect(() => verifyGathering(groups, records, proofs.slice(1), tables)).toThrow("evidence");
+  verifyGathering(groups, records, proofs, tables, rules);
+  expect(() => verifyGathering(groups, records, proofs.slice(1), tables, rules)).toThrow(
+    "evidence",
+  );
+  rules[0].poolId = 104;
+  expect(project).toThrow("土包规则");
+  rules[0].poolId = 105;
   groups[0].rewards[0].weight = 5;
-  expect(() => verifyGathering(groups, records, proofs, tables)).toThrow();
+  expect(() => verifyGathering(groups, records, proofs, tables, rules)).toThrow();
   randomPools.get(104)!.entries[0].policy = 1;
   expect(project).toThrow("采集池 104");
+});
+
+test("只对普通材料混合特殊矿物或受限创想卡推算，复核次数、状态和额外标记", ({ onTestFinished }) => {
+  const rows = fixtureRows();
+  rows[327][0][2] = 8;
+  rows[327][1][2] = 8;
+  rows[327][2][2] = 15;
+  rows[327][7][2] = 19;
+  rows[336] = [[1, 2, 2]];
+  rows[192][0][4] = 105;
+  rows[722][0][5] = 106;
+  rows[575].push(
+    [105, 2, 10, null, 1, 75],
+    [105, 2, 11, null, 1, 25, 1],
+    [106, 2, 10, null, 1, 630],
+    [106, 2, 17, null, 1, 19, null, null, null, null, null, null, null, null, null, 1],
+  );
+  const fixture = createFixture(rows);
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const records = read(tables);
+  const randomPools = readPoolIndex(tables);
+  const project = () => readGathering({ tables, main: tables.byId(327), randomPools }, records, []);
+  const { groups, proofs } = project();
+  const verify = () => verifyGathering(groups, records, proofs, tables, []);
+  verify();
+  expect(groups).toMatchObject([
+    {
+      gatherCount: 3,
+      probabilityConfirmation: { status: "inferred", reason: "inspoCardLimit" },
+      rewards: [{ weight: 630 }, { weight: 19 }],
+    },
+    {
+      gatherCount: 5,
+      probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" },
+      rewards: [{ weight: 75 }, { weight: 25 }],
+    },
+  ]);
+  const mine = groups[1];
+  if (mine.activity !== "mining") throw new Error("缺少敲矿组");
+  mine.gatherCount = 1;
+  expect(verify).toThrow("常规采集次数");
+  mine.gatherCount = 5;
+  mine.probabilityConfirmation = { status: "confirmed" };
+  expect(verify).toThrow("单次概率");
+  const card = randomPools.get(106)!.entries[1];
+  const ore = randomPools.get(105)!.entries[1];
+  for (const change of [{ limitCode: 5 }, { trackerId: 35 }, { itemId: 11 }, { field6: 1 }]) {
+    randomPools.get(106)!.entries[1] = { ...card, ...change };
+    const tree = project().groups[0];
+    expect(tree.probabilityConfirmation.status).toBe("unresolved");
+    expect(tree.rewards.map((reward) => reward.weight)).toEqual([null, null]);
+  }
+  for (const change of [{ field6: 2 }, { field7: 1 }, { limitCode: 1 }]) {
+    randomPools.get(105)!.entries[1] = { ...ore, ...change };
+    expect(project().groups[1].probabilityConfirmation.status).toBe("unresolved");
+  }
 });
 
 test("按比赛结果完整提取奖励，挖宝直接交付，拒绝附加条件和非必得的独立判定", ({
@@ -335,6 +414,9 @@ test("冻结来源校验能识别同物品漏行、条件篡改、选池错误�
   reject((copy) => {
     copy.references.find((ref) => ref.kind === "starsea")!.label = "河鱼";
   }, "星海资源");
+  reject((copy) => {
+    copy.references.find((ref) => ref.kind === "felling")!.gatherCount = 10;
+  }, "采集产物引用");
   reject((copy) => {
     copy.references.find((ref) => ref.kind === "choiceBox")!.chooseCount = 2;
   }, "可选数量");

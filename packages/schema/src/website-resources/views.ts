@@ -3,7 +3,10 @@ import { GuideViewSchema } from "./life-guide.ts";
 import {
   CatchActivitySchema,
   CatchOutcomeSchema,
+  DiggingTriggerSchema,
+  GatheringProbabilityConfirmationSchema,
   hasCatalogItemDetail,
+  matchesGatheringActivity,
   RaritySchema,
   SellPriceSchema,
   ShopIdSchema,
@@ -14,7 +17,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 85;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 86;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -129,13 +132,31 @@ const gatheringReward = hangoutReward.extend({
   aliases: z.string().array().optional(),
   card: cardReferenceSchema.optional(),
 });
-const gatheringGroup = z.strictObject({
+const gatheringBase = z.strictObject({
   id: IdSchema,
-  activity: z.enum(["mining", "felling", "digging"]),
-  name: z.string().nullable(),
-  image: z.string().nullable(),
+  probabilityConfirmation: GatheringProbabilityConfirmationSchema,
   rewards: gatheringReward.array().min(1),
 });
+const gatheringGroup = z
+  .discriminatedUnion("activity", [
+    gatheringBase.extend({
+      activity: z.enum(["mining", "felling"]),
+      name: z.string().min(1),
+      image: z.string().nullable(),
+      gatherCount: IdSchema,
+    }),
+    gatheringBase.extend({
+      activity: z.literal("digging"),
+      trigger: DiggingTriggerSchema,
+    }),
+  ])
+  .refine(matchesGatheringActivity)
+  .refine(({ rewards, probabilityConfirmation }) =>
+    rewards.every(
+      ({ probability }) =>
+        (probability === null) === (probabilityConfirmation.status === "unresolved"),
+    ),
+  );
 const gatheringSources = z
   .strictObject({
     mining: namedRecord.array().min(1).optional(),

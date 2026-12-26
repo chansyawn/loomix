@@ -1,11 +1,57 @@
 import assert from "node:assert/strict";
 import type { Gathering } from "@loomix/schema/catalog";
+import { z } from "zod";
 import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
+import type { DiggingRule } from "../extraction/source/catalog/digging.ts";
+import type { readFixedConfig } from "../extraction/source/decode/config-assets.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
-import type { RandomPoolRecords } from "../extraction/source/random-pools/model.ts";
+import type { RandomPool, RandomPoolRecords } from "../extraction/source/random-pools/model.ts";
 import { profile } from "../profile.ts";
 import { verifyFieldSources } from "./evidence.ts";
+
+const partyConfig = z.object({
+  id: z.literal(8024),
+  taskeffects: z.looseObject({ $type: z.string() }).array(),
+});
+
+// 从公布的等级反查露卡树成长节点，再用常规配置和任务效果分别核对规则与池的配对。
+export function verifyDiggingRules(
+  rules: readonly DiggingRule[],
+  tables: Tables,
+  party: ReturnType<typeof readFixedConfig>,
+) {
+  const levels = tables.byId(profile.gathering.planetTreeLevels);
+  const unlocks = tables.byId(profile.gathering.planetTreeUnlocks);
+  assert.deepEqual(
+    rules.map(({ trigger }) => trigger.kind).sort(),
+    ["lucaTreeLevel", "meteorShowerPartyEnd"],
+    "主星土包触发条件覆盖",
+  );
+  for (const { trigger, ruleId, poolId } of rules) {
+    const regular = trigger.kind === "lucaTreeLevel";
+    const level = levels.get(regular ? trigger.level : trigger.storyLevel);
+    assert.ok(level, "缺少土包触发等级");
+    for (const column of [4, 5]) {
+      const unlock = unlocks.get(Number(tables.string(level, column)));
+      assert.ok(unlock, "缺少露卡树成长节点");
+      assert.equal(tables.text(unlock, 3), regular ? "地形：土包" : "流星雨景观");
+    }
+    if (regular) {
+      const settings = tables.byId(profile.gathering.planetSettings);
+      const parts = tables.string(settings.get(30)!, 2)?.split(",");
+      assert.ok(parts && parts[2] === String(poolId) && parts[4] === String(ruleId));
+      continue;
+    }
+    const { taskeffects } = partyConfig.parse(party.data);
+    const type = "miHoYo.HYG.HYGProtoTool.ReplaceBuriedPitSpawnerToday, Assembly-CSharp";
+    assert.deepEqual(
+      taskeffects.filter((effect) => effect.$type === type),
+      [{ $type: type, ecologyId: ruleId, randomPoolId: poolId }],
+      "结束聚会当天的土包规则与奖励池",
+    );
+  }
+}
 
 // 随机池记录已独立回查冻结表。反向从矿点追溯每条可达的生成路径。
 function mineralSources(id: number, { pools, ecology, references }: RandomPoolRecords) {
@@ -33,11 +79,61 @@ function mineralSources(id: number, { pools, ecology, references }: RandomPoolRe
   return sources;
 }
 
+function verifyProbability(
+  group: Gathering,
+  entries: RandomPool["entries"],
+  tables: Tables,
+  main: ReturnType<Tables["byId"]>,
+  sources: EvidenceSource[],
+) {
+  const marked = entries.filter((row) =>
+    [row.field6, row.field7, row.trackerId, row.tier, row.field14, row.limitCode].some(
+      (value) => value !== null,
+    ),
+  );
+  const status = group.probabilityConfirmation;
+  const label = `采集单次概率的依据与配置不一致 ${group.id}`;
+  if (!marked.length) return assert.deepEqual(status, { status: "confirmed" }, label);
+  const unknown = { status: "unresolved", reason: "unknownDropRules" };
+  if (marked.length === entries.length || entries.some((row) => row.quantity !== 1))
+    return assert.deepEqual(status, unknown, label);
+
+  const types = entries.map((entry) => {
+    const row = main.get(entry.itemId)!;
+    sources.push(fieldSource(row, [0, 2]));
+    return tables.uint(row, 2);
+  });
+  if (
+    marked.some((row) =>
+      [row.field7, row.trackerId, row.tier, row.field14].some((value) => value !== null),
+    )
+  )
+    return assert.deepEqual(status, unknown, label);
+  if (
+    group.activity === "mining" &&
+    types.every((type) => type === 8) &&
+    marked.every((row) => row.field6 === 1 && row.limitCode === null)
+  )
+    return assert.deepEqual(status, { status: "inferred", reason: "mineralSpecialDrop" }, label);
+  if (
+    group.activity === "felling" &&
+    marked.every((row) => row.field6 === null && row.limitCode === 1) &&
+    entries.every((row, index) => types[index] === (marked.includes(row) ? 19 : 8))
+  ) {
+    const limit = tables.rows(profile.roots.treeDrops).find((row) => tables.id(row) === 1)!;
+    assert.deepEqual([tables.uint(limit, 1), tables.uint(limit, 2)], [2, 2], label);
+    sources.push(fieldSource(limit, [0, 1, 2]));
+    return assert.deepEqual(status, { status: "inferred", reason: "inspoCardLimit" }, label);
+  }
+  assert.deepEqual(status, unknown, label);
+}
+
 export function verifyGathering(
   groups: readonly Gathering[],
   records: RandomPoolRecords,
   evidence: readonly FieldEvidence[],
   tables: Tables,
+  diggingRules: readonly DiggingRule[],
 ) {
   const targets = new Set<string>();
   const main = tables.byId(profile.roots.items);
@@ -69,18 +165,24 @@ export function verifyGathering(
     assert.ok(group, `缺少采集来源 ${ref.kind}:${ref.poolId}`);
     assert.ok(!targets.has(group.id), `重复采集来源 ${group.id}`);
     targets.add(group.id);
+    if (group.activity === "digging") {
+      const rule = diggingRules.find((entry) => entry.ruleId === group.ruleId);
+      assert.ok(rule && rule.poolId === ref.poolId, `土包奖励池不匹配 ${group.id}`);
+      assert.deepEqual(group.trigger, rule.trigger, `土包触发条件 ${group.id}`);
+      sources.push(...rule.sources);
+    } else {
+      assert.ok(ref.kind !== "digging");
+      assert.equal(group.gatherCount, ref.gatherCount, `常规采集次数 ${group.id}`);
+      if (group.activity === "mining") {
+        const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === group.itemId);
+        assert.ok(
+          rows.length && rows.every((row) => tables.uint(row, 10) === group.gatherCount),
+          `矿点采集次数与物品配置不一致 ${group.id}`,
+        );
+      }
+    }
     const entries = records.pools.find((pool) => pool.id === ref.poolId)!.entries;
-    const limited = entries.some(
-      ({
-        policy: _policy,
-        quantity: _quantity,
-        itemId: _itemId,
-        weight: _weight,
-        source: _source,
-        label: _label,
-        ...fields
-      }) => Object.values(fields).some((value) => value !== null),
-    );
+    verifyProbability(group, entries, tables, main, sources);
     const remaining = new Set(entries);
     for (const reward of group.rewards) {
       const matches = [...remaining].filter(
@@ -90,7 +192,9 @@ export function verifyGathering(
       for (const entry of matches) remaining.delete(entry);
       assert.equal(
         reward.weight,
-        limited ? null : matches.reduce((sum, entry) => sum + entry.weight!, 0),
+        group.probabilityConfirmation.status === "unresolved"
+          ? null
+          : matches.reduce((sum, entry) => sum + entry.weight!, 0),
       );
     }
     assert.equal(remaining.size, 0, `采集奖励不完整 ${group.id}`);
@@ -100,4 +204,9 @@ export function verifyGathering(
     ]);
   }
   assert.equal(groups.length, targets.size, "采集来源范围");
+  assert.equal(
+    groups.filter((group) => group.activity === "digging").length,
+    diggingRules.length,
+    "主星土包规则覆盖",
+  );
 }

@@ -12,6 +12,7 @@ import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/docu
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { findActivities } from "../model";
 import { selectGathering } from "./selection";
+import { gatheringCondition, gatheringTitle } from "./labels";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -29,7 +30,19 @@ function fixture() {
       craftingRecipe: { productItemId: 5, craftingMaterials: null },
     },
     { id: 5, kind: "furniture", name: "木桌" },
-    { id: 6, kind: "plant", name: "银杏树", drops: [{ itemId: 4, source: "felling" }] },
+    {
+      id: 6,
+      kind: "plant",
+      name: "银杏树",
+      drops: [
+        { itemId: 4, source: "felling" },
+        { itemId: 8, source: "felling" },
+      ],
+    },
+    { id: 7, kind: "material", name: "碎石" },
+    { id: 8, kind: "material", name: "碎木" },
+    { id: 9, kind: "reference", name: "其他矿点" },
+    { id: 10, kind: "material", name: "流金石" },
   );
   const ore = { itemId: 3, quantity: 2, weight: 450 };
   catalog.gathering = [
@@ -37,21 +50,49 @@ function fixture() {
       id: "mining:1",
       activity: "mining",
       itemId: 1,
-      rewards: [{ itemId: 2, quantity: 1, weight: null }],
+      gatherCount: 5,
+      probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" },
+      rewards: [
+        { itemId: 7, quantity: 1, weight: 75 },
+        { itemId: 2, quantity: 1, weight: 24 },
+        { itemId: 10, quantity: 1, weight: 1 },
+      ],
     },
     {
       id: "felling:6",
       activity: "felling",
       itemId: 6,
-      rewards: [{ itemId: 4, quantity: 1, weight: null }],
+      gatherCount: 3,
+      probabilityConfirmation: { status: "inferred", reason: "inspoCardLimit" },
+      rewards: [
+        { itemId: 4, quantity: 1, weight: 19 },
+        { itemId: 8, quantity: 1, weight: 630 },
+      ],
     },
     {
       id: "digging:19",
       activity: "digging",
       ruleId: 19,
+      probabilityConfirmation: { status: "confirmed" },
+      trigger: { kind: "lucaTreeLevel", level: 9 },
       rewards: [ore, { ...ore, quantity: 1 }, { itemId: 4, quantity: 1, weight: 110 }],
     },
-    { id: "digging:22", activity: "digging", ruleId: 22, rewards: [ore] },
+    {
+      id: "digging:22",
+      activity: "digging",
+      ruleId: 22,
+      probabilityConfirmation: { status: "confirmed" },
+      trigger: { kind: "meteorShowerPartyEnd", storyLevel: 23 },
+      rewards: [ore],
+    },
+    {
+      id: "mining:9",
+      activity: "mining",
+      itemId: 9,
+      gatherCount: 1,
+      probabilityConfirmation: { status: "unresolved", reason: "unknownDropRules" },
+      rewards: [{ itemId: 7, quantity: 1, weight: null }],
+    },
   ];
   const reward = [{ itemId: 2, quantity: 3, weight: 50 }];
   catalog.hangoutGames = [{ id: 7, activity: "fish", win: reward, draw: reward, lose: reward }];
@@ -66,7 +107,17 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
   const path = "handbook/gathering";
   const encode = createViewEncoder(images, "zh-CN");
   expect(decodeView(encode(path, gathering), "zh-CN", path).data).toEqual(gathering);
-  expect(gathering[0].rewards[0].probability).toBeNull();
+  expect(gathering[0]).toMatchObject({
+    gatherCount: 5,
+    probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" },
+    rewards: [{ probability: 0.75 }, { probability: 0.24 }, { probability: 0.01 }],
+  });
+  expect(gathering[1]).toMatchObject({
+    gatherCount: 3,
+    probabilityConfirmation: { status: "inferred", reason: "inspoCardLimit" },
+    rewards: [{ probability: 19 / 649 }, { probability: 630 / 649 }],
+  });
+  expect(gathering[4].rewards[0].probability).toBeNull();
   expect(gathering[2].rewards).toMatchObject([
     { id: 3, quantity: 2, probability: 450 / 1010 },
     { id: 3, quantity: 1, probability: 450 / 1010 },
@@ -81,6 +132,36 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
   });
   expect(detail(5).cardDetails?.[4]?.gatheringSources).toEqual({ digging: true, felling: true });
   expect(detail(5).itemRelations?.gatheringSources).toBeUndefined();
+});
+
+test("手册资料拒绝待确认的数值、缺少概率的推算和错误的推算原因", () => {
+  const { gathering, images } = fixture();
+  const path = "handbook/gathering";
+  const encode = createViewEncoder(images, "zh-CN");
+  for (const [group, other] of [
+    [0, 4],
+    [4, 0],
+    [0, 1],
+  ]) {
+    const invalid = {
+      ...gathering[group],
+      probabilityConfirmation: gathering[other].probabilityConfirmation,
+    };
+    expect(() => decodeView(encode(path, [invalid]), "zh-CN", path)).toThrow();
+  }
+});
+
+test("按土包名称或任务名定位，区分等级解锁和结束聚会后当天的奖励", () => {
+  const data = fixture();
+  const [, , regular, party] = data.gathering;
+  expect(gatheringTitle(regular)).toBe("常规土包");
+  expect(gatheringCondition(regular)).toContain("9");
+  expect(gatheringCondition(party)).toContain("23");
+  expect(gatheringCondition(party)).toContain("观星露营地的流星雨聚会");
+  for (const query of ["流星雨", "观星露营地"])
+    expect(findActivities(data, query)).toEqual([
+      { activity: "digging", name: "流星雨聚会土包", source: 22 },
+    ]);
 });
 
 test("跨玩法搜索同一奖励时各保留一次，同一土包物品的不同数量和规则均可定位", () => {

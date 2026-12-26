@@ -4,11 +4,13 @@ import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { omnidexEntryLocation, plantDropsAnchor } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/lib/utils";
 import { RewardItems } from "../reward-items";
 import type { ActivitySelection } from "../model";
 import { selectGathering } from "./selection";
+import { gatheringCondition, gatheringTitle, probabilityReasons } from "./labels";
 
 function GatheringRewards({ group, item }: { group: GatheringGroup; item?: number }) {
   const cards = group.rewards.filter((reward) => reward.card);
@@ -29,13 +31,54 @@ function GatheringRewards({ group, item }: { group: GatheringGroup; item?: numbe
   );
 }
 
-function groupTitle(group: GatheringGroup) {
-  if (group.name) return group.name;
-  const materials = new Set(
-    group.rewards.filter((entry) => !entry.card).map((entry) => entry.name),
+function GatheringHeader({ group, current }: { group: GatheringGroup; current: boolean }) {
+  const title = gatheringTitle(group);
+  const confirmation = group.probabilityConfirmation;
+  const chance = m.handbook_single_drop_chance();
+  return (
+    <div className="grid min-w-0 gap-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h3 className="min-w-0 type-name">
+          {group.activity === "felling" ? (
+            <EntryLink
+              {...omnidexEntryLocation(group)}
+              hash={plantDropsAnchor}
+              className="control-row -mx-2 inline-flex min-h-8 items-center gap-2 rounded-lg px-2 link-label"
+            >
+              <ResourceImage
+                image={group.image}
+                alt=""
+                variant="sticker"
+                className="size-8 shrink-0"
+              />
+              {title} <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
+            </EntryLink>
+          ) : (
+            <span className={cn(current && "journal-marker")}>{title}</span>
+          )}
+        </h3>
+        <p
+          className={
+            group.activity === "digging"
+              ? "w-full type-body"
+              : "type-caption text-muted-foreground tabular-nums"
+          }
+        >
+          {gatheringCondition(group)}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-2 type-caption text-muted-foreground">
+        {chance}
+        {confirmation.status !== "confirmed" && (
+          <ConfirmationBadge
+            status={confirmation.status}
+            subject={`${title} · ${chance}`}
+            description={probabilityReasons[confirmation.reason]()}
+          />
+        )}
+      </div>
+    </div>
   );
-  if (group.rewards.some((entry) => entry.card)) materials.add(m.inspo_card());
-  return [...materials].join(m.list_separator());
 }
 
 export function GatheringContent({
@@ -50,11 +93,9 @@ export function GatheringContent({
   const { activity, item, source } = selection;
   const { options, selected, reward } = selectGathering(groups, selection);
   if (!selected) return null;
-  const digging = activity === "digging";
-  const felling = activity === "felling";
+  const trees = options.flatMap((group) => (group.activity === "felling" ? [group] : []));
   return (
     <>
-      {digging && <p className="type-body">{m.handbook_mound_description()}</p>}
       {reward && (
         <Button
           size="sm"
@@ -65,9 +106,9 @@ export function GatheringContent({
           {reward.name} <XIcon aria-hidden data-icon="inline-end" />
         </Button>
       )}
-      {felling && options.length > 1 && (
+      {trees.length > 1 && (
         <div className="grid grid-cols-2 gap-1 @sm/reader:grid-cols-3 @2xl/reader:grid-cols-4">
-          {options.map((tree) => (
+          {trees.map((tree) => (
             <button
               key={tree.id}
               type="button"
@@ -86,36 +127,18 @@ export function GatheringContent({
           ))}
         </div>
       )}
-      <p className="type-caption text-muted-foreground">
-        {digging ? m.handbook_dig_rules() : m.handbook_draw_rules()}
-      </p>
-      {(felling ? [selected] : options).map((group) => {
+      {activity !== "digging" && (
+        <p className="type-caption text-muted-foreground">{m.handbook_mighty_strike()}</p>
+      )}
+      {(trees.length ? [selected] : options).map((group) => {
         const current = group.id === source;
         return (
           <section
             key={group.id}
             data-current={current || undefined}
-            className="grid min-w-0 gap-2 border-t border-dashed pt-4"
+            className="grid min-w-0 gap-2 not-first:border-t not-first:border-dashed not-first:pt-4"
           >
-            <h3 className="type-name">
-              {felling ? (
-                <EntryLink
-                  {...omnidexEntryLocation(group)}
-                  hash={plantDropsAnchor}
-                  className="control-row -mx-2 inline-flex min-h-8 items-center gap-2 rounded-lg px-2 link-label"
-                >
-                  <ResourceImage
-                    image={group.image}
-                    alt=""
-                    variant="sticker"
-                    className="size-8 shrink-0"
-                  />
-                  {group.name} <ChevronRightIcon aria-hidden className="size-4" />
-                </EntryLink>
-              ) : (
-                <span className={cn(current && "journal-marker")}>{groupTitle(group)}</span>
-              )}
-            </h3>
+            <GatheringHeader group={group} current={current} />
             <GatheringRewards group={group} item={item} />
           </section>
         );

@@ -58,6 +58,14 @@ export const profile = {
   vignettes: {
     trackerName: "4f3420ed",
   },
+  gathering: {
+    meteorShowerParty: "e28573c9",
+    meteorShowerTaskName: "quest_chapter_8_task_8024_step_0_name",
+    openStates: 525,
+    planetTreeLevels: 553,
+    planetTreeUnlocks: 554,
+    planetSettings: 558,
+  },
   purchases: {
     npcLabels: 49,
     npcShops: 50,

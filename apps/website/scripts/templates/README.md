@@ -39,7 +39,8 @@ For reproducible results, save the index and schema from the same release, downl
 - A missing field or an unknown value can mean something different from an empty list.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
 - For a utility item with a `giftBox`, follow `rewards[].itemId` to the actual reward. A card and the furniture it teaches have separate IDs. Weights are relative to the other candidates in that box.
-- In `catalog.gathering`, mining and felling refer to target items. Each digging rule has its own reward list. Divide a weight by its own group total for one draw only. A group with null weights has unresolved conditions. Keep different quantities of one item separate. Plant drops summarize the same felling relationships and also include fruit.
+- In `catalog.gathering`, `gatherCount` gives the usual hits per deposit or daily harvests per tree. Plant drops also include fruit. Each digging rule has its own trigger. The meteor shower party changes mound spawns for the rest of the day when the party ends.
+- Check `probabilityConfirmation` before dividing a weight by its group total. The result applies to a single draw. Label inferred chances as estimates and include the reason. Unresolved groups have null weights. Keep different quantities of the same item separate.
 - In `catalog.hangoutGames`, calculate each reward's chance within its own match outcome. Treasure hunting awards a box directly. Opening that box is a separate draw.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.
 

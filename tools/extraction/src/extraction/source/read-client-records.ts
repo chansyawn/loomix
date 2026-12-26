@@ -22,6 +22,8 @@ import type { EvidenceSource } from "../evidence/domain-schema.ts";
 import type { ClientReadRecords } from "../model.ts";
 import { imageCollector } from "./images.ts";
 import { readCatalog } from "./catalog/read.ts";
+import { readDiggingRules } from "./catalog/digging.ts";
+import { readFixedConfig } from "./decode/config-assets.ts";
 import { readPurchaseOffers } from "./catalog/purchases/read.ts";
 import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
@@ -243,6 +245,10 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const catalog = readCatalog({
     assetIndex: index,
+    diggingRules: readDiggingRules(
+      context.tables,
+      readFixedConfig(source, index, "meteorShowerParty"),
+    ),
     purchases,
     randomPools,
     hairDyeing,

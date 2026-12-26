@@ -94,10 +94,32 @@ test("采集奖励允许同物不同数量，拒绝部分权重、未收录的�
   const dataset = datasetFixture();
   const { catalog } = dataset;
   const reward = { itemId: 2, quantity: 1, weight: 80 };
-  const group = { id: "mining:1", activity: "mining" as const, itemId: 1, rewards: [reward] };
+  const group = {
+    id: "mining:1",
+    activity: "mining" as const,
+    itemId: 1,
+    gatherCount: 5,
+    probabilityConfirmation: { status: "confirmed" as const },
+    rewards: [reward],
+  };
   catalog.items = [reference(1), material(2), plant(3)];
   catalog.gathering = [{ ...group, rewards: [reward, { ...reward, quantity: 2, weight: 20 }] }];
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering = [
+    { ...group, probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" } },
+  ];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering[0].probabilityConfirmation = { status: "inferred", reason: "inspoCardLimit" };
+  expect(() => parseDataset(dataset)).toThrow("probability reason");
+  catalog.gathering[0].probabilityConfirmation = {
+    status: "unresolved",
+    reason: "unknownDropRules",
+  };
+  expect(() => parseDataset(dataset)).toThrow("probability status");
+  catalog.gathering[0].rewards = [{ ...reward, weight: null }];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering[0].probabilityConfirmation = { status: "confirmed" };
+  expect(() => parseDataset(dataset)).toThrow("probability status");
   for (const entry of [
     reward,
     { ...reward, itemId: 1 },

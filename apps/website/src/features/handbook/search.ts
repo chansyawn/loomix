@@ -20,7 +20,7 @@ export const handbookSearchSchema = parameters.transform((search): HandbookSearc
     ...search,
     page: null,
     category: null,
-    source: activity === "mining" || activity === "felling" ? search.source : null,
+    source: activity && activity !== "hangouts" ? search.source : null,
     item: activity ? search.item : null,
   };
 });
