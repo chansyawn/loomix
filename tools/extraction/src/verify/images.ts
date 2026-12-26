@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { clientIconSlots } from "../extraction/client-icons/model.ts";
 import { clientIconAtlas } from "../extraction/client-icons/resolve.ts";
+import { crossAtlasSpriteName } from "../extraction/images/resolve.ts";
 import { neighborImageSlots } from "../extraction/neighbor-images/model.ts";
 import { groupBy } from "../workflow/group-by.ts";
 import fs from "node:fs";
@@ -55,7 +56,13 @@ function configuredReferences(
   if (owner.kind === "themeSeason") {
     const season = tables.byId(693).get(owner.id);
     assert.ok(season && need.required);
-    if (owner.field === "image") return [tables.string(season, 8)!];
+    if (owner.field === "image" || owner.field === "markImage") {
+      const field = owner.field === "image" ? 6 : 32;
+      const reference = tables.string(season, field);
+      assert.ok(reference);
+      assert.deepEqual(need.sources, [fieldSource(season, [field])]);
+      return [reference];
+    }
     const indices = /^volumes\.(\d+)\.chapters\.(\d+)\.cover$/.exec(owner.field);
     assert.ok(indices);
     const volumeId = Number(tables.string(season, 21)?.split(",")[Number(indices[1])]);
@@ -411,17 +418,11 @@ export function verifyImages(
     const configured =
       (!preferSprite ? sprite() : undefined) ??
       (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined);
-    if (
-      configured ||
-      !allowAtlasName ||
-      !reference.startsWith("UISprite/Load/MaterialStar/Icon_MaterialStar_")
-    )
-      return configured;
+    if (configured || !allowAtlasName) return configured;
+    const name = crossAtlasSpriteName(reference);
+    if (!name) return undefined;
     return preferred(
-      index.filter(
-        (entry) =>
-          entry.Type === "Sprite" && entry.Container && entry.Name === reference.split("/").at(-1),
-      ),
+      index.filter((entry) => entry.Type === "Sprite" && entry.Container && entry.Name === name),
     );
   };
   const expectedBindings: ImageBinding[] = [];

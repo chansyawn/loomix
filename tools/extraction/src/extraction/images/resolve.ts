@@ -2,6 +2,20 @@ import type { IndexedAsset, IconMatch } from "../types.ts";
 import { profile } from "../../profile.ts";
 import { normalizeAssetPath } from "../../client/asset-map.ts";
 
+// 星屿与奇季图标会合入其他目录的公共图集。仅在原路径和同目录均未命中时按完整精灵名查找。
+export function crossAtlasSpriteName(reference: string) {
+  if (
+    !reference.startsWith("UISprite/Load/MaterialStar/Icon_MaterialStar_") &&
+    !reference.startsWith("UISprite/Load/MainPageIcon/HUD_Bp_") &&
+    !reference.startsWith("UISprite/Load/Season/Icon_")
+  )
+    return null;
+  return reference
+    .split("/")
+    .at(-1)!
+    .replace(/\.png$/i, "");
+}
+
 export function createIconResolver(textures: IndexedAsset[], sprites: IndexedAsset[]) {
   const assets = new Map<string, IndexedAsset[]>(),
     spriteAssets = new Map<string, IndexedAsset[]>(),
@@ -55,12 +69,9 @@ export function createIconResolver(textures: IndexedAsset[], sprites: IndexedAss
     if (!preferred && allowAtlasName) {
       assetType = "Sprite";
       variants = spritesByFolderName.get(key) ?? [];
-      if (
-        !variants.length &&
-        reference.startsWith("UISprite/Load/MaterialStar/Icon_MaterialStar_")
-      ) {
-        const name = reference.split("/").at(-1);
-        variants = sprites.filter((sprite) => sprite.Container && sprite.Name === name);
+      if (!variants.length) {
+        const name = crossAtlasSpriteName(reference);
+        if (name) variants = sprites.filter((sprite) => sprite.Container && sprite.Name === name);
       }
       preferred = preferOverlay(variants);
       if (preferred) matchMethod = "unique_sprite_name";

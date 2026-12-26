@@ -74,7 +74,7 @@ function fruitColumns() {
 
 function FruitCard({ fruit }: { fruit: LucaFruit }) {
   return (
-    <SeasonMarked themeSeasons={fruit.themeSeasons}>
+    <SeasonMarked layout="photo" themeSeasons={fruit.themeSeasons}>
       <WideCard
         name={fruit.name}
         destination={omnidexEntryLocation(fruit)}

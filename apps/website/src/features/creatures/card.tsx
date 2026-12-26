@@ -13,7 +13,7 @@ export function CreatureSeriesCard({
   category?: string;
 }) {
   return (
-    <SeasonMarked themeSeasons={series.themeSeasons}>
+    <SeasonMarked layout="series" themeSeasons={series.themeSeasons}>
       <SeriesCard
         series={series}
         images={images}

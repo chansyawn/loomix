@@ -26,7 +26,7 @@ export function OmnidexNameCell({
   image?: string | null;
 }) {
   return (
-    <SeasonMarked table themeSeasons={record.themeSeasons}>
+    <SeasonMarked layout="table" themeSeasons={record.themeSeasons}>
       <GameplayRelationItem
         itemId={record.id}
         layout="primary"

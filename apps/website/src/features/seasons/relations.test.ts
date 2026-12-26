@@ -97,7 +97,8 @@ function fixture() {
     subtitle: "冬日得闲时",
     eventId: 40001,
     regionId: 20,
-    image: null,
+    image: { assetId: "star", variant: "illustration" },
+    markImage: { assetId: "item", variant: "icon" },
     calendar: null,
     creatureIds: [1],
     collectionIds: [10],
@@ -126,8 +127,20 @@ function project() {
     seasons: seasons.entries,
   });
   const rewards = indexRewards(dataset, index, seasons, new Map());
-  return { index, rewards, dataset, season: rewards.seasons.seasons[0]! };
+  return { index, rewards, dataset, seasons, season: rewards.seasons.seasons[0]! };
 }
+
+test("奇季总览使用主界面图标，物品、友邻和星海区域共用季标", () => {
+  const { dataset, index, season, seasons } = project();
+  const source = dataset.themeSeasons[0]!;
+  const mark = index.image(source.markImage);
+  expect(mark).toBeTruthy();
+  expect(season.image).toBe(index.image(source.image));
+  expect(season.image).not.toBe(mark);
+  expect(index.byId.get(3)?.themeSeasons?.[0]?.image).toBe(mark);
+  expect(seasons.neighbors.get(2)?.[0]?.image).toBe(mark);
+  expect(seasons.regions.get(20)?.[0]?.image).toBe(mark);
+});
 
 test("物品按直接关系去重，通用物品、同区域生物和日常赠礼不随奇季标记", () => {
   const { index, season } = project();

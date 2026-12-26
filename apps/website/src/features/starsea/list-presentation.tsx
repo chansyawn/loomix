@@ -54,7 +54,7 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       width: "name",
       skeleton: <NameCellSkeleton thumbnailSize="wide" />,
       cell: (islet) => (
-        <SeasonMarked table themeSeasons={islet.themeSeasons}>
+        <SeasonMarked layout="table" themeSeasons={islet.themeSeasons}>
           <GameplayRelationItem
             layout="primary"
             name={islet.name}

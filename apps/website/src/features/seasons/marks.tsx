@@ -1,8 +1,25 @@
 import type { ReactNode } from "react";
 import { EntryLink, TagLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { captionedCardGrid } from "@/features/wiki-pages/list-page/card-styles";
+import { cn } from "@/ui/lib/utils";
 import { markLocation } from "./search";
 import type { SeasonTagged } from "./relations";
+
+const captionedPositions = {
+  portrait: "inset-x-0 top-3 mx-auto max-w-28",
+  series: "inset-x-[9%] top-1.5",
+  photo: "inset-x-1 top-1",
+  // 16:9 照片等高居中于 2:1 图位，实际宽度为图位的 8/9。
+  photo16x9: "inset-x-0 top-1 mx-auto w-8/9 px-1",
+};
+
+const markPositions = {
+  ...captionedPositions,
+  list: "inset-x-0 top-1 mx-auto max-w-26",
+  member: "inset-x-0 top-1 mx-auto max-w-22",
+  table: "-inset-s-1.5 -top-1.5 max-w-full",
+};
 
 export function SeasonTags({ themeSeasons }: SeasonTagged) {
   if (!themeSeasons?.length) return null;
@@ -18,44 +35,30 @@ export function SeasonTags({ themeSeasons }: SeasonTagged) {
 export function SeasonMarked({
   themeSeasons,
   children,
-  table = false,
-}: SeasonTagged & { children: ReactNode; table?: boolean }) {
+  layout,
+}: SeasonTagged & { children: ReactNode; layout: keyof typeof markPositions }) {
   if (!themeSeasons?.length) return children;
   return (
-    <div
-      className={
-        table ? "flex min-w-0 items-center gap-1" : "@container/season-mark relative min-w-0"
-      }
-    >
+    <div className={cn("relative min-w-0", layout in captionedPositions && captionedCardGrid)}>
       {children}
-      <div
-        className={
-          table
-            ? "ms-auto flex max-w-[45%] shrink-0 flex-wrap justify-end gap-1"
-            : "absolute inset-s-0 top-0 flex max-w-full flex-wrap gap-1"
-        }
-      >
+      <div className={cn("pointer-events-none absolute flex flex-wrap", markPositions[layout])}>
         {themeSeasons.map((mark) => (
           <EntryLink
             key={mark.id}
             {...markLocation(mark)}
             title={mark.name}
             aria-label={mark.name}
-            className="flex min-h-7 max-w-full min-w-7 items-center justify-center gap-1 rounded-full border bg-card px-1 type-caption shadow-paper hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            className="group pointer-events-auto grid min-h-6 max-w-full min-w-6 place-items-center rounded-full focus-visible:control-focus"
           >
-            {mark.image && (
+            {mark.image ? (
               <ResourceImage
                 image={mark.image}
-                variant="sticker"
+                variant="thumbnail"
                 alt=""
-                className="size-5 shrink-0"
+                className={cn("artwork-lift", layout === "table" ? "size-4" : "size-5")}
               />
-            )}
-            {!mark.image && <span className="truncate px-0.5">{mark.name}</span>}
-            {!table && mark.image && (
-              <span className="hidden truncate px-0.5 @min-[14rem]/season-mark:inline">
-                {mark.name}
-              </span>
+            ) : (
+              <span className="max-w-full truncate px-1 type-caption link-label">{mark.name}</span>
             )}
           </EntryLink>
         ))}

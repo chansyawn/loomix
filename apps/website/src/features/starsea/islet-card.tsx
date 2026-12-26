@@ -8,7 +8,7 @@ import type { IsletResult } from "./query";
 
 export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegion: boolean }) {
   return (
-    <SeasonMarked themeSeasons={islet.themeSeasons}>
+    <SeasonMarked layout="photo16x9" themeSeasons={islet.themeSeasons}>
       <WideCard
         destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
         subtitle={isletSummary(islet, showRegion)}

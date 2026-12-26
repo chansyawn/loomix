@@ -28,7 +28,7 @@ export function neighborColumns(
       header: m.nav_neighbors(),
       width: "name",
       cell: (neighbor) => (
-        <SeasonMarked table themeSeasons={neighbor.themeSeasons}>
+        <SeasonMarked layout="table" themeSeasons={neighbor.themeSeasons}>
           <GameplayRelationItem
             layout="primary"
             name={neighbor.name}

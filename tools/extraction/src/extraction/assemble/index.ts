@@ -162,6 +162,7 @@ export function assemble(
     themeSeasons: observations.rewards.data.map((season) => ({
       ...season,
       image: image(season.image?.use ?? null, "themeSeasons", season.id, "image"),
+      markImage: image(season.markImage?.use ?? null, "themeSeasons", season.id, "markImage"),
       volumes: season.volumes.map((volume, i) => ({
         ...volume,
         chapters: volume.chapters.map((chapter, j) => ({

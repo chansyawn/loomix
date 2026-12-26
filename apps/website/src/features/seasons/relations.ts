@@ -35,7 +35,7 @@ export function indexSeasons(dataset: Dataset, image: ReturnType<typeof createIm
     index.set(id, marks);
   }
   const seasons = dataset.themeSeasons.map((season) => {
-    const mark: SeasonMark = { id: season.id, name: season.name, image: image(season.image) };
+    const mark: SeasonMark = { id: season.id, name: season.name, image: image(season.markImage) };
     const groups = new Map<SeasonGroup, Set<number>>(
       groupKinds.map((kind) => [kind, new Set<number>()]),
     );
@@ -78,7 +78,6 @@ export function indexSeasons(dataset: Dataset, image: ReturnType<typeof createIm
     }
     return {
       season,
-      mark,
       toolSkinCount: toolSkins.size,
       groups: Array.from(groups, ([kind, ids]) => ({ kind, ids: [...ids] })).filter(
         (group) => group.ids.length,

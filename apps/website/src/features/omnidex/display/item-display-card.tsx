@@ -38,7 +38,7 @@ export function ItemDisplayCard({
   const Title = variant === "member" ? "p" : "h2";
 
   return (
-    <SeasonMarked themeSeasons={item.themeSeasons}>
+    <SeasonMarked layout={variant} themeSeasons={item.themeSeasons}>
       <OverflowTooltip>
         <EntryLink
           {...destination}

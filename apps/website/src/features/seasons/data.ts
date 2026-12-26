@@ -24,13 +24,15 @@ export function projectSeasons(
       if (!seasonalCurrencies.has(cost.item.id)) ordinaryCurrencies.add(cost.item.id);
     }
   }
-  const seasons = index.seasons.map(({ season, mark, groups, toolSkinCount }) => {
+  const seasons = index.seasons.map(({ season, groups, toolSkinCount }) => {
     const region = regions.get(season.regionId)!;
     const encounters = new Set(
       region.encounters.flatMap((encounter) => encounter.candidateIsletIds ?? []),
     );
     return {
-      ...mark,
+      id: season.id,
+      name: season.name,
+      image: image(season.image),
       subtitle: season.subtitle,
       calendar: season.calendar,
       neighbors: season.neighborIds.map((id) => ({

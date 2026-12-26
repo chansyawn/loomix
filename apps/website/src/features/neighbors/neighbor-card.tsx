@@ -18,7 +18,7 @@ export function NeighborCard({
   birthday?: string;
 }) {
   return (
-    <SeasonMarked themeSeasons={neighbor.themeSeasons}>
+    <SeasonMarked layout="portrait" themeSeasons={neighbor.themeSeasons}>
       <PortraitCard
         destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
         name={neighbor.name}
