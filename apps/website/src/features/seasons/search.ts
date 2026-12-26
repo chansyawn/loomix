@@ -12,17 +12,19 @@ export const seasonsSearch = z
       .default("overview"),
     neighbor: filterId,
     chapter: filterId,
+    compare: z.boolean().catch(false).default(false),
   })
   .transform((query) => ({
     ...query,
     neighbor: query.view === "keepsakes" ? query.neighbor : null,
     chapter: query.view === "story" ? query.chapter : null,
+    compare: query.view === "keepsakes" && query.compare,
   }));
 export type SeasonsSearch = z.output<typeof seasonsSearch>;
 export const seasonsMiddleware = stripSearchParams<SeasonsSearch>(seasonsSearch.parse({}));
 
 export function seasonViewSearch(season: number, view: SeasonsSearch["view"]): SeasonsSearch {
-  return { season, view, neighbor: null, chapter: null };
+  return { season, view, neighbor: null, chapter: null, compare: false };
 }
 export function seasonLocation(season: number, view: SeasonsSearch["view"] = "overview") {
   return { to: "/seasons", search: { season, view } } as const;

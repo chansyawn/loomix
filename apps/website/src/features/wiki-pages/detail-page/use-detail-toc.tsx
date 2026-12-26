@@ -63,9 +63,13 @@ export function DetailSectionLink({
 export function useDetailToc({
   targets,
   contentRef,
+  fallbackHash = "",
+  contentKey,
 }: {
   targets: readonly Omit<DetailTocEntry, "current">[];
   contentRef: RefObject<HTMLDivElement | null>;
+  fallbackHash?: string;
+  contentKey?: string | number | null;
 }): {
   toc: DetailTocEntry[];
   revisitSection: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
@@ -85,8 +89,9 @@ export function useDetailToc({
   const readingSection = useReadingSection({
     contentRef,
     sectionsKey,
-    hash,
-    historyKey: state.__TSR_key,
+    hash: hash || fallbackHash,
+    // 路由片段可能先于筛选结果更新，切换内容后需重新定位新挂载的目标。
+    historyKey: contentKey == null ? state.__TSR_key : `${state.__TSR_key}:${contentKey}`,
     revisit,
   });
   const current =

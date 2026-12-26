@@ -7,7 +7,11 @@ import { cn } from "@/ui/lib/utils";
 
 type ArtworkProps = { image: string | null; alt: string };
 
-export function DetailPhoto({ image, alt }: ArtworkProps) {
+export function DetailPhoto({
+  image,
+  alt,
+  thumbnail = false,
+}: ArtworkProps & { thumbnail?: boolean }) {
   const frame = useRef<HTMLSpanElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   useEffect(() => {
@@ -22,18 +26,21 @@ export function DetailPhoto({ image, alt }: ArtworkProps) {
   }, [image]);
   return (
     <span ref={frame} className="absolute inset-0 drop-shadow-photo">
-      <ResourcePhoto image={image} alt={alt} eager />
+      <ResourcePhoto image={image} alt={alt} eager={!thumbnail} />
       {image && preview === image && (
         <Dialog>
           <DialogTrigger
             aria-label={`${m.zoom_in()} · ${alt}`}
-            className="group absolute inset-0 hidden cursor-zoom-in items-end justify-end sm:flex"
+            className={cn(
+              "group absolute inset-0 cursor-zoom-in items-end justify-end",
+              thumbnail ? "flex" : "hidden sm:flex",
+            )}
           >
             <span className="m-2 grid size-7 place-items-center rounded-full bg-background text-foreground group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:control-focus motion-safe:transition-opacity [@media(hover:hover)]:opacity-0">
               <ZoomInIcon aria-hidden="true" className="size-4" />
             </span>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-5xl">
+          <DialogContent className={thumbnail ? "sm:max-w-132" : "sm:max-w-5xl"}>
             <DialogTitle>{alt}</DialogTitle>
             <ResourceImage
               image={image}

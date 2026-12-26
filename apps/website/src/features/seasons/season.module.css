@@ -130,6 +130,35 @@
   }
 }
 
+.chapter {
+  @apply grid min-w-0 scroll-mt-4 items-center gap-x-3 gap-y-2;
+  grid-template-columns: clamp(5.375rem, 30%, 7.75rem) minmax(0, 1fr);
+
+  & p {
+    grid-column: 1 / -1;
+  }
+}
+
+@container page (width >= 36rem) {
+  .chapter {
+    grid-template-columns: min(30%, 15rem) minmax(0, 1fr);
+    gap: 0.375rem 1rem;
+
+    & > div {
+      grid-row: span 2;
+    }
+
+    & h3 {
+      align-self: end;
+    }
+
+    & p {
+      grid-column: 2;
+      align-self: start;
+    }
+  }
+}
+
 @container page (width < 32rem) {
   .header {
     gap: 0.375rem 0.5rem;

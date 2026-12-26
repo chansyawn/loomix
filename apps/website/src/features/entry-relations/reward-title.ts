@@ -9,10 +9,16 @@ export function rewardTitleLabel(kind: RewardItem["displayKind"]) {
 
 // 同一称号里的多个词尾必须采用同一词形，不能逐处拼接备选文本。
 export function rewardTitleForms(title: string) {
-  if (!/\{[MF]#/.test(title)) return title;
-  const form = (gender: string) =>
-    title.replace(/\{([MF])#([^{}]*)\}/g, (_, key: string, text: string) =>
-      key === gender ? text : "",
+  const token = /\{(M|F|N|PL)#([^{}]*)\}/g;
+  if (!title.match(token)) return title;
+  // 部分语言只标出阴性词尾，阳性用原词。中性和复数仅在明确给出时展示。
+  const forms = new Set<string>();
+  for (const form of ["M", "F", "N", "PL"]) {
+    if (form !== "M" && form !== "F" && !title.includes(`{${form}#`)) continue;
+    const label = title.replace(token, (_, key: string, text: string) =>
+      key === form ? text : "",
     );
-  return [...new Set([form("M"), form("F")])].join(" / ");
+    if (label) forms.add(label);
+  }
+  return [...forms].join(" / ");
 }

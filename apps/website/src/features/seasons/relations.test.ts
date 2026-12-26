@@ -23,6 +23,7 @@ import {
 } from "@/features/omnidex/entry-detail/reward-model";
 import { seasonsByDate, seasonStatus, selectSeason } from "./calendar";
 import { indexSeasons } from "./relations";
+import { keepsakeDifferences, sharedCompletion } from "./reward-comparison";
 import { markLocation, seasonLocation, seasonsSearch, seasonViewSearch } from "./search";
 
 function fixture() {
@@ -200,6 +201,71 @@ test("纪念礼按货币分档，季卡赠品沿用普通首价，季卡独立�
     { currency: { id: 5 }, hasPass: false, tiers: [{ rank: 1, standard: { id: 21 } }] },
   ]);
   expect(groups[0]!.tiers[1]!.standard).toBeUndefined();
+});
+
+test("友邻对比按档位和普通、季卡分别匹配，只列出不同的奖品和数量", () => {
+  const neighbor = project().season.neighbors[0]!;
+  const [standard, pass, last] = neighbor.keepsakes;
+  const copy = neighbor.keepsakes.map((entry) => ({ ...entry, id: entry.id + 100 })).reverse();
+  expect(keepsakeDifferences([neighbor])).toEqual([]);
+  expect(keepsakeDifferences([neighbor, { keepsakes: copy }])).toEqual([]);
+  const other = {
+    keepsakes: [
+      { ...standard!, reward: { ...standard!.reward, quantity: 2 } },
+      { ...pass!, reward: last!.reward },
+      last!,
+    ],
+  };
+  const differences = keepsakeDifferences([neighbor, other]);
+  expect(differences).toMatchObject([
+    { rank: 1, slot: "standard", commonPrice: { first: standard!.cost } },
+    { rank: 1, slot: "pass", commonPrice: { first: standard!.cost, repeat: pass!.repeatCost } },
+  ]);
+});
+
+test("缺档、首次和再兑消耗不同、季卡礼另行计价时按友邻保留价格", () => {
+  const neighbor = project().season.neighbors[0]!;
+  const [standard, pass] = neighbor.keepsakes;
+  const other = {
+    keepsakes: [
+      { ...standard!, cost: { ...standard!.cost, quantity: 2 } },
+      { ...pass!, repeatCost: null },
+    ],
+  };
+  const rows = keepsakeDifferences([other, neighbor]);
+  expect(rows.map(({ rank, slot }) => [rank, slot])).toEqual([
+    [1, "standard"],
+    [1, "pass"],
+    [2, "pass"],
+  ]);
+  expect(rows.every((row) => !row.commonPrice)).toBe(true);
+  expect(rows[1]!.offers[0]).toMatchObject({ first: { quantity: 2 }, repeat: null });
+  expect(rows[2]!.offers[0]).toBeUndefined();
+  expect(rows[2]!.offers[1]?.first.quantity).toBe(13);
+  for (const changed of [{ repeatCost: null }, { cost: standard!.cost }]) {
+    const keepsakes = neighbor.keepsakes.map((row) =>
+      row === pass ? { ...row, ...changed } : row,
+    );
+    expect(keepsakeDifferences([neighbor, { keepsakes }])).toMatchObject([
+      { rank: 1, slot: "pass", commonPrice: undefined },
+    ]);
+  }
+});
+
+test("仅在系列成员数量和全部集齐奖励一致时合并说明", () => {
+  const { season } = project();
+  const collection = season.collections[0]!;
+  const other = { ...collection, id: 20 };
+  expect(sharedCompletion([])).toBeUndefined();
+  expect(sharedCompletion([collection, other])).toBe(collection);
+  for (const changed of [
+    { memberCount: 2 },
+    { rewards: [] },
+    { rewards: [{ ...collection.rewards[0]!, quantity: 10 }] },
+    { rewards: [{ item: season.currency, quantity: 15 }] },
+  ]) {
+    expect(sharedCompletion([collection, { ...other, ...changed }])).toBeUndefined();
+  }
 });
 
 test("同一奖品有多个兑换档位时保留所有来源，分季定位", () => {
@@ -380,11 +446,22 @@ test("数量奖励按各季独立分组，纯数字仅匹配完整门槛，筛�
 test("称号类型或名称命中时保留同档全部奖品，整档只计一次", () => {
   const { rewards, season } = project();
   const tier = season.milestones[0]!;
-  tier.rewards.push({
-    item: { ...season.wonderPassRewards[0]!.item, name: "探索者", displayKind: "titleSuffix" },
-    quantity: 1,
-  });
-  for (const q of ["称号后缀", "探索者"]) {
+  tier.rewards.push(
+    {
+      item: { ...season.wonderPassRewards[0]!.item, name: "探索者", displayKind: "titleSuffix" },
+      quantity: 1,
+    },
+    {
+      item: {
+        ...season.wonderPassRewards[0]!.item,
+        id: 20,
+        name: "Снегостойк{M#ий}{F#ая}{N#ое}{PL#ие}",
+        displayKind: "titlePrefix",
+      },
+      quantity: 1,
+    },
+  );
+  for (const q of ["称号后缀", "探索者", "Снегостойкое", "Снегостойкие"]) {
     const query = omnidexSearchSchema.parse({ view: "rewards", scope: "categories", q });
     const result = queryRewards(rewards.rewards, query, [season]);
     expect(result.total).toBe(1);
@@ -460,20 +537,34 @@ test("奇季按国服公告的整秒边界切换状态，优先显式选择，�
   expect(selectSeason([], null, start)).toBeUndefined();
 });
 
-test("切换奇季保留页签并清除友邻与故事章节，直接访问只读取当前页签的定位", () => {
+test("切换奇季重置友邻、对比和章节，直接访问只读取当前页签的定位", () => {
   for (const view of ["story", "keepsakes", "rewards", "overview"] as const) {
-    expect(seasonViewSearch(2, view)).toEqual({ season: 2, view, chapter: null, neighbor: null });
+    expect(seasonViewSearch(2, view)).toEqual({
+      season: 2,
+      view,
+      chapter: null,
+      neighbor: null,
+      compare: false,
+    });
   }
-  expect(seasonsSearch.parse({ season: 1, view: "story", chapter: 12, neighbor: 2 })).toEqual({
+  const direct = { season: 1, chapter: 12, neighbor: 2, compare: true };
+  expect(seasonsSearch.parse({ ...direct, view: "keepsakes" })).toEqual({
+    ...direct,
+    view: "keepsakes",
+    chapter: null,
+  });
+  expect(seasonsSearch.parse({ ...direct, view: "story" })).toEqual({
     season: 1,
     view: "story",
     chapter: 12,
     neighbor: null,
+    compare: false,
   });
   expect(seasonsSearch.parse({ season: 0, view: "bad", chapter: 12 })).toEqual({
     season: null,
     view: "overview",
     chapter: null,
     neighbor: null,
+    compare: false,
   });
 });

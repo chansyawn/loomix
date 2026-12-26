@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RewardLink } from "@/features/entry-relations/reward-item";
@@ -54,13 +55,22 @@ export function ExchangeCost({ row }: { row: KeepsakeRow }) {
 }
 
 type Payment = { itemId: number; neighborId: number };
-type KeepsakeGroup = { name: string; entries: KeepsakeRow[]; payment?: Payment };
+type KeepsakeGroup = {
+  name: string;
+  entries: KeepsakeRow[];
+  payment?: Payment;
+  toolbar?: ReactNode;
+};
 
-function PassHint({ label }: { label: string }) {
+export function KeepsakePassHint({ label }: { label: string }) {
   return <HintTooltip label={label} content={m.pass_tier_hint({ pass: m.travel_pass() })} />;
 }
 
-function Cost({ item, quantity, current }: KeepsakeRow["cost"] & { current?: number }) {
+export function KeepsakeCost({
+  item,
+  quantity,
+  current,
+}: KeepsakeRow["cost"] & { current?: number }) {
   if (item.id === current) return <span className="tabular-nums">{quantity}</span>;
   const destination = relatedItemLocation(item);
   const value = <Money currency={item} amount={quantity} />;
@@ -125,12 +135,12 @@ function Prize({
           />
           {ownCost && (
             <span className={styles.note}>
-              {m.first_cost()} <Cost {...cost} current={current} />
+              {m.first_cost()} <KeepsakeCost {...cost} current={current} />
             </span>
           )}
           {hasPass && repeatCost && (
             <span className={styles.note}>
-              {m.repeat_short()} <Cost {...repeatCost} current={current} />
+              {m.repeat_short()} <KeepsakeCost {...repeatCost} current={current} />
             </span>
           )}
         </div>
@@ -180,7 +190,7 @@ function TierRow({
       </TableHead>
       {!hasPass && main}
       <TableCell className={styles.first}>
-        <Cost {...first} current={payment?.itemId} />
+        <KeepsakeCost {...first} current={payment?.itemId} />
       </TableCell>
       {hasPass ? (
         <>
@@ -205,7 +215,7 @@ function TierRow({
               >
                 {m.repeat_short()}
               </span>
-              <Cost {...standard.repeatCost} current={payment?.itemId} />
+              <KeepsakeCost {...standard.repeatCost} current={payment?.itemId} />
             </span>
           ) : (
             <span className="text-muted-foreground">—</span>
@@ -216,15 +226,25 @@ function TierRow({
   );
 }
 
-export function Keepsakes({ entries, name, payment }: KeepsakeGroup) {
+export function Keepsakes({ entries, name, payment, toolbar }: KeepsakeGroup) {
   const hash = useAnchorHash();
   return (
     <div className="@container/keepsakes grid min-w-0 gap-4">
-      {keepsakeTiers(entries).map(({ currency, tiers, hasPass }) => (
+      {keepsakeTiers(entries).map(({ currency, tiers, hasPass }, index) => (
         <div key={currency.id} className="min-w-0 space-y-2">
-          {hasPass && (
-            <div className="text-end type-body text-muted-foreground @min-[36rem]/keepsakes:hidden">
-              <PassHint label={m.pass_guide()} />
+          {(hasPass || (index === 0 && toolbar)) && (
+            <div
+              className={cn(
+                "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5",
+                (index > 0 || !toolbar) && "@min-[36rem]/keepsakes:hidden",
+              )}
+            >
+              {index === 0 && toolbar}
+              {hasPass && (
+                <div className="ms-auto type-body text-muted-foreground @min-[36rem]/keepsakes:hidden">
+                  <KeepsakePassHint label={m.pass_guide()} />
+                </div>
+              )}
             </div>
           )}
           <Table
@@ -245,7 +265,7 @@ export function Keepsakes({ entries, name, payment }: KeepsakeGroup) {
                     <TableHead scope="col">
                       <span className="@min-[36rem]/keepsakes:hidden">{m.pass_keepsakes()}</span>
                       <span className="@max-[36rem]/keepsakes:hidden">
-                        <PassHint label={m.pass_keepsakes()} />
+                        <KeepsakePassHint label={m.pass_keepsakes()} />
                       </span>
                     </TableHead>
                   </>

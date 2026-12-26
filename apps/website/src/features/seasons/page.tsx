@@ -35,7 +35,7 @@ export function SeasonsPage({
   search: SeasonsSearch;
   onChange: (next: SeasonsSearch) => void;
 }) {
-  const { seasons, ordinaryCurrencies } = data;
+  const { seasons } = data;
   const now = useSeasonTime(seasons, initialTime);
   const season = selectSeason(seasons, search.season, now);
   const title = m.nav_seasons();
@@ -67,7 +67,8 @@ export function SeasonsPage({
       >
         <TabsContent key={`${season.id}-${view}`} value={view} className="min-w-0">
           <AnchorContent
-            key={search.chapter ?? search.neighbor}
+            contentKey={search.compare ? "compare" : (search.chapter ?? search.neighbor)}
+            fallbackHash={search.chapter ? "chapter" : undefined}
             className="grid min-w-0 gap-4 border-t pt-3 wrap-anywhere @lg/page:gap-6 @lg/page:pt-4"
           >
             {view === "overview" && <Overview season={season} ended={ended} />}
@@ -76,7 +77,8 @@ export function SeasonsPage({
                 season={season}
                 ended={ended}
                 neighbor={search.neighbor}
-                ordinaryCurrencies={ordinaryCurrencies}
+                compare={search.compare}
+                onCompare={() => onChange({ ...search, compare: !search.compare })}
               />
             )}
             {view === "rewards" && <SeasonRewards season={season} />}

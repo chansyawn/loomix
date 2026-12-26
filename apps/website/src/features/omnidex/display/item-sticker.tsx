@@ -23,6 +23,7 @@ export function ItemSticker({
   );
   return (
     <span
+      data-slot="item-sticker"
       aria-hidden="true"
       className={cn("relative isolate grid size-11 shrink-0 place-items-center", className)}
     >
