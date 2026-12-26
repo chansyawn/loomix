@@ -1,5 +1,5 @@
 import { createLink } from "@tanstack/react-router";
-import { ExternalLinkIcon } from "lucide-react";
+import { ArrowUpRightIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import type { GameServer } from "@/features/game-server/servers";
 import { AppIcon } from "@/features/site-shell/app-icon";
@@ -12,15 +12,17 @@ import styles from "./home.module.css";
 type DesktopItem = ReturnType<typeof desktopSections>[number]["apps"][number];
 
 function AppAnchor({ item, className, ...props }: ComponentProps<"a"> & { item: DesktopItem }) {
+  const external = "link" in item;
   return (
     <a
       {...props}
       className={cn(
         "group flex min-w-0 flex-col items-center gap-1 rounded-2xl text-center type-name text-balance wrap-anywhere hyphens-auto focus-visible:control-focus @max-[30rem]/apps:text-xs @min-[30rem]/apps:gap-1.5",
+        external && "rounded-md @max-[20rem]/apps:-mx-1",
         className,
       )}
     >
-      <span className="relative motion-safe:transition-transform motion-safe:group-hover:translate-y-[-3px] motion-safe:group-pressed:translate-y-px">
+      <span className="motion-safe:transition-transform motion-safe:group-hover:translate-y-[-3px] motion-safe:group-pressed:translate-y-px">
         {item.artwork ? (
           <AppIcon
             artwork={item.artwork}
@@ -29,14 +31,16 @@ function AppAnchor({ item, className, ...props }: ComponentProps<"a"> & { item: 
         ) : (
           <item.icon aria-hidden="true" />
         )}
-        {"link" in item && (
-          <ExternalLinkIcon
+      </span>
+      <span className="max-w-full link-label">
+        {item.label}
+        {external && (
+          <ArrowUpRightIcon
             aria-hidden
-            className="absolute -inset-e-1 -top-1 size-5 rounded-full bg-background p-0.75 text-foreground shadow-paper"
+            className="-me-1 inline size-4 align-middle link-label text-muted-foreground"
           />
         )}
       </span>
-      <span className="max-w-full link-label">{item.label}</span>
     </a>
   );
 }

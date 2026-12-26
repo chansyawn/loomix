@@ -1,5 +1,5 @@
 import { createLink, Link, useHydrated } from "@tanstack/react-router";
-import { ExternalLinkIcon, LoaderCircleIcon, MessagesSquareIcon, XIcon } from "lucide-react";
+import { ArrowUpRightIcon, LoaderCircleIcon, MessagesSquareIcon, XIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { feedbackCommunity, openFeedback } from "@/features/site-info/feedback";
@@ -61,9 +61,12 @@ export function AppSidebar({ activePath }: { activePath: string }) {
               {item.title}
             </span>
             {external && (
-              <span data-sidebar="external" className="-ms-2 shrink-0">
-                <ExternalLinkIcon aria-hidden className="size-3.5" />
-              </span>
+              <ArrowUpRightIcon
+                aria-hidden
+                data-sidebar="external"
+                className="ms-auto size-4 shrink-0"
+                strokeWidth={2.3}
+              />
             )}
           </TooltipTrigger>
           <TooltipContent side="right">

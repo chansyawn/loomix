@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, ListIcon } from "lucide-react";
+import { ArrowUpRightIcon, ListIcon } from "lucide-react";
 import { useContext, type ComponentProps, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
@@ -32,9 +32,9 @@ export function HeaderAction({
             <span className="flex items-center">
               {children}
               <span data-header-part="label">
-                <span className="flex w-max items-center gap-1 pl-2">
+                <span className="flex w-max items-center pl-2">
                   {label}
-                  {external && <ExternalLinkIcon aria-hidden className="size-3.5" />}
+                  {external && <ArrowUpRightIcon aria-hidden className="-me-1 size-4" />}
                 </span>
               </span>
               {shortcut && (

@@ -126,7 +126,7 @@ aside[data-sidebar="sidebar"] {
   }
 }
 
-[data-sidebar="menu-button"] > svg,
+[data-sidebar="menu-button"] > svg:first-child,
 [data-sidebar="footer"] > :is(button, a) > svg {
   width: 1.125rem;
   height: 1.125rem;
@@ -172,11 +172,7 @@ aside[data-sidebar="sidebar"] {
     }
 
     [data-sidebar="external"] {
-      @apply absolute inset-e-1 top-1;
-
-      svg {
-        @apply size-2.5;
-      }
+      @apply absolute inset-e-1.25 top-1.25 size-3;
     }
   }
 
