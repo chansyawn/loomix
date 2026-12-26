@@ -19,6 +19,7 @@ export const evidenceCollections = {
   "gameplayTags.tags": (dataset: Dataset) => dataset.gameplayTags.tags,
   "starsea.regions": (dataset: Dataset) => dataset.starsea.regions,
   "starsea.islets": (dataset: Dataset) => dataset.starsea.islets,
+  "starsea.flowerSpawns": (dataset: Dataset) => dataset.starsea.flowerSpawns,
   "starsea.iconStyles": (dataset: Dataset) => dataset.starsea.iconStyles,
   "starsea.mineralSpawns": (dataset: Dataset) => dataset.starsea.mineralSpawns,
   "lifeGuide.categories": (dataset: Dataset) => dataset.lifeGuide.categories,

@@ -38,10 +38,15 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   const { classification, sections } = presentation;
   const detailSections = [...sections];
   if (itemRelations?.creatureSpawns)
-    detailSections.push({
+    detailSections.unshift({
       id: "starsea-spawns",
       title: m.starsea_regional_spawns(),
-      content: <CreatureSpawnSources sources={itemRelations.creatureSpawns} />,
+      content: (
+        <CreatureSpawnSources
+          sources={itemRelations.creatureSpawns}
+          hasIslets={itemRelations.islets.some(({ creature }) => creature)}
+        />
+      ),
     });
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));

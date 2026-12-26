@@ -29,6 +29,7 @@ import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
+import { readStarseaSceneTimes } from "./starsea/inputs.ts";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
 import { readRandomPoolRecords } from "./random-pools/read.ts";
 import { readStarseaMaps } from "../external/starsea-maps.ts";
@@ -201,6 +202,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     new Set(neighbors.database.neighbors.map((neighbor) => neighbor.id)),
     images,
     readStarseaMaps(source),
+    readStarseaSceneTimes(source, index),
   );
   const hairDyeing = readHairDyeing(
     source,

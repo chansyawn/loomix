@@ -121,7 +121,10 @@ export async function buildAssetIndex(
     types[asset.Type] = (types[asset.Type] ?? 0) + 1;
     if (/[\\/]StreamingAssets[\\/]/i.test(asset.Source)) baseSources++;
     if (/[\\/]Persistent[\\/]/i.test(asset.Source)) persistentSources++;
-    if (!INDEXED_TYPES.has(asset.Type)) continue;
+    const sceneComponent =
+      asset.Type === "MonoBehaviour" &&
+      asset.Container?.startsWith("assets/moleres/rel/sres/scene/map/2_resourcestar/");
+    if (!INDEXED_TYPES.has(asset.Type) && !sceneComponent) continue;
     if (
       asset.Type === "MiHoYoBinData" &&
       options.binDataNames &&

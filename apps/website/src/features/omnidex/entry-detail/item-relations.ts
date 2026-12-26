@@ -25,7 +25,7 @@ export function projectItemRelations(
     islets: itemExplorationHints(dataset.starsea, id, image),
     creatureSpawns:
       item.kind === "creature"
-        ? creatureSpawnSources(dataset.starsea, id, dataset.vignettes.templates)
+        ? creatureSpawnSources(dataset.starsea, id, dataset.vignettes.templates, tagIndex)
         : undefined,
     vignettes:
       item.kind === "creature" ? creatureVignettes(dataset.vignettes, id, image) : undefined,

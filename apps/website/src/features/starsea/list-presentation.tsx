@@ -10,6 +10,7 @@ import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { RelationIconGroup } from "@/features/entry-relations/relation-icon-group";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { isletTimeName } from "./islet-time";
 import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
 import { MapIcon } from "lucide-react";
@@ -64,7 +65,12 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
             )
           }
           thumbnailSize="wide"
-          note={islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())}
+          note={[
+            isletTimeName(islet.lockedHour),
+            islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter()),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
         />
       ),

@@ -33,11 +33,27 @@ function spawnEntries(pool: RandomPool, sources: EvidenceSource[]) {
   return byItem;
 }
 
-type SpawnGroup = Pick<CreatureSpawn, "tagId" | "variant"> & {
-  regionId: number;
+type ResourceTiers = {
   tiers: Map<number, RandomPool>;
   sources: EvidenceSource[];
 };
+
+type SpawnGroup = ResourceTiers & Pick<CreatureSpawn, "tagId" | "variant"> & { regionId: number };
+
+function addTier(
+  group: ResourceTiers,
+  key: string,
+  pool: RandomPool,
+  field2: number | null,
+  source: EvidenceSource,
+) {
+  // 表 668 的第四档复用第三档资源，重叠映射必须指向同一池。
+  const tier = field2 === 3 ? 2 : (field2 ?? 0);
+  const previous = group.tiers.get(tier);
+  assert.ok(tier <= 2 && (!previous || previous.id === pool.id), `星海刷新 ${key} 档位冲突`);
+  group.tiers.set(tier, pool);
+  group.sources.push(source);
+}
 
 function creatureCandidates(
   { tiers, sources }: SpawnGroup,
@@ -70,19 +86,23 @@ function creatureCandidates(
 
 export function assembleStarseaSpawns(
   { references, pools, trackers }: Pick<RandomPoolRecords, "references" | "pools" | "trackers">,
-  catalog: Pick<Catalog, "items">,
+  catalog: Pick<Catalog, "items" | "collections">,
   { tags }: GameplayTags,
 ) {
   const proofs: FieldEvidence[] = [];
   const creatures = new Map<number, CreatureSpawn[]>();
   const minerals: Starsea["mineralSpawns"] = [];
   const byId = new Map(pools.map((pool) => [pool.id, pool]));
-  const flowers = new Set(
-    catalog.items.filter((item) => item.kind === "flowerPlant").map((item) => item.id),
+  const flowers: Starsea["flowerSpawns"] = [];
+  const flowerGroups = new Map<string, ResourceTiers>();
+  const harvests = new Map(
+    catalog.items
+      .filter((item) => item.kind === "flowerPlant")
+      .map((item) => [item.id, item.harvestItemId]),
   );
   const groups = new Map<string, SpawnGroup>();
   const refs = references.filter((ref) => ref.kind === "starsea");
-  if (!refs.length) return { creatures, minerals, proofs };
+  if (!refs.length) return { creatures, minerals, flowers, proofs };
 
   for (const [label, id] of [
     ["矿石", "standard"],
@@ -114,7 +134,12 @@ export function assembleStarseaSpawns(
     if (label === "矿石" || label === "1品矿石") continue;
     const pool = byId.get(poolId);
     assert.ok(pool, `缺少星海资源池 ${poolId}`);
-    if (pool.entries.every(({ itemId }) => flowers.has(itemId))) continue;
+    if (pool.entries.every(({ itemId }) => harvests.has(itemId))) {
+      const group = flowerGroups.get(label) ?? { tiers: new Map(), sources: [] };
+      addTier(group, label, pool, field2, source);
+      flowerGroups.set(label, group);
+      continue;
+    }
     const region = profile.starsea.spawnRegions.find(
       ({ prefix }) => Math.floor(poolId / 1000) === prefix,
     );
@@ -130,13 +155,43 @@ export function assembleStarseaSpawns(
       tiers: new Map(),
       sources: [],
     };
-    // 字段 2 的 3 与 2 共用第三档，重叠映射必须指向同一个池。
-    const tier = field2 === 3 ? 2 : (field2 ?? 0);
-    const previous = group.tiers.get(tier);
-    assert.ok(tier <= 2 && (!previous || previous.id === poolId), `星海刷新 ${key} 档位冲突`);
-    group.tiers.set(tier, pool);
-    group.sources.push(source);
+    addTier(group, key, pool, field2, source);
     groups.set(key, group);
+  }
+  for (const [label, { tiers, sources }] of flowerGroups) {
+    function flower(tier: number) {
+      const pool = tiers.get(tier);
+      assert.ok(pool && pool.entries.length === 1, `星海花株 ${label} 档位 ${tier} 候选需复核`);
+      const entry = pool.entries[0];
+      assert.ok(
+        entry.policy === 2 && entry.quantity === 1 && entry.weight && simpleEntry(entry),
+        `星海花株池 ${pool.id} 的生成条件需复核`,
+      );
+      sources.push(entry.source);
+      return harvests.get(entry.itemId)!;
+    }
+    const itemIds: [number, number, number] = [flower(0), flower(1), flower(2)];
+    const matches = catalog.collections.filter(
+      (collection) =>
+        collection.memberKind === "plant" &&
+        itemIds.every((itemId) => collection.memberIds?.includes(itemId)),
+    );
+    assert.equal(matches.length, 1, `星海花色 ${label} 的套组不唯一或缺失`);
+    const id = matches[0].id;
+    flowers.push({ id, itemIds });
+    proofs.push({
+      entity: { collection: "starsea.flowerSpawns", id },
+      fieldPath: "itemIds",
+      ruleId: "client.starsea.flower_harvest_by_tier",
+      status: "confirmed",
+      reasonCode: null,
+      sources: [
+        ...sources,
+        { kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.flowerStages },
+        { kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.items },
+        { kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui },
+      ],
+    });
   }
   for (const group of groups.values()) {
     const { regionId, tagId, variant, sources } = group;
@@ -164,11 +219,12 @@ export function assembleStarseaSpawns(
       sources: [
         profile.starsea.regions,
         profile.starsea.islets,
+        profile.roots.items,
         profile.roots.ui,
         profile.starsea.resourceProfiles,
         profile.roots.randomPools,
       ].map((table) => ({ kind: "tableScan", file: "prepared/ed.obb", table })),
     });
   }
-  return { creatures, minerals, proofs };
+  return { creatures, minerals, flowers, proofs };
 }

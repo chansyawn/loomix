@@ -5,6 +5,9 @@ import {
   type DetailFieldGroup,
 } from "@/features/wiki-pages/detail-page/field-model";
 import type { projectOutfitNeighbor } from "@/features/clothing/neighbor-outfit/detail";
+import { InlineEntryList } from "@/features/wiki-pages/detail-page/entry-list";
+import { FlowerLevelHint } from "@/features/starsea/flower-levels";
+import { landingLevelName } from "@/features/starsea/landing-level";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import type { projectItemRelations } from "./item-relations";
 
@@ -62,20 +65,36 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
   ] as const) {
     const matches = islets.filter((islet) => islet[role]);
     if (!matches.length) continue;
-    fields.push({
-      kind: "inlineEntries",
-      label,
-      value: matches.map(({ id, name, image, regions }) => ({
-        key: id,
-        thumbnailSize: "wide",
-        name,
-        image,
-        note: regions
-          .map(({ name, encounter }) => (encounter ? m.encounter_candidate({ name }) : name))
-          .join(m.list_separator()),
-        destination: { to: "/islets/$id", params: { id: String(id) }, hash },
-      })),
-    });
+    const entries = matches.map(({ id, name, image, regions, flowerLevels }) => ({
+      key: id,
+      thumbnailSize: "wide" as const,
+      name,
+      image,
+      note: [
+        ...regions.map(({ name, encounter }) =>
+          encounter ? m.encounter_candidate({ name }) : name,
+        ),
+        flowerLevels?.map(landingLevelName).join(m.list_separator()),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      destination: { to: "/islets/$id" as const, params: { id: String(id) }, hash },
+    }));
+    if (matches.some(({ flowerLevels }) => flowerLevels)) {
+      fields.push({
+        kind: "content",
+        wide: true,
+        label,
+        value: (
+          <div className="grid min-w-0 gap-1 py-1">
+            <FlowerLevelHint />
+            <InlineEntryList entries={entries} label={label} />
+          </div>
+        ),
+      });
+    } else {
+      fields.push({ kind: "inlineEntries", label, value: entries });
+    }
   }
   return { sourceFields, encounterFields };
 }

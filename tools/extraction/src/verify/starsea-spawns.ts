@@ -6,8 +6,11 @@ import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domai
 import type { RandomPoolRecords } from "../extraction/source/random-pools/model.ts";
 import { verifyFieldSources } from "./evidence.ts";
 
-// 用整座星屿的名单比对常规组和黑夜组。两组都覆盖时，不能按单个物品或岛名选组。
+// 独立比对场景锁时、展示名单、图鉴时段和区域套组。
 function verifyRegions({ starsea, catalog }: Dataset) {
+  const creatures = new Map(
+    catalog.items.filter((item) => item.kind === "creature").map((item) => [item.id, item]),
+  );
   const islets = new Map(starsea.islets.map((islet) => [islet.id, islet]));
   const minerals = new Set(
     catalog.gathering.flatMap((group) =>
@@ -25,6 +28,30 @@ function verifyRegions({ starsea, catalog }: Dataset) {
             .flatMap((group) => group.candidates.map(({ itemId }) => itemId)),
         ),
     );
+    const [day, night] = byVariant;
+    const all = new Set([...day, ...night]);
+    for (const itemId of all) {
+      const expected =
+        day.has(itemId) && night.has(itemId)
+          ? "Codex_Time_All"
+          : day.has(itemId)
+            ? "Codex_Time_Day"
+            : "Codex_Time_Night";
+      const times = creatures.get(itemId)?.activeTimes;
+      assert.deepEqual(
+        times?.map(({ value }) => value),
+        [expected],
+        `星海区域 ${id} 生物 ${itemId} 的图鉴时段`,
+      );
+      const categories = creatureSpawns.filter((group) =>
+        group.candidates.some((entry) => entry.itemId === itemId),
+      );
+      assert.equal(
+        new Set(categories.map(({ tagId }) => tagId)).size,
+        1,
+        `区域 ${id} 生物 ${itemId} 的类别需复核`,
+      );
+    }
     const displayed = explorationIsletIds.flatMap((isletId) => {
       const islet = islets.get(isletId)!;
       assert.equal(
@@ -33,23 +60,36 @@ function verifyRegions({ starsea, catalog }: Dataset) {
         `星屿 ${isletId} 的矿石图标与矿产特产不一致`,
       );
       const ids = islet.displayedCreatureIds ?? [];
-      assert.ok(
-        byVariant.some((pool) => ids.every((item) => pool.has(item))),
-        `星屿 ${isletId} 的生物名单无法由同一类刷新组覆盖`,
-      );
+      const pool = islet.lockedHour === 0 ? night : day;
+      for (const itemId of ids)
+        assert.ok(pool.has(itemId), `星屿 ${isletId} 对应时段的刷新组缺少生物 ${itemId}`);
       return ids;
     });
     return {
       id,
       displayed,
+      collectionIds: config.collectionIds,
       codex: `Codex_Galaxy_Starsea_${config.codex}`,
-      all: new Set(byVariant.flatMap((group) => [...group])),
+      all,
     };
   });
-  for (const { id, displayed, codex } of regions) {
+  for (const { id, displayed, codex, collectionIds } of regions) {
     const matches = (ids: number[]) =>
       regions.filter(({ all }) => ids.every((item) => all.has(item))).map((region) => region.id);
     assert.deepEqual(matches(displayed), [id], `星海区域 ${id} 的展示名单须唯一匹配区域池`);
+    for (const collectionId of collectionIds) {
+      const collection = catalog.collections.find((item) => item.id === collectionId);
+      assert.ok(
+        collection?.memberKind === "creature" && collection.memberIds?.length,
+        `星海生物套组 ${collectionId} 缺失`,
+      );
+      for (const itemId of collection.memberIds)
+        assert.deepEqual(
+          matches([itemId]),
+          [id],
+          `图鉴套组 ${collectionId} 成员 ${itemId} 的星海归属`,
+        );
+    }
     const specialties = catalog.items.filter(
       (item) => item.kind === "creature" && item.region?.some(({ value }) => value === codex),
     );
@@ -78,7 +118,7 @@ export function verifyStarseaSpawns(
       "starsea.regions",
       region.id,
       "creatureSpawns",
-      [665, 667, 334, 668, 575].map((table) => ({
+      [665, 667, 327, 334, 668, 575].map((table) => ({
         kind: "tableScan",
         file: "prepared/ed.obb",
         table,
@@ -151,9 +191,44 @@ export function verifyStarseaSpawns(
       [...matches, ...entries].map(({ source }) => source),
     );
   }
-  for (const id of remaining)
-    assert.ok(
-      byId.get(id)!.every(({ itemId }) => items.get(itemId)?.kind === "flowerPlant"),
-      `遗漏星海资源池 ${id}`,
+  for (const { id, itemIds } of starsea.flowerSpawns) {
+    const sources: EvidenceSource[] = [245, 327, 334].map((table) => ({
+      kind: "tableScan",
+      file: "prepared/ed.obb",
+      table,
+    }));
+    const flowerPools = [...remaining].filter((poolId) =>
+      byId.get(poolId)!.some(({ itemId }) => {
+        const plant = items.get(itemId);
+        return plant?.kind === "flowerPlant" && itemIds.includes(plant.harvestItemId);
+      }),
     );
+    assert.equal(flowerPools.length, 3, `星海花卉套组 ${id} 对应的花株池数量`);
+    const matches = refs.filter((ref) => flowerPools.includes(ref.poolId));
+    assert.equal(
+      new Set(matches.map(({ label }) => label)).size,
+      1,
+      `星海花卉套组 ${id} 的资源类型`,
+    );
+    assert.deepEqual(
+      matches.map(({ profileId }) => profileId),
+      [...new Set(refs.map(({ profileId }) => profileId))],
+      `星海花卉套组 ${id} 的配置覆盖`,
+    );
+    for (const { field2, poolId, source } of matches) {
+      const entries = byId.get(poolId)!;
+      assert.equal(entries.length, 1);
+      const plant = items.get(entries[0].itemId);
+      assert.ok(plant?.kind === "flowerPlant");
+      assert.equal(
+        plant.harvestItemId,
+        itemIds[Math.min(field2 ?? 0, 2)],
+        `星海花色 ${id} 的档位 ${field2}`,
+      );
+      sources.push(source, entries[0].source);
+      remaining.delete(poolId);
+    }
+    verifyFieldSources(fields, "starsea.flowerSpawns", id, "itemIds", sources);
+  }
+  assert.equal(remaining.size, 0, `遗漏星海资源池 ${[...remaining].join(", ")}`);
 }

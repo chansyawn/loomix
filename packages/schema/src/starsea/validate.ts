@@ -24,6 +24,23 @@ export function validateStarsea(
       if (!deposits.has(itemId)) issue([...path, position], `Unknown mining target ${itemId}`);
     });
   });
+  unique(starsea.flowerSpawns, (group) => group.id, ["flowerSpawns"]);
+  starsea.flowerSpawns.forEach(({ id, itemIds }, index) => {
+    const path = ["flowerSpawns", index, "itemIds"];
+    const collection = catalog.collections.find(
+      (entry) => entry.id === id && entry.memberKind === "plant",
+    );
+    unique(itemIds, (itemId) => itemId, path);
+    itemIds.forEach((itemId, position) => {
+      const item = items.get(itemId);
+      if (
+        item?.kind !== "plant" ||
+        item.plantType !== "flower" ||
+        !collection?.memberIds?.includes(itemId)
+      )
+        issue([...path, position], `Expected flower ${itemId} in collection ${id}`);
+    });
+  });
   const islets = new Set(starsea.islets.map((islet) => islet.id));
   const styles = new Set(starsea.iconStyles.map((style) => style.id));
   const linkedIslets = new Set<number>();

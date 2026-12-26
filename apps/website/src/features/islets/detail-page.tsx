@@ -20,16 +20,12 @@ import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { IsletIcon } from "@/features/starsea/islet-icon";
 import { isletMapLocation } from "@/features/starsea/search";
-import {
-  isletDetailImageAspect,
-  levelProbabilities,
-  type IsletDetail,
-} from "@/features/starsea/view";
-import { formatProbability } from "@/features/localization/probability";
+import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
+import { LandingLevels } from "@/features/starsea/flower-levels";
 import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/links";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
-import { SpawnSummary } from "@/features/starsea/spawn-comparison";
-import { IsletCreatureChapter } from "./creature-spawns";
+import { IsletTime } from "@/features/starsea/islet-time";
+import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
 import { MineralSpawns } from "./mineral-spawns";
 
 function IsletCountHint() {
@@ -50,12 +46,6 @@ function IsletCountHint() {
 
 export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   const imageAspect = isletDetailImageAspect(islet.illustrated);
-  const levels = [
-    m.islet_normal(),
-    m.islet_rich(),
-    m.islet_abundant(),
-    m.number_level({ level: 4 }),
-  ];
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const encounters = islet.regions.filter((region) => region.neighbors.length);
   const neighborFields = encounters.map<DetailField>((region, index) => ({
@@ -75,51 +65,45 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
     ),
   }));
   const sections: DetailSection[] = [];
-  const spawnRegions = islet.resources.filter(({ groups }) => groups.length);
-  for (const [id, title, items] of [
-    ["specialties", m.islet_specialty_heading(), islet.specialties],
-    ["creatures", m.nav_creatures(), islet.creatures],
-  ] as const) {
-    if (id === "creatures" && spawnRegions.length) {
-      sections.push({
-        id,
-        title,
-        renderChapter: (heading) => <IsletCreatureChapter {...heading} islet={islet} />,
-      });
-      continue;
-    }
-    if (items?.length)
-      sections.push({
-        id,
-        title,
-        hint: sections.length === 0 && <IsletCountHint />,
-        relations: items.map((item) => ({
-          key: item.id,
-          name: item.name,
-          group: id === "creatures" ? item.group : null,
-          aliases: item.aliases,
-          content: (
-            <GameplayRelationItem
-              name={item.name}
-              note={[
-                id === "specialties" && item.group?.label,
-                m.islet_count({ count: item.explorationCount }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              rarity={item.rarity}
-              media={cardFaceMedia(item.image, item.card?.face)}
-              destination={relatedItemLocation(item)}
-            />
-          ),
-        })),
-      });
-  }
+  if (islet.specialties?.length)
+    sections.push({
+      id: "specialties",
+      title: m.islet_specialty_heading(),
+      hint: <IsletCountHint />,
+      relations: islet.specialties.map((item) => ({
+        key: item.id,
+        name: item.name,
+        aliases: item.aliases,
+        content: (
+          <GameplayRelationItem
+            name={item.name}
+            note={`${item.group.label} · ${m.islet_count({ count: item.explorationCount })}`}
+            rarity={item.rarity}
+            media={cardFaceMedia(item.image, item.card?.face)}
+            destination={relatedItemLocation(item)}
+          />
+        ),
+      })),
+    });
   if (islet.mineralSpawns.length)
     sections.push({
       id: "mineral-spawns",
-      title: m.starsea_mineral_spawns(),
+      title: m.starsea_deposits(),
       renderChapter: (heading) => <MineralSpawns {...heading} groups={islet.mineralSpawns} />,
+    });
+  if (islet.creatures?.length)
+    sections.push({
+      id: "creatures",
+      title: m.nav_creatures(),
+      hint: !islet.specialties?.length && <IsletCountHint />,
+      footer: <IsletSpawnWeights islet={islet} />,
+      relations: islet.creatures.map((item) => ({
+        key: item.id,
+        name: item.name,
+        group: item.group,
+        aliases: item.aliases,
+        content: <IsletCreature item={item} islet={islet} />,
+      })),
     });
   return (
     <DetailPage
@@ -129,7 +113,12 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
       titleLeading={islet.icon && <IsletIcon image={islet.icon} className="size-8" />}
       titleMetadata={
         <DetailTitleMetadata
-          category={islet.explorationRegions.length ? m.islet_explorable() : m.islet_encounter()}
+          category={
+            <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+              {islet.explorationRegions.length ? m.islet_explorable() : m.islet_encounter()}
+              <IsletTime hour={islet.lockedHour} />
+            </span>
+          }
         >
           {galaxies.length
             ? galaxies.map((galaxy) => m.galaxy_name({ name: galaxy })).join(m.list_separator())
@@ -160,30 +149,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
               kind: "content",
               label: m.islet_odds(),
               wide: true,
-              value: islet.levelWeights.length ? (
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 py-1 tabular-nums">
-                  {levelProbabilities(islet.levelWeights).map((chance, index) => (
-                    <li key={index}>
-                      {levels[index]} {formatProbability(chance)}
-                    </li>
-                  ))}
-                </ul>
-              ) : null,
-            },
-            {
-              kind: "content",
-              label: m.starsea_creature_spawns(),
-              wide: true,
-              value: spawnRegions.length ? (
-                <div className="grid gap-1 py-1">
-                  {spawnRegions.map((region) => (
-                    <div key={region.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      {spawnRegions.length > 1 && <span>{region.name}</span>}
-                      <SpawnSummary resources={region} />
-                    </div>
-                  ))}
-                </div>
-              ) : null,
+              value: islet.levelWeights.length ? <LandingLevels islet={islet} /> : null,
             },
           ],
         },

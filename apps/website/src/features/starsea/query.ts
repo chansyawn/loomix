@@ -1,7 +1,7 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import type { StarseaSearch } from "./search";
-import { resourceTagIds } from "./spawns";
+import { isletTime, resourceTagIds, spawnTime } from "./spawns";
 import type { StarseaIslet, StarseaRegionSummary } from "./view";
 
 function increment(counts: Map<string, number>, value: string) {
@@ -24,7 +24,11 @@ function relationMatch(
   return entry && { kind, id: entry.id, name: entry.name };
 }
 
-export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
+export function filterIslets(
+  islets: StarseaIslet[],
+  search: StarseaSearch,
+  regions: StarseaRegionSummary[] = [],
+) {
   const match = createNameMatcher(search.q);
   const counts = new Map<string, number>();
   const scopes = new Map<string, number>();
@@ -35,6 +39,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
     ),
   ).sort((a, b) => resourceTagIds.indexOf(a.id) - resourceTagIds.indexOf(b.id));
   const rows = islets.flatMap((islet) => {
+    if (search.time && search.time !== isletTime(islet.lockedHour)) return [];
     const byName = match(islet.name);
     const specialty = byName ? undefined : islet.specialties.find(match);
     const creature = byName ? undefined : islet.creatures.find(match);
@@ -85,9 +90,53 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       },
     ];
   });
-  return { rows: sortRecords(rows, search.sort), counts, scopes, resources, resourceCounts };
+  // 区域命中单独列出。查找范围只统计同区、同类且时段匹配的探索星屿。
+  const regional = search.q.trim()
+    ? regions.flatMap((region) =>
+        region.regionalCreatures.flatMap((item) => {
+          if (!match(item)) return [];
+          const time = spawnTime(item.variant) || search.time;
+          if (search.time && search.time !== time) return [];
+          const local = !search.region || search.region === region.id;
+          const scoped = search.scope !== "encounter";
+          const category = !search.resource || search.resource === item.category.id;
+          if (scoped && category) {
+            increment(counts, "");
+            increment(counts, String(region.id));
+          }
+          if (local && scoped) {
+            increment(resourceCounts, "");
+            increment(resourceCounts, String(item.category.id));
+          }
+          if (local && category) {
+            increment(scopes, "");
+            increment(scopes, "exploration");
+          }
+          if (!local || !scoped || !category) return [];
+          const isletCount = islets.filter(
+            (islet) =>
+              (!time || isletTime(islet.lockedHour) === time) &&
+              islet.regions.some(
+                ({ id, resources }) =>
+                  id === region.id &&
+                  resources?.categories.some(({ id }) => id === item.category.id),
+              ),
+          ).length;
+          return [{ item, region: { id: region.id, name: region.name }, isletCount, time }];
+        }),
+      )
+    : [];
+  return {
+    rows: sortRecords(rows, search.sort),
+    regional,
+    counts,
+    scopes,
+    resources,
+    resourceCounts,
+  };
 }
 
+export type RegionalResult = ReturnType<typeof filterIslets>["regional"][number];
 export type IsletResult = ReturnType<typeof filterIslets>["rows"][number];
 
 export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]) {

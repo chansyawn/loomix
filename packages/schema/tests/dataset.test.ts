@@ -541,6 +541,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     id: 2,
     name: "星屿",
     iconStyleId: 1,
+    lockedHour: 12,
     requiredDistinctVisits: null,
     levelWeights: [100],
     illustration: null,
@@ -596,6 +597,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     id: "standard",
     candidates: [{ itemId: 6, weight: 1 }],
   });
+  dataset.starsea.flowerSpawns.push({ id: 99, itemIds: [6, 7, 8] });
   dataset.starsea.islets[0].displayedCreatureIds = [6, 7];
   expect(messages(dataset)).toEqual(
     expect.arrayContaining([
@@ -604,6 +606,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
       "Unknown neighbor 14",
       "Unknown islet 8",
       "Unknown spawn category 37",
+      "Expected flower 6 in collection 99",
       "Duplicate identity 5",
       "Expected creature 5",
       "Unknown vignette 2001",

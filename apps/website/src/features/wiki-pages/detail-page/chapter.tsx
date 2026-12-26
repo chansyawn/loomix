@@ -26,6 +26,7 @@ export type DetailSection = DetailHeading &
         count?: never;
         relations: readonly RelationGridEntry[];
         hint?: ReactNode;
+        footer?: ReactNode;
         layout?: "standard" | "members" | "uses" | "wideUses";
       }
   );

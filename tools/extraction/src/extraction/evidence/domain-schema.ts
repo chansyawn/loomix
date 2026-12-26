@@ -30,6 +30,11 @@ export const EvidenceSourceSchema = z.discriminatedUnion("kind", [
   TableFieldSourceSchema,
   z.strictObject({ kind: z.literal("asset"), file: z.string().min(1), pathId: z.string().min(1) }),
   AssetJsonSourceSchema,
+  AssetJsonSourceSchema.omit({ pathId: true }).extend({
+    kind: z.literal("prefabJson"),
+    container: z.string().min(1),
+    component: z.string().min(1),
+  }),
   z.strictObject({
     kind: z.literal("tableScan"),
     file: z.string().min(1),

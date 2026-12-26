@@ -19,7 +19,8 @@ export const datasetSections = {
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles and unlock conditions.",
-  starsea: "Regions, islets, map icon styles, regional creature pools and mineral deposit pools.",
+  starsea:
+    "Regions, islets, map icon styles, regional creature pools, mineral deposit pools and flower colors.",
   vignettes: "Vignette templates and fallback items.",
   hairDyeing: "Hair dye colors and formulas.",
   fertilizerBlend: "Fertilizer ingredients, effects and level thresholds.",
@@ -93,17 +94,27 @@ export function datasetJsonSchema() {
       "Gift box received directly for participating in treasure hunting. References catalog.items[].id.",
   });
   const starsea = DatasetSchema.shape.starsea.shape;
+  metadata.add(starsea.islets.element.shape.lockedHour, {
+    description: "Fixed hour in the enabled scene environment. 0 is night and 12 is day.",
+  });
+  metadata.add(starsea.flowerSpawns.element.shape.id, {
+    description: "References a flower collection in catalog.collections[].id.",
+  });
+  metadata.add(starsea.flowerSpawns.element.shape.itemIds, {
+    description:
+      "Harvested flower IDs in resource tier order. The fourth profile tier reuses the third.",
+  });
   const spawns = starsea.regions.element.shape.creatureSpawns;
   metadata.add(spawns, {
     description:
-      "Regional pools inferred from islet display lists and creature records. A variant identifies a spawn group. Its use on a specific islet is unconfirmed.",
+      "Regional pools matched to islet lists, creature records and collections. Selection by the fixed scene hour is inferred.",
   });
   metadata.add(spawns.element.shape.tagId, { description: "References gameplayTags.tags[].id." });
   const candidate = spawns.element.shape.candidates.element.shape;
   metadata.add(candidate.itemId, { description: "References a creature in catalog.items[].id." });
   metadata.add(candidate.weights, {
     description:
-      "Relative weights for three resource tiers, in order. Normalize each tier over the entire pool. The mapping to landing levels is unknown.",
+      "Relative weights for three resource tiers, in order. Normalize each tier over the entire pool. The mapping to landing levels is inferred.",
   });
   metadata.add(candidate.vignetteId, {
     description:

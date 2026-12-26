@@ -13,12 +13,12 @@ import {
 } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
-import { MineralGroupSchema, SpawnVariantSchema } from "../starsea/index.ts";
+import { LockedHourSchema, MineralGroupSchema, SpawnVariantSchema } from "../starsea/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 87;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 88;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -117,16 +117,21 @@ const detailEntry = namedRecord.extend({ category: z.string() });
 const probability = z.number().positive().max(1);
 const spawnSummary = z.object({
   categories: namedRecord.array().min(1),
-  variant: SpawnVariantSchema.nullable(),
 });
 const spawnShares = z.object({
   shares: z.tuple([probability, probability, probability]),
   vignette: namedRecord.nullable(),
 });
-const creatureSpawnSource = spawnShares.extend({
+const regionalCreature = namedRecord.extend({
+  image: z.string().nullable(),
+  category: namedRecord,
+  variant: SpawnVariantSchema.nullable(),
+});
+const creatureSpawnSource = z.object({
   region: namedRecord,
-  tagId: IdSchema,
-  variant: SpawnVariantSchema,
+  category: namedRecord,
+  isletCount: z.number().int().nonnegative(),
+  weights: spawnShares.extend({ variant: SpawnVariantSchema.nullable() }).array().min(1).max(2),
 });
 const resourceRegion = spawnSummary.extend({
   id: IdSchema,
@@ -134,7 +139,6 @@ const resourceRegion = spawnSummary.extend({
   groups: z
     .object({
       tagId: IdSchema,
-      variant: SpawnVariantSchema,
       candidates: spawnShares.extend({ itemId: IdSchema }).array().min(1),
     })
     .array(),
@@ -278,6 +282,9 @@ const detailSchemas = {
   }),
   islets: namedRecord.extend({
     illustrated: z.boolean(),
+    lockedHour: LockedHourSchema,
+    levelWeights: z.array(z.number().int().nonnegative()).max(4),
+    levelFlowerIds: IdSchema.array().min(3).max(4).nullable(),
     regions: list,
     creatures: list.nullable(),
     resources: resourceRegion.array(),
@@ -322,9 +329,10 @@ const staticViewSchemas = {
       .array(),
   }),
   "starsea/index": z.object({
-    regions: list,
+    regions: namedRecord.extend({ regionalCreatures: regionalCreature.array() }).array(),
     islets: namedRecord
       .extend({
+        lockedHour: LockedHourSchema,
         regions: namedRecord.extend({ resources: spawnSummary.nullable() }).array(),
       })
       .array(),

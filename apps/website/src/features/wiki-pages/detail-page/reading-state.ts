@@ -1,14 +1,12 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
 import type { ListSort } from "../list-page/sort";
-import type { SpawnVariant } from "@loomix/schema/starsea";
 
 type ReadingState = {
   grid: { expanded: boolean; keyword: string };
   keyword: string;
   stories: number[];
   allCandidates: boolean;
-  spawnVariant: SpawnVariant;
   breedingTarget: number | undefined;
   dyeGroups: number[];
   dyeRegion: number | undefined;

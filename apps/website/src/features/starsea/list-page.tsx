@@ -9,8 +9,10 @@ import { isletScopes, StarseaFilters } from "./filters";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
 import { IsletCard } from "./islet-card";
+import { timeName } from "./islet-time";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
+import { RegionalResults } from "./regional-results";
 import { mineralTagId } from "./spawns";
 import { HangoutHeaderAction } from "@/features/handbook/activities/hangouts/links";
 
@@ -27,11 +29,12 @@ export function StarseaListPage({
 }) {
   const {
     rows,
+    regional,
     counts,
     scopes,
     resources: categories,
     resourceCounts,
-  } = filterIslets(data.islets, search);
+  } = filterIslets(data.islets, search, data.regions);
   const resources = categories.map((category) =>
     category.id === mineralTagId ? { ...category, name: m.starsea_deposits() } : category,
   );
@@ -55,16 +58,22 @@ export function StarseaListPage({
       label: resource.name,
       remove: () => onChange({ resource: null }),
     });
+  if (search.time)
+    chips.push({
+      key: "time",
+      label: timeName(search.time),
+      remove: () => onChange({ time: "" }),
+    });
   if (scope)
     chips.push({ key: "scope", label: scope.label, remove: () => onChange({ scope: "" }) });
-  const empty = (
+  const empty = regional.length ? null : (
     <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
   );
   return (
     <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
       <HangoutHeaderAction />
       <ListToolbar
-        summary={{ total: rows.length, chips, onClear: clearFilters }}
+        summary={{ total: rows.length + regional.length, chips, onClear: clearFilters }}
         {...toolbar}
         layoutToggle={
           <StarseaLayoutToggle layout={layout} onLayoutChange={(layout) => onChange({ layout })} />
@@ -109,6 +118,7 @@ export function StarseaListPage({
           label={m.islet_table()}
         />
       )}
+      {regional.length > 0 && <RegionalResults results={regional} search={search} />}
     </ListPage>
   );
 }

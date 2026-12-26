@@ -32,10 +32,19 @@ test("星海的名称查询、区域和排序可通过 URL 还原", () => {
       expect(resolveStarseaSearch({ regions, islets: [] }, parsed)).toEqual({
         ...search,
         resource: null,
+        time: "",
         layout: "map",
       });
     }
   }
+});
+
+test("区域查找链接保留指定昼夜，未知时段回到全天", () => {
+  for (const time of ["day", "night"]) {
+    const query = defaultParseSearch(`?region=1&resource=38&time=${time}`);
+    expect(starseaSearchSchema.parse(query)).toMatchObject({ region: 1, resource: 38, time });
+  }
+  expect(starseaSearchSchema.parse({ time: "unknown" })).toEqual(starseaSearchDefaults);
 });
 
 test("无效或未知区域回到全部，保留合法关键词和排序", () => {
@@ -89,6 +98,7 @@ test("星屿定位独立于区域筛选，切换视图保留定位，更改筛�
     { region: 1 },
     { scope: "exploration" },
     { resource: 37 },
+    { time: "night" },
   ] as const) {
     const next = updateStarseaSearch(search, patch);
     expect(next.islet).toBeUndefined();

@@ -15,6 +15,7 @@ export const starseaSearchSchema = z.object({
   sort: nameSort.schema,
   region: filterId,
   resource: filterId,
+  time: z.enum(["", "day", "night"]).catch("").default(""),
   mapRegion: positionId,
   islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
@@ -75,6 +76,7 @@ export function updateStarseaSearch(previous: StarseaSearch, patch: Partial<Star
   if (
     next.region !== previous.region ||
     next.q !== previous.q ||
+    next.time !== previous.time ||
     next.scope !== previous.scope ||
     next.resource !== previous.resource
   ) {

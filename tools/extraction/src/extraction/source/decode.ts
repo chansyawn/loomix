@@ -15,6 +15,7 @@ import { decodeTextMap } from "./decode/textmap.ts";
 import { indexTables, Tables } from "./decode/tables.ts";
 import type { ConfigFile, ConfigSource, IndexedAsset } from "../types.ts";
 import { writeDyeingInputs } from "./hair-dyeing/inputs.ts";
+import { writeStarseaInputs } from "./starsea/inputs.ts";
 import { writeVignetteDiscovery } from "./vignettes/inputs.ts";
 
 interface DecodeOptions {
@@ -89,10 +90,11 @@ export async function prepareSource({
     readConfigAssets(work, assets),
     work,
     resolvePath,
-    (exported) => {
+    async (exported) => {
       writeDyeingInputs(work, new ObbReader(path.join(prepared, "cs.obb")), exported);
       writeVignetteDiscovery(work, exported);
       writeFixedConfigs(work, exported);
+      await writeStarseaInputs(work, openSource(work), assets, exported, resolvePath, jobs);
     },
     jobs,
   );

@@ -59,7 +59,7 @@ test("星海三档按物品合并，末档共用一份候选，附加条件和�
   const project = () =>
     assembleStarseaSpawns(
       { pools: [...pools.values()], references, trackers: [tracker] },
-      { items: [] },
+      { items: [], collections: [] },
       { tags: [{ id: 37, internalName: "河鱼", displayName: "河鱼", parentId: null }] },
     );
   const { creatures, minerals } = project();

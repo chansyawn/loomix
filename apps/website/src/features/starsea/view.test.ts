@@ -7,7 +7,7 @@ import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixtu
 import { neighborFixture } from "@/features/neighbors/fixture";
 import { filterIslets, groupIslets, mapSelection } from "./query";
 import { starseaSearchDefaults } from "./search";
-import { creatureSpawnSources, mineralTagId } from "./spawns";
+import { creatureSpawnSources, isletFlowerIds, mineralTagId } from "./spawns";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
   levelProbabilities,
@@ -32,6 +32,7 @@ const imageIndex: ImageIndex = {
 function starseaFixture(): Starsea {
   return {
     mineralSpawns: [],
+    flowerSpawns: [],
     regions: [
       {
         id: 1,
@@ -65,6 +66,7 @@ function starseaFixture(): Starsea {
       id,
       name: `星屿 ${id}`,
       iconStyleId: 1,
+      lockedHour: 12,
       requiredDistinctVisits: null,
       levelWeights: [100],
       illustration: id === 125 ? illustration : null,
@@ -88,7 +90,7 @@ function spawnFixture() {
     gameplayTags,
     { id: 11, name: "河鱼甲", kind: "creature", tagIds: [37] },
     { id: 12, name: "昆虫乙", kind: "creature", tagIds: [22] },
-    { id: 13, name: "河鱼丙", kind: "creature", tagIds: [37] },
+    { id: 13, name: "河鱼丙", kind: "creature", tagIds: [37], scientificName: "Test eel" },
   );
   const tags = createGameplayTagIndex(gameplayTags.tags);
   const templates = [vignette(2001)];
@@ -109,28 +111,121 @@ function spawnFixture() {
   return { starsea, catalog, tags, templates };
 }
 
-test("用整座星屿的展示名单匹配刷新组，完整候选参与分母，区域条件仅归属对应组", () => {
+test("按星屿锁时选择生物组，完整候选参与分母，区域条件仅归属对应组", () => {
   const { starsea, catalog, tags, templates } = spawnFixture();
   const detail = () =>
     toIsletDetail(125, starsea, imageIndex, catalog, neighbors, tags, templates)!;
   const islet = detail();
   expect(islet.creatures?.map(({ id }) => id)).toEqual([12, 11]);
   expect(islet.regionalCreatures).toMatchObject([{ id: 13, explorationCount: 0 }]);
-  expect(islet.resources).toMatchObject([{ id: 1, variant: "regular" }]);
+  expect(islet.lockedHour).toBe(12);
+  expect(islet.resources).toMatchObject([{ id: 1, groups: [{ tagId: 37 }, { tagId: 22 }] }]);
   expect(islet.resources[0].groups[0].candidates).toMatchObject([
     { itemId: 11, shares: [0.25, 0.5, 0.6], vignette: null },
     { itemId: 13, shares: [0.75, 0.5, 0.4], vignette: { id: 2001 } },
   ]);
-  expect(creatureSpawnSources(starsea, 13, templates)).toMatchObject([
-    { region: { id: 1 }, variant: "regular", shares: [0.75, 0.5, 0.4], vignette: { id: 2001 } },
-    { region: { id: 2 }, variant: "night", shares: [1, 1, 1], vignette: null },
+  expect(creatureSpawnSources(starsea, 13, templates, tags)).toMatchObject([
+    {
+      region: { id: 1 },
+      isletCount: 1,
+      weights: [{ variant: "regular", shares: [0.75, 0.5, 0.4], vignette: { id: 2001 } }],
+    },
+    {
+      region: { id: 2 },
+      isletCount: 0,
+      weights: [{ variant: "night", shares: [1, 1, 1], vignette: null }],
+    },
   ]);
   expect(itemExplorationHints(starsea, 13, createImageResolver(imageIndex))).toEqual([]);
   const island = starsea.islets.find(({ id }) => id === 125)!;
   island.displayedCreatureIds = [11];
-  expect(detail().resources[0].variant).toBeNull();
-  starsea.regions[0].creatureSpawns.shift();
-  expect(detail().resources[0].variant).toBe("night");
+  expect(detail().resources[0].groups[0].candidates).toHaveLength(2);
+  island.lockedHour = 0;
+  expect(detail().resources[0].groups[0].candidates).toMatchObject([
+    { itemId: 11, shares: [1, 1, 1] },
+  ]);
+  expect(detail().regionalCreatures).toEqual([]);
+});
+
+test("同一区域合并昼夜重复的权重，候选条件或占比不同时保留分时数据", () => {
+  const { starsea, tags, templates } = spawnFixture();
+  const sources = () => creatureSpawnSources(starsea, 11, templates, tags)!;
+  const [day, night] = starsea.regions[0].creatureSpawns;
+  expect(sources()).toMatchObject([{ weights: [{ variant: "regular" }, { variant: "night" }] }]);
+  night.candidates = structuredClone(day.candidates);
+  expect(sources()).toMatchObject([{ weights: [{ variant: null, shares: [0.25, 0.5, 0.6] }] }]);
+  night.candidates[0].vignetteId = 2001;
+  expect(sources()[0].weights).toHaveLength(2);
+});
+
+test("区域生物名称和别名可搜索，保留分类与区域筛选，单岛名单和计数独立", () => {
+  const { starsea, catalog, tags } = spawnFixture();
+  const { regions, islets } = toStarseaList(starsea, imageIndex, catalog, neighbors, tags);
+  const find = (q: string, resource = 37) =>
+    filterIslets(islets, { ...starseaSearchDefaults, q, region: 1, resource }, regions);
+  const results = find("test eel");
+  expect(results.rows).toEqual([]);
+  expect(results.regional).toMatchObject([
+    { item: { id: 13, variant: "regular" }, region: { id: 1 }, isletCount: 1 },
+  ]);
+  expect(results.counts.get("2")).toBe(1);
+  expect(results.resourceCounts.get("37")).toBe(1);
+  expect(find("河鱼丙").regional).toEqual(results.regional);
+  expect(find("河鱼丙", 22).regional).toEqual([]);
+  expect(find("河鱼甲").regional).toEqual([]);
+  expect(find("").regional).toEqual([]);
+  expect(
+    filterIslets(islets, { ...starseaSearchDefaults, q: "河鱼丙", scope: "encounter" }, regions)
+      .regional,
+  ).toEqual([]);
+});
+
+test("区域查找范围按生物时段匹配星屿，搜索与图鉴回链的岛数一致", () => {
+  const { starsea, catalog, tags, templates } = spawnFixture();
+  const nightIslet = starsea.islets.find(({ id }) => id === 24)!;
+  nightIslet.lockedHour = 0;
+  nightIslet.displayedCreatureIds = [11];
+  const { regions, islets } = toStarseaList(starsea, imageIndex, catalog, neighbors, tags);
+  const search = { ...starseaSearchDefaults, region: 1, resource: 37 };
+  const q = "河鱼丙";
+  const result = filterIslets(islets, { ...search, q }, regions).regional[0]!;
+  expect(result).toMatchObject({ time: "day", isletCount: 1 });
+  expect(creatureSpawnSources(starsea, 13, templates, tags)?.[0].isletCount).toBe(
+    result.isletCount,
+  );
+  expect(filterIslets(islets, { ...search, q, time: "night" }, regions).regional).toEqual([]);
+  expect(filterIslets(islets, { ...search, time: result.time }).rows.map(({ id }) => id)).toEqual([
+    125,
+  ]);
+  expect(filterIslets(islets, { ...search, time: "night" }).rows.map(({ id }) => id)).toEqual([24]);
+  expect(filterIslets(islets, search).rows).toHaveLength(2);
+  expect(creatureSpawnSources(starsea, 11, templates, tags)?.[0].isletCount).toBe(2);
+});
+
+test("花色按资源档位和完整的三色名单匹配，第四级复用丰饶，单档和混色不推算", () => {
+  const starsea = starseaFixture();
+  const island = starsea.islets.find(({ id }) => id === 125)!;
+  starsea.flowerSpawns = [
+    { id: 1, itemIds: [21, 22, 23] },
+    { id: 2, itemIds: [31, 32, 33] },
+  ];
+  const colors = () => isletFlowerIds(island, starsea.flowerSpawns);
+  island.displayedSpecialtyIds = [21, 23, 22];
+  expect(colors()).toBeNull();
+  island.levelWeights = [55, 35, 10];
+  expect(colors()).toEqual([21, 22, 23]);
+  island.levelWeights = [55, 35, 8, 2];
+  expect(colors()).toEqual([21, 22, 23, 23]);
+  expect(itemExplorationHints(starsea, 23, createImageResolver(imageIndex))).toMatchObject([
+    { id: 125, flowerLevels: [3, 4] },
+  ]);
+  island.displayedSpecialtyIds.push(31);
+  expect(colors()).toBeNull();
+  island.displayedSpecialtyIds = [23];
+  expect(colors()).toBeNull();
+  expect(itemExplorationHints(starsea, 23, createImageResolver(imageIndex))[0]).not.toHaveProperty(
+    "flowerLevels",
+  );
 });
 
 test("资源筛选仅命中探索归属，跨区计数去重，矿点按各组权重计算", () => {

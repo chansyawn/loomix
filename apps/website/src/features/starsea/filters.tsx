@@ -16,7 +16,7 @@ import type { StarseaRegionSummary } from "./view";
 
 export const isletScopes = () =>
   [
-    { value: "exploration", label: m.islet_exploration() },
+    { value: "exploration", label: m.starsea_exploration_scope() },
     { value: "encounter", label: m.islet_encounter() },
   ] as const;
 
@@ -77,7 +77,9 @@ export function StarseaFilters({
           render={
             <ListFilterButton
               className="@4xl/toolbar:hidden"
-              count={[search.region, search.scope, search.resource].filter(Boolean).length}
+              count={
+                [search.region, search.scope, search.resource, search.time].filter(Boolean).length
+              }
             />
           }
         />

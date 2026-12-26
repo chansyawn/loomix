@@ -167,6 +167,7 @@ export function assemble(
     neighbors,
     starsea: {
       mineralSpawns: spawns.minerals,
+      flowerSpawns: spawns.flowers,
       regions: observations.starsea.data.regions.map((region) => ({
         ...region,
         creatureSpawns: spawns.creatures.get(region.id) ?? [],
