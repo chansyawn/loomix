@@ -12,6 +12,7 @@ export function FlowerLevelHint() {
       {m.starsea_flower_levels()}
       <ConfirmationBadge
         status="inferred"
+        kind="rule"
         subject={m.starsea_flower_levels()}
         description={m.starsea_flower_hint()}
       />

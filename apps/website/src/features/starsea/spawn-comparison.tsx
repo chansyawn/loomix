@@ -36,6 +36,7 @@ export function SpawnWeightHint() {
       {m.starsea_tier_hint()}
       <ConfirmationBadge
         status="inferred"
+        kind="rule"
         subject={m.starsea_spawn_shares()}
         description={m.starsea_shares_hint()}
       />
