@@ -66,6 +66,9 @@ export const profile = {
     planetTreeUnlocks: 554,
     planetSettings: 558,
   },
+  lifeGuide: {
+    videoDirectory: "PetitPlanet_Data/StreamingAssets/GenerateAssets/VideoAssets",
+  },
   purchases: {
     npcLabels: 49,
     npcShops: 50,

@@ -3,12 +3,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { S3Client, type PutObjectCommand, type GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  type PutObjectCommand,
+  type GetObjectCommand,
+  type HeadObjectCommand,
+} from "@aws-sdk/client-s3";
 import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { publishValidatedContent } from "../src/publish.ts";
 import type { UploadProgress } from "../src/transfer.ts";
-import { parseReleaseBase } from "../src/release.ts";
+import { immutableCacheControl, parseReleaseBase } from "../src/release.ts";
 import { sha256 } from "../src/files.ts";
 import { createR2Store, ObjectMissingError, reportStorageRetries } from "../src/store.ts";
 import type { ReleaseStore } from "../src/store.ts";
@@ -19,8 +24,21 @@ const date = new Date("2026-11-17T06:30:00Z");
 const firstId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`;
 const secondId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r002`;
 const firstPrefix = `releases/${firstId}/`;
+const videoBytes = Buffer.from("encoded video");
+const videoHash = sha256(videoBytes);
+const remoteVideoKey = `videos/${videoHash}.mp4`;
 async function preparedRelease(directory: string) {
   return validateWebsiteResources(directory);
+}
+async function preparedVideoRelease() {
+  const directory = await fixture();
+  const content = await preparedRelease(directory);
+  // 上传器接收已校验的文件，这里仅模拟要传输的原始字节。
+  const key = `assets/${videoHash}.mp4`;
+  const file = path.join(directory, key);
+  await writeFile(file, videoBytes);
+  content.videoFiles.push({ key, path: file, sha256: videoHash, size: videoBytes.length });
+  return content;
 }
 async function publishRelease(
   directory: string,
@@ -47,17 +65,18 @@ function memoryStore(failKey?: string): { store: ReleaseStore; objects: Map<stri
   return {
     objects,
     store: {
-      async tryReserve(key, bytes) {
+      async tryReserve(key, bytes, contentType) {
+        if (key.endsWith(".webp")) expect(contentType).toBe("image/webp");
+        if (key.endsWith(".mp4")) expect(contentType).toBe("video/mp4");
         if (key === failKey) throw new Error(`Write rejected: ${key}`);
         if (objects.has(key)) return false;
         objects.set(key, bytes);
         return true;
       },
-      async put(key, bytes, contentType, _hash, _cacheControl, encoding) {
+      async put(key, bytes, _contentType, _hash, _cacheControl, encoding) {
         if (key.endsWith(".json") && !key.endsWith("_complete.json")) {
           expect(encoding).toBe("gzip");
         }
-        if (key.endsWith(".webp")) expect(contentType).toBe("image/webp");
         if (key === failKey || objects.has(key)) throw new Error(`Write rejected: ${key}`);
         objects.set(key, bytes);
       },
@@ -82,9 +101,11 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   expect(marker).toEqual({
     release: firstId,
     manifestSha256: sha256(gunzipSync(objects.get(`${firstPrefix}resource-manifest.json`)!)),
-    storageLayout: "shared-images-v1",
+    storageLayout: "shared-media-v1",
     uploadedImageCount: 1,
     reusedImageCount: 0,
+    uploadedVideoCount: 0,
+    reusedVideoCount: 0,
   });
   expect([...objects.keys()].at(-1)).toBe(`releases/${firstId}/_complete.json`);
   expect(objects.has(`releases/${firstId}/zh-CN/neighbors/index.json`)).toBe(true);
@@ -93,6 +114,7 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   expect(objects.has(`${firstPrefix}zh-CN/search-index.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}zh-CN/dataset.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}image-index.json`)).toBe(true);
+  expect(gunzipSync(objects.get(`${firstPrefix}video-inventory.json`)!).toString()).toBe("[]");
   expect(objects.has(`${firstPrefix}zh-CN/catalog.json`)).toBe(false);
 
   const write = vi.spyOn(store, "tryReserve");
@@ -240,18 +262,22 @@ test("SDK 重试统计排除首次请求，并保留失败对象和错误类型"
   ]);
 });
 
-test("并发发布通过原子预留获得不同序号", async () => {
-  const directory = await fixture();
+test("并发发布通过原子预留获得不同序号，共用图片和视频", async () => {
+  const content = await preparedVideoRelease();
   const { store } = memoryStore();
   const results = await Promise.all([
-    publishRelease(directory, store),
-    publishRelease(directory, store),
+    publishValidatedContent(content, store, undefined, date),
+    publishValidatedContent(content, store, undefined, date),
   ]);
   expect(results.map((result) => result.release).sort()).toEqual([firstId, secondId]);
   expect(results.map((result) => result.uploadedImageCount)).toEqual(
     expect.arrayContaining([0, 1]),
   );
   expect(results.map((result) => result.reusedImageCount)).toEqual(expect.arrayContaining([0, 1]));
+  expect(results.map((result) => result.uploadedVideoCount)).toEqual(
+    expect.arrayContaining([0, 1]),
+  );
+  expect(results.map((result) => result.reusedVideoCount)).toEqual(expect.arrayContaining([0, 1]));
 });
 
 test("存储端写入 gzip 元数据，维护工具读取时还原原始 JSON", async () => {
@@ -289,6 +315,96 @@ test("新增图片只上传缺失的共享对象", async () => {
     reusedImageCount: 1,
   });
 });
+
+test("共享视频按原始字节上传和复用，独立统计图片、视频和校验进度", async () => {
+  const content = await preparedVideoRelease();
+  const { store, objects } = memoryStore();
+  objects.set(remoteImageKey, webp);
+  const reserve = vi.spyOn(store, "tryReserve");
+  const updates: UploadProgress[] = [];
+  const report = (event: UploadProgress) => updates.push(event);
+  expect(await publishValidatedContent(content, store, report, date)).toMatchObject({
+    uploadedImageCount: 0,
+    reusedImageCount: 1,
+    uploadedVideoCount: 1,
+    reusedVideoCount: 0,
+  });
+  expect(await publishValidatedContent(content, store, report, date)).toMatchObject({
+    uploadedVideoCount: 0,
+    reusedVideoCount: 1,
+  });
+  expect(reserve.mock.calls.filter(([key]) => key.endsWith(".mp4"))).toEqual([
+    [remoteVideoKey, videoBytes, "video/mp4", videoHash],
+  ]);
+  expect(objects.get(remoteVideoKey)).toEqual(videoBytes);
+  const start = {
+    phase: "videos",
+    total: 1,
+    completed: 0,
+    totalBytes: videoBytes.length,
+    completedBytes: 0,
+  };
+  const end = { ...start, completed: 1, completedBytes: videoBytes.length };
+  expect(updates.filter(({ phase }) => phase === "videos")).toEqual([start, end, start, end]);
+});
+
+test("视频被并发占用后复核远端内容，摘要不符时终止发布", async () => {
+  const content = await preparedVideoRelease();
+  const { store, objects } = memoryStore();
+  const reserve = store.tryReserve.bind(store);
+  store.tryReserve = async (key, ...args) => {
+    if (key !== remoteVideoKey) return reserve(key, ...args);
+    objects.set(key, Buffer.alloc(videoBytes.length));
+    return false;
+  };
+  await expect(publishValidatedContent(content, store, undefined, date)).rejects.toThrow(
+    "Verification failed",
+  );
+  expect(objects.has(`${firstPrefix}_complete.json`)).toBe(false);
+});
+
+test.each([
+  { key: remoteImageKey, bytes: webp, contentType: "image/webp" },
+  { key: remoteVideoKey, bytes: videoBytes, contentType: "video/mp4" },
+])(
+  "R2 共享媒体保持原始编码并校验 MIME 和缓存元数据：$contentType",
+  async ({ key, bytes, contentType }) => {
+    const hash = sha256(bytes);
+    const metadata = {
+      ContentType: contentType,
+      ContentLength: bytes.length,
+      CacheControl: immutableCacheControl,
+      Metadata: { sha256: hash },
+    };
+    const client: { send(command: PutObjectCommand | HeadObjectCommand): Promise<unknown> } =
+      S3Client.prototype;
+    const send = vi.spyOn(client, "send").mockResolvedValue(metadata);
+    const store = createR2Store("a".repeat(32), "bucket", "key", "secret");
+    expect(await store.tryReserve(key, bytes, contentType, hash)).toBe(true);
+    expect(send.mock.calls[0][0].input).toMatchObject({
+      Key: key,
+      Body: bytes,
+      IfNoneMatch: "*",
+      ContentType: contentType,
+      ContentEncoding: undefined,
+      CacheControl: immutableCacheControl,
+      Metadata: { sha256: hash },
+    });
+    await store.verify(key, bytes.length, hash);
+    for (const mismatch of [
+      { ContentType: "application/octet-stream" },
+      { CacheControl: "no-store" },
+      { ContentEncoding: "gzip" },
+      { ContentLength: bytes.length + 1 },
+      { Metadata: { sha256: "0".repeat(64) } },
+    ]) {
+      send.mockResolvedValueOnce({ ...metadata, ...mismatch });
+      await expect(store.verify(key, bytes.length, hash)).rejects.toThrow(
+        "Remote object verification failed",
+      );
+    }
+  },
+);
 
 test.each([403, 404, 503])("只有 HTTP 404 被识别为对象缺失：%s", async (status) => {
   const error = Object.assign(new Error("HEAD failed"), { $metadata: { httpStatusCode: status } });
@@ -442,6 +558,7 @@ test("progress counts remotely verified images and bytes in concurrent completio
   expect([...new Set(updates.map(({ phase }) => phase))]).toEqual([
     "reservation",
     "images",
+    "videos",
     "documents",
     "inventory",
     "marker",
@@ -500,6 +617,9 @@ test("zero-image versions report finalization and completion without invalid tot
   await publishRelease(await fixture(0), memoryStore().store, (p) => updates.push(p));
   expect(updates.filter(({ phase }) => phase === "images")).toEqual([
     { phase: "images", total: 0, completed: 0, totalBytes: 0, completedBytes: 0 },
+  ]);
+  expect(updates.filter(({ phase }) => phase === "videos")).toEqual([
+    { phase: "videos", total: 0, completed: 0, totalBytes: 0, completedBytes: 0 },
   ]);
   expect(updates.at(-1)?.phase).toBe("marker");
 });
@@ -569,7 +689,18 @@ test("图片在验证后发生变化会停止上传并保留占号", async () =>
   await expect(publishValidatedContent(content, store, undefined, date)).rejects.toMatchObject({
     release: firstId,
     phase: "upload",
-    message: expect.stringContaining("Image changed"),
+    message: expect.stringContaining("发布期间媒体文件发生变化"),
   });
   expect([...objects.keys()]).toEqual([`releases/${firstId}/_upload.json`]);
+});
+
+test("本地视频通过校验后内容改变，即使大小相同也会在上传前失败", async () => {
+  const content = await preparedVideoRelease();
+  await writeFile(content.videoFiles[0].path, Buffer.alloc(videoBytes.length));
+  const { store, objects } = memoryStore();
+  await expect(publishValidatedContent(content, store, undefined, date)).rejects.toThrow(
+    "发布期间媒体文件发生变化",
+  );
+  expect(objects.has(remoteVideoKey)).toBe(false);
+  expect(objects.has(`${firstPrefix}_complete.json`)).toBe(false);
 });

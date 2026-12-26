@@ -36,6 +36,7 @@ For reproducible results, save the index and schema from the same release, downl
 
 - Use IDs to follow references and match records across languages within a release. Names may repeat.
 - For `lifeGuide.pages`, group consecutive pages by `categoryId` and `groupId`. Use `touch` when present for touchscreen instructions, otherwise use `keyboard`.
+- Match a tutorial's `video` value to `assetId` in the same release's `video-inventory.json`. The entry's `sha256` identifies the encoded file at `/videos/<sha256>.mp4` on the resource host.
 - A missing field or an unknown value can mean something different from an empty list.
 - Event-linked seasons in `themeSeasons` are independent of creature activity seasons. Each entry in `calendar.periods` uses the named server’s fixed UTC offset. End times include the last second. A missing calendar or server means the schedule is unconfirmed.
 - For each season, `limitedTitleIds` lists the titles that require reaching their collection milestone before the season ends. This deadline applies only to the listed rewards.

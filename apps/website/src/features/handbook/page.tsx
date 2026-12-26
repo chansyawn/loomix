@@ -179,7 +179,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
                 <HandbookDirectory {...directoryProps} compact={compact} />
               )}
             </nav>
-            {(isGuide ? article && page : selected) && (
+            {(!compact || reading) && (isGuide ? article && page : selected) && (
               <article
                 ref={reader}
                 tabIndex={-1}

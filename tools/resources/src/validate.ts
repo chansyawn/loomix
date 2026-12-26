@@ -9,8 +9,9 @@ import {
 } from "./load.ts";
 import { createViewVerifier } from "./views.ts";
 import { forEachConcurrent } from "./concurrency.ts";
+import { verifyMp4 } from "./video.ts";
 
-export interface LocalImageFile {
+export interface LocalAssetFile {
   key: string;
   path: string;
   sha256: string;
@@ -19,7 +20,8 @@ export interface LocalImageFile {
 export interface ValidatedWebsiteResources extends MultilingualResources {
   manifestSha256: string;
   documents: DocumentFile[];
-  imageFiles: LocalImageFile[];
+  imageFiles: LocalAssetFile[];
+  videoFiles: LocalAssetFile[];
 }
 
 async function filesWithin(directory: string): Promise<string[]> {
@@ -65,12 +67,28 @@ export async function validateWebsiteResources(
   });
   documents.push(...views.values());
   const expectedImages = new Map(imageIndex.images.map((image) => [image.file, image]));
-  const expected = [...documents.map(({ key }) => key), ...expectedImages.keys()].sort();
+  const expectedVideos = new Map(
+    resources.videoInventory.map((video) => [`assets/${video.sha256}.mp4`, video]),
+  );
+  const expected = [
+    ...documents.map(({ key }) => key),
+    ...expectedImages.keys(),
+    ...expectedVideos.keys(),
+  ].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected))
     throw new Error(
-      "Website resource directory must contain exactly the declared documents and images",
+      "Website resource directory must contain exactly the declared documents, images and videos",
     );
-  const imageFiles: LocalImageFile[] = [];
+  const videoFiles: LocalAssetFile[] = [];
+  for (const [key, video] of expectedVideos) {
+    const file = path.join(directory, key);
+    const bytes = await readRegularFile(file);
+    if (sha256(bytes) !== video.sha256 || bytes.length !== video.bytes)
+      throw new Error(`Video SHA-256 or size mismatch: ${key}`);
+    await verifyMp4(file, bytes, video);
+    videoFiles.push({ key, path: file, sha256: video.sha256, size: bytes.length });
+  }
+  const imageFiles: LocalAssetFile[] = [];
   for (const [key, image] of expectedImages) {
     const file = path.join(directory, key);
     const bytes = await readRegularFile(file);
@@ -100,5 +118,5 @@ export async function validateWebsiteResources(
     }
     imageFiles.push({ key, path: file, sha256: image.sha256, size: bytes.length });
   }
-  return { ...resources, manifestSha256, documents, imageFiles };
+  return { ...resources, manifestSha256, documents, imageFiles, videoFiles };
 }

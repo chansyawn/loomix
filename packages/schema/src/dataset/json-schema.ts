@@ -15,7 +15,7 @@ export const datasetSections = {
   catalog:
     "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers, sell prices, collection rewards and display-only prizes.",
   lifeGuide:
-    "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
+    "Life Guide categories and ordered tutorial pages with keyboard and touch instructions and video references.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
@@ -37,6 +37,9 @@ export function datasetJsonSchema() {
   metadata.add(guidePage.categoryId, { description: "References lifeGuide.categories[].id." });
   metadata.add(guidePage.groupId, { description: "Identifies an article within its category." });
   metadata.add(guidePage.page, { description: "One-based page number within this article." });
+  metadata.add(guidePage.keyboard.shape.video, {
+    description: "Source video SHA-256. Matches assetId in the release's video-inventory.json.",
+  });
   metadata.add(guidePage.touch, {
     description: "Touch instructions for this language. Use keyboard when null.",
   });

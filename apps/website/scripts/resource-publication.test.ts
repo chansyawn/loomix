@@ -2,6 +2,7 @@ import {
   omnidexShardStarts,
   WEBSITE_RESOURCE_FORMAT_VERSION,
 } from "@loomix/schema/website-resources";
+import { SHARED_MEDIA_LAYOUT } from "@loomix/schema/release";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -56,7 +57,7 @@ async function fixture(publishedId = firstId, modified?: string) {
     objects.set(
       "releases/old/_complete.json",
       Buffer.from(
-        JSON.stringify({ release: "old", manifestSha256, storageLayout: "shared-images-v1" }),
+        JSON.stringify({ release: "old", manifestSha256, storageLayout: SHARED_MEDIA_LAYOUT }),
       ),
     );
     const bound = JSON.stringify({ resourceBaseUrl: oldBase, manifestSha256, ...views }) + "\n";
@@ -67,13 +68,19 @@ async function fixture(publishedId = firstId, modified?: string) {
     const marker = {
       release: publishedId,
       manifestSha256: content.manifestSha256,
-      storageLayout: "shared-images-v1",
+      storageLayout: SHARED_MEDIA_LAYOUT,
     } as const;
     const prefix = `releases/${publishedId}/`;
     for (const document of content.documents)
       objects.set(`${prefix}${document.key}`, document.bytes);
     objects.set(`${prefix}_complete.json`, Buffer.from(JSON.stringify(marker)));
-    return { ...marker, uploadedImageCount: 0, reusedImageCount: 0 };
+    return {
+      ...marker,
+      uploadedImageCount: 0,
+      reusedImageCount: 0,
+      uploadedVideoCount: 0,
+      reusedVideoCount: 0,
+    };
   });
   const request = vi.fn<typeof fetch>(async (input, init) => {
     expect(new Headers(init?.headers).get("Origin")).toBe("https://loomix.fun");
@@ -196,6 +203,8 @@ test("完整发布先校验本地资料再验收远程文件，最终指向实�
     releaseId: secondId,
     resourceAddressUpdated: true,
     dryRun: false,
+    uploadedVideoCount: 0,
+    reusedVideoCount: 0,
   });
   expect(result).not.toHaveProperty("release");
   expect(
@@ -212,6 +221,7 @@ test("完整发布先校验本地资料再验收远程文件，最终指向实�
   expect(objects.has(`releases/${secondId}/zh-CN/catalog.json`)).toBe(false);
   expect(objects.has(`releases/${secondId}/zh-CN/dataset.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/image-index.json`)).toBe(true);
+  expect(objects.has(`releases/${secondId}/video-inventory.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/_complete.json`)).toBe(true);
   await expect(access(path.join(root, "var/scratch/resources-publish.lock"))).rejects.toThrow();
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);
@@ -224,6 +234,7 @@ test("dry-run 不初始化凭证、不联网、不创建锁或修改地址配置
     releaseId: firstId,
     dryRun: true,
     reserved: false,
+    videoFileCount: 0,
     resourceAddressUpdated: false,
   });
   expect(dependencies.check).toHaveBeenCalledTimes(1);
@@ -302,7 +313,7 @@ test.each(["网络", "哈希", "派生文档"])(
               JSON.stringify({
                 release: firstId,
                 manifestSha256: "b".repeat(64),
-                storageLayout: "shared-images-v1",
+                storageLayout: SHARED_MEDIA_LAYOUT,
               }),
             ),
           );

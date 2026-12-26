@@ -1,4 +1,4 @@
-import { emptyConceptIcons } from "@loomix/schema/assets";
+import { emptyConceptIcons, videoPoster } from "@loomix/schema/assets";
 import { context, material, source } from "../../../packages/schema/tests/fixture.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -19,6 +19,8 @@ import {
   websiteViewPaths,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   WEBSITE_IMAGE_INVENTORY_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
+  type WebsiteVideo,
   buildSearchIndex,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   type WebsiteResourceManifest,
@@ -30,6 +32,37 @@ export const webp = Buffer.from(
 );
 export const imageKey = `assets/${sha256(webp)}.webp`;
 export const remoteImageKey = `images/${sha256(webp)}.webp`;
+
+export async function writeGuideFixture(directory: string, payload: Buffer) {
+  const { dataset, imageIndex } = await writeFixture(directory);
+  const assetId = sha256(Buffer.from("source"));
+  const icon = imageIndex.images[0]!;
+  imageIndex.images.push({ ...icon, ...videoPoster(assetId) });
+  dataset.lifeGuide.categories.push({
+    id: 1,
+    name: "基础",
+    icon: { assetId: icon.assetId, variant: icon.variant },
+  });
+  const keyboard = { title: "拾取", body: [{ text: "按下按键" }], image: null, video: assetId };
+  dataset.lifeGuide.pages.push({
+    id: 1,
+    categoryId: 1,
+    groupId: 1,
+    page: 1,
+    keyboard,
+    touch: { ...keyboard, body: [{ text: "点击按钮" }] },
+  });
+  const video = {
+    assetId,
+    sha256: sha256(payload),
+    bytes: payload.length,
+    width: 256,
+    height: 256,
+    durationMs: 2500,
+  };
+  const manifest = await writeDocuments(directory, dataset, imageIndex, [video]);
+  return { manifest, video, dataset, imageIndex };
+}
 
 export { context, source };
 export function emptyWebsiteResources() {
@@ -64,7 +97,12 @@ export async function writeFixture(directory: string, imageCount = 1, payloads?:
   return { dataset, imageIndex, manifest: await writeDocuments(directory, dataset, imageIndex) };
 }
 
-export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
+export async function writeDocuments(
+  directory: string,
+  dataset: Dataset,
+  imageIndex: ImageIndex,
+  videoInventory: WebsiteVideo[] = [],
+) {
   const { datasetId } = dataset.context;
   async function writeDocument(key: string, data: unknown) {
     const bytes = Buffer.from(JSON.stringify(data));
@@ -87,7 +125,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     "handbook/gathering": [],
     "handbook/hangouts": { matches: [], treasure: null },
     "vignettes/index": [],
-    "handbook/guide": projectLifeGuide(dataset.lifeGuide, imageIndex),
+    "handbook/guide": projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory),
     "flowers/index": [],
     "hair-dyeing/index": {
       colors: [],
@@ -204,7 +242,11 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     source: dataset.source,
     imageIndex: await writeDocument(WEBSITE_IMAGE_INDEX_FILE, imageIndex),
     languages: WebsiteResourceManifestSchema.shape.languages.parse(Object.fromEntries(languages)),
-    views: { files, imageInventory: await writeDocument(WEBSITE_IMAGE_INVENTORY_FILE, inventory) },
+    views: {
+      files,
+      imageInventory: await writeDocument(WEBSITE_IMAGE_INVENTORY_FILE, inventory),
+      videoInventory: await writeDocument(WEBSITE_VIDEO_INVENTORY_FILE, videoInventory),
+    },
   };
   await writeDocument(WEBSITE_RESOURCE_MANIFEST_FILE, manifest);
   return manifest;

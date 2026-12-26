@@ -27,6 +27,7 @@ import { starseaSourceFiles } from "../extraction/source/starsea/inputs.ts";
 import { vignetteSourceFiles } from "../extraction/source/vignettes/inputs.ts";
 import { vignetteTables } from "../extraction/source/vignettes/profile.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
+import { videoSourcePath } from "../extraction/videos/export.ts";
 
 const normalize = (value: string) =>
   value
@@ -258,6 +259,7 @@ function verifyImageSources(
   const expectedPackages = [
     ...new Set([
       ...observations.imageObjects.map((object) => object.source),
+      ...observations.lifeGuide.videos.map(({ reference }) => videoSourcePath(reference)),
       ...bindata.map((asset) => asset.Source),
       ...sourceFiles,
       ...vignetteSourceFiles(source),

@@ -30,10 +30,16 @@ resource "cloudflare_ruleset" "response_cache" {
 
   rules = [{
     ref         = "loomix_shared_webp_404_no_store"
-    description = "共享 WebP 图片的 404 不缓存"
+    description = "共享 WebP 图片和 MP4 视频的 404 不缓存"
     enabled     = true
-    expression  = "(http.host eq \"${local.domain}\" and starts_with(http.request.uri.path, \"/images/\") and ends_with(http.request.uri.path, \".webp\") and http.response.code eq 404)"
-    action      = "set_cache_control"
+    expression = chomp(<<-EOT
+      (http.host eq "${local.domain}" and http.response.code eq 404 and (
+        (starts_with(http.request.uri.path, "/images/") and ends_with(http.request.uri.path, ".webp")) or
+        (starts_with(http.request.uri.path, "/videos/") and ends_with(http.request.uri.path, ".mp4"))
+      ))
+    EOT
+    )
+    action = "set_cache_control"
     action_parameters = {
       no_store = { operation = "set", cloudflare_only = false }
     }

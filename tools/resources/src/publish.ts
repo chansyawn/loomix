@@ -8,15 +8,14 @@ import {
   transferPolicy,
   type ReportProgress,
 } from "./transfer.ts";
-import { sharedImageKey } from "@loomix/schema/assets";
-import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
+import { SHARED_MEDIA_LAYOUT, type ReleaseMarker } from "@loomix/schema/release";
 import { readRegularFile, sha256 } from "./files.ts";
 import type { DocumentFile } from "./load.ts";
-import type { LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
+import type { LocalAssetFile, ValidatedWebsiteResources } from "./validate.ts";
 import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
-import type { ReleaseMarker } from "@loomix/schema/release";
 import { ObjectMissingError, type ReleaseStore } from "./store.ts";
+import { sharedMedia } from "./release.ts";
 
 const compress = promisify(gzip);
 
@@ -40,7 +39,7 @@ async function reserveRelease(
     const marker = {
       release,
       manifestSha256: content.manifestSha256,
-      storageLayout: SHARED_IMAGE_LAYOUT,
+      storageLayout: SHARED_MEDIA_LAYOUT,
     } satisfies ReleaseMarker;
     const bytes = Buffer.from(JSON.stringify(marker));
     try {
@@ -79,20 +78,46 @@ export async function publishValidatedContent(
   }
 }
 
-async function ensureImage(image: LocalImageFile, store: ReleaseStore): Promise<boolean> {
-  const key = sharedImageKey(image.sha256);
+async function ensureAsset(
+  file: LocalAssetFile,
+  phase: keyof typeof sharedMedia,
+  store: ReleaseStore,
+): Promise<boolean> {
+  const media = sharedMedia[phase];
+  const key = media.key(file.sha256);
   try {
-    await store.verify(key, image.size, image.sha256);
+    await store.verify(key, file.size, file.sha256);
     return false;
   } catch (error) {
     if (!(error instanceof ObjectMissingError)) throw error;
   }
-  const bytes = await readRegularFile(image.path);
-  if (sha256(bytes) !== image.sha256)
-    throw new Error(`Image changed during publication: ${image.key}`);
-  const created = await store.tryReserve(key, bytes, "image/webp", image.sha256);
-  await store.verify(key, image.size, image.sha256);
+  const bytes = await readRegularFile(file.path);
+  if (bytes.length !== file.size || sha256(bytes) !== file.sha256)
+    throw new Error(`发布期间媒体文件发生变化：${file.key}`);
+  const created = await store.tryReserve(key, bytes, media.contentType, file.sha256);
+  await store.verify(key, file.size, file.sha256);
   return created;
+}
+
+async function uploadAssets(
+  phase: keyof typeof sharedMedia,
+  files: readonly LocalAssetFile[],
+  store: ReleaseStore,
+  onProgress?: ReportProgress,
+) {
+  let uploaded = 0;
+  await transferFiles(
+    phase,
+    files,
+    transferPolicy[phase],
+    (file) => file.size,
+    (file) => sharedMedia[phase].key(file.sha256),
+    async (file) => {
+      if (await ensureAsset(file, phase, store)) uploaded++;
+    },
+    onProgress,
+  );
+  return { uploaded, reused: files.length - uploaded };
 }
 
 async function writeDocument(store: ReleaseStore, key: string, document: DocumentFile) {
@@ -153,18 +178,8 @@ async function uploadContent(
   onProgress?: ReportProgress,
 ) {
   const prefix = `releases/${marker.release}/`;
-  let uploadedImageCount = 0;
-  await transferFiles(
-    "images",
-    content.imageFiles,
-    transferPolicy.images,
-    (image) => image.size,
-    (image) => sharedImageKey(image.sha256),
-    async (image) => {
-      if (await ensureImage(image, store)) uploadedImageCount++;
-    },
-    onProgress,
-  );
+  const images = await uploadAssets("images", content.imageFiles, store, onProgress);
+  const videos = await uploadAssets("videos", content.videoFiles, store, onProgress);
   const documents = await compressDocuments(content.documents, jobs);
   await transferFiles(
     "documents",
@@ -180,5 +195,10 @@ async function uploadContent(
   onProgress?.({ phase: "marker" });
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));
-  return { uploadedImageCount, reusedImageCount: content.imageFiles.length - uploadedImageCount };
+  return {
+    uploadedImageCount: images.uploaded,
+    reusedImageCount: images.reused,
+    uploadedVideoCount: videos.uploaded,
+    reusedVideoCount: videos.reused,
+  };
 }

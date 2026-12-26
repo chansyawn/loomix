@@ -11,13 +11,14 @@ import {
   verifyPublishedSamples,
   immutableCacheControl,
 } from "../src/release.ts";
-import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
+import { writeFixture, writeGuideFixture, imageKey, remoteImageKey } from "./fixture.ts";
+import { sha256 } from "../src/files.ts";
 import { validateWebsiteResources } from "../src/validate.ts";
 import type { ReportProgress } from "../src/transfer.ts";
 
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
-const storageLayout = "shared-images-v1" as const;
+const storageLayout = "shared-media-v1" as const;
 
 function requestPath(input: Parameters<typeof fetch>[0]): string {
   return new URL(input instanceof Request ? input.url : input).pathname;
@@ -156,6 +157,7 @@ test.each([
   "zh-CN/search-index.json",
   "zh-CN/omnidex/details/1.json",
   "image-inventory.json",
+  "video-inventory.json",
 ])("rejects changed bytes in %s", async (file) => {
   const { files, request } = await fixture();
   files.set(file, Buffer.concat([files.get(file)!, Buffer.from("\n")]));
@@ -189,6 +191,57 @@ test("验证公共域名上的共享图片，缺失或字节不正确时失败",
   await expect(verifyPublishedRelease(base, request)).rejects.toThrow(
     "Public image verification failed",
   );
+});
+
+test("全量验收和预览均按 MP4 哈希抽查视频，核对不可变缓存和 Range 返回的实际字节", async () => {
+  const { directory, files, request } = await fixture();
+  const payload = Buffer.from(Array.from({ length: 64 }, (_, i) => i));
+  const { video } = await writeGuideFixture(directory, payload);
+  for (const key of files.keys()) {
+    if (key.endsWith(".json") && key !== "_complete.json")
+      files.set(key, await readFile(path.join(directory, key)));
+  }
+  const manifestSha256 = sha256(files.get(WEBSITE_RESOURCE_MANIFEST_FILE)!);
+  files.set(
+    "_complete.json",
+    Buffer.from(JSON.stringify({ release: "r1", manifestSha256, storageLayout })),
+  );
+  const ranges: (string | null)[] = [];
+  const headers = new Headers({
+    "access-control-allow-origin": "*",
+    "accept-ranges": "bytes",
+    "cache-control": immutableCacheControl,
+    "content-type": "video/mp4",
+  });
+  let status = 206;
+  let contentRange = "bytes 0-31/64";
+  const part = Uint8Array.from(payload.subarray(0, 32));
+  const remote: typeof fetch = async (input, init) => {
+    if (requestPath(input) !== `/videos/${video.sha256}.mp4`) return request(input, init);
+    const range = new Headers(init?.headers).get("range");
+    ranges.push(range);
+    if (!range) return new Response(new Uint8Array(payload), { headers });
+    const partial = new Headers(headers);
+    partial.set("content-range", contentRange);
+    return new Response(part, { headers: partial, status });
+  };
+  const preview = () => verifyPublishedSamples(base, remote, "https://loomix.fun", manifestSha256);
+  await verifyPublishedRelease(base, remote);
+  await preview();
+  expect(ranges).toEqual([null, "bytes=0-31", null, "bytes=0-31"]);
+  status = 200;
+  await expect(preview()).rejects.toThrow("MP4 Range");
+  status = 206;
+  contentRange = "bytes 0-31/65";
+  await expect(preview()).rejects.toThrow("MP4 Range");
+  contentRange = "bytes 0-31/64";
+  part[1] = 99;
+  await expect(preview()).rejects.toThrow("MP4 Range");
+  headers.set("content-type", "application/octet-stream");
+  await expect(preview()).rejects.toThrow("Public video verification failed");
+  headers.set("content-type", "video/mp4");
+  headers.set("cache-control", "no-store");
+  await expect(preview()).rejects.toThrow("Public video verification failed");
 });
 
 test("拒绝 CDN 缓存命中的完成标记", async () => {
@@ -230,6 +283,7 @@ test("预览逐语言抽查索引、列表和详情，其他文档的缺失仍�
         `/releases/r1/${locale}/search-index.json`,
       ]),
       "/releases/r1/image-inventory.json",
+      "/releases/r1/video-inventory.json",
       `/${remoteImageKey}`,
     ].sort(),
   );

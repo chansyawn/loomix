@@ -9,7 +9,7 @@ export const SourceSchema = z.strictObject({
   resourceRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   manifestId: z.string().regex(/^\d+$/),
 });
-export const DATASET_FORMAT_VERSION = 67;
+export const DATASET_FORMAT_VERSION = 68;
 export const translatedLocales = [
   "zh-Hant",
   "en",

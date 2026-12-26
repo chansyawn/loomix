@@ -8,12 +8,13 @@ const labels = {
   prepare: "本地资源校验",
   reservation: "分配版本",
   images: "校验远程图片",
+  videos: "校验远程视频",
   documents: "上传资源文档",
   inventory: "校验远程库存",
   marker: "写入并校验完成标记",
   manifest: "公网验收清单与基础资料",
   views: "公网验收页面文档",
-  sample: "公网抽查图片",
+  sample: "公网抽查媒体",
   binding: "更新网站资源地址",
 };
 
@@ -64,7 +65,7 @@ export function createUploadProgress(output: ProgressOutput = process.stderr, ta
       output.write(`${label}…\n`);
       return;
     }
-    const unit = phase === "images" ? "张" : "份";
+    const unit = phase === "images" ? "张" : phase === "videos" ? "段" : "份";
     const bytes = (progress.completedBytes / 1_048_576).toFixed(2);
     const totalBytes = (progress.totalBytes / 1_048_576).toFixed(2);
     if (output.isTTY && progress.total > 0) {

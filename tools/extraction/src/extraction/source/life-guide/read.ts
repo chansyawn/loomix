@@ -7,6 +7,8 @@ import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
 import { guideRows, guideText, type GuideRecord } from "./rows.ts";
 import { guideLabel } from "./text.ts";
+import { guideVideoInput } from "./videos.ts";
+import type { GuideVideo } from "../../videos/model.ts";
 
 export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCollector>) {
   const { records, pages, excluded } = guideRows(tables);
@@ -14,6 +16,7 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
   const proofs: FieldEvidence[] = [];
   const categories = new Map<number, GuideRecord>();
   const categoryConflicts: number[] = [];
+  const videos: GuideVideo[] = [];
 
   for (const pair of pages) {
     const { keyboard, touch } = pair;
@@ -69,11 +72,11 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
       const body = entry.bodyKey ? entry : keyboard;
       const illustration = entry.image ? entry : keyboard;
       const sources = [
-        fieldSource(entry.row, [1, 7, 12, 13, 15]),
+        fieldSource(entry.row, [1, 7, 12, 13, 14, 15]),
         textSource(tables, entry.titleKey, entry.title),
         textSource(tables, body.bodyKey, body.body!),
       ];
-      if (entry !== keyboard) sources.push(fieldSource(row, [1, 5, 10, 12, 13, 15]));
+      if (entry !== keyboard) sources.push(fieldSource(row, [1, 5, 10, 12, 13, 14, 15]));
       proofs.push({
         entity,
         fieldPath: input,
@@ -92,16 +95,30 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
         );
         image = { use };
       }
-      return { ...text[input], image };
+      const video = guideVideoInput(pair, input, id);
+      if (video) {
+        videos.push(video);
+        proofs.push({
+          entity,
+          fieldPath: `${input}.video`,
+          status: "confirmed",
+          reasonCode: null,
+          sources: video.sources,
+          ruleId: "client.life_guide.device_video",
+        });
+      }
+      return { ...text[input], image, video: video?.use ?? null };
     }
+    const keyboardContent = content("keyboard");
+    const touchContent = text.hasTouch ? content("touch") : null;
     data.pages.push({
       id,
       categoryId,
       groupId,
       page,
-      keyboard: content("keyboard"),
-      touch: text.hasTouch ? content("touch") : null,
+      keyboard: keyboardContent,
+      touch: touchContent,
     });
   }
-  return { data, proofs, records, excluded, categoryConflicts };
+  return { data, proofs, records, excluded, categoryConflicts, videos };
 }

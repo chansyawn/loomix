@@ -33,11 +33,12 @@ export { overwriteServerAsyncLocalStorage } from "@/paraglide/runtime.js";
 export function* deriveWebsiteViews({
   dataset,
   imageIndex,
+  videoInventory,
   searchIndex,
   publicFurnitureTypeIds,
   publicSlotIds,
   publicTagIds,
-}: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex"> & {
+}: Pick<WebsiteResources, "dataset" | "imageIndex" | "videoInventory" | "searchIndex"> & {
   publicTagIds?: ReadonlySet<number>;
   publicFurnitureTypeIds?: ReadonlySet<number>;
   publicSlotIds?: ReadonlySet<number>;
@@ -178,6 +179,6 @@ export function* deriveWebsiteViews({
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
   ];
-  yield ["handbook/guide", projectLifeGuide(dataset.lifeGuide, imageIndex)];
+  yield ["handbook/guide", projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory)];
   yield ["fertilizer/index", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

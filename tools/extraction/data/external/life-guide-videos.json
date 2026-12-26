@@ -1,0 +1,222 @@
+[
+  {
+    "reference": "Tutorial/Beachcombing_Creep_enc_enc.usm",
+    "sourceSha256": "1b26a3ef681c41fb883a9b43692c1929eeec592ab2a8b6d39c1412f2878f1e22",
+    "sha256": "90ffed29c0ab4eaf7cf936ae71601115b70598e0b1c88661ede39ee14e5b8b3a"
+  },
+  {
+    "reference": "Tutorial/Beachcombing_Creep_phone_enc.usm",
+    "sourceSha256": "3e23652b992b51d11f310e9fd3031f059e9b0e77f3d8fd4839d43e39c3a99e58",
+    "sha256": "753949798b5af417989f31357ef9ddfb0afd9d1122f83ad430ffec7d26d59fe0"
+  },
+  {
+    "reference": "Tutorial/Beachcombing_NoCreep_enc_enc.usm",
+    "sourceSha256": "fd679f443404bfef7b6a1956b4a128934eee11103b88565534ee4501cc0f3f33",
+    "sha256": "fb0d2046ceec53c29243b0a08e1b80f0bd2f9a78d67ed6b7e4803ce7feedf6cb"
+  },
+  {
+    "reference": "Tutorial/Beachcombing_NoCreep_phone_enc.usm",
+    "sourceSha256": "cddd9374b24a8cf1bd65021b7abcb5e48787b89c1c0b18079d66d1b3c66ef201",
+    "sha256": "60f4124eb3e0c27008198659ddc5c5fd5a1cd607b3ebd9ec00301cf2fadda2e2"
+  },
+  {
+    "reference": "Tutorial/ChoppingTree_enc.usm",
+    "sourceSha256": "8e6661e633b1a86c9356b0fe3674065fc1163b2bcaf77c5b7897b1f494a0f4b3",
+    "sha256": "d9bf0f1d2bcf7c43f29573d28802cad42eb68828eea95d093ec50afc16072192"
+  },
+  {
+    "reference": "Tutorial/ChoppingTree_phone_enc.usm",
+    "sourceSha256": "6d266078d2e8032fce06d5c7a16bc8f5696b925033b48b2296f765891738b173",
+    "sha256": "e246f4d0947eb4cb52ec6a4c83f99a573d97b860888a2d45e1154563ec72f7a5"
+  },
+  {
+    "reference": "Tutorial/Dance_1_enc.usm",
+    "sourceSha256": "cb042614efd612e95a79b03a25e476e2af3ae708daf7d9efb4b31c6d8443aa35",
+    "sha256": "cc21f129edb00c45404a9e8b1481bcdffc3ecfd45d3a97f4eaa5baeedef923b1"
+  },
+  {
+    "reference": "Tutorial/Dance_2_enc.usm",
+    "sourceSha256": "313751a38d90040ed9820d22857d7b1242981f9577e3424c0581d579c2eda3f6",
+    "sha256": "9bc8a37d036f75246bb94d7a501c999616b9b87ce61a02b11dbf46b4ecec3129"
+  },
+  {
+    "reference": "Tutorial/Dance_3_enc.usm",
+    "sourceSha256": "affed875ab75d3d86ccb5c16ff149d24cea6317135d2f0a77a99a0e8500807fd",
+    "sha256": "0e70f87d0f051fa1d322d36b15c9ff5fc9b71fddfbb2869ec51aafb194092dde"
+  },
+  {
+    "reference": "Tutorial/DancingLobster_Mobile_02_enc.usm",
+    "sourceSha256": "05b52eb2fc92b71d50cf05cf428dd77a4157099cb23a3447313f4e079c616ef8",
+    "sha256": "cc7551fff4bae7570952d0579f071e9a0842c1bc30c86ed1b832e1ddadf6a201"
+  },
+  {
+    "reference": "Tutorial/DancingLobster_Mobile_04_enc.usm",
+    "sourceSha256": "dd92c8093c0f261724c0783f147f295e3a946cf9af9ffb32e03d045a5768bc31",
+    "sha256": "368a8e41f034f277e0d68ec2825c8b598543e18c9c3594c56c51b536c9743155"
+  },
+  {
+    "reference": "Tutorial/DancingLobster_Pc_01_enc.usm",
+    "sourceSha256": "fb516a21fb2df01ced45bfd2fe81f42eb4bd6d0c3d07528a99a364fd198418ca",
+    "sha256": "b2d56dfd64e26618a51daee0f566268188d8b468965442ba4b624537fe43923c"
+  },
+  {
+    "reference": "Tutorial/DancingLobster_Pc_03_enc.usm",
+    "sourceSha256": "4b093b8a2f1208c1b11d8bc8be3adc5d22332f34fdf84b9b8c1e4ccb037eb849",
+    "sha256": "0693018e701e31756c8178849445ee300e60d712d066427eff1258dabd7f79a1"
+  },
+  {
+    "reference": "Tutorial/Fishing_Bite_enc.usm",
+    "sourceSha256": "8a12f5bd5014eec18946b4a41f08c6550cccc56f24ce926a6407c7439ab13a80",
+    "sha256": "17f26a630fd6f89f6f0d38417fff86a9d7b1fcefd060b957ba0cf8a677120b1e"
+  },
+  {
+    "reference": "Tutorial/Fishing_Bite_phone_enc.usm",
+    "sourceSha256": "93ea013c1460835851096536ed8fa748a09345097aee1ca94110f1436b52b4da",
+    "sha256": "4b789786f8bf8be76517f7698891810cec867b5b87fa23b8ca894e2e0b028003"
+  },
+  {
+    "reference": "Tutorial/Fishing_Run_enc.usm",
+    "sourceSha256": "049df502e1b78adce2ef2311896afee680294b77d32faf4adad50a83e15839c3",
+    "sha256": "dbba24f73b5813ac7f8e20f217e1d788678015c103e2a7704448465ad38dd48e"
+  },
+  {
+    "reference": "Tutorial/Fishing_Run_phone_enc.usm",
+    "sourceSha256": "630c660df49cbfdc0aeda3de0a0caba8a1865226ddc7bf11eef4b703db19b31b",
+    "sha256": "9189a72896eb6eede956e22fcaf40fc4fa79dca082e349e992d999fdacbbe01f"
+  },
+  {
+    "reference": "Tutorial/Furniture_EditorMode_enc.usm",
+    "sourceSha256": "5a1aa84d298daba6b5ae2a24ce102225f41cb6a81cc11db819f7a5967e3b94a7",
+    "sha256": "481454dbfa181e8ca107167ed65fcc8cd3fae37247be5c2ade329a6deeefda9c"
+  },
+  {
+    "reference": "Tutorial/Furniture_Hold_enc.usm",
+    "sourceSha256": "c62fd27f72790d23b14534e62aa0dad8e73f8a2aa4d87acf60a6c7543f66073c",
+    "sha256": "d48fc8452dbc4a094e6b61b8bb1e22fe1cc1d3f53dbc6b53647e2f53dd8524d4"
+  },
+  {
+    "reference": "Tutorial/Furniture_Hold_phone_enc.usm",
+    "sourceSha256": "b52698f0e23335995db67bf86cb2210c8b77b77729dd6c29d2acb3c1dc494a98",
+    "sha256": "c9f4ab7f72968f3f7d4d5fedd257a6a236e951e022146e06b81785229c2c24fb"
+  },
+  {
+    "reference": "Tutorial/InsectCatching_enc.usm",
+    "sourceSha256": "0fd4bd02607d0d2415948e63dbd79321a0c82cc3760996029890cbd91910ed51",
+    "sha256": "db6ea817865230a0be430c528be6f0c5c1a93ca27b927048863fe7b0540a7006"
+  },
+  {
+    "reference": "Tutorial/InsectCatching_phone_enc.usm",
+    "sourceSha256": "92131d4bea773cc728cf647f4dda5c48c51b3b9737fbf909b938c4f80f4ceaa2",
+    "sha256": "e1c08d12a886671125d4758256d2372199548bb71d938d4cf29f93e2ab6776e0"
+  },
+  {
+    "reference": "Tutorial/Mining_enc.usm",
+    "sourceSha256": "835121b360b05b6055a83ce21c8ee262a020d8d46031a8ea11a68df25f6f4b41",
+    "sha256": "14cacc7db72b7163deb62f00f30917c0ba5207b989ee28f6d0b6e50a621413d4"
+  },
+  {
+    "reference": "Tutorial/Mining_phone_enc.usm",
+    "sourceSha256": "5e200d1d24e6c8847d4da3686eb92a14b720c6b3aa6ef136af2c8188413fb385",
+    "sha256": "6522b30da27bedcf48e7405243875bf91a80b62934966ba0e4655f85b9226826"
+  },
+  {
+    "reference": "Tutorial/Passerby_Fade_enc.usm",
+    "sourceSha256": "e1afb3974b077ee05c5dea9dba278529b9460e6255ca7736be895a9ff4c8de1a",
+    "sha256": "467d9188b7ece596dfdf774077d997734892860a718243b5ce413a45e3117f9b"
+  },
+  {
+    "reference": "Tutorial/Passerby_Grow_enc.usm",
+    "sourceSha256": "724d7df58ab32561eaa5aaf43307ca3fd1bba0611958d067c73ce8e5a2a4f037",
+    "sha256": "e980e3f03c376012fc83927300ba7ac9e307b726a848c9ca00846e328bb14683"
+  },
+  {
+    "reference": "Tutorial/PickUp_enc.usm",
+    "sourceSha256": "c335dedb3e266c7be1d323d48c484fd50048ec2afa020dcdc8444df1a382afac",
+    "sha256": "e91f8747bd72fc9123c78cf578f4a5a75c953411c4c69ae01cc491f7ede50527"
+  },
+  {
+    "reference": "Tutorial/PickUp_phone_enc.usm",
+    "sourceSha256": "acf6c51fbb7812274a0cba3959f8728bf03cde64a57cb6a88753cac47c8d29bb",
+    "sha256": "e91f8747bd72fc9123c78cf578f4a5a75c953411c4c69ae01cc491f7ede50527"
+  },
+  {
+    "reference": "Tutorial/Plant_Crop_enc.usm",
+    "sourceSha256": "6b90a009665206907949d9a6c723f3b7a37a8b0075102c94ff6622153e5a5e08",
+    "sha256": "009a8d36f3cf01b64d8f4e9d968f222095fedbee3842eb498570375eda71b845"
+  },
+  {
+    "reference": "Tutorial/Plant_Crop_phone_enc.usm",
+    "sourceSha256": "29b3faeb6e7186f087c9d58ab0fa96404434a57b11351a4d99636ae15b8dd581",
+    "sha256": "473db8ac8d0615fe7b4c3752cc12109401c4929e3548f8a9c681f57d12578d08"
+  },
+  {
+    "reference": "Tutorial/PlayerIntimacy_01_enc.usm",
+    "sourceSha256": "87d7f44f0fa4a6f6d900b092fcb5e5f5608545c26897af2c07ad1f66788de4d4",
+    "sha256": "cd9d3c66c4ceb24b4cae7030ea6d22f26b4d264ee6c9138766fb9930279940f2"
+  },
+  {
+    "reference": "Tutorial/RollerBrush_enc.usm",
+    "sourceSha256": "3d33059a2823b704c389485a7f996a62a480b73a6ea58dbd593f9220d1412825",
+    "sha256": "3df9c6b231e4015660b671a762784110db0d1100e56710b09835fc3873cec3d6"
+  },
+  {
+    "reference": "Tutorial/RollerBrush_phone_enc.usm",
+    "sourceSha256": "094beec213f4d6c81dedcf78fe3118006655c8cae4e562f61de6111d9a9c043c",
+    "sha256": "fec442c31d4a17126960a18a20f6294c5e013ffcf7dfee54059557751cff94cb"
+  },
+  {
+    "reference": "Tutorial/ShakeTree_enc.usm",
+    "sourceSha256": "833910f74b48849af686ec8eeb10a756ccabc3cbcce71eb39d469395a0a5f391",
+    "sha256": "61d6ecb2a22d725a2b2825a84f52dc6bf1e7c43fd268ff73c6327641a058bb83"
+  },
+  {
+    "reference": "Tutorial/ShakeTree_phone_enc.usm",
+    "sourceSha256": "fc2bb5d1a1b7341c70fb1b427336798272768838b941a18a405c0346779f6bf7",
+    "sha256": "885786f13342d0147bab54c32b7e42ee6ca426999d34841d91de84108a433bfc"
+  },
+  {
+    "reference": "Tutorial/Shovel_Easy_enc.usm",
+    "sourceSha256": "e92a14953ae0fdbc8ee0a03ec9e456f07dd9d3dd6d3f6b33bf7e8bd04b3d9fa5",
+    "sha256": "0d82ba3ea819d5831d55e4ed4f80428d32191f2f1f880547324b2cfe56b06dac"
+  },
+  {
+    "reference": "Tutorial/Shovel_Easy_phone_enc.usm",
+    "sourceSha256": "592b6ebe5c48aded3edf2f0781cf60702cdc7e8c43993b1f63efed47e545d1a6",
+    "sha256": "0585e2b5971a9c7007f9ee77a7fab5e6a525989b02179ec2f782adabc59d5f45"
+  },
+  {
+    "reference": "Tutorial/Shovel_Hard_enc.usm",
+    "sourceSha256": "487d10f05ae441ac322cc5c47fb746b2b9ece82fa4ef047f2180633c5b37ba29",
+    "sha256": "5fc37df0ae147ef049ca0ca929107c0d8b4593e12af04e54702e70239ef35147"
+  },
+  {
+    "reference": "Tutorial/Shovel_Hard_phone_enc.usm",
+    "sourceSha256": "a630a6695e2febd5956de40f8f04a4ec8965d5b9fb2835cabe795592a87a9ef1",
+    "sha256": "7d0a1b0c9b4b4d1a4a656ff423bb8a0315a8ce346d62d63c88d50f79235af14d"
+  },
+  {
+    "reference": "Tutorial/Snowball1001_enc.usm",
+    "sourceSha256": "69246b46fa0f9bf105d5ac1d63a72e9cc1dd83a20af31671d84b633c6960eb85",
+    "sha256": "8434e12c25d10daea41a5e427e488e8d3191df82f6ae15fbe7ebd61a59443c07"
+  },
+  {
+    "reference": "Tutorial/Snowball1002_enc.usm",
+    "sourceSha256": "5e35f49ff890bfcf849a875cd138e94d64378452d93d62c299e4c61e0ffc663b",
+    "sha256": "92e56af9afd193d309ea3d6ff77f2f87e237c0812313671ecf1073c8c043af8a"
+  },
+  {
+    "reference": "Tutorial/Snowball1003_enc.usm",
+    "sourceSha256": "0c1182ad36fe7ba496c2d0a79cb2d2c0f2a0ee7a60e86260f35e1357d2dc3bc6",
+    "sha256": "89611347fd68fe5eed2c7c10aaf05c3346503a7db3469b743b748652495ce4f6"
+  },
+  {
+    "reference": "Tutorial/Snowball1004_enc.usm",
+    "sourceSha256": "0eea9fbe54fe934fc2e56a1c062f45da3675e8780fee2254cc02edf784540cc5",
+    "sha256": "9d2c2772510d7afa8280fc9e328663d7173226eea39aeaf96d0f84e1d487baff"
+  },
+  {
+    "reference": "Tutorial/Snowball1005_enc.usm",
+    "sourceSha256": "76983fd6c7aa039be0bbb97f1eafe861722e09b980e71995e3005c56f2b0a0cc",
+    "sha256": "b5a0844718666605eed8e4199313b9714a6d81e154c5dbe9f1f256cfe489ea6b"
+  }
+]

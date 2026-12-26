@@ -19,7 +19,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 90;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 91;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -36,6 +36,7 @@ export type WebsiteViewLocale = (typeof websiteViewLocales)[number];
 export const WebsiteViewLocaleSchema = ContextSchema.shape.locale;
 export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
+export const WEBSITE_VIDEO_INVENTORY_FILE = "video-inventory.json";
 export const detailKinds = ["omnidex", "neighbors", "islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
 export const clothingViewPaths = {

@@ -1,12 +1,23 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { transferFiles, transferPolicy, type ReportProgress } from "./transfer.ts";
-import { createViewVerifier, readImageInventory, verifyViewDocument } from "./views.ts";
+import {
+  createViewVerifier,
+  readImageInventory,
+  readVideoInventory,
+  verifyViewDocument,
+} from "./views.ts";
 import { sha256 } from "./files.ts";
 import { readWebsiteDocuments } from "./load.ts";
-import { sharedImageKey } from "@loomix/schema/assets";
+import {
+  SHARED_IMAGE_PREFIX,
+  SHARED_VIDEO_PREFIX,
+  sharedImageKey,
+  sharedVideoKey,
+} from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   SearchIndexSchema,
   searchIndexFile,
@@ -17,6 +28,10 @@ import {
 } from "@loomix/schema/website-resources";
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
+export const sharedMedia = {
+  images: { prefix: SHARED_IMAGE_PREFIX, key: sharedImageKey, contentType: "image/webp" },
+  videos: { prefix: SHARED_VIDEO_PREFIX, key: sharedVideoKey, contentType: "video/mp4" },
+} as const;
 class RetryableResourceError extends Error {}
 
 const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
@@ -55,13 +70,14 @@ async function requestResource(
   origin: string,
   cache?: RequestCache,
   report?: ReportProgress,
-): Promise<{ headers: Headers; bytes: Buffer }> {
+  range?: string,
+) {
   for (let attempt = 0; ; attempt++) {
     const signal = AbortSignal.timeout(transferPolicy.publicTimeout);
     try {
       const response = await request(url, {
         signal,
-        headers: { Origin: origin },
+        headers: { Origin: origin, ...(range && { Range: range }) },
         cache,
       });
       if (!response.ok) {
@@ -75,7 +91,11 @@ async function requestResource(
         await response.body?.cancel().catch(() => {});
         throw new Error(`Resource ${url.pathname} is missing website CORS access`);
       }
-      return { headers: response.headers, bytes: Buffer.from(await response.arrayBuffer()) };
+      return {
+        status: response.status,
+        headers: response.headers,
+        bytes: Buffer.from(await response.arrayBuffer()),
+      };
     } catch (error) {
       const detail =
         error instanceof Error &&
@@ -169,32 +189,51 @@ export async function verifyPublishedManifest(
   return { marker, manifest, publishedAt };
 }
 
-async function verifyPublicImage(
+async function verifyPublicMedia(
   base: URL,
-  image: WebsiteFileDigest,
+  kind: keyof typeof sharedMedia,
+  asset: WebsiteFileDigest,
   request: typeof fetch,
   origin: string,
   report?: ReportProgress,
 ) {
-  const { headers, bytes } = await requestResource(
-    new URL(`/${sharedImageKey(image.sha256)}`, base),
-    request,
-    origin,
-    undefined,
-    report,
-  );
+  const media = sharedMedia[kind];
+  const url = new URL(`/${media.key(asset.sha256)}`, base);
+  const { status, headers, bytes } = await requestResource(url, request, origin, undefined, report);
   const cache = headers
     .get("cache-control")
     ?.split(",")
     .map((value) => value.trim());
   if (
-    headers.get("content-type") !== "image/webp" ||
+    status !== 200 ||
+    headers.get("content-type") !== media.contentType ||
     !cache?.includes("immutable") ||
     !cache.includes("max-age=31536000") ||
-    bytes.length !== image.bytes ||
-    sha256(bytes) !== image.sha256
+    bytes.length !== asset.bytes ||
+    sha256(bytes) !== asset.sha256
   )
-    throw new Error(`Public image verification failed: ${image.sha256}`);
+    throw new Error(
+      `Public ${kind === "images" ? "image" : "video"} verification failed: ${asset.sha256}`,
+    );
+  if (kind === "videos") {
+    const end = Math.min(31, bytes.length - 1);
+    const partial = await requestResource(
+      url,
+      request,
+      origin,
+      undefined,
+      report,
+      `bytes=0-${end}`,
+    );
+    if (
+      headers.get("accept-ranges") !== "bytes" ||
+      partial.status !== 206 ||
+      partial.headers.get("content-type") !== media.contentType ||
+      partial.headers.get("content-range") !== `bytes 0-${end}/${bytes.length}` ||
+      !partial.bytes.equals(bytes.subarray(0, end + 1))
+    )
+      throw new Error(`MP4 Range 校验失败：${url.pathname}`);
+  }
 }
 
 export async function verifyPublishedRelease(
@@ -230,10 +269,10 @@ export async function verifyPublishedRelease(
     report,
   );
   const image = images.values().next().value;
-  if (image) {
-    report?.({ phase: "sample" });
-    await verifyPublicImage(base, image, request, origin, report);
-  }
+  const video = resources.videoInventory[0];
+  if (image || video) report?.({ phase: "sample" });
+  if (image) await verifyPublicMedia(base, "images", image, request, origin, report);
+  if (video) await verifyPublicMedia(base, "videos", video, request, origin, report);
   return { ...release, resources };
 }
 
@@ -248,10 +287,12 @@ export async function verifyPublishedSamples(
     (await requestResource(new URL(name, base), request, origin)).bytes;
   const release = await verifyPublishedManifest(value, request, origin, expectedManifestSha256);
   const { manifest } = release;
-  const images = readImageInventory(
-    manifest.views.imageInventory,
-    await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
-  );
+  const [imageBytes, videoBytes] = await Promise.all([
+    fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
+    fetchFile(WEBSITE_VIDEO_INVENTORY_FILE),
+  ]);
+  const images = readImageInventory(manifest.views.imageInventory, imageBytes);
+  const videos = readVideoInventory(manifest.views.videoInventory, videoBytes);
   const locales = websiteViewLocales;
   const references = await Promise.all(
     locales.map(async (locale) => {
@@ -282,6 +323,8 @@ export async function verifyPublishedSamples(
   }
   const reference = references.find((value) => value !== undefined);
   const image = reference ? images.get(reference.sha256) : images.values().next().value;
-  if (image) await verifyPublicImage(base, image, request, origin);
+  const video = videos.values().next().value;
+  if (image) await verifyPublicMedia(base, "images", image, request, origin);
+  if (video) await verifyPublicMedia(base, "videos", video, request, origin);
   return release;
 }

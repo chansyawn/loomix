@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ImageIndexSchema, conceptImages, imageKey } from "../assets/index.ts";
+import { ImageIndexSchema, conceptImages, imageKey, videoPoster } from "../assets/index.ts";
+import { WebsiteVideoInventorySchema, type WebsiteVideo } from "./life-guide.ts";
 import {
   ContextSchema,
   HashSchema,
@@ -66,7 +67,11 @@ export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: tru
         searchIndex: WebsiteFileDigestSchema,
       }),
     ),
-    views: z.strictObject({ imageInventory: WebsiteFileDigestSchema, files: viewFiles }),
+    views: z.strictObject({
+      imageInventory: WebsiteFileDigestSchema,
+      videoInventory: WebsiteFileDigestSchema,
+      files: viewFiles,
+    }),
   })
   .strict()
   .refine(({ views }) => {
@@ -88,12 +93,13 @@ const WebsiteResourcesSchema = z.strictObject({
   manifest: WebsiteResourceManifestSchema,
   dataset: DatasetSchema,
   imageIndex: ImageIndexSchema,
+  videoInventory: WebsiteVideoInventorySchema,
   searchIndex: SearchIndexSchema,
 });
 export type WebsiteResources = z.infer<typeof WebsiteResourcesSchema>;
 
 function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[] {
-  const { dataset, imageIndex, manifest } = resources;
+  const { dataset, imageIndex, videoInventory, manifest } = resources;
   const { issues, issue } = createIssueCollector("invalid_website_resources");
   issues.push(...validateDataset(dataset));
   if (
@@ -107,6 +113,27 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     if (manifest.source[field] !== dataset.source[field])
       issue(["manifest", "source", field], "Website resource source mismatch");
   const expected = new Set(referencedImages(dataset).map(imageKey));
+  const videoIds = new Set<string>();
+  for (const { keyboard, touch } of dataset.lifeGuide.pages) {
+    if (keyboard.video) videoIds.add(keyboard.video);
+    if (touch?.video) videoIds.add(touch.video);
+  }
+  const videoFiles = new Map<string, WebsiteVideo>();
+  for (const [index, video] of videoInventory.entries()) {
+    if (!videoIds.delete(video.assetId)) issue(["videoInventory", index], "未引用的视频");
+    const previous = videoFiles.get(video.sha256);
+    if (
+      previous &&
+      (previous.width !== video.width ||
+        previous.height !== video.height ||
+        previous.durationMs !== video.durationMs ||
+        previous.bytes !== video.bytes)
+    )
+      issue(["videoInventory", index], "视频文件元数据冲突");
+    videoFiles.set(video.sha256, video);
+    expected.add(imageKey(videoPoster(video.assetId)));
+  }
+  for (const id of videoIds) issue(["videoInventory"], `缺少视频 ${id}`);
   for (const image of conceptImages(imageIndex.conceptIcons)) expected.add(imageKey(image));
   const seen = new Set<string>();
   const files = new Map<string, (typeof imageIndex.images)[number]>();

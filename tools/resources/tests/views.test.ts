@@ -74,10 +74,12 @@ function fixture(detail: Buffer) {
   const views: WebsiteResources["manifest"]["views"] = {
     files,
     imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
+    videoInventory: { bytes: inventory.length, sha256: sha256(inventory) },
   };
   const resources: WebsiteResources = {
     dataset,
     imageIndex,
+    videoInventory: [],
     searchIndex: [],
     manifest: {
       ...dataset.context,

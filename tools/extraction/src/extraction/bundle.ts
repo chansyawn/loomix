@@ -17,7 +17,10 @@ import {
   DATASET_FILE,
   FIELD_EVIDENCE_FILE,
   NEIGHBOR_IMAGES_FILE,
+  VIDEOS_FILE,
 } from "./files.ts";
+import { guideVideoSchema } from "./videos/model.ts";
+import { guideMediaFile, readVideos, verifyVideoManifest } from "./videos/export.ts";
 import {
   originalImageSchema,
   imageNeedSchema,
@@ -76,6 +79,15 @@ export function readCandidate(directory: string) {
     clientReadRecords.neighborImages,
   );
   if (!clientReadRecords.vignettes) throw new Error("Missing vignette client read records");
+  if (!Array.isArray(clientReadRecords.lifeGuide?.videos))
+    throw new Error("封存结果缺少生活指南视频记录，请重新提取。");
+  clientReadRecords.lifeGuide.videos = guideVideoSchema
+    .array()
+    .parse(clientReadRecords.lifeGuide.videos);
+  if (!fs.existsSync(path.join(directory, VIDEOS_FILE)))
+    throw new Error("封存结果缺少生活指南视频清单，请重新提取。");
+  const videos = readVideos(directory);
+  verifyVideoManifest(directory, clientReadRecords.lifeGuide.videos, videos);
   if (!clientReadRecords.hairDyeing) throw new Error("Missing hair dyeing client read records");
   dyeingDiagnosticsSchema.parse(clientReadRecords.hairDyeing.diagnostics);
   acquisitionHintsSchema.parse(clientReadRecords.diagnostics?.investigation?.acquisitionHints);
@@ -93,7 +105,7 @@ export function readCandidate(directory: string) {
     fs.readFileSync(path.join(directory, "source", flowerBreedingFile)),
   );
   const calendar = readSeasonCalendar(path.join(directory, "source"));
-  const rebuilt = assemble(clientReadRecords, originals, flowerBreeding);
+  const rebuilt = assemble(clientReadRecords, originals, flowerBreeding, videos);
   assert.deepEqual(
     readJson(path.join(directory, NEIGHBOR_IMAGES_FILE)),
     rebuilt.neighborImages,
@@ -120,7 +132,7 @@ export function readCandidate(directory: string) {
     rebuilt.imageJobs,
     "Image jobs cover the exact reference graph",
   );
-  return { directory, clientReadRecords, originals, flowerBreeding, calendar, ...rebuilt };
+  return { directory, clientReadRecords, originals, videos, flowerBreeding, calendar, ...rebuilt };
 }
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {
@@ -161,7 +173,12 @@ function verifySealedContents(
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.deepEqual(
     external,
-    [flowerPath, `source/${starseaMapsFile}`, `source/${seasonCalendarFile}`].map((path) => ({
+    [
+      flowerPath,
+      `source/${starseaMapsFile}`,
+      `source/${seasonCalendarFile}`,
+      `source/${guideMediaFile}`,
+    ].map((path) => ({
       path,
       sha256: hashes.get(path),
     })),

@@ -8,13 +8,19 @@ export const ImageVariantSchema = z.enum([
   "banner",
   "illustration",
   "card-background",
+  "video-poster",
 ]);
 export const ImageRefSchema = z.strictObject({
   assetId: AssetIdSchema,
   variant: ImageVariantSchema,
 });
 export const ImageFileSchema = z.string().regex(/^assets\/[a-f0-9]{64}\.webp$/);
+export const VideoFileSchema = z.string().regex(/^assets\/[a-f0-9]{64}\.mp4$/);
 export const SHARED_IMAGE_PREFIX = "images/";
+export const SHARED_VIDEO_PREFIX = "videos/";
+export const SharedVideoKeySchema = z
+  .string()
+  .regex(new RegExp(`^${SHARED_VIDEO_PREFIX}[a-f0-9]{64}\\.mp4$`));
 export const SharedImageKeySchema = z
   .string()
   .regex(new RegExp(`^${SHARED_IMAGE_PREFIX}[a-f0-9]{64}\\.webp$`));
@@ -111,9 +117,21 @@ export function sharedImageKey(sha256: string): string {
   return `${SHARED_IMAGE_PREFIX}${HashSchema.parse(sha256)}.webp`;
 }
 
-export function sharedImagePath(file: string): string {
+export function sharedVideoKey(sha256: string): string {
+  return `${SHARED_VIDEO_PREFIX}${HashSchema.parse(sha256)}.mp4`;
+}
+
+export function sharedAssetPath(file: string): string {
+  if (file.endsWith(".mp4")) {
+    const hash = VideoFileSchema.parse(file).slice("assets/".length, -".mp4".length);
+    return `/${sharedVideoKey(hash)}`;
+  }
   const hash = ImageFileSchema.parse(file).slice("assets/".length, -".webp".length);
   return `/${sharedImageKey(hash)}`;
+}
+
+export function videoPoster(assetId: string): ImageRef {
+  return { assetId, variant: "video-poster" };
 }
 
 export function createImageResolver(

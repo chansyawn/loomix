@@ -72,7 +72,9 @@
 
 新增资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记逻辑路径，在[打包投影](scripts/resource-views/derive.ts)生成正文。页面通过[网站资料读取器](src/features/resources/views.ts)按逻辑路径加载。读取器负责界面语言到资源语言的映射、分片定位与缓存，详情调用方只需提供条目 ID。
 
-资料结构变更见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。资料或图片加载失败时，先按[贡献指南](../../CONTRIBUTING.md#环境配置)确认资源地址。
+图片和视频通过 [resourceUrl](src/features/resources/reader.ts) 解析资源包内的路径。生活指南先显示封面，点击播放后才请求 MP4。加载失败时，先按[贡献指南](../../CONTRIBUTING.md#环境配置)确认资源来源。视频无法播放或拖动时，检查浏览器网络面板中的 [Range 请求与响应](../../tools/resources/README.md#校验与发布)。
+
+资料结构变更见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。
 
 ### 发布契约检查
 

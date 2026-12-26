@@ -19,6 +19,8 @@ import {
   searchIndexFile,
   type WebsiteViewLocale,
   WEBSITE_IMAGE_INVENTORY_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
+  WebsiteVideoInventorySchema,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   WebsiteResourceManifestSchema,
@@ -34,12 +36,14 @@ export async function generateResourceViews(
   source: string,
   translationDirectory: string,
 ) {
-  const [sourceBytes, indexBytes] = await Promise.all([
+  const [sourceBytes, indexBytes, videoBytes] = await Promise.all([
     readFile(source),
     readFile(path.join(directory, WEBSITE_IMAGE_INDEX_FILE)),
+    readFile(path.join(directory, WEBSITE_VIDEO_INVENTORY_FILE)),
   ]);
   const dataset = parseDataset(JSON.parse(sourceBytes.toString("utf8")));
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
+  const videoInventory = WebsiteVideoInventorySchema.parse(JSON.parse(videoBytes.toString("utf8")));
   const { datasetId, locale } = dataset.context;
   if (locale !== "zh-CN") throw new Error("主资料语言必须为 zh-CN");
   const website = fileURLToPath(new URL("../", import.meta.url));
@@ -111,6 +115,7 @@ export async function generateResourceViews(
       const views = deriveWebsiteViews({
         dataset: data,
         imageIndex,
+        videoInventory,
         searchIndex: index,
         publicTagIds,
         publicFurnitureTypeIds,
@@ -170,7 +175,11 @@ export async function generateResourceViews(
       source: dataset.source,
       imageIndex: fileDigest(indexBytes),
       languages,
-      views: { files, imageInventory: fileDigest(inventoryBytes) },
+      views: {
+        files,
+        imageInventory: fileDigest(inventoryBytes),
+        videoInventory: fileDigest(videoBytes),
+      },
     };
     await writeFile(
       path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE),

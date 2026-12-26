@@ -34,13 +34,17 @@ test("non-TTY progress prints percentage milestones without ANSI control codes",
   expect(target.text()).toContain("校验远程图片 50% | 50/100 张 | 0.50/1.00 MiB");
   expect(target.text()).not.toContain("\u001b");
   expect(target.text()).not.toContain("发布成功");
+  reporter.update({ ...initial, phase: "videos", completed: 50, completedBytes: 524_288 });
   reporter.update({ ...initial, phase: "documents" });
   reporter.update({ phase: "retry", key: "index.json", retries: 2 });
   reporter.update({ phase: "manifest" });
   reporter.update({ phase: "retry", key: "_complete.json", retries: 1, error: "HTTP 503" });
+  reporter.update({ phase: "sample" });
+  expect(target.text()).toContain("校验远程视频 50% | 50/100 段 | 0.50/1.00 MiB");
   expect(target.text()).toContain("上传资源文档 0% | 0/100 份");
   expect(target.text()).toMatch(/上传资源文档耗时 .*重试 2 次/);
   expect(target.text()).toContain("_complete.json | HTTP 503");
+  expect(target.text()).toContain("公网抽查媒体");
   reporter.finish();
   expect(target.text()).toMatch(/资源发布成功，总耗时 .*共重试 3 次/);
 });
@@ -65,12 +69,14 @@ test("TTY progress renders a cli-progress bar and restores the cursor on failure
   expect(target.text()).toBe(stopped);
 });
 
-test("zero-image releases finalize without starting a terminal animation", () => {
+test("空的图片和视频批次显示零用量并跳过终端动画", () => {
   const target = output(true);
   const reporter = createUploadProgress(target.stream);
   reporter.update({ ...initial, total: 0, totalBytes: 0 });
+  reporter.update({ ...initial, phase: "videos", total: 0, totalBytes: 0 });
   reporter.finish();
   expect(target.text()).toContain("0/0 张 | 0.00/0.00 MiB");
+  expect(target.text()).toContain("0/0 段 | 0.00/0.00 MiB");
   expect(target.text()).not.toContain("\u001b");
   expect(target.text()).toContain("资源发布成功");
 });

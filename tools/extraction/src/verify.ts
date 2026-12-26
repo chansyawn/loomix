@@ -23,6 +23,7 @@ import { verifyStarseaExport, writeStarseaInputs } from "./extraction/source/sta
 import { verifyDyeingExport } from "./extraction/source/hair-dyeing/inputs.ts";
 import { verifyVignetteDiscoveryExport } from "./extraction/source/vignettes/inputs.ts";
 import { verifyBinDataExport } from "./extraction/source/decode/bin-assets.ts";
+import { verifyVideosExport } from "./extraction/videos/export.ts";
 import {
   readConfigAssets,
   verifyFixedConfigs,
@@ -120,6 +121,12 @@ export async function verifyResourcePackage(
       fs.rmSync(work, { recursive: true, force: true });
     }
     await verifyBinDataExport(source, index, snapshot.resolvePath);
+    const sourceHashes = new Map(snapshot.files.map(({ path, sha256 }) => [path, sha256]));
+    verifyVideosExport(
+      extractionStage.directory,
+      extraction.clientReadRecords.lifeGuide.videos,
+      (source) => sourceHashes.get(source),
+    );
   }
   await verifySealedResourcePackage(resourcePackage.directory, manifest, extraction);
   return manifest;
