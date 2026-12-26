@@ -4,7 +4,7 @@ import type { Catalog } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
-import { neighborAvatar } from "@/features/neighbors/portrait";
+import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { createCardProjector } from "@/features/omnidex/cards/data";
@@ -123,8 +123,9 @@ export function toStarseaList(
     });
   }
   function listNeighbor(id: number) {
-    const avatar = neighborAvatar(requireEntry(neighborById, id, "neighbor"), image);
-    return { id, name: avatar.name, image: avatar.avatar };
+    const neighbor = requireEntry(neighborById, id, "neighbor");
+    const { name, avatar } = neighborAvatar(neighbor, image);
+    return { id, name, image: avatar, ...neighborAliases(neighbor) };
   }
   const { isletById, membershipsByIslet, summarize } = indexStarsea(starsea, image);
   return {

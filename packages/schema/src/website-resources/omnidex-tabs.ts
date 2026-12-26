@@ -8,6 +8,11 @@ const ids = IdSchema.array();
 const image = z.string().nullable();
 const count = z.number().int().nonnegative();
 const named = z.strictObject({ id: IdSchema, name: label });
+const seasonMark = named.extend({
+  image,
+  exchange: z.strictObject({ neighborId: IdSchema, keepsakeId: IdSchema }).optional(),
+});
+export type SeasonMark = z.infer<typeof seasonMark>;
 const cardRow = named.extend({ image, rarity: RaritySchema.nullable() });
 const describedRow = cardRow.extend({ description: label.nullable() });
 const choice = z.strictObject({ value: label, label });
@@ -120,6 +125,7 @@ export const omnidexTabSchemas = {
     view: z.literal("items"),
     rows: cardRow
       .extend({
+        aliases: labels.optional(),
         difficulty: choice.nullable(),
         strength: z.number().nullable(),
         tastes: CookingRecipeSchema.shape.tastes,
@@ -146,7 +152,13 @@ export const omnidexTabSchemas = {
   }),
   "dishes/ingredients": dishesTab.extend({
     view: z.literal("ingredients"),
-    rows: cardRow.extend({ recipeCount: count, aliases: label.array().optional() }).array(),
+    rows: cardRow
+      .extend({
+        recipeCount: count,
+        aliases: labels.optional(),
+        themeSeasons: seasonMark.array().optional(),
+      })
+      .array(),
     ingredientTags,
   }),
 };

@@ -17,7 +17,7 @@ export function memberSection(
   id: string,
   title: string,
   items: readonly CollectionMember[],
-): DetailSection {
+): Extract<DetailSection, { relations: readonly unknown[] }> {
   return {
     id,
     title,

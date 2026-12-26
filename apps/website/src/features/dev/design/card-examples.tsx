@@ -1,11 +1,15 @@
 import { ClothingOutfitCard } from "@/features/clothing/card";
 import { loadClothing } from "@/features/clothing/data";
-import { loadConstruction } from "@/features/construction/data";
+import { loadConstructionPage } from "@/features/construction/data";
+import { FruitCard } from "@/features/construction/page";
+import { constructionSearch, queryFruits } from "@/features/construction/search";
 import { DecalGroupCard } from "@/features/construction/decal-group-card";
 import { DishSeriesCard } from "@/features/dishes/card";
 import { loadDishes } from "@/features/dishes/data";
 import { loadNeighbors } from "@/features/neighbors/data";
 import { NeighborCard, neighborTone } from "@/features/neighbors/neighbor-card";
+import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
+import type { RewardItem } from "@/features/entry-relations/reward-data";
 import { PlantsCard, PlantSeriesCard } from "@/features/plants/card";
 import { loadPlants } from "@/features/plants/data";
 import { loadPlantSeriesPreviews } from "@/features/plants/series-preview";
@@ -28,7 +32,7 @@ async function loadCardExamples() {
       loadPlantSeriesPreviews(),
       loadDishes("series"),
       loadVignetteList(),
-      loadConstruction(),
+      loadConstructionPage("lucaFruits"),
       loadNeighbors(),
       loadClothing("outfits"),
       loadPlants("stocks"),
@@ -40,6 +44,11 @@ async function loadCardExamples() {
     ...starseaSearchDefaults,
     scope: "encounter",
   }).rows;
+  const fruits = queryFruits(
+    construction.main.data.lucaFruits,
+    constructionSearch.parse({ view: "lucaFruits" }),
+    construction.neighbors,
+  ).rows;
   return {
     stock: stocks.data.rows.find((item) => item.image && item.harvest?.image),
     seasonalIslet: encounters.find(
@@ -55,7 +64,8 @@ async function loadCardExamples() {
     ].flatMap((plant) => (plant ? [{ series: plant, images: previews.get(plant.id) }] : [])),
     dish: dishes.data.rows.find(({ preview }) => preview.length >= 3),
     vignette: vignettes.data.find(({ image }) => image),
-    decal: construction.data.decalGroups.find(({ image }) => image),
+    decal: construction.main.data.decalGroups.find(({ image }) => image),
+    fruit: fruits.find((item) => item.themeSeasons?.length && item.preview && item.image),
     neighbors: [
       ...new Map(portraits.map((neighbor) => [neighborTone(neighbor), neighbor])).values(),
     ],
@@ -68,7 +78,7 @@ async function loadCardExamples() {
   };
 }
 
-export function CardExamples() {
+export function CardExamples({ markedItem }: { markedItem?: RewardItem }) {
   const examples = useResource(loadCardExamples);
   if (examples?.status === "error") return <Button onClick={examples.retry}>{m.reload()}</Button>;
   const data = examples?.status === "ready" ? examples.value : null;
@@ -83,6 +93,7 @@ export function CardExamples() {
             {data.dish && <DishSeriesCard series={data.dish} />}
             {data.vignette && <VignetteCard entry={data.vignette} />}
             {data.decal && <DecalGroupCard group={data.decal} />}
+            {data.fruit && <FruitCard fruit={data.fruit} />}
             {data.seasonalIslet && <IsletCard islet={data.seasonalIslet} showRegion={false} />}
             {data.sharedIslet && <IsletCard islet={data.sharedIslet} showRegion={false} />}
           </>
@@ -108,6 +119,11 @@ export function CardExamples() {
             {data.stock && (
               <div className="row-span-3 min-w-0">
                 <PlantsCard item={data.stock} showHarvest={false} />
+              </div>
+            )}
+            {markedItem && (
+              <div className="row-span-3 min-w-0">
+                <ItemDisplayCard item={markedItem} />
               </div>
             )}
           </>

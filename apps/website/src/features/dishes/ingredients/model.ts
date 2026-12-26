@@ -126,6 +126,7 @@ export function restoreIngredientTags(data: IngredientTagDocument): IngredientTa
 export function ingredientTabRows(data: IngredientBrowseData): IngredientTab["rows"] {
   return [...data.itemsById.values()].map((item) => ({
     ...entrySummary(item),
+    ...(item.themeSeasons && { themeSeasons: item.themeSeasons }),
     recipeCount: data.recipeCounts.get(item.id) ?? 0,
   }));
 }

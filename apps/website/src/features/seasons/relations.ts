@@ -1,15 +1,10 @@
 import type { Dataset } from "@loomix/schema/dataset";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { ThemeSeason } from "@loomix/schema/seasons";
-import { seasonGroupKinds } from "@loomix/schema/website-resources";
+import { seasonGroupKinds, type SeasonMark } from "@loomix/schema/website-resources";
 import { isToolSkin } from "../clothing/tool-skin.ts";
 
-export type SeasonMark = {
-  id: number;
-  name: string;
-  image: string | null;
-  exchange?: { neighborId: number; keepsakeId: number };
-};
+export type { SeasonMark };
 export type SeasonTagged = { themeSeasons?: SeasonMark[] };
 export type SeasonMarks = ReadonlyMap<number, SeasonMark[]>;
 type SeasonGroup = (typeof seasonGroupKinds)[number];

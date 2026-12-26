@@ -1,8 +1,13 @@
 import { EntryLink } from "@/features/entry-relations/links";
 import type { MiscellaneousItem } from "@/features/miscellaneous/model";
+import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
+import { Keepsakes, keepsakeLocation } from "@/features/neighbors/keepsakes";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
+import type { PlantsTab } from "@/features/plants/data";
+import { keepsakeAnchor } from "@/features/seasons/search";
 import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { DetailSectionLink } from "@/features/wiki-pages/detail-page/use-detail-toc";
 import { ResultsTable } from "@/features/wiki-pages/list-page/results-table";
 import tableStyles from "@/features/wiki-pages/list-page/table.module.css";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
@@ -16,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
+import type { SeasonExample } from "./season-example";
 
 function itemName(item: MiscellaneousItem) {
   return (
@@ -25,8 +31,14 @@ function itemName(item: MiscellaneousItem) {
   );
 }
 
-export function TableExamples({ rows }: { rows?: MiscellaneousItem[] }) {
-  if (!rows) return <Skeleton className="h-60" />;
+export function TableExamples({
+  rows,
+  plants,
+}: {
+  rows?: MiscellaneousItem[];
+  plants?: PlantsTab<"items">["rows"];
+}) {
+  if (!rows || !plants) return <Skeleton className="h-60" />;
   const header = (
     <TableRow>
       <TableHead scope="col">{m.name()}</TableHead>
@@ -78,12 +90,47 @@ export function TableExamples({ rows }: { rows?: MiscellaneousItem[] }) {
         <code className="text-xs text-muted-foreground">DetailComparison</code>
         <DetailComparison
           label="DetailComparison"
-          rows={rows}
+          rows={plants}
           getKey={(item) => item.id}
-          identity={{ label: m.name(), width: "32%", render: itemName }}
-          columns={[{ label: m.label_description(), render: (item) => item.description }]}
+          identity={{ label: m.name(), width: "27%", render: itemName }}
+          columns={[
+            {
+              label: m.label_harvest_count(),
+              shortLabel: m.harvest_count_short(),
+              width: "20%",
+              render: (item) => item.harvestCount,
+            },
+            { label: m.label_description(), shortLabel: null, render: (item) => item.description },
+          ]}
         />
       </div>
     </div>
+  );
+}
+
+export function KeepsakeExamples({ example }: { example: SeasonExample }) {
+  const { neighbor, entries } = example;
+  const target = entries.at(-1);
+  return (
+    <Keepsakes
+      entries={entries}
+      name={neighbor.name}
+      toolbar={
+        target && (
+          <>
+            <NeighborAvatarLink
+              neighbor={neighbor}
+              destination={keepsakeLocation(neighbor.id, target.id)}
+            />
+            <DetailSectionLink
+              section={keepsakeAnchor(target.id)}
+              className="min-w-0 inline-link type-body wrap-anywhere"
+            >
+              {m.reward_tier({ rank: target.rank })} · {target.reward.item.name}
+            </DetailSectionLink>
+          </>
+        )
+      }
+    />
   );
 }

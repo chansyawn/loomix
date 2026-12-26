@@ -22,6 +22,7 @@ import { shopOrder } from "@/features/shops/location";
 import { buildHairDyeingData } from "@/features/hair-dyeing/model";
 import { projectFertilizerData, withFertilizerDescriptions } from "@/features/fertilizer/data";
 import { projectClothingView } from "@/features/clothing/data";
+import { projectFurnitureList } from "@/features/furniture/data";
 import { projectPlantsView } from "@/features/plants/data";
 import { projectConstruction, withDecalCovers } from "@/features/construction/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
@@ -80,8 +81,7 @@ export function* deriveWebsiteViews({
   yield [
     "furniture/index",
     {
-      ...view.furniture,
-      items: view.furniture.items.map(({ inspoCards: _cards, ...item }) => item),
+      ...projectFurnitureList(view.furniture),
       publicTypeIds: publicFurnitureTypeIds && [...publicFurnitureTypeIds],
     },
   ];
@@ -151,7 +151,13 @@ export function* deriveWebsiteViews({
       toVignetteDetail(id, { vignettes, imageIndex, catalog, gameplayTags, neighbors }),
     ];
 
-  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex, houses);
+  const shopViews = buildShopData(
+    catalog,
+    imageIndex,
+    index.indexes.tagIndex,
+    houses,
+    seasons.entries,
+  );
   for (const id of shopOrder)
     yield [
       `shops/${shopSlugs[id]}`,

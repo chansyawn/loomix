@@ -7,8 +7,7 @@ import {
   AccordionContent,
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
-import { EntryLink } from "@/features/entry-relations/links";
+import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
 import type { RewardRelations } from "@/features/entry-relations/reward-index";
 import { ExchangeCost, Keepsakes, keepsakeLocation } from "@/features/neighbors/keepsakes";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -61,21 +60,10 @@ function SourceNeighbors({ sources }: Pick<KeepsakeSourceGroup, "sources">) {
     <ul className="flex min-w-0 flex-wrap gap-1">
       {sources.map(({ neighbor, row }) => (
         <li key={row.id}>
-          <Tooltip>
-            <TooltipTrigger
-              render={<EntryLink {...keepsakeLocation(neighbor.id, row.id)} />}
-              aria-label={neighbor.name}
-              className="group block"
-            >
-              <ResourceImage
-                image={neighbor.avatar}
-                alt=""
-                variant="thumbnail"
-                className="size-8 artwork-lift"
-              />
-            </TooltipTrigger>
-            <TooltipContent>{neighbor.name}</TooltipContent>
-          </Tooltip>
+          <NeighborAvatarLink
+            neighbor={neighbor}
+            destination={keepsakeLocation(neighbor.id, row.id)}
+          />
         </li>
       ))}
     </ul>

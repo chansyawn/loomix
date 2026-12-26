@@ -61,6 +61,7 @@ export function createOmnidexIndexes(
             {
               id: item.id,
               name: item.name,
+              ...(seasons?.has(item.id) && { themeSeasons: seasons.get(item.id) }),
               ...itemAliases(item, card && listedById.get(card.targetId)),
               description: item.description,
               rarity: item.rarity,

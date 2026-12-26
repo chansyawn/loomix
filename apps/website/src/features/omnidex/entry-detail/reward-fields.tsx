@@ -144,6 +144,8 @@ function seasonFields({ passes, returnsFrom, currencyFor }: RewardRelations, nam
       value: (
         <GameplayRelationItem
           layout="inline"
+          itemId={endReturn.id}
+          rarity={endReturn.rarity}
           media={endReturn.image}
           name={m.season_return({ currency: name, footprints: endReturn.name })}
           destination={omnidexEntryLocation(endReturn)}
@@ -167,6 +169,8 @@ function seasonFields({ passes, returnsFrom, currencyFor }: RewardRelations, nam
           </EntryLink>
           <GameplayRelationItem
             layout="inline"
+            itemId={currency.id}
+            rarity={currency.rarity}
             media={currency.image}
             name={m.season_return({ currency: currency.name, footprints: name })}
             destination={omnidexEntryLocation(currency)}

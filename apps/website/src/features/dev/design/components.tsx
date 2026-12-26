@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import { Overlays } from "./overlays";
+import { LinkExamples, Overlays } from "./overlays";
 import { OverflowExamples } from "./overflow";
 import { ScrollExamples } from "./scroll";
 import { DesignSections } from "./section";
@@ -324,6 +324,11 @@ export function Components() {
                 </li>
               </ul>
             ),
+          },
+          {
+            id: "links",
+            title: "EntryLink · EntryIconLink · HintTooltip",
+            content: <LinkExamples />,
           },
           {
             id: "overlays",

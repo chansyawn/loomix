@@ -8,6 +8,7 @@ const ingredientSort = defineSort("name", "recipes");
 export const ingredientSortOptions = ingredientSort.options;
 
 export const ingredientFilters = {
+  themeSeasons: idList,
   ingredientCategories: idList,
   ingredientColors: idList,
   ingredientQualities: idList,

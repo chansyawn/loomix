@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { resourceUrl } from "@/features/resources/reader";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import {
   Accordion,
   AccordionContent,
@@ -29,19 +29,16 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
                 {m.bond()} {m.number_level({ level: story.unlockLevel })}
               </span>
               {story.readingReward && (
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1">
                   {m.reading_reward()}
-                  {story.readingReward.image ? (
-                    <img
-                      src={resourceUrl(story.readingReward.image)}
-                      alt={story.readingReward.name}
-                      title={story.readingReward.name}
-                      className="size-5 object-contain journal-sticker-sm"
-                    />
-                  ) : (
-                    story.readingReward.name
-                  )}
-                  <span>×{story.readingReward.quantity}</span>
+                  <GameplayRelationItem
+                    layout="inline"
+                    itemId={story.readingReward.itemId}
+                    name={story.readingReward.name}
+                    media={story.readingReward.image ?? undefined}
+                    rarity={story.readingReward.rarity}
+                    quantity={story.readingReward.quantity}
+                  />
                 </span>
               )}
             </span>

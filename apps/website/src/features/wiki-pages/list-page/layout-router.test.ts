@@ -122,7 +122,12 @@ test.each([
   {
     path: "/dishes",
     schema: dishesSearchSchema,
-    filter: { view: "ingredients", ingredientColors: ["21"], sort: "recipes-desc" },
+    filter: {
+      view: "ingredients",
+      themeSeasons: ["1"],
+      ingredientColors: ["21"],
+      sort: "recipes-desc",
+    },
   },
   { path: "/dishes", schema: dishesSearchSchema, filter: { view: "series", rarities: ["2"] } },
   {

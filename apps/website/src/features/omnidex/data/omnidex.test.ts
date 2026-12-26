@@ -1,4 +1,7 @@
 import { expect, test } from "vite-plus/test";
+import { projectDishesView } from "@/features/dishes/data";
+import { queryDishes } from "@/features/dishes/query";
+import { emptyQuery } from "@/features/dishes/search";
 import { addFixtureRecords, imageIndexFixture, catalogFixture } from "./fixture";
 import {
   plantItemFixture,
@@ -12,7 +15,7 @@ import { omnidexEntryLocation, relatedItemLocation } from "../entry-location";
 import { omnidexEntryDetail } from "../entry-detail/model";
 import { omnidexCardDetails } from "../entry-detail/card-data";
 
-test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时使用成品前景", () => {
+function recipeCardCatalog() {
   const { catalog, gameplayTags } = catalogFixture();
   const dish = {
     kind: "dish",
@@ -46,6 +49,11 @@ test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时�
     },
     { ...card, id: 2110056, name: "秘方：竹香苹果冰", dishId: 2010056 },
   );
+  return { catalog, gameplayTags };
+}
+
+test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时使用成品前景", () => {
+  const { catalog, gameplayTags } = recipeCardCatalog();
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   expect(data.index.rows.map(({ id }) => id)).toEqual([2010056, 2010065]);
   expect(
@@ -65,6 +73,23 @@ test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时�
     expect(omnidexEntryLocation({ id })).not.toHaveProperty("hash");
     expect(() => omnidexEntryDetail(data, recipe.id)).toThrow();
   }
+});
+
+test("用秘方全名可找到菜肴列表、系列与同系列中的同一成员", () => {
+  const { catalog, gameplayTags } = recipeCardCatalog();
+  addFixtureRecords(catalog, gameplayTags, {
+    memberKind: "dish",
+    id: 3,
+    name: "料理系列",
+    memberIds: [2010056, 2010065],
+  });
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const tab = projectDishesView({ ...data.view.dishes, ingredients: data.ingredients }, "items");
+  const q = "秘方：竹香苹果冰";
+  expect(queryDishes(tab, { ...emptyQuery(), q }).rows).toMatchObject([{ id: 2010056 }]);
+  const member = { id: 2010056, aliases: [q] };
+  expect(omnidexEntryDetail(data, 3).detail).toMatchObject({ items: [member, { id: 2010065 }] });
+  expect(omnidexEntryDetail(data, 2010065).memberRelations.groups[0].items).toMatchObject([member]);
 });
 
 test("花色按 ID 去重并链接，保留独立的通用颜色", () => {

@@ -1,4 +1,6 @@
 import { m } from "@/paraglide/messages.js";
+import { furnitureMember } from "@/features/furniture/detail";
+import { withCardAliases } from "../cards/data";
 import { collectionLabels } from "../collection-labels";
 import { entrySummary, type EntrySummary } from "../data/entry";
 import { indexMembership } from "../data/membership";
@@ -37,7 +39,18 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
   function resolve(ids: Iterable<number>) {
     return [...new Set(ids)].flatMap((id) => {
       const row = index.byId.get(id);
-      return row ? [entrySummary(row)] : [];
+      if (!row) return [];
+      const kind = "kind" in row.record ? row.record.kind : undefined;
+      if (kind === "furniture")
+        return furnitureMember(
+          row,
+          index.indexes.cards.inspoByTarget.get(id) ?? [],
+          index.indexes.ingredientItemsById,
+        );
+      const summary = entrySummary(row);
+      return kind === "dish"
+        ? withCardAliases(summary, index.indexes.cards.byTarget.get(id) ?? [])
+        : summary;
     });
   }
 

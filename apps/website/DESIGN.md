@@ -76,9 +76,12 @@
 - [摘要](src/features/wiki-pages/list-page/filter-summary.tsx)常驻一行，依次展示总数、可滚动的条件、清除操作。数值、缺失值和层级标签保留上下文。清除筛选保留搜索词和排序。加载、空结果与正常状态保持列表起点一致。
 - [卡片网格](src/features/wiki-pages/list-page/grid-layout.ts)按类型统一列数、间距和骨架。单品名称预留两行，角色与宽卡自然换行。同排图像和标题起点对齐。副标题另起一行，最多两个字段，用「·」分隔。优先完整展示当前比较项和单位，省去次要字段时一起省去分隔符。
 - [稀有度](src/features/omnidex/display/rarity.tsx)在详情标题前用星标，标题下保留稀有度名称。[贴纸色块](src/features/omnidex/display/rarity.css)以半透明颜色叠在所在区域的底色上，紧凑贴纸加深并扩大色块。表格用贴纸底色区分，横图条目在物品名称下展示稀有度或业务备注。筛选选项用色点和名称对照。
-- [季标](src/features/seasons/marks.tsx)和条目各自可聚焦和点击。卡片的季标对齐主图色斑或照片的左上角，表格叠放在缩略图左上角。悬停或聚焦时用 Tooltip 显示季名，能[直达唯一奖励来源](src/features/seasons/search.ts)时附上目标栏目。详情中的季名标签进入概览。区域名已包含季名时配季标图案。角色与宽卡沿用主图、标题和副标题的三行子网格。多个奇季按各自的关联保留入口。
+- [季标](src/features/seasons/marks.tsx)表示条目与具体奇季的关联。同一物品在图鉴、食材和商店报价中按物品 ID 取相同的季标，商店的供货条件另看报价。多个奇季各自保留入口。
+- 季标和条目各自可聚焦和点击。卡片的季标对齐主图色斑或照片的左上角，表格叠放在缩略图左上角，随主图上浮。悬停或聚焦时用 Tooltip 显示季名，能[直达唯一奖励来源](src/features/seasons/search.ts)时附上目标栏目。详情中的季名标签进入概览。区域名已包含季名时配季标图案。角色与宽卡沿用主图、标题和副标题的三行子网格。
 - [邂逅星屿](src/features/starsea/islet-card.tsx)的友邻头像用 [RelationIconLinks](src/features/entry-relations/relation-icon-group.tsx) 逐个直达友邻，悬停和聚焦提示姓名。卡片中放在照片右上角，沿用小贴纸描边，多人可轻微叠放。表格中并排显示。
-- 主物品只有一个可独立查看的附属物品时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 把收获物、创想卡或秘方贴在主图右下角，按列表、成员或行内图位定位。贴纸沿用物品稀有度底色，提供可访问名称，提示放在整项外侧。两个入口各自聚焦，效果图与贴纸指向同一物品时改用 `CornerStickerArtwork` 共用入口。多个附属物品或同等重要的奖励并列展示。列表和成员搜索覆盖附属贴纸的名称和别名，按主物品计数。
+- 需要直达唯一的收获物、创想卡或秘方时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 将其贴在主图右下角。套组和同套组成员共用展示规则。附属入口高度重复或图位已用于工具操作时可省略贴纸。多个附属物品或同等重要的奖励并列展示。
+- 贴纸沿用物品稀有度底色，提供可访问名称，提示放在整项外侧。两个入口各自聚焦，效果图与贴纸指向同一物品时改用 `CornerStickerArtwork` 共用入口。
+- 列表和成员搜索覆盖关联对象的名称和别名，按主体计数。省略贴纸时仍可用创想卡名搜索家具、用秘方名搜索菜肴。邂逅星屿支持按友邻姓名、昵称和英文名搜索。
 - [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。纵向滚动条靠内页右缘，横向翻列以居中内容区为准。仅表头吸顶，横滚时固定首列和上方操作区。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
 - 按[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)把常用比较项放在名称旁，类别等放在名称下。合并字段保留独立排序。正文、占位和虚拟列表共用基准行高，仅需完整对照的多笔报价等内容撑开行。
 - 详情短表用 [DetailComparison](src/features/wiki-pages/detail-page/comparison.tsx)。窄屏按行标题分组，长列名可用 `shortLabel`，内容自明时设为 `null` 让字段占整行。空字段返回 `null`，宽屏显示占位，窄屏收起。行内有独立锚点时用 `data-anchor-context` 标明所属行，由详情页定位整行并高亮目标。

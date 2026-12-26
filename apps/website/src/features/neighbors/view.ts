@@ -1,5 +1,4 @@
 import type { SeasonMarks } from "@/features/seasons/relations";
-import { searchAliases } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import type { ConceptImage } from "@/features/omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
@@ -12,7 +11,7 @@ import {
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
-import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
+import { neighborAliases, neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { bondLevelsOf } from "./bond";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
@@ -157,7 +156,7 @@ export function toNeighborsView(
       id: neighbor.id,
       name: neighbor.name,
       ...(seasons?.has(neighbor.id) && { themeSeasons: seasons.get(neighbor.id) }),
-      ...searchAliases(neighbor.name, neighbor.profile.nickname, neighbor.profile.englishName),
+      ...neighborAliases(neighbor),
       bodyType: neighbor.bodyType ? bodyTypes[neighbor.bodyType] : null,
       stars,
       galaxies,

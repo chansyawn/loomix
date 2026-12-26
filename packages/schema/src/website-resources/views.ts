@@ -8,7 +8,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 87;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 88;
 export const seasonGroupKinds = [
   "creature",
   "furniture",

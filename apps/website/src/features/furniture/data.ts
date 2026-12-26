@@ -1,4 +1,5 @@
 import { projectTagFacet } from "@/features/omnidex/data/tag-facets";
+import { withCardAliases } from "@/features/omnidex/cards/data";
 import { loadPageView } from "@/features/resources/page-view";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import type { IngredientItem } from "@/features/omnidex/data/entry";
@@ -14,6 +15,13 @@ export type FurnitureData = Omit<FurnitureList, "items"> & { items: FurnitureIte
 export type FurnitureDetailData = FurnitureData & {
   ingredientItemsById: ReadonlyMap<number, IngredientItem>;
 };
+
+export function projectFurnitureList({ items, sets }: FurnitureData): FurnitureList {
+  return {
+    sets,
+    items: items.map(({ inspoCards, ...item }) => withCardAliases(item, inspoCards)),
+  };
+}
 
 export function projectFurniture({
   catalog,

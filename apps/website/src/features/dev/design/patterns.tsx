@@ -1,4 +1,9 @@
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { relationSearchThreshold } from "@/features/entry-relations/model";
+import { RewardLink } from "@/features/entry-relations/reward-item";
+import { loadFurniture } from "@/features/furniture/data";
+import { prepareNameSearch } from "@/features/name-search/matcher";
+import { KeepsakeCost } from "@/features/neighbors/keepsakes";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import {
   ItemDisplayCard,
@@ -7,9 +12,10 @@ import {
 import { RarityMarker, rarityNames } from "@/features/omnidex/display/rarity";
 import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
 import { omnidexDetailProps } from "@/features/omnidex/entry-detail/page";
+import { memberSection } from "@/features/omnidex/entry-detail/relation-fields";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import type { PlantsTab } from "@/features/plants/data";
-import { useResource } from "@/features/resources/use-resource";
+import { useResource, type ResourceState } from "@/features/resources/use-resource";
 import { readWebsiteView } from "@/features/resources/views";
 import { DetailFrame, DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { DetailOverview } from "@/features/wiki-pages/detail-page/overview";
@@ -19,10 +25,14 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { CardExamples } from "./card-examples";
 import { ListExample } from "./list-example";
 import { DesignSections } from "./section";
-import { TableExamples } from "./table-examples";
+import { loadSeasonExample, type SeasonExample } from "./season-example";
+import { KeepsakeExamples, TableExamples } from "./table-examples";
 
 async function loadItemExamples() {
-  const { data } = await loadMiscellaneous();
+  const [{ data }, plants] = await Promise.all([
+    loadMiscellaneous(),
+    readWebsiteView<PlantsTab<"items">>("plants/items"),
+  ]);
   const examples = [
     ...data.items.map((item) => ({ item })),
     ...data.utilities.map((item) => ({ item, imageSize: "compact" as const })),
@@ -35,9 +45,17 @@ async function loadItemExamples() {
     (best, item) => (item.description!.length > best.description!.length ? item : best),
     rows[0],
   );
+  const utility =
+    data.utilities.find((item) => item.themeSeasons?.length && item.image) ??
+    data.utilities.find((item) => item.image);
+  const materials = rows.filter((item) => item !== longest).slice(0, 2);
+  const harvest = plants.rows.find((item) => item.harvestCount && item.description);
+  const other = plants.rows.find((item) => item.harvestCount === null && item.description);
   return {
     rarities,
-    rows: longest ? [longest, ...rows.filter((item) => item !== longest).slice(0, 2)] : [],
+    rows: [longest, materials[0], utility].filter((item) => item !== undefined),
+    relations: [...materials, ...(utility ? [utility] : [])],
+    plants: [harvest, other].filter((item) => item !== undefined),
   };
 }
 
@@ -68,36 +86,67 @@ function ItemExamples({ examples }: { examples?: RarityExamples }) {
   );
 }
 
-function RelationExamples({ examples }: { examples?: RarityExamples }) {
-  const items = examples?.flatMap((example) => (example ? [example.item] : [])).slice(0, 3);
+function RelationExamples({
+  items,
+  season,
+}: {
+  items?: Awaited<ReturnType<typeof loadItemExamples>>["relations"];
+  season?: SeasonExample;
+}) {
   return (
-    <div className="grid gap-4 @2xl/page:grid-cols-3">
-      {(["primary", "row", "inline"] as const).map((layout) => (
-        <div key={layout} className="flex min-w-0 flex-col gap-2">
-          <code className="text-xs text-muted-foreground">{layout}</code>
-          <ul className="grid flex-1 auto-rows-fr gap-2">
-            {!items && (
-              <li>
-                <Skeleton className="h-36" />
-              </li>
-            )}
-            {items?.map((item, index) => (
-              <li key={item.id} className="flex min-w-0 items-center">
-                <GameplayRelationItem
-                  layout={layout}
-                  name={item.name}
-                  media={item.image}
-                  rarity={item.rarity}
-                  quantity={index === 2 ? 3 : undefined}
-                  destination={index === 0 ? undefined : itemLocation(item)}
-                />
-              </li>
-            ))}
-          </ul>
+    <>
+      <div className="grid gap-4 @2xl/page:grid-cols-3">
+        {(["primary", "row", "inline"] as const).map((layout) => (
+          <div key={layout} className="flex min-w-0 flex-col gap-2">
+            <code className="text-xs text-muted-foreground">{layout}</code>
+            <ul className="grid flex-1 auto-rows-fr gap-2">
+              {!items && (
+                <li>
+                  <Skeleton className="h-36" />
+                </li>
+              )}
+              {items?.map((item, index) => (
+                <li key={item.id} className="flex min-w-0 items-center">
+                  <GameplayRelationItem
+                    itemId={item.id}
+                    layout={layout}
+                    name={item.name}
+                    media={item.image}
+                    rarity={item.rarity}
+                    quantity={index === 2 ? 3 : undefined}
+                    destination={index === 0 ? undefined : itemLocation(item)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {season && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <code className="text-xs text-muted-foreground">RewardLink</code>
+          {season.markedItem && <RewardLink item={season.markedItem} layout="inline" />}
+          {season.display && <RewardLink {...season.display} layout="inline" />}
+          {season.entries[0] && (
+            <span className="inline-flex items-center gap-1.5 type-caption">
+              {m.first_cost()} <KeepsakeCost {...season.entries[0].cost} />
+            </span>
+          )}
         </div>
-      ))}
-    </div>
+      )}
+    </>
   );
+}
+
+async function loadMemberExample() {
+  const [{ data }] = await Promise.all([loadFurniture(), prepareNameSearch()]);
+  for (const set of data.sets) {
+    if (!set.componentIds || set.componentIds.length < relationSearchThreshold) continue;
+    const { model } = await prepareOmnidexEntry(String(set.id)).request;
+    if (model.category !== "furniture" || model.detail.kind !== "set") continue;
+    const { items } = model.detail;
+    if (items?.some((item) => "inspoCard" in item)) return { name: set.name, items };
+  }
 }
 
 async function loadDetailExample() {
@@ -122,8 +171,18 @@ function DetailExample() {
   );
 }
 
+function exampleFallback(resource: ResourceState<unknown> | undefined, title: string) {
+  if (resource?.status === "error") return <Button onClick={resource.retry}>{m.reload()}</Button>;
+  if (resource?.status === "ready") return m.list_empty({ title });
+  return <Skeleton className="h-52" />;
+}
+
 export function Patterns() {
   const examples = useResource(loadItemExamples);
+  const season = useResource(loadSeasonExample);
+  const members = useResource(loadMemberExample);
+  const sample = season?.status === "ready" ? season.value : undefined;
+  const group = members?.status === "ready" ? members.value : undefined;
   const data = examples?.status === "ready" ? examples.value : undefined;
   const items = data?.rarities;
   const retry = examples?.status === "error" && (
@@ -131,6 +190,7 @@ export function Patterns() {
   );
   return (
     <DesignSections
+      contentKey={`${examples?.status}-${season?.status}-${members?.status}`}
       sections={[
         {
           id: "rarity",
@@ -140,10 +200,34 @@ export function Patterns() {
         {
           id: "relations",
           title: "GameplayRelationItem",
-          content: retry || <RelationExamples examples={items} />,
+          content: retry || <RelationExamples items={data?.relations} season={sample} />,
         },
-        { id: "cards", title: m.card_view(), content: <CardExamples /> },
-        { id: "tables", title: "Table", content: retry || <TableExamples rows={data?.rows} /> },
+        {
+          id: "cards",
+          title: m.card_view(),
+          content: <CardExamples markedItem={sample?.markedItem} />,
+        },
+        group
+          ? memberSection("members", `${m.furniture_sets()} · ${group.name}`, group.items)
+          : {
+              id: "members",
+              title: m.furniture_sets(),
+              content: exampleFallback(members, m.furniture_sets()),
+            },
+        {
+          id: "tables",
+          title: "Table",
+          content: retry || <TableExamples rows={data?.rows} plants={data?.plants} />,
+        },
+        {
+          id: "keepsakes",
+          title: m.neighbor_keepsakes(),
+          content: sample ? (
+            <KeepsakeExamples example={sample} />
+          ) : (
+            exampleFallback(season, m.neighbor_keepsakes())
+          ),
+        },
         { id: "detail", title: m.detail(), content: <DetailExample /> },
         { id: "list", title: m.plant_items(), content: <ListExample /> },
       ]}

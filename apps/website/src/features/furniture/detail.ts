@@ -1,8 +1,22 @@
 import { formatFurnitureSize } from "./size";
 import { notFound } from "@tanstack/react-router";
-import { entrySummary } from "@/features/omnidex/data/entry";
+import { entrySummary, type EntrySummary } from "@/features/omnidex/data/entry";
+import { withCardAliases, type InspoCardView } from "@/features/omnidex/cards/data";
 import type { FurnitureDetailData } from "./data";
 import type { View } from "./search";
+
+export function furnitureMember(
+  item: EntrySummary,
+  cards: readonly InspoCardView[],
+  items: FurnitureDetailData["ingredientItemsById"],
+) {
+  const summary = entrySummary(item);
+  if (cards.length !== 1) return withCardAliases(summary, cards);
+  const source = items.get(cards[0].id);
+  if (source?.card?.kind !== "inspoCard" || source.card.targetId !== item.id)
+    throw new Error(`家具 ${item.id} 缺少对应创想卡：${cards[0].id}`);
+  return { ...summary, inspoCard: { ...entrySummary(source), card: source.card } };
+}
 
 export function furnitureDetail(data: FurnitureDetailData, view: View, id: number) {
   if (view === "items") {
@@ -42,15 +56,7 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     items:
       set.componentIds?.map((id) => {
         const item = items.get(id)!;
-        const [card] = item.inspoCards;
-        if (item.inspoCards.length !== 1 || !card) return entrySummary(item);
-        const source = data.ingredientItemsById.get(card.id);
-        if (source?.card?.kind !== "inspoCard" || source.card.targetId !== id)
-          throw new Error(`套组 ${set.id} 的家具 ${id} 缺少对应创想卡：${card.id}`);
-        return {
-          ...entrySummary(item),
-          inspoCard: { ...entrySummary(source), card: source.card },
-        };
+        return furnitureMember(item, item.inspoCards, data.ingredientItemsById);
       }) ?? null,
   };
 }

@@ -1,6 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { Neighbor } from "@loomix/schema/neighbors";
+import { searchAliases } from "@loomix/schema/website-resources";
+
+export function neighborAliases({ name, profile }: Neighbor) {
+  return searchAliases(name, profile.nickname, profile.englishName);
+}
 
 export function neighborAvatar(neighbor: Neighbor, image: ReturnType<typeof createImageResolver>) {
   return { id: neighbor.id, name: neighbor.name, avatar: image(neighbor.images.role) };

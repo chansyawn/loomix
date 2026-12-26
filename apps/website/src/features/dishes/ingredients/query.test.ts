@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
 import { projectIngredientBrowse } from "./model";
 import { ingredientsFixture } from "./fixture";
-import { ingredientFilterGroups, queryIngredients } from "./query";
+import { queryIngredients } from "./query";
 import { ingredientsQuerySchema } from "./search";
 
 describe("ingredient browsing and filtering", () => {
@@ -65,7 +65,7 @@ describe("ingredient browsing and filtering", () => {
       ingredientsQuerySchema.parse({ q: "fq", ingredientQualities: ["31"] }),
     );
     expect(result.items.map((item) => item.id)).toEqual([2]);
-    const groups = ingredientFilterGroups(data, result.counts);
+    const { groups } = result;
     expect(groups.map((group) => group.label)).toEqual(["分类", "颜色", "食材品质"]);
     const options = flattenFilterOptions(groups[0].options);
     expect(options.find((option) => option.value === "13")).toMatchObject({
@@ -77,6 +77,39 @@ describe("ingredient browsing and filtering", () => {
       chipLabel: "素食 / 蔬菜类 / 番茄",
       count: 1,
     });
+  });
+
+  it("奇季与食材标签按对方筛选后的结果计数，同一物品只列一次", () => {
+    const { data } = ingredientsFixture();
+    const first = { id: 1, name: "沐雪季", image: null };
+    const second = { id: 2, name: "另一季", image: null };
+    data.itemsById.get(1)!.themeSeasons = [first, second];
+    data.itemsById.get(2)!.themeSeasons = [second];
+    data.itemsById.get(5)!.themeSeasons = [first];
+    const browse = projectIngredientBrowse(data);
+    const result = queryIngredients(
+      browse,
+      ingredientsQuerySchema.parse({
+        ingredientCategories: ["11"],
+        themeSeasons: ["1", "999"],
+      }),
+    );
+    expect(result.query.themeSeasons).toEqual(["1"]);
+    expect(result.items.map((item) => item.id)).toEqual([1]);
+    expect(result.groups.find((group) => group.key === "themeSeasons")?.options).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ value: "1", count: 1 }),
+        expect.objectContaining({ value: "2", count: 2 }),
+      ]),
+    );
+    expect(
+      flattenFilterOptions(result.groups[0].options).find((option) => option.value === "13")?.count,
+    ).toBe(1);
+    const both = queryIngredients(
+      browse,
+      ingredientsQuerySchema.parse({ themeSeasons: ["1", "2"] }),
+    );
+    expect(both.items.map((item) => item.id)).toEqual([1, 2, 5]);
   });
 
   it("sorts by unique associated dish counts without reordering source data", () => {

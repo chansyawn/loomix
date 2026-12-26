@@ -312,6 +312,8 @@ test("搜索邂逅友邻只命中有关联的区域，并把命中项放到最�
     regions: [{ id: 1 }],
   });
   expect(rows[0]?.neighbors[0]?.name).toBe("绵朵莉");
+  for (const q of ["咪朵", "Mianduo"])
+    expect(filterIslets(islets, { ...byNeighbor, q }).rows).toEqual(rows);
   expect(counts.get("2")).toBeUndefined();
   expect(filterIslets(islets, { ...byNeighbor, region: 2 }).rows).toEqual([]);
   const search = { ...starseaSearchDefaults, q: "79" };

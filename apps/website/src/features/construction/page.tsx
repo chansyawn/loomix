@@ -110,7 +110,7 @@ function fruitColumns(): ListColumn<Fruit>[] {
   ];
 }
 
-function FruitCard({ fruit }: { fruit: Fruit }) {
+export function FruitCard({ fruit }: { fruit: Fruit }) {
   return (
     <SeasonMarked layout="photo" itemId={fruit.id} themeSeasons={fruit.themeSeasons}>
       <WideCard
