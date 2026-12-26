@@ -19,6 +19,7 @@ export function giftBoxRewardsSection({ rewards }: GiftBoxDetail): DetailSection
       aliases: reward.aliases,
       content: (
         <GameplayRelationItem
+          itemId={reward.id}
           name={reward.name}
           media={cardFaceMedia(reward.image, reward.card?.face)}
           rarity={reward.rarity}

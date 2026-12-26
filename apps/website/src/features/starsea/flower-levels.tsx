@@ -37,6 +37,7 @@ export function LandingLevels({ islet }: { islet: IsletDetail }) {
               {flower && (
                 <GameplayRelationItem
                   layout="inline"
+                  itemId={flower.id}
                   name={flower.name}
                   media={flower.image}
                   destination={relatedItemLocation(flower)}

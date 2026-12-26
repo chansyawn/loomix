@@ -24,6 +24,7 @@ export function IsletCreature({ item, islet }: { item: Creature; islet: IsletDet
   return (
     <div className="grid min-w-0 gap-0.5">
       <GameplayRelationItem
+        itemId={item.id}
         name={item.name}
         note={m.islet_count({ count: item.explorationCount })}
         rarity={item.rarity}
@@ -73,6 +74,7 @@ export function IsletSpawnWeights({ islet }: { islet: IsletDetail }) {
                     <GameplayRelationItem
                       layout="primary"
                       lines="all"
+                      itemId={item.id}
                       name={item.name}
                       note={listed.has(item.id) ? undefined : m.starsea_region_only()}
                       rarity={item.rarity}

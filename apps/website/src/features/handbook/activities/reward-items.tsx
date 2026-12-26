@@ -30,6 +30,7 @@ export function RewardItems({
             className="min-w-0 rounded-lg data-current:bg-(--control-selected)"
           >
             <GameplayRelationItem
+              itemId={reward.id}
               name={reward.name}
               media={cardFaceMedia(reward.image, reward.card?.face)}
               rarity={reward.rarity}

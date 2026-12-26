@@ -64,6 +64,7 @@ export function FlowerDyeingResults({
                         searching={false}
                         renderItem={(item) => (
                           <GameplayRelationItem
+                            itemId={item.id}
                             name={item.name}
                             media={item.image}
                             rarity={item.rarity}
