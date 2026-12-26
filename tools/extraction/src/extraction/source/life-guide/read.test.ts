@@ -91,3 +91,27 @@ test("限定来源修正嵌套分支、截断按键与反向标签", () => {
     )[1],
   ).toEqual({ text: "、" });
 });
+
+test("法语当面赠礼只在键鼠说明中保留鼠标左键", () => {
+  const mouse = "<dynamicsprite=UISprite/Load/Common/ShortCut/PC/KeyIcon_LeftMouse.png>";
+  const text = `en [LAYOUT_TOUCH#appuyant sur][LAYOUT_KEYMOUSE#cliquant sur] ${mouse} pour le lui remettre.`;
+  expect(guideBody(text, 331, "fr", "touch")).toEqual([
+    { text: "en appuyant sur le bouton pour le lui remettre." },
+  ]);
+  expect(guideBody(text, 331, "fr", "keyboard")).toEqual([
+    { text: "en cliquant sur " },
+    { text: "LeftMouse", key: true },
+    { text: " pour le lui remettre." },
+  ]);
+});
+
+test("装修镜头说明去掉多余的右括号，保留按键强调和正常设备分支", () => {
+  const key = "<dynamicsprite=[keymouse_img:D]>";
+  expect(guideBody(`<color=#be6106>${key}] tuşlarına bas</color>`, 71, "tr", "keyboard")).toEqual([
+    { text: "D", key: true, highlight: true },
+    { text: " tuşlarına bas", highlight: true },
+  ]);
+  const layout = `[LAYOUT_KEYMOUSE#${key}][LAYOUT_TOUCH#滑动左摇杆]`;
+  expect(guideBody(layout, 71, "zh-CN", "keyboard")).toEqual([{ text: "D", key: true }]);
+  expect(guideBody(layout, 71, "zh-CN", "touch")).toEqual([{ text: "滑动左摇杆" }]);
+});

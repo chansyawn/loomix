@@ -1,6 +1,6 @@
 import type { GuideContent, GuideInput } from "@loomix/schema/life-guide";
 
-// 仅处理已核对的错位定界符。若上游修正了原文，匹配自然失效。
+// 只修正已核对的原文片段。若上游修正了标记，匹配自然失效。
 function correctMarkup(text: string, id: number, locale: string) {
   if (id === 10 && locale === "fr")
     return text.replace(
@@ -9,10 +9,21 @@ function correctMarkup(text: string, id: number, locale: string) {
     );
   if (id === 11 && locale === "ru")
     return text.replace("…KeyIcon_Tab.png", "UISprite/Load/Common/ShortCut/PC/KeyIcon_Tab.png");
+  // 装修镜头的独立键鼠记录多了右括号，设备分支内的同形括号必须保留。
+  if (id === 71 && !text.includes("[LAYOUT_"))
+    return text.replace("<dynamicsprite=[keymouse_img:D]>]", "<dynamicsprite=[keymouse_img:D]>");
   if ((id === 81 || id === 92) && locale === "it")
     return text.replace("oppure </color>Riponi</color>", "oppure <color=#be6106>Riponi</color>");
   if (id === 193)
     return text.replace(/<color=#be6106>([、,] *)<color=#be6106>/u, "</color>$1<color=#be6106>");
+  if (id === 331 && locale === "fr") {
+    // 当面赠礼的法语原文把鼠标图标放在两个分支之外，按简中触屏说明显示按钮。
+    const mouse = "<dynamicsprite=UISprite/Load/Common/ShortCut/PC/KeyIcon_LeftMouse.png>";
+    return text.replace(
+      `[LAYOUT_TOUCH#appuyant sur][LAYOUT_KEYMOUSE#cliquant sur] ${mouse}`,
+      `[LAYOUT_TOUCH#appuyant sur le bouton][LAYOUT_KEYMOUSE#cliquant sur ${mouse}]`,
+    );
+  }
   return text;
 }
 
