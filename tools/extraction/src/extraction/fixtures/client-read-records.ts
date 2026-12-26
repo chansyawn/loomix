@@ -12,6 +12,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       records: [],
       excluded: [],
       categoryConflicts: [],
+      videos: [],
     },
     neighborImages: [],
     construction: { data: { roads: [], decalGroups: [], decals: [] }, proofs: [] },

@@ -64,6 +64,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     });
     writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
     writeJson(path.join(directory, "originals.json"), originals);
+    writeJson(path.join(directory, "videos.json"), []);
     const flowerBreeding = freezeFlowerFixture(directory);
     writeAssembly(directory, assemble(observations, originals, flowerBreeding));
     const bundle = readCandidate(directory);

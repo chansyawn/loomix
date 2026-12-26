@@ -110,6 +110,7 @@ beforeEach(async () => {
   freezeAdmissionsFixture(bundle);
   writeJson(path.join(bundle, CLIENT_READ_RECORDS_FILE), records);
   writeJson(path.join(bundle, "originals.json"), []);
+  writeJson(path.join(bundle, "videos.json"), []);
   writeJson(path.join(bundle, "validation.json"), { passed: true, datasetId: extractionId });
   writeAssembly(bundle, assemble(records, [], flower));
   await publishManifest(bundle, {

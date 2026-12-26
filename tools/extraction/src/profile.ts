@@ -58,6 +58,9 @@ export const profile = {
   vignettes: {
     trackerName: "4f3420ed",
   },
+  lifeGuide: {
+    videoDirectory: "PetitPlanet_Data/StreamingAssets/GenerateAssets/VideoAssets",
+  },
   purchases: {
     npcLabels: 49,
     npcShops: 50,

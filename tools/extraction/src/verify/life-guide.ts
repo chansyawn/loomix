@@ -3,6 +3,9 @@ import type { LifeGuide } from "@loomix/schema/life-guide";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { guideBody, guideLabel } from "../extraction/source/life-guide/text.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
+import type { EvidenceSource } from "../extraction/evidence/domain-schema.ts";
+import { guideVideoUse } from "../extraction/videos/model.ts";
 
 export function verifyLifeGuide(
   tables: Tables,
@@ -22,6 +25,15 @@ export function verifyLifeGuide(
     "生活指南分页覆盖",
   );
   const order = new Map<number, number>();
+  const expectedVideos = new Map<
+    string,
+    {
+      pageId: number;
+      input: "keyboard" | "touch";
+      reference: string;
+      sources: EvidenceSource[];
+    }
+  >();
   for (const page of guide.pages) {
     const row = defaults.find((source) => tables.uint(source, 1) === page.id)!;
     assert.deepEqual(
@@ -59,5 +71,50 @@ export function verifyLifeGuide(
           `复核生活指南配图 ${reference}`,
         );
     }
+
+    const keyboardVideo = tables.string(row, 14) || null;
+    if (keyboardVideo) {
+      expectedVideos.set(guideVideoUse(page.id, "keyboard"), {
+        pageId: page.id,
+        input: "keyboard",
+        reference: keyboardVideo,
+        sources: [fieldSource(row, [1, 14, 15])],
+      });
+    }
+    if (!touch) continue;
+    const touchVideo = tables.string(touch, 14) || null;
+    if (!page.touch) {
+      assert.ok(
+        !touchVideo || touchVideo === keyboardVideo,
+        `生活指南触屏视频与键鼠不同但未展示触屏差异 ${page.id}: ${touchVideo}`,
+      );
+      continue;
+    }
+    const reference = touchVideo || keyboardVideo;
+    if (!reference) continue;
+    expectedVideos.set(guideVideoUse(page.id, "touch"), {
+      pageId: page.id,
+      input: "touch",
+      reference,
+      sources: touchVideo
+        ? [fieldSource(touch, [1, 14, 15])]
+        : [fieldSource(row, [1, 14, 15]), fieldSource(touch, [1, 14, 15])],
+    });
+  }
+  const observedVideos = new Map(observations.videos.map((entry) => [entry.use, entry]));
+  assert.equal(observedVideos.size, observations.videos.length, "生活指南视频用途重复");
+  assert.deepEqual(
+    [...observedVideos.keys()].sort(),
+    [...expectedVideos.keys()].sort(),
+    "生活指南视频用途覆盖",
+  );
+  for (const [use, expected] of expectedVideos) {
+    const recorded = observedVideos.get(use)!;
+    assert.deepEqual(
+      { pageId: recorded.pageId, input: recorded.input, reference: recorded.reference },
+      { pageId: expected.pageId, input: expected.input, reference: expected.reference },
+      `生活指南视频路径 ${use}`,
+    );
+    assert.deepEqual(recorded.sources, expected.sources, `生活指南视频来源 ${use}`);
   }
 }

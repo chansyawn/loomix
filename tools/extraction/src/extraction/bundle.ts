@@ -16,7 +16,10 @@ import {
   DATASET_FILE,
   FIELD_EVIDENCE_FILE,
   NEIGHBOR_IMAGES_FILE,
+  VIDEOS_FILE,
 } from "./files.ts";
+import { guideVideoSchema } from "./videos/model.ts";
+import { readVideos, verifyVideoManifest } from "./videos/export.ts";
 import {
   originalImageSchema,
   imageNeedSchema,
@@ -72,6 +75,15 @@ export function readCandidate(directory: string) {
     clientReadRecords.neighborImages,
   );
   if (!clientReadRecords.vignettes) throw new Error("Missing vignette client read records");
+  if (!Array.isArray(clientReadRecords.lifeGuide?.videos))
+    throw new Error("封存结果缺少生活指南视频记录，请重新提取。");
+  clientReadRecords.lifeGuide.videos = guideVideoSchema
+    .array()
+    .parse(clientReadRecords.lifeGuide.videos);
+  if (!fs.existsSync(path.join(directory, VIDEOS_FILE)))
+    throw new Error("封存结果缺少生活指南视频清单，请重新提取。");
+  const videos = readVideos(directory);
+  verifyVideoManifest(directory, clientReadRecords.lifeGuide.videos, videos);
   if (!clientReadRecords.hairDyeing) throw new Error("Missing hair dyeing client read records");
   dyeingDiagnosticsSchema.parse(clientReadRecords.hairDyeing.diagnostics);
   acquisitionHintsSchema.parse(clientReadRecords.diagnostics?.investigation?.acquisitionHints);
@@ -115,7 +127,7 @@ export function readCandidate(directory: string) {
     rebuilt.imageJobs,
     "Image jobs cover the exact reference graph",
   );
-  return { directory, clientReadRecords, originals, flowerBreeding, ...rebuilt };
+  return { directory, clientReadRecords, originals, videos, flowerBreeding, ...rebuilt };
 }
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {

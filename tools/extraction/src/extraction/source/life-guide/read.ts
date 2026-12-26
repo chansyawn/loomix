@@ -7,6 +7,8 @@ import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
 import { guideRows, guideText, type GuideRecord } from "./rows.ts";
 import { guideLabel } from "./text.ts";
+import { guideVideoInput } from "./videos.ts";
+import type { GuideVideo } from "../../videos/model.ts";
 
 export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCollector>) {
   const { records, pages, excluded } = guideRows(tables);
@@ -14,6 +16,7 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
   const proofs: FieldEvidence[] = [];
   const categories = new Map<number, GuideRecord>();
   const categoryConflicts: number[] = [];
+  const videos: GuideVideo[] = [];
 
   for (const pair of pages) {
     const { keyboard, touch } = pair;
@@ -94,14 +97,22 @@ export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCol
       }
       return { ...text[input], image };
     }
+    const keyboardContent = content("keyboard");
+    const touchContent = text.hasTouch ? content("touch") : null;
     data.pages.push({
       id,
       categoryId,
       groupId,
       page,
-      keyboard: content("keyboard"),
-      touch: text.hasTouch ? content("touch") : null,
+      keyboard: keyboardContent,
+      touch: touchContent,
     });
+    const keyboardVideo = guideVideoInput(pair, "keyboard", id);
+    if (keyboardVideo) videos.push(keyboardVideo);
+    if (touchContent) {
+      const touchVideo = guideVideoInput(pair, "touch", id);
+      if (touchVideo) videos.push(touchVideo);
+    }
   }
-  return { data, proofs, records, excluded, categoryConflicts };
+  return { data, proofs, records, excluded, categoryConflicts, videos };
 }

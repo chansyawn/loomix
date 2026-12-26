@@ -6,6 +6,7 @@ import type { Tables } from "../decode/tables.ts";
 import { textMapTranslator } from "../decode/textmap.ts";
 import { verifyGuideCorrections } from "./corrections.ts";
 import { guideBody, guideLabel } from "./text.ts";
+import { guideVideoReference } from "../../videos/model.ts";
 
 export const guideTable = 725;
 const notReleased = "[test]暂未投放此游戏";
@@ -23,6 +24,8 @@ function record(tables: Tables, row: TableRow) {
   const category = tables.text(row, 2);
   const body = tables.text(row, 12);
   const image = tables.string(row, 13) || null;
+  const rawVideo = tables.string(row, 14);
+  const video = rawVideo ? guideVideoReference(rawVideo) : null;
   assert.ok(device === 1 || device === 2, `未知生活指南设备 ${id}`);
   assert.ok(title && category && icon, `生活指南缺少分类或标题 ${id}`);
   assert.ok(body || (device === 2 && !tables.uint(row, 12)), `生活指南正文缺失 ${id}`);
@@ -42,6 +45,7 @@ function record(tables: Tables, row: TableRow) {
     title,
     body,
     image,
+    video,
     categoryKey: number(2),
     titleKey: number(7),
     bodyKey: tables.uint(row, 12, 0),

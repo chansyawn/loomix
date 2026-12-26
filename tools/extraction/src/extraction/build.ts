@@ -27,9 +27,10 @@ import { cachedDirectory, copyCachedDirectory } from "./cache.ts";
 import { neighborAllowlist } from "./source/neighbors/allowlist.ts";
 import { admissionsFile, parseAdmissions } from "./source/catalog/admissions.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
-import { CLIENT_READ_RECORDS_FILE } from "./files.ts";
+import { CLIENT_READ_RECORDS_FILE, VIDEOS_FILE } from "./files.ts";
 import { assemble } from "./assemble/index.ts";
 import { exportOriginals } from "./images/originals.ts";
+import { exportVideos } from "./videos/export.ts";
 import { audit } from "./audit.ts";
 import { verifyCandidate } from "./verify.ts";
 import { writeAssembly, sealExtraction } from "./bundle.ts";
@@ -162,9 +163,15 @@ export async function extract(
         jobs,
       });
       writeJson(path.join(staging, "originals.json"), originals);
+      const videos = exportVideos({
+        videos: clientReadRecords.lifeGuide.videos,
+        resolvePath: snapshot.resolvePath,
+        work: staging,
+      });
+      writeJson(path.join(staging, VIDEOS_FILE), videos);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerBreeding));
       snapshotCheckpoint = await checkpointSnapshot(snapshot, () =>
-        audit(staging, snapshot, source, clientReadRecords.imageObjects),
+        audit(staging, snapshot, source, clientReadRecords.imageObjects, videos),
       );
       return metadata;
     },

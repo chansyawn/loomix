@@ -62,6 +62,8 @@ vp run --no-cache resources verify --local
 
 关联目标或名称未解析时，可从字段依据中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
 
+**查生活指南视频**时打开提取结果目录的 `videos.json`，`source` 指向快照内的 USM，`file` 指向 `videos/<sha256>.m1v`，并记录分辨率、帧率和帧数。`client-read-records.json` 的 `lifeGuide.videos` 保留分页、设备与配置路径的对应关系。提取器自行解析零密钥 CRI USM mask 并还原 MPEG-1 基本流，不依赖外部解码工具；当前只接受无音轨的零密钥 MPEG-1 USM，遇到音轨、非零密钥或其他编码会报错。预览或转码时由 ffmpeg 读取序列头帧率，例如 `ffmpeg -i videos/<sha256>.m1v -c:v libx264 -pix_fmt yuv420p out.mp4`。源文件纳入 `source-audit.json`，`verify` 会从快照重新解码比对。
+
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 
 ## 多语言资料

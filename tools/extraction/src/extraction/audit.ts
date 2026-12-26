@@ -19,12 +19,14 @@ export async function audit(
   snapshot: ClientSnapshot,
   sourceRoot: string,
   images: readonly Pick<SelectedImage, "source">[],
+  videos: readonly { source: string }[],
 ) {
   const root = snapshot.resolvePath(profile.paths.gameRoot);
   const manifests = readManifestMaps(root, profile.manifestId);
   const bindata = readJson<BinDataAsset[]>(path.join(sourceRoot, "bindata-manifest.json"));
   const sourceFiles = new Set([
     ...images.map((image) => image.source),
+    ...videos.map((video) => video.source),
     ...bindata.map((asset) => asset.Source),
     ...dyeingSourceFiles(sourceRoot),
     ...vignetteSourceFiles(sourceRoot),

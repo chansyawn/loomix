@@ -3,6 +3,7 @@ import { createFixture } from "../neighbors/fixtures/tables.ts";
 import { verifyGuideCorrections } from "./corrections.ts";
 import { groupGuideRecords, guideRows, guideTable, guideText, type GuideRecord } from "./rows.ts";
 import { guideBody, guideLabel } from "./text.ts";
+import { guideVideoInput } from "./videos.ts";
 
 const first: GuideRecord = {
   row: { root: 725, rowOffset: 42 },
@@ -17,6 +18,7 @@ const first: GuideRecord = {
   device: 1,
   icon: "icon",
   image: "move",
+  video: null,
   categoryKey: 10,
   titleKey: 11,
   bodyKey: 12,
@@ -138,6 +140,69 @@ test("同一分页的各语言分别复核，官方修复前后输出相同也�
   expect(verify).toThrow(/en\/71.*新增匹配语言/u);
   expect(verify).toThrow(/zh-Hant\/71.*正文缺失/u);
   expect(verify).not.toThrow("zh-CN/71");
+});
+
+test("生活指南视频按设备选择，触屏缺视频时沿用键鼠来源", () => {
+  const keyboard = { ...first, video: "Tutorial/PickUp_enc.usm" };
+  const touchRecord = {
+    ...touch,
+    video: "Tutorial/PickUp_phone_enc.usm",
+    row: { root: guideTable, rowOffset: 43 },
+  };
+  expect(guideVideoInput({ keyboard, touch: null }, "keyboard", 1)).toEqual({
+    use: "guidePage:1:keyboard.video",
+    pageId: 1,
+    input: "keyboard",
+    reference: "Tutorial/PickUp_enc.usm",
+    sources: [
+      {
+        kind: "table",
+        file: "prepared/ed.obb",
+        table: guideTable,
+        rowOffset: 42,
+        fields: [1, 14, 15],
+      },
+    ],
+  });
+  expect(guideVideoInput({ keyboard, touch: touchRecord }, "touch", 1)).toEqual({
+    use: "guidePage:1:touch.video",
+    pageId: 1,
+    input: "touch",
+    reference: "Tutorial/PickUp_phone_enc.usm",
+    sources: [
+      {
+        kind: "table",
+        file: "prepared/ed.obb",
+        table: guideTable,
+        rowOffset: 43,
+        fields: [1, 14, 15],
+      },
+    ],
+  });
+  const inherited = { keyboard, touch: { ...touchRecord, video: null } };
+  expect(guideVideoInput(inherited, "touch", 1)).toEqual({
+    use: "guidePage:1:touch.video",
+    pageId: 1,
+    input: "touch",
+    reference: "Tutorial/PickUp_enc.usm",
+    sources: [
+      {
+        kind: "table",
+        file: "prepared/ed.obb",
+        table: guideTable,
+        rowOffset: 42,
+        fields: [1, 14, 15],
+      },
+      {
+        kind: "table",
+        file: "prepared/ed.obb",
+        table: guideTable,
+        rowOffset: 43,
+        fields: [1, 14, 15],
+      },
+    ],
+  });
+  expect(guideVideoInput({ keyboard: first, touch: null }, "keyboard", 1)).toBeNull();
 });
 
 test("读取客户端时复核已退出收录的分页和改用独立正文的触屏说明", ({ onTestFinished }) => {

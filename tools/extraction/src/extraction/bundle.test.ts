@@ -36,6 +36,7 @@ async function build(
   const observations = clientReadRecordsFixture(id);
   writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(staging, "originals.json"), []);
+  writeJson(path.join(staging, "videos.json"), []);
   freezeAdmissionsFixture(staging);
   const flower = freezeFlowerFixture(staging);
   writeAssembly(staging, assemble(observations, [], flower));
@@ -135,6 +136,7 @@ test("封存要求统一的小栖地数据，且旧格式须重新提取", () =>
     const observations = clientReadRecordsFixture();
     writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
     writeJson(path.join(directory, "originals.json"), []);
+    writeJson(path.join(directory, "videos.json"), []);
     const flower = freezeFlowerFixture(directory);
     writeAssembly(directory, assemble(observations, [], flower));
     const bundle = readCandidate(directory);
@@ -162,6 +164,7 @@ test("读取封存时拒绝被改写的图标索引，并为缺少索引的旧�
   const observations = clientReadRecordsFixture();
   writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(directory, "originals.json"), []);
+  writeJson(path.join(directory, "videos.json"), []);
   const flower = freezeFlowerFixture(directory);
   const assembly = assemble(observations, [], flower);
   writeAssembly(directory, assembly);
