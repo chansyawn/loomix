@@ -53,6 +53,8 @@
 
 名称搜索共用[搜索框](src/features/name-search/search-input.tsx)和 `q`。列表别名随页面资料提供。中文拼音直达由路由和水合流程按[匹配规则](src/features/name-search/matcher.ts)准备，普通浏览无需等待。全站搜索在打开时准备。
 
+全站搜索按玩法、工具和指南标题定位手册内容。指南标题取自[当前语言的指南视图](src/features/global-search/guide-targets.ts)，同篇同名分页共用入口，跨篇重名用正文摘要区分。搜索指南正文时用手册目录。
+
 - **分享与刷新**　查询条件、章节目标、内容页签 `view`、布局 `layout`、排序和地图定位写入 URL，省略空值和默认值。[列表](src/features/wiki-pages/list-page/layout.ts)默认卡片，[星海](src/features/starsea/search.ts)默认地图。
 - **校验**　以当前路由和页签的完整选项为准，参数改名或格式变更无需兼容。丢弃未知字段和无效值，多选仅移除无效项，保留合法但无结果的组合。
 - **工具输入**　配肥保留种植等级和原料用量，染发保留查法和有序花材。连续调整时[替换当前记录并保持滚动位置](src/features/wiki-pages/tool-navigation.ts)。内部搜索、排序、编辑位置和浮层开关留在页面内。

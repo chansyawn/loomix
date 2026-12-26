@@ -19,6 +19,14 @@ export function activityTool(activity: Activity) {
   return activity === "digging" ? m.handbook_shovel() : m.handbook_mattock();
 }
 
+export function activitySearchTerms(activity: Activity) {
+  return {
+    name: activityLabels[activity](),
+    aliases: activity === "digging" ? [m.handbook_mound()] : [],
+    tool: activityTool(activity),
+  };
+}
+
 export function relatedActivities(page: number) {
   return activityIds.filter((activity) =>
     activityGuidePages[activity].some(({ id }) => id === page),
@@ -38,12 +46,12 @@ export function findActivities({ gathering, hangouts }: ActivitiesData, query: s
   const matches = createNameMatcher(query);
   const results: ActivityResult[] = [];
   for (const activity of activityIds) {
-    const name = activityLabels[activity]();
-    if (matches(name) || (activity === "digging" && matches(m.handbook_mound()))) {
+    const terms = activitySearchTerms(activity);
+    const { name, tool } = terms;
+    if (matches(terms)) {
       results.push({ activity, name });
       continue;
     }
-    const tool = activityTool(activity);
     if (tool && matches(tool)) {
       results.push({ activity, name, caption: tool });
       continue;

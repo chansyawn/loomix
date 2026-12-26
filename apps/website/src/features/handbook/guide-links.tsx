@@ -6,12 +6,12 @@ import { useContext } from "react";
 import { createPortal } from "react-dom";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { useResource } from "@/features/resources/use-resource";
-import { readWebsiteView } from "@/features/resources/views";
 import { HeaderAction } from "@/features/site-shell/header-action";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
+import { loadGuide } from "./life-guide/data";
 import { durationLabel } from "./life-guide/duration";
 import { duplicateTitleExcerpts } from "./life-guide/page-text";
 import { useGuideInput } from "./life-guide/use-guide-input";
@@ -25,10 +25,6 @@ type GuideLinksProps = {
   header?: boolean;
   handbook?: { guide: GuideView; input: GuideInput };
 };
-
-function loadGuide() {
-  return readWebsiteView<GuideView>("handbook/guide");
-}
 
 // 手册内复用当前资料。多条关联只在目录展开后读取指南视图。
 function useGuide(guide?: GuideView) {
