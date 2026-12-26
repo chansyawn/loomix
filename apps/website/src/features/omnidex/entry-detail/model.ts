@@ -35,12 +35,7 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
       return {
         category: "furniture" as const,
         detail: furnitureDetail(
-          collection
-            ? view.furniture
-            : {
-                ...view.furniture,
-                ingredientItemsById: view.ingredientItemsById,
-              },
+          { ...view.furniture, ingredientItemsById: view.ingredientItemsById },
           collection ? "sets" : "items",
           id,
         ),

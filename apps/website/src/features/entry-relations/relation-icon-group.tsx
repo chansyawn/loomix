@@ -1,10 +1,12 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { cornerLink } from "@/features/wiki-pages/list-page/card-styles";
 import { Popover, PopoverTrigger } from "@/ui/components/popover";
 import { OverflowListContent, OverflowListTrigger } from "@/ui/components/overflow-list";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { GameplayRelationItem } from "./gameplay-relation-item";
+import { EntryLink } from "./links";
 
 type RelationIcon = {
   id: number;
@@ -12,17 +14,35 @@ type RelationIcon = {
   image: string | null;
 };
 
-export function RelationIconStack({ items }: { items: readonly RelationIcon[] }) {
+export function RelationIconStack({
+  items,
+  destination,
+}: {
+  items: readonly RelationIcon[];
+  destination: (item: RelationIcon) => LinkComponentProps<"a">;
+}) {
   return (
     <span className="flex">
       {items.map((item) => (
-        <ResourceImage
-          key={item.id}
-          image={item.image}
-          alt={item.name}
-          variant="sticker"
-          className="size-[clamp(1.5rem,14cqw,2.75rem)] not-first:-ms-1"
-        />
+        <Tooltip key={item.id}>
+          <TooltipTrigger
+            render={
+              <EntryLink
+                {...destination(item)}
+                aria-label={item.name}
+                className={`${cornerLink} size-[clamp(1.5rem,13cqw,2.5rem)] hover:z-10 focus-visible:z-10`}
+              />
+            }
+          >
+            <ResourceImage
+              image={item.image}
+              alt=""
+              variant="sticker"
+              className="artwork-corner absolute size-[110%]"
+            />
+          </TooltipTrigger>
+          <TooltipContent sideOffset={8}>{item.name}</TooltipContent>
+        </Tooltip>
       ))}
     </span>
   );

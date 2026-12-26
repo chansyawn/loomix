@@ -12,7 +12,7 @@ export type FurnitureList = {
 export type FurnitureData = Omit<FurnitureList, "items"> & { items: FurnitureItem[] };
 
 export type FurnitureDetailData = FurnitureData & {
-  ingredientItemsById?: ReadonlyMap<number, IngredientItem>;
+  ingredientItemsById: ReadonlyMap<number, IngredientItem>;
 };
 
 export function projectFurniture({

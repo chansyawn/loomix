@@ -6,10 +6,14 @@ import { DishSeriesCard } from "@/features/dishes/card";
 import { loadDishes } from "@/features/dishes/data";
 import { loadNeighbors } from "@/features/neighbors/data";
 import { NeighborCard, neighborTone } from "@/features/neighbors/neighbor-card";
-import { PlantSeriesCard } from "@/features/plants/card";
+import { PlantsCard, PlantSeriesCard } from "@/features/plants/card";
 import { loadPlants } from "@/features/plants/data";
 import { loadPlantSeriesPreviews } from "@/features/plants/series-preview";
 import { useResource } from "@/features/resources/use-resource";
+import { loadStarseaList } from "@/features/starsea/data";
+import { IsletCard } from "@/features/starsea/islet-card";
+import { filterIslets } from "@/features/starsea/query";
+import { starseaSearchDefaults } from "@/features/starsea/search";
 import { loadVignetteList } from "@/features/vignettes/data";
 import { VignetteCard } from "@/features/vignettes/vignette-card";
 import { portraitCardPresentation } from "@/features/wiki-pages/list-page/portrait-card";
@@ -18,7 +22,7 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 
 async function loadCardExamples() {
-  const [plants, previews, dishes, vignettes, construction, neighbors, clothing] =
+  const [plants, previews, dishes, vignettes, construction, neighbors, clothing, stocks, starsea] =
     await Promise.all([
       loadPlants("series"),
       loadPlantSeriesPreviews(),
@@ -27,10 +31,21 @@ async function loadCardExamples() {
       loadConstruction(),
       loadNeighbors(),
       loadClothing("outfits"),
+      loadPlants("stocks"),
+      loadStarseaList(),
     ]);
   const series = plants.data.rows.filter(({ id }) => (previews.get(id)?.length ?? 0) >= 3);
   const portraits = neighbors.view.data.neighbors.filter(({ portrait }) => portrait?.image);
+  const encounters = filterIslets(starsea.data.islets, {
+    ...starseaSearchDefaults,
+    scope: "encounter",
+  }).rows;
   return {
+    stock: stocks.data.rows.find((item) => item.image && item.harvest?.image),
+    seasonalIslet: encounters.find(
+      (islet) => islet.themeSeasons.length && islet.neighbors.length === 1,
+    ),
+    sharedIslet: encounters.find((islet) => islet.neighbors.length > 1),
     plants: [
       series.find(({ harvestCounts }) => harvestCounts.length),
       series.find(
@@ -68,9 +83,11 @@ export function CardExamples() {
             {data.dish && <DishSeriesCard series={data.dish} />}
             {data.vignette && <VignetteCard entry={data.vignette} />}
             {data.decal && <DecalGroupCard group={data.decal} />}
+            {data.seasonalIslet && <IsletCard islet={data.seasonalIslet} showRegion={false} />}
+            {data.sharedIslet && <IsletCard islet={data.sharedIslet} showRegion={false} />}
           </>
         ) : (
-          Array.from({ length: 5 }, (_, index) => (
+          Array.from({ length: 7 }, (_, index) => (
             <div key={index}>{wideCardPresentation.card}</div>
           ))
         )}
@@ -88,6 +105,11 @@ export function CardExamples() {
             {data.outfits.map((outfit) => (
               <ClothingOutfitCard key={outfit.id} outfit={outfit} />
             ))}
+            {data.stock && (
+              <div className="row-span-3 min-w-0">
+                <PlantsCard item={data.stock} showHarvest={false} />
+              </div>
+            )}
           </>
         ) : (
           Array.from({ length: 7 }, (_, index) => (

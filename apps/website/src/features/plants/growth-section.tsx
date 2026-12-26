@@ -11,6 +11,10 @@ import { DetailSequence } from "@/features/wiki-pages/detail-page/sequence";
 import { cn } from "@/ui/lib/utils";
 import type { GrowthGroup, GrowthStep } from "./growth";
 
+function harvestLabel(item: GrowthStep) {
+  return item.harvest ? `${m.harvestable()} · ${item.harvest.name}` : undefined;
+}
+
 function GrowthCard({ item, currentId }: { item: GrowthStep; currentId: number }) {
   const current = item.id === currentId;
   const currentHarvest = item.harvest?.id === currentId;
@@ -20,7 +24,7 @@ function GrowthCard({ item, currentId }: { item: GrowthStep; currentId: number }
       <ItemSticker
         item={item}
         compact={false}
-        interactive={!current}
+        interactive={!current || !!item.harvest}
         className="size-22 max-w-full grid-cols-1"
       />
       <span className="max-w-full min-w-0 px-1 text-balance wrap-anywhere hyphens-auto">
@@ -41,7 +45,7 @@ function GrowthCard({ item, currentId }: { item: GrowthStep; currentId: number }
       <ItemWithCornerSticker
         sticker={item.harvest}
         current={currentHarvest}
-        label={item.harvest ? `${m.harvestable()} · ${item.harvest.name}` : undefined}
+        label={harvestLabel(item)}
       >
         {current ? (
           <div aria-current="page" className={className}>
@@ -89,7 +93,15 @@ function StageSequence({
   );
 }
 
-function GrowthStages({ group, currentId }: { group: GrowthGroup; currentId: number }) {
+function GrowthStages({
+  group,
+  currentId,
+  matureAnchor,
+}: {
+  group: GrowthGroup;
+  currentId: number;
+  matureAnchor?: string;
+}) {
   const mature = group.kind === "sequence" ? group.mature : [];
   const regrowth = group.kind === "sequence" ? group.regrowth : [];
   const showHeadings = mature.length > 0 || regrowth.length > 0;
@@ -106,11 +118,24 @@ function GrowthStages({ group, currentId }: { group: GrowthGroup; currentId: num
       </div>
       {mature.length > 0 && (
         <div className="grid min-w-0 gap-2">
-          <h3 className="type-name">{m.mature_form()}</h3>
+          <h3
+            id={matureAnchor}
+            tabIndex={matureAnchor ? -1 : undefined}
+            data-anchor-highlight={matureAnchor ? "" : undefined}
+            className="w-fit type-name"
+          >
+            {m.mature_form()}
+          </h3>
           <ul className={relationGrid.members}>
             {mature.map((item) => (
               <li key={item.id}>
-                <ItemDisplayCard variant="member" item={item} />
+                <ItemWithCornerSticker
+                  sticker={item.harvest}
+                  label={harvestLabel(item)}
+                  current={item.harvest?.id === currentId}
+                >
+                  <ItemDisplayCard variant="member" item={item} />
+                </ItemWithCornerSticker>
               </li>
             ))}
           </ul>
@@ -126,7 +151,11 @@ function GrowthStages({ group, currentId }: { group: GrowthGroup; currentId: num
   );
 }
 
-export function growthSections(groups: GrowthGroup[], currentId: number): DetailSection[] {
+export function growthSections(
+  groups: GrowthGroup[],
+  currentId: number,
+  matureAnchor?: string,
+): DetailSection[] {
   if (!groups.length) return [];
   return [
     {
@@ -142,7 +171,7 @@ export function growthSections(groups: GrowthGroup[], currentId: number): Detail
               {groups.length > 1 && group.kind === "sequence" && (
                 <h3 className="type-name">{m.seed_growth({ name: group.seed.name })}</h3>
               )}
-              <GrowthStages group={group} currentId={currentId} />
+              <GrowthStages group={group} currentId={currentId} matureAnchor={matureAnchor} />
             </div>
           ))}
         </div>

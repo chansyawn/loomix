@@ -8,7 +8,19 @@ import type { IsletResult } from "./query";
 
 export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegion: boolean }) {
   return (
-    <SeasonMarked layout="photo16x9" themeSeasons={islet.themeSeasons}>
+    <SeasonMarked
+      layout="photo16x9"
+      themeSeasons={islet.themeSeasons}
+      endMark={
+        !islet.exploration &&
+        islet.neighbors.length > 0 && (
+          <RelationIconStack
+            items={islet.neighbors}
+            destination={({ id }) => ({ to: "/neighbors/$id", params: { id: String(id) } })}
+          />
+        )
+      }
+    >
       <WideCard
         destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
         subtitle={isletSummary(islet, showRegion)}
@@ -23,17 +35,11 @@ export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegio
           </>
         }
       >
-        <span className="@container mx-auto block aspect-video h-full max-w-full">
+        <span className="mx-auto block aspect-video h-full max-w-full">
           <CardPhoto
             image={islet.image}
             className={islet.illustrated ? undefined : `p-2 ${styles.sky} [&_img]:object-contain`}
-          >
-            {!islet.exploration && islet.neighbors.length > 0 && (
-              <span className="absolute inset-e-[2%] top-[4%]">
-                <RelationIconStack items={islet.neighbors} />
-              </span>
-            )}
-          </CardPhoto>
+          />
         </span>
       </WideCard>
     </SeasonMarked>

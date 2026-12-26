@@ -42,19 +42,10 @@ export function WideCard(props: WideCardProps) {
   );
 }
 
-export function CardPhoto({
-  image,
-  className,
-  children,
-}: {
-  image: string | null;
-  className?: string;
-  children?: ReactNode;
-}) {
+export function CardPhoto({ image, className }: { image: string | null; className?: string }) {
   return (
     <span className="relative block size-full artwork-lift drop-shadow-photo">
       <ResourcePhoto image={image} alt="" className={className} />
-      {children}
     </span>
   );
 }

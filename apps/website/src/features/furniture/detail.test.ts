@@ -7,6 +7,7 @@ import {
 } from "@/features/omnidex/data/fixture.ts";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
 import { furnitureDetail } from "./detail";
+import { omnidexEntryDetail } from "@/features/omnidex/entry-detail/model";
 
 const first: FurnitureItem = {
   id: 1,
@@ -69,7 +70,7 @@ describe("furniture details", () => {
       recipes: [],
     });
   });
-  it("省略未收录的制作材料并标记清单不完整", () => {
+  it("多张创想卡分别标记材料缺失，套组成员省去单卡贴纸", () => {
     const recipeData = {
       ...data,
       items: [
@@ -131,6 +132,9 @@ describe("furniture details", () => {
         { id: 12, craftingMaterials: [], craftingMaterialsIncomplete: true },
       ],
     });
+    const collection = furnitureDetail(recipeData, "sets", set.id);
+    expect(collection).toHaveProperty("items.1.id", first.id);
+    expect(collection).not.toHaveProperty("items.1.inspoCard");
   });
   it("创想卡优先使用产物图标，缺失时使用卡片图标", () => {
     const background = { file: `assets/${"c".repeat(64)}.webp`, width: 390, height: 560 };
@@ -161,7 +165,7 @@ describe("furniture details", () => {
               ],
             },
           ],
-          sets: [],
+          sets: [{ ...set, componentIds: [first.id] }],
         },
       });
       const detail = omnidexDetailFixture(
@@ -174,6 +178,23 @@ describe("furniture details", () => {
           {
             name: "创想卡：木椅",
             face: { background: { file: background.file }, foreground: image ?? foreground },
+          },
+        ],
+      });
+      expect(omnidexEntryDetail(detail, set.id).detail).toMatchObject({
+        kind: "set",
+        items: [
+          {
+            id: first.id,
+            inspoCard: {
+              id: 10,
+              name: "创想卡：木椅",
+              card: {
+                kind: "inspoCard",
+                targetId: first.id,
+                face: { background: { file: background.file }, foreground: image ?? foreground },
+              },
+            },
           },
         ],
       });

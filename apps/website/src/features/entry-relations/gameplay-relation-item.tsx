@@ -107,6 +107,7 @@ function RelationThumbnail({
         className={cn(
           "grid shrink-0 place-items-center",
           layout === "row" ? "h-8 w-16" : "h-6 w-12",
+          linked && "artwork-lift",
         )}
       >
         {typeof media === "string" || media === null ? (

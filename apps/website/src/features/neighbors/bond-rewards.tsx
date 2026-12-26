@@ -79,7 +79,7 @@ export function renderBondRewards(
           <ItemWithCornerSticker
             sticker={recipe.card}
             anchorId={exclusiveAnchor(recipe.card.id)}
-            inline
+            layout="inline"
             showLinkTooltip={false}
           >
             <ExclusiveLink item={recipe.dish} />

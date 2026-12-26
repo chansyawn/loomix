@@ -19,7 +19,7 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
       recipes: item.inspoCards.map((recipe) => {
         const craftingMaterials =
           recipe.craftingMaterials?.flatMap(({ itemId, quantity }) => {
-            const item = data.ingredientItemsById?.get(itemId);
+            const item = data.ingredientItemsById.get(itemId);
             return item ? [{ itemId, quantity, item }] : [];
           }) ?? null;
         return {
@@ -40,7 +40,18 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     kind: "set" as const,
     record: entrySummary(set),
     items:
-      set.componentIds === null ? null : set.componentIds.map((id) => entrySummary(items.get(id)!)),
+      set.componentIds?.map((id) => {
+        const item = items.get(id)!;
+        const [card] = item.inspoCards;
+        if (item.inspoCards.length !== 1 || !card) return entrySummary(item);
+        const source = data.ingredientItemsById.get(card.id);
+        if (source?.card?.kind !== "inspoCard" || source.card.targetId !== id)
+          throw new Error(`套组 ${set.id} 的家具 ${id} 缺少对应创想卡：${card.id}`);
+        return {
+          ...entrySummary(item),
+          inspoCard: { ...entrySummary(source), card: source.card },
+        };
+      }) ?? null,
   };
 }
 

@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { EntryLink, TagLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { captionedCardGrid } from "@/features/wiki-pages/list-page/card-styles";
+import {
+  artworkGroup,
+  captionedCardGrid,
+  cornerLink,
+} from "@/features/wiki-pages/list-page/card-styles";
 import { cn } from "@/ui/lib/utils";
 import { markLocation } from "./search";
 import type { SeasonTagged } from "./relations";
@@ -11,7 +15,7 @@ const captionedPositions = {
   series: "inset-x-[9%] top-1.5",
   photo: "inset-x-1 top-1",
   // 16:9 照片等高居中于 2:1 图位，实际宽度为图位的 8/9。
-  photo16x9: "inset-x-0 top-1 mx-auto w-8/9 px-1",
+  photo16x9: "@container inset-x-0 top-1 mx-auto w-8/9 px-1",
 };
 
 const markPositions = {
@@ -37,13 +41,35 @@ export function SeasonMarked({
   children,
   layout,
   itemId,
-}: SeasonTagged & { children: ReactNode; layout: keyof typeof markPositions; itemId?: number }) {
-  if (!themeSeasons?.length) return children;
+  endMark,
+}: SeasonTagged & {
+  children: ReactNode;
+  layout: keyof typeof markPositions;
+  itemId?: number;
+  endMark?: ReactNode;
+}) {
+  if (!themeSeasons?.length && !endMark) return children;
   return (
-    <div className={cn("relative min-w-0", layout in captionedPositions && captionedCardGrid)}>
+    <div
+      className={cn(
+        artworkGroup(layout === "table"),
+        layout in captionedPositions && captionedCardGrid,
+      )}
+    >
       {children}
-      <div className={cn("pointer-events-none absolute flex flex-wrap", markPositions[layout])}>
-        <SeasonIcons themeSeasons={themeSeasons} itemId={itemId} compact={layout === "table"} />
+      <div
+        className={cn(
+          "pointer-events-none absolute flex flex-wrap items-start",
+          markPositions[layout],
+        )}
+      >
+        <SeasonIcons
+          themeSeasons={themeSeasons}
+          itemId={itemId}
+          corner
+          compact={layout === "table"}
+        />
+        {endMark && <div className="ms-auto">{endMark}</div>}
       </div>
     </div>
   );
@@ -53,9 +79,11 @@ export function SeasonIcons({
   themeSeasons,
   itemId,
   compact,
+  corner,
 }: SeasonTagged & {
   itemId?: number;
   compact?: boolean;
+  corner?: boolean;
 }) {
   return themeSeasons?.map((mark) => (
     <EntryLink
@@ -63,14 +91,14 @@ export function SeasonIcons({
       {...markLocation(mark, itemId)}
       title={mark.name}
       aria-label={mark.name}
-      className="group pointer-events-auto grid min-h-6 max-w-full min-w-6 place-items-center rounded-full focus-visible:control-focus"
+      className={`${cornerLink} min-h-6 max-w-full min-w-6`}
     >
       {mark.image ? (
         <ResourceImage
           image={mark.image}
           variant="thumbnail"
           alt=""
-          className={cn("artwork-lift", compact ? "size-4" : "size-5")}
+          className={cn(corner ? "artwork-corner" : "artwork-lift", compact ? "size-4" : "size-5")}
         />
       ) : (
         <span className="max-w-full truncate px-1 type-caption link-label">{mark.name}</span>

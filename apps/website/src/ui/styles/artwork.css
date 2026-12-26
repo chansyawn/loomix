@@ -45,20 +45,41 @@
   mask: url("../../assets/journal/series-base.svg") center / 100% 100% no-repeat;
 }
 
+/* 只有实际入口触发整组反馈，留白和当前条目的静态主图不参与。 */
+@custom-variant artwork-active {
+  &:where(
+    .group:is(:focus-visible, [data-artwork-active]) *,
+    .group\/artwork:has(:focus-visible) *
+  ) {
+    @slot;
+  }
+
+  @media (hover: hover) {
+    &:where(.group:hover *, .group\/artwork:has(.group:hover) *) {
+      @slot;
+    }
+  }
+}
+
 @utility artwork-expanded {
   --bloom-boost: 4%;
   transform: rotate(4deg) scale(1.065);
 }
 
 @utility artwork-bloom {
-  @apply motion-safe:group-hover:artwork-expanded motion-safe:group-focus-visible:artwork-expanded motion-safe:group-data-artwork-active:artwork-expanded;
+  @apply motion-safe:artwork-active:artwork-expanded;
 }
 
 @utility artwork-raised {
-  @apply -translate-y-[min(5%,0.25rem)];
+  @apply -translate-y-[var(--artwork-rise,min(5%,0.25rem))];
 }
 
 @utility artwork-lift {
   @apply motion-safe:transition-transform motion-safe:duration-165 motion-safe:ease-out;
-  @apply motion-safe:group-hover:artwork-raised motion-safe:group-focus-visible:artwork-raised motion-safe:group-data-artwork-active:artwork-raised motion-safe:group-pressed:-translate-y-px;
+  @apply motion-safe:artwork-active:artwork-raised motion-safe:group-pressed:-translate-y-px motion-safe:group-has-pressed/artwork:-translate-y-px;
+}
+
+/* 主图与角标共用位移。仅缩放当前入口的图案，保持点击区和焦点环稳定。 */
+@utility artwork-corner {
+  @apply pointer-events-none artwork-lift motion-safe:group-hover:scale-108 motion-safe:group-focus-visible:scale-108;
 }

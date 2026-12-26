@@ -6,12 +6,17 @@ import type { CardReference } from "../cards/data";
 import { relatedItemLocation } from "../entry-location";
 import { collectionLabels } from "../collection-labels";
 import { ItemDisplayCard } from "../display/item-display-card";
+import { ItemWithCornerSticker } from "../display/item-with-corner-sticker";
 import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-page/field-model";
+
+type CollectionMember = EntrySummary & {
+  inspoCard?: EntrySummary & { card: CardReference };
+};
 
 export function memberSection(
   id: string,
   title: string,
-  items: readonly EntrySummary[],
+  items: readonly CollectionMember[],
 ): DetailSection {
   return {
     id,
@@ -21,14 +26,18 @@ export function memberSection(
       key: item.id,
       name: item.name,
       aliases: item.aliases,
-      content: <ItemDisplayCard item={item} variant="member" />,
+      content: (
+        <ItemWithCornerSticker sticker={item.inspoCard}>
+          <ItemDisplayCard item={item} variant="member" />
+        </ItemWithCornerSticker>
+      ),
     })),
   };
 }
 
 export function collectionMembers(
   kind: CollectionMemberKind,
-  items: readonly EntrySummary[] | null,
+  items: readonly CollectionMember[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor } = collectionLabels[kind];
   const title = m.group_members({ group });
