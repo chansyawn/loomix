@@ -3,6 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import { groupBy } from "../../../workflow/group-by.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
+import { textMapTranslator } from "../decode/textmap.ts";
+import { verifyGuideCorrections } from "./corrections.ts";
 import { guideBody, guideLabel } from "./text.ts";
 
 export const guideTable = 725;
@@ -91,7 +93,11 @@ export function groupGuideRecords(records: GuideRecord[]) {
 export function guideRows(tables: Tables) {
   const records = tables.rows(guideTable).map((row) => record(tables, row));
   assert.ok(records.length, "生活指南配置为空");
-  return { ...groupGuideRecords(records), records };
+  const { pages, excluded } = groupGuideRecords(records);
+  const byId = new Map(pages.map((pair) => [pair.keyboard.id, pair]));
+  const localized = textMapTranslator(tables.reader);
+  verifyGuideCorrections(byId, (key, locale) => localized(tables.textmap[key], locale));
+  return { pages, excluded, records, byId };
 }
 
 export function guideText(

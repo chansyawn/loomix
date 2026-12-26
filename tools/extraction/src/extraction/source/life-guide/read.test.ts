@@ -1,5 +1,7 @@
 import { expect, test } from "vite-plus/test";
-import { groupGuideRecords, guideText, type GuideRecord } from "./rows.ts";
+import { createFixture } from "../neighbors/fixtures/tables.ts";
+import { verifyGuideCorrections } from "./corrections.ts";
+import { groupGuideRecords, guideRows, guideTable, guideText, type GuideRecord } from "./rows.ts";
 import { guideBody, guideLabel } from "./text.ts";
 
 const first: GuideRecord = {
@@ -114,4 +116,57 @@ test("装修镜头说明去掉多余的右括号，保留按键强调和正常�
   const layout = `[LAYOUT_KEYMOUSE#${key}][LAYOUT_TOUCH#滑动左摇杆]`;
   expect(guideBody(layout, 71, "zh-CN", "keyboard")).toEqual([{ text: "D", key: true }]);
   expect(guideBody(layout, 71, "zh-CN", "touch")).toEqual([{ text: "滑动左摇杆" }]);
+});
+
+test("同一分页的各语言分别复核，官方修复前后输出相同也能识别", () => {
+  const keys = Array.from("WSAD", (key) => `<dynamicsprite=[keymouse_img:${key}]>`).join("");
+  const body = `在装修模式中，<color=#be6106>点击${keys}]</color>可移动镜头，<color=#be6106>按住鼠标右键滑动</color>可旋转镜头。`;
+  const pages = new Map([[71, { keyboard: { ...first, id: 71, body }, touch: null }]]);
+  const corrected = `${keys} tuşlarına bas`;
+  expect(guideBody(corrected, 71, "tr", "keyboard")).toEqual(
+    guideBody(`${keys}] tuşlarına bas`, 71, "tr", "keyboard"),
+  );
+  const translations = new Map([
+    ["tr", corrected],
+    ["vi", `Đã đổi nội dung ${keys}]`],
+    ["en", `Press ${keys}]`],
+  ]);
+  const verify = () =>
+    verifyGuideCorrections(pages, (_, locale) => translations.get(locale) ?? null);
+  expect(verify).toThrow(/tr\/71.*装修镜头.*原文片段已不匹配/u);
+  expect(verify).toThrow(/vi\/71.*正文已变化，原文片段仍匹配/u);
+  expect(verify).toThrow(/en\/71.*新增匹配语言/u);
+  expect(verify).toThrow(/zh-Hant\/71.*正文缺失/u);
+  expect(verify).not.toThrow("zh-CN/71");
+});
+
+test("读取客户端时复核已退出收录的分页和改用独立正文的触屏说明", ({ onTestFinished }) => {
+  const category = { text: "社交" };
+  const title = { text: "如何赠礼？" };
+  const row = (id: number, device: number, text: string) => [
+    1,
+    id,
+    category,
+    "icon",
+    null,
+    1,
+    1,
+    title,
+    null,
+    null,
+    1,
+    null,
+    { text },
+    null,
+    null,
+    device,
+  ];
+  const fixture = createFixture({
+    [guideTable]: [row(331, 1, "点击鼠标左键"), row(332, 2, "点击按钮")],
+  });
+  onTestFinished(fixture.cleanup);
+  const read = () => guideRows(fixture.input.tables);
+  expect(read).toThrow(/fr\/331.*当面赠礼.*触屏已改用独立正文/u);
+  expect(read).toThrow(/it\/81.*分页缺失或未投放/u);
+  expect(read).toThrow(/it\/92.*分页缺失或未投放/u);
 });

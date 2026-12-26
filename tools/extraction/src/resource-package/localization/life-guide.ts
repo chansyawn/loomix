@@ -9,8 +9,7 @@ export function guideTranslation(
   tables: Tables,
   localized: ReturnType<typeof clientTranslation>["localized"],
 ) {
-  const { pages } = guideRows(tables);
-  const byId = new Map(pages.map((pair) => [pair.keyboard.id, pair]));
+  const { pages, byId } = guideRows(tables);
   return (guide: LifeGuide, locale: TranslationLocale) => {
     const translate = (key: number) => localized(tables.textmap[key], locale);
     for (const category of guide.categories) {
