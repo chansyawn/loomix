@@ -6,12 +6,13 @@ import type { Season } from "@/features/seasons/data";
 import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import type { OmnidexSearch } from "../browse/search";
 import { collectionLabels } from "../collection-labels";
+import { facetOptions } from "../data/tag-facets";
 import { createFilterCounter } from "../filters/filter-counts";
 import { resolveFilterQuery, type FilterGroup } from "../filters/filter-types";
 import type { CategoryTier, CollectionRewards, RewardCollection } from "./data";
 import { rewardCategoryLabels, seasonRewardLabel } from "./labels";
 
-type FilterKey = "memberKinds" | "themeSeasons" | "categories";
+type FilterKey = "memberKinds" | "themeSeasons" | "categories" | "rewardIds";
 export type CompletionResult = RewardCollection & { matchingMembers: RewardCollection["members"] };
 export type QuantityGroup = {
   value: string;
@@ -67,6 +68,19 @@ export function queryRewards(
           options: quantities.map(({ value, label }) => ({ value, label })),
         },
       ];
+  const rows = collectionView ? data.collections : quantities.flatMap(({ tiers }) => tiers);
+  groups.push({
+    key: "rewardIds",
+    label: m.reward_label(),
+    options: facetOptions(
+      rows.flatMap(({ rewards }) =>
+        rewards.map(({ item }) => ({
+          value: String(item.id),
+          label: rewardTitleLabel(item.displayKind) ? rewardTitleForms(item.name) : item.name,
+        })),
+      ),
+    ),
+  });
   const query = resolveFilterQuery(groups, search);
   const counter = createFilterCounter<FilterKey>(query);
   const matches = createNameMatcher(query.q);
@@ -84,7 +98,13 @@ export function queryRewards(
         row.rewards.some(matchesReward);
       const matchingMembers = direct ? [] : row.members.filter(matches);
       if (!direct && !matchingMembers.length) continue;
-      if (counter.matches({ memberKinds: [row.memberKind], themeSeasons: seasonValues(row) }))
+      if (
+        counter.matches({
+          memberKinds: [row.memberKind],
+          themeSeasons: seasonValues(row),
+          rewardIds: row.rewards.map(({ item }) => String(item.id)),
+        })
+      )
         collections.push({ ...row, matchingMembers });
     }
   }
@@ -98,7 +118,13 @@ export function queryRewards(
         threshold === undefined
           ? nameMatch || tier.rewards.some(matchesReward)
           : tier.threshold === threshold;
-      return hit && counter.matches({ categories: [group.value] });
+      return (
+        hit &&
+        counter.matches({
+          categories: [group.value],
+          rewardIds: tier.rewards.map(({ item }) => String(item.id)),
+        })
+      );
     });
     return tiers.length ? [{ ...group, tiers }] : [];
   });

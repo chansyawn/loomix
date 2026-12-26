@@ -37,7 +37,6 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
         aria-label={group.title}
         className="grid min-w-0 gap-1 not-first-of-type:border-t not-first-of-type:border-dashed not-first-of-type:pt-3"
       >
-        {group.titleHint && <p className="type-caption text-muted-foreground">{group.titleHint}</p>}
         <DetailFieldList fields={fields} />
       </section>
     );

@@ -9,10 +9,18 @@ import { neighborFixture } from "@/features/neighbors/fixture";
 import { keepsakeTiers } from "@/features/neighbors/keepsake-tiers";
 import { projectOmnidexBrowse, restoreOmnidexBrowse } from "@/features/omnidex/browse/data";
 import { queryOmnidex } from "@/features/omnidex/browse/query";
-import { omnidexSearchSchema } from "@/features/omnidex/browse/search";
+import { omnidexSearchSchema, omnidexTabSearch } from "@/features/omnidex/browse/search";
 import { addFixtureRecords, fixtureContext, fixtureSource } from "@/features/omnidex/data/fixture";
 import { createOmnidexIndex } from "@/features/omnidex/data/omnidex";
+import { createOmnidexDetailData } from "@/features/omnidex/entry-detail/data";
+import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { queryRewards } from "@/features/omnidex/rewards/query";
+import { rewardItemLocation } from "@/features/omnidex/rewards/labels";
+import {
+  acquisitionHints,
+  collectionSources,
+  groupKeepsakeSources,
+} from "@/features/omnidex/entry-detail/reward-model";
 import { indexSeasons } from "./relations";
 import { markLocation, seasonLocation, seasonsSearch, selectSeason } from "./search";
 
@@ -88,7 +96,7 @@ function fixture() {
     map: null,
     unlockTip: null,
     stationImage: null,
-    explorationIsletIds: [2],
+    explorationIsletIds: [],
     encounters: [],
   });
   const season: ThemeSeason = {
@@ -231,6 +239,73 @@ test("奖励、兑换消耗、称号与季末返还各自保留跳转依据", ()
   expect(entries.get(8)?.categories?.[0]?.threshold).toBe(100);
   expect(season.wonderPassRewards[0]?.item.browsable).toBe(false);
   expect(entries.has(19)).toBe(false);
+});
+
+test("具体来源只替换对应的获取提示，保留制作方式及缺少兑换关系时的果实说明", () => {
+  const { index, dataset, rewards } = project();
+  const construction = projectConstruction(dataset.construction, index);
+  const data = createOmnidexDetailData(index, dataset.hairDyeing, construction);
+  const box = buildOmnidexDetailDocument(data, 4, dataset);
+  box.entry.acquisitionHints = ["万象收藏奖励", "手工图桌制作"];
+  expect(acquisitionHints(box, 1)).toEqual(["手工图桌制作"]);
+  expect(acquisitionHints(box, 0)).toEqual(["万象收藏奖励", "手工图桌制作"]);
+  for (const id of [11, 12]) {
+    const fruit = buildOmnidexDetailDocument(data, id, dataset, rewards.byEntry.get(id));
+    fruit.entry.acquisitionHints = [id === 11 ? "星铃兑换奇遇纪念礼获得" : "友邻纪念礼获得"];
+    expect(acquisitionHints(fruit, 0)).toEqual([]);
+    expect(acquisitionHints({ ...fruit, rewards: undefined }, 0)).toEqual(["果实来源"]);
+  }
+});
+
+test("礼券的收集来源与奖品筛选一致，按物品区分同名奖品并保留同档其他奖励", () => {
+  const { rewards, season } = project();
+  const summary = collectionSources(rewards.byEntry.get(8)!, 8);
+  expect(summary).toEqual({
+    completions: { count: 1, min: 15, max: 15 },
+    quantities: { count: 3, min: 5, max: 10 },
+    total: 4,
+  });
+  const data = rewards.rewards;
+  const collection = data.collections[0]!;
+  const other = { item: { ...collection.rewards[0]!.item, id: 20 }, quantity: 100 };
+  data.collections.push({ ...collection, id: 30, rewards: [other] });
+  data.categories.push({ ...data.categories[0]!, id: 31, rewards: [other] });
+  season.milestones[0]!.rewards.push(other);
+  const query = omnidexSearchSchema.parse(rewardItemLocation("collections", 8).search);
+  expect(queryRewards(data, query).collections.map(({ id }) => id)).toEqual([10]);
+  const quantities = omnidexTabSearch("categories", query);
+  expect(quantities.rewardIds).toEqual(["8"]);
+  const result = queryRewards(data, quantities, [season]);
+  expect(result.total).toBe(summary.quantities!.count);
+  expect(result.sections[1]!.tiers[0]!.rewards).toContain(other);
+  expect(omnidexTabSearch("items", quantities).rewardIds).toEqual([]);
+});
+
+test("只合并档位、季卡要求、奖品数量和两次消耗均一致的友邻纪念礼", () => {
+  const { rewards } = project();
+  const exchange = rewards.byEntry.get(3)!.keepsakes![0]!;
+  const { row, neighbor } = exchange;
+  const rows = [
+    row,
+    { ...row, id: 34 },
+    { ...row, id: 35, cost: { ...row.cost, quantity: 1 } },
+    { ...row, id: 36, cost: { ...row.cost, item: { ...row.cost.item, id: 5 } } },
+    { ...row, id: 37, repeatCost: null },
+    { ...row, id: 38, reward: { ...row.reward, quantity: 2 } },
+    { ...row, id: 39, requiresPass: false },
+    { ...row, id: 40, rank: 2 },
+  ];
+  const groups = groupKeepsakeSources(
+    rows.map((item) => ({
+      row: item,
+      neighbor: { ...neighbor, id: item.id },
+    })),
+  );
+  expect(groups).toHaveLength(7);
+  expect(
+    groups.find(({ sources }) => sources.length > 1)?.sources.map(({ row }) => row.id),
+  ).toEqual([32, 34]);
+  expect(groups[0]!.row.id).toBe(36);
 });
 
 test("按集合成员、奖品和门槛找奖励，切换范围清除旧视图的条件", () => {

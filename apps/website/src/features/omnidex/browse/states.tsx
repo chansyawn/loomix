@@ -16,9 +16,11 @@ export function OmnidexLoading() {
   if (search.view === "rewards") {
     const keyword = rewardSearchLabel(search.scope);
     const collectionView = search.scope === "collections";
-    const selectedCount = collectionView
-      ? search.memberKinds.length + search.themeSeasons.length
-      : search.categories.length;
+    const selectedCount =
+      search.rewardIds.length +
+      (collectionView
+        ? search.memberKinds.length + search.themeSeasons.length
+        : search.categories.length);
     return (
       <ListPage title={title} layout="grid" tabs={omnidexTabs()} view={search.scope} loading>
         <ListToolbar

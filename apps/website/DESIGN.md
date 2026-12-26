@@ -82,7 +82,7 @@
 - [集合成员](src/features/wiki-pages/detail-page/relation-grid.tsx)和各详情中的同组成员共用 [`relationGrid.members`](src/features/entry-relations/grid.ts) 的自适应贴纸网格，用途和候选用图文行。长列表可以收起，搜索覆盖整组，清空后恢复展开状态。
 - 主物品只有一个可独立查看的附属物品时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 把收获物、创想卡或秘方贴在主图右下角。两个入口独立聚焦，贴纸提供可访问名称。需要补充名称时将提示放在整项外侧。多个附属物品或同等重要的奖励并列展示。
 - [阶段变化](src/features/wiki-pages/detail-page/sequence.tsx)按顺序并排，用箭头连接已确认的先后关系，只有归属依据的形态并列展示。窄屏按完整阶段横滚并优先露出当前项。[成长阶段](src/features/plants/growth-section.tsx)用整项底色标出当前阶段，与箭头留出间距。查看收获物时高亮对应植株所在的阶段。
-- [奖励条目](src/features/entry-relations/reward-item.tsx)沿用关联项的名称、数量和目标。展示型奖品仅展示内容。兑换表保留同档普通礼和季卡礼各自的定位，并区分首次无额外消耗与该档缺项。
+- [奖励条目](src/features/entry-relations/reward-item.tsx)沿用关联项的名称、数量和目标。单项奖励、获取条件和兑换消耗放进相应条目或卡片的概览，多个来源需要对照或展开时再独立成章。展示型奖品仅展示内容。兑换表保留同档普通礼和季卡礼各自的定位，并区分首次无额外消耗与该档缺项。
 - [双栏工具](src/features/wiki-pages/tool-workspace.tsx)从左到右操作，改选时保留列表位置。窄屏右栏收进抽屉，连续投料时只更新摘要。工具和详情共用[杂交图谱](src/features/plants/flower-breeding.tsx)与[染发色样](src/features/hair-dyeing/palette.tsx)。
 - 地图与图谱共用右上角的[缩放控件](src/ui/components/zoom-controls.tsx)和[视口缩放逻辑](src/features/wiki-pages/use-zoom-viewport.ts)，明确重置是全图还是适应宽度。独立地图和图谱用滚轮围绕指针缩放，详情内按住 Alt（Mac 上为 Option）配合滚轮缩放，普通滚轮用于阅读正文。支持触控和[鼠标拖动](src/ui/hooks/use-drag-scroll.ts)，拖动结束不触发链接。选中、搜索命中和所在位置保持可辨。
 

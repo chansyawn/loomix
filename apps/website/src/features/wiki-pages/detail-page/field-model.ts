@@ -17,6 +17,7 @@ export type DetailEntry = {
 };
 export type DetailField = {
   label: string;
+  hint?: string;
   anchor?: string;
   highlightAnchor?: boolean;
   wide?: boolean;
@@ -35,7 +36,6 @@ export type DetailField = {
 export type DetailFieldGroup = {
   title: string;
   anchor?: string;
-  titleHint?: string;
   fields: readonly DetailField[];
 };
 

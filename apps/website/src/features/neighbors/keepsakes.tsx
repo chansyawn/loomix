@@ -20,11 +20,6 @@ import type { KeepsakeRow } from "./reward-data";
 import { keepsakeTiers, type KeepsakeTier } from "./keepsake-tiers";
 import styles from "./keepsakes.module.css";
 
-export function keepsakeLabel(row: KeepsakeRow) {
-  const rank = m.reward_tier({ rank: row.rank });
-  return row.requiresPass ? `${rank} · ${m.pass_keepsakes()}` : rank;
-}
-
 export function keepsakeLocation(neighborId: number, id: number) {
   return {
     to: "/neighbors/$id",
@@ -58,13 +53,15 @@ export function ExchangeCost({ row }: { row: KeepsakeRow }) {
   );
 }
 
-type KeepsakeGroup = { name: string; entries: KeepsakeRow[] };
+type Payment = { itemId: number; neighborId: number };
+type KeepsakeGroup = { name: string; entries: KeepsakeRow[]; payment?: Payment };
 
 function PassHint({ label }: { label: string }) {
   return <HintTooltip label={label} content={m.pass_tier_hint({ pass: m.travel_pass() })} />;
 }
 
-function Cost({ item, quantity }: KeepsakeRow["cost"]) {
+function Cost({ item, quantity, current }: KeepsakeRow["cost"] & { current?: number }) {
+  if (item.id === current) return <span className="tabular-nums">{quantity}</span>;
   const destination = relatedItemLocation(item);
   const value = <Money currency={item} amount={quantity} />;
   if (!destination) return value;
@@ -83,11 +80,13 @@ function Prize({
   hasPass,
   ownCost,
   target,
+  current,
 }: {
   entry?: KeepsakeRow;
   hasPass: boolean;
   ownCost?: boolean;
   target?: string;
+  current?: number;
 }) {
   if (!entry)
     return (
@@ -126,12 +125,12 @@ function Prize({
           />
           {ownCost && (
             <span className={styles.note}>
-              {m.first_cost()} <Cost {...cost} />
+              {m.first_cost()} <Cost {...cost} current={current} />
             </span>
           )}
           {hasPass && repeatCost && (
             <span className={styles.note}>
-              {m.repeat_short()} <Cost {...repeatCost} />
+              {m.repeat_short()} <Cost {...repeatCost} current={current} />
             </span>
           )}
         </div>
@@ -145,15 +144,19 @@ function TierRow({
   hasPass,
   hash,
   name,
+  payment,
 }: {
   tier: KeepsakeTier;
   hasPass: boolean;
   hash: string;
   name: string;
+  payment?: Payment;
 }) {
+  const rankLabel = m.reward_tier({ rank });
   const main = (
     <Prize
       entry={standard}
+      current={payment?.itemId}
       hasPass={hasPass}
       target={standard && hash === keepsakeAnchor(standard.id) ? name : undefined}
     />
@@ -162,13 +165,22 @@ function TierRow({
     <TableRow data-anchor-context="">
       <TableHead scope="row">
         <div className="flex flex-wrap items-center gap-1.5 @min-[36rem]/keepsakes:w-max">
-          <span>{m.reward_tier({ rank })}</span>
+          {payment ? (
+            <EntryLink
+              {...keepsakeLocation(payment.neighborId, (standard ?? pass)!.id)}
+              className="inline-link"
+            >
+              {rankLabel}
+            </EntryLink>
+          ) : (
+            <span>{rankLabel}</span>
+          )}
           {!standard && <Badge>{m.keepsake_pass_only()}</Badge>}
         </div>
       </TableHead>
       {!hasPass && main}
       <TableCell className={styles.first}>
-        <Cost {...first} />
+        <Cost {...first} current={payment?.itemId} />
       </TableCell>
       {hasPass ? (
         <>
@@ -176,6 +188,7 @@ function TierRow({
           <Prize
             entry={pass}
             hasPass
+            current={payment?.itemId}
             ownCost={!!standard && !!pass?.cost.quantity}
             target={pass && hash === keepsakeAnchor(pass.id) ? name : undefined}
           />
@@ -192,7 +205,7 @@ function TierRow({
               >
                 {m.repeat_short()}
               </span>
-              <Cost {...standard.repeatCost} />
+              <Cost {...standard.repeatCost} current={payment?.itemId} />
             </span>
           ) : (
             <span className="text-muted-foreground">—</span>
@@ -203,7 +216,7 @@ function TierRow({
   );
 }
 
-export function Keepsakes({ entries, name }: KeepsakeGroup) {
+export function Keepsakes({ entries, name, payment }: KeepsakeGroup) {
   const hash = useAnchorHash();
   return (
     <div className="@container/keepsakes grid min-w-0 gap-4">
@@ -251,7 +264,14 @@ export function Keepsakes({ entries, name }: KeepsakeGroup) {
             </TableHeader>
             <TableBody>
               {tiers.map((tier) => (
-                <TierRow key={tier.rank} tier={tier} hasPass={hasPass} hash={hash} name={name} />
+                <TierRow
+                  key={tier.rank}
+                  tier={tier}
+                  hasPass={hasPass}
+                  hash={hash}
+                  name={name}
+                  payment={payment}
+                />
               ))}
             </TableBody>
           </Table>

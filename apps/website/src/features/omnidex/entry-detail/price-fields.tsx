@@ -25,19 +25,24 @@ function ShopQuote({ shop, name, children }: { shop: Shop; name: string; childre
   );
 }
 
-export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
+export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): DetailField[] {
   if (!shops.length) return [];
   return [
     {
       kind: "content",
       label: m.applicable_shops(),
+      anchor: giftariumCount ? "voucher-offers" : undefined,
+      highlightAnchor: true,
       wide: true,
       value: (
         <ul className="flex flex-wrap gap-x-3 gap-y-1 py-1">
           {shops.map((shop) => (
             <li key={shop.id}>
-              <Link {...shopLocation(shop.id)} className="inline-link type-caption">
+              <Link {...shopLocation(shop.id)} className="inline-link">
                 {shop.name}
+                {shop.id === "giftarium" &&
+                  giftariumCount > 0 &&
+                  ` · ${m.shop_offer_count({ count: giftariumCount })}`}
               </Link>
             </li>
           ))}

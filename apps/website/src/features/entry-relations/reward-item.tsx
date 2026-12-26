@@ -9,13 +9,11 @@ export function RewardLink({
   quantity,
   note,
   layout,
-  linked = true,
 }: {
   item: RewardItem;
   quantity?: number;
   note?: string;
   layout?: RelationLayout;
-  linked?: boolean;
 }) {
   return (
     <GameplayRelationItem
@@ -27,7 +25,7 @@ export function RewardLink({
       rarity={item.rarity}
       quantity={quantity}
       note={note ?? rewardTitleLabel(item.displayKind)}
-      destination={linked ? relatedItemLocation(item) : undefined}
+      destination={relatedItemLocation(item)}
     />
   );
 }

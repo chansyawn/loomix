@@ -1,4 +1,6 @@
 import { m } from "@/paraglide/messages.js";
+import type { RewardRelations } from "@/features/entry-relations/reward-index";
+import { exclusiveSourceField } from "../entry-detail/exclusive-source";
 import { cn } from "@/ui/lib/utils";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { CardFaceImage } from "@/features/resources/card-face-image";
@@ -17,6 +19,7 @@ export function omnidexCardsSection(
   kind: CatalogCardKind,
   cards: readonly DetailCard[],
   details: CardDetailsIndex | undefined,
+  exclusive?: RewardRelations["exclusive"],
 ): DetailSection {
   return {
     ...omnidexCardChapters[kind],
@@ -24,16 +27,31 @@ export function omnidexCardsSection(
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
-          <CardInformation key={card.id} card={card} detail={details?.[card.id]} />
+          <CardInformation
+            key={card.id}
+            card={card}
+            detail={details?.[card.id]}
+            exclusive={exclusive}
+          />
         ))}
       </ul>
     ),
   };
 }
 
-function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDetail }) {
+function CardInformation({
+  card,
+  detail,
+  exclusive,
+}: {
+  card: DetailCard;
+  detail?: CardDetail;
+  exclusive?: RewardRelations["exclusive"];
+}) {
   const fields: DetailField[] = [];
-  if (card.acquisitionHints?.length) {
+  const source = exclusiveSourceField(exclusive, card, m.acquisition());
+  if (source) fields.push(source);
+  else if (card.acquisitionHints?.length) {
     fields.push({
       kind: "textList",
       label: m.acquisition(),

@@ -16,6 +16,7 @@ const omnidexSearchFields = z.object({
   view: z.enum(["items", "rewards"]).catch("items").default("items"),
   scope: z.enum(["collections", "categories"]).catch("collections").default("collections"),
   memberKinds: filterList((value) => Object.hasOwn(collectionLabels, value)),
+  rewardIds: idList,
   categories: filterList(
     (value) => Object.hasOwn(rewardCategoryLabels, value) || /^season-[1-9]\d*$/.test(value),
   ),
@@ -31,13 +32,14 @@ const omnidexSearchFields = z.object({
 export const emptyQuery = () => omnidexSearchFields.parse({});
 export const omnidexSearchSchema = omnidexSearchFields.transform((input): typeof input => {
   if (input.view === "items")
-    return { ...input, scope: "collections", memberKinds: [], categories: [] };
+    return { ...input, scope: "collections", memberKinds: [], categories: [], rewardIds: [] };
   const { view, scope, q } = input;
   return {
     ...emptyQuery(),
     view,
     scope,
     q,
+    rewardIds: input.rewardIds,
     ...(scope === "collections"
       ? { memberKinds: input.memberKinds, themeSeasons: input.themeSeasons }
       : { categories: input.categories }),
@@ -51,6 +53,7 @@ export function omnidexTabSearch(tab: OmnidexTab, current: OmnidexSearch): Omnid
     view: "rewards",
     scope: tab,
     q: current.view === "rewards" ? current.q : "",
+    rewardIds: current.rewardIds,
   };
 }
 export function omnidexSearchForTag(id: number) {

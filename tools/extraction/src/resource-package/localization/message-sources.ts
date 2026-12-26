@@ -22,6 +22,8 @@ export const messageSources = {
   curio_emporium: [992885367, "奇物商城"],
   quirky_box: [1639103015, "古怪盒子"],
   omnidex_reward: [180227354, "万象收藏奖励"],
+  neighbor_keepsake_source: [180227446, "友邻纪念礼获得"],
+  wonder_keepsake_source: [180227449, "星铃兑换奇遇纪念礼获得"],
   event_period: [339090871, "活动时间"],
   reward_sources: [2091904861, "获取来源"],
   season_story: [4093763558, "奇季故事"],

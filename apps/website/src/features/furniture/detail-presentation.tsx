@@ -9,11 +9,13 @@ import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-deta
 import { furnitureRecipesAnchor } from "@/features/omnidex/entry-location";
 import type { CardDetailsIndex } from "@/features/omnidex/entry-detail/card-data";
 import { omnidexCardsSection } from "@/features/omnidex/cards/detail-section";
+import type { RewardRelations } from "@/features/entry-relations/reward-index";
 
 export function furnitureDetailPresentation(
   detail: FurnitureDetail,
   tags: { furnitureType: readonly OverviewTag[]; furnitureSize: readonly OverviewTag[] },
   cards?: CardDetailsIndex,
+  exclusive?: RewardRelations["exclusive"],
 ): OmnidexDetailPresentation {
   if (detail.kind === "set") return collectionMembers("furniture", detail.items);
   const fields: DetailField[] = [];
@@ -37,6 +39,6 @@ export function furnitureDetailPresentation(
       count: detail.recipes.length,
     });
   if (detail.record.inspoCards.length)
-    sections.push(omnidexCardsSection("inspoCard", detail.record.inspoCards, cards));
+    sections.push(omnidexCardsSection("inspoCard", detail.record.inspoCards, cards, exclusive));
   return { fields, sections };
 }

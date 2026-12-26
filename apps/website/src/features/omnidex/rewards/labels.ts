@@ -12,13 +12,20 @@ export const rewardCategoryLabels = {
   flower: m.reward_flowers,
   dish: m.nav_dishes,
 } satisfies Record<RewardCategory, () => string>;
+function countsPieces(category: RewardCategory | RewardCollection["memberKind"]) {
+  return category === "furniture" || category === "clothing";
+}
 export function rewardThreshold(
   category: RewardCategory | RewardCollection["memberKind"],
   threshold: number,
 ) {
-  return category === "furniture" || category === "clothing"
+  return countsPieces(category)
     ? m.collection_size({ count: threshold })
     : m.variety_count({ count: threshold });
+}
+export function collectionRequirement(category: RewardCategory, count: number) {
+  const format = countsPieces(category) ? m.collect_pieces : m.collect_varieties;
+  return format({ category: rewardCategoryLabels[category](), count });
 }
 export function completionRequirement({ memberKind, members }: RewardCollection) {
   const count = members.length;
@@ -34,6 +41,14 @@ export function rewardSearchLabel(scope: "categories" | "collections") {
 }
 export const categoryAnchor = (id: number) => `category-${id}`;
 export const collectionAnchor = (id: number) => `collection-${id}`;
+
+export function rewardItemLocation(scope: "collections" | "categories", itemId: number) {
+  return {
+    to: "/omnidex" as const,
+    search: { view: "rewards" as const, scope, rewardIds: [String(itemId)] },
+  };
+}
+
 export function rewardsLocation(scope: "categories" | "collections" = "collections", id?: number) {
   return {
     to: "/omnidex",

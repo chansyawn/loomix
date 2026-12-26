@@ -70,7 +70,8 @@ export function RewardPage({
   const changeFilter = (key: (typeof groups)[number]["key"], values: string[]) =>
     update({ [key]: values });
   const chips = listFilterChips(groups, query, changeFilter);
-  const reset = (q: string) => update({ ...omnidexTabSearch(query.scope, query), q });
+  const reset = (q: string) =>
+    update({ ...omnidexTabSearch(query.scope, query), rewardIds: [], q });
   const clear = () => reset(query.q);
   const label = omnidexTabLabels[query.scope]();
   const keyword = rewardSearchLabel(query.scope);

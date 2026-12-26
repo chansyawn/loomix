@@ -29,13 +29,14 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
       if (seen.has(id)) repeated.add(id);
       seen.add(id);
     }
+  const firstRepeated = gifts.find(({ neighbors }) => neighbors.some(({ id }) => repeated.has(id)));
   return {
     anchor: "gift-preferences",
     title: m.neighbor_preferences(),
-    titleHint: repeated.size > 0 ? m.gift_preference_hint() : undefined,
     fields: gifts.map(({ level, name, neighbors }) => ({
       kind: "content",
       label: name,
+      hint: level === firstRepeated?.level ? m.gift_preference_hint() : undefined,
       anchor: `gift-${level}`,
       wide: neighbors.length > 1 || repeated.size > 0,
       value: neighbors.length ? (
