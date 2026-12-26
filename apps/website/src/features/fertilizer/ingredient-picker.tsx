@@ -46,11 +46,13 @@ export function IngredientPicker({
   const [query, setQuery] = useReadingState("keyword", "", ingredientsId);
   const [filter, setFilter] = useReadingState("ingredientFilter", "", ingredientsId);
   const [sort, setSort] = useReadingState("sort", "original", ingredientsId);
+  // 原料筛选和排序在页面内切换，同一条浏览记录下的不同结果需要各自的滚动位置。
+  const scrollId = `${ingredientsId}-${encodeURIComponent(JSON.stringify([filter, sort, query]))}`;
   const { rows: results } = listIngredients([...items.values()], { filter, sort, query });
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
-      data-scroll-restoration-id={ingredientsId}
+      data-scroll-restoration-id={scrollId}
       className="@container/toolbar -m-1 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-1 pb-1 [@media(min-height:32rem)]:scroll-pt-24"
       aria-label={m.choose_ingredient()}
     >
@@ -90,7 +92,8 @@ export function IngredientPicker({
       </div>
       {results.length ? (
         <IngredientGrid
-          key={`${filter}|${sort}|${query}`}
+          key={scrollId}
+          scrollId={scrollId}
           results={results}
           icons={icons}
           counts={counts}
@@ -111,12 +114,14 @@ export function IngredientPicker({
 }
 
 function IngredientGrid({
+  scrollId,
   results,
   icons,
   counts,
   full,
   onChange,
 }: {
+  scrollId: string;
   results: readonly Source[];
   icons: FertilizerData["icons"];
   counts: ReadonlyMap<number, number>;
@@ -127,14 +132,14 @@ function IngredientGrid({
   // Virtual 实例是可变对象，每次渲染都需重新读取其可见范围。
   const { container, geometry } = useScrollGeometry<HTMLDivElement>();
   const { width = 0, scrollMargin = 0 } = geometry ?? {};
-  const restore = useElementScrollRestoration({ id: ingredientsId });
+  const restore = useElementScrollRestoration({ id: scrollId });
   const columns = Math.max(1, Math.floor((width + gap) / (minTileWidth + gap)));
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(results.length / columns),
     getScrollElement: () => geometry?.scrollElement ?? null,
     enabled: geometry !== null,
     scrollMargin,
-    initialOffset: restore?.scrollY ?? geometry?.scrollElement.scrollTop ?? 0,
+    initialOffset: restore?.scrollY ?? 0,
     estimateSize: () => tileHeight,
     gap,
     overscan: 4,
