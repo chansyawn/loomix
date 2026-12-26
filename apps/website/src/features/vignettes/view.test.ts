@@ -112,7 +112,7 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
   expect(detail?.requirements[0]).toMatchObject({
     target: { kind: "tags", name: "食物 且 点心", matches: [{ id: 1 }, { id: 4 }] },
     support: "桌子",
-    quantity: 2,
+    quantity: { configured: 3, displayed: 2 },
     sizeLabel: null,
     examples: [{ item: { id: 2 }, quantity: 1 }],
   });
@@ -218,7 +218,11 @@ test("指定物品补入示例，已有的同物品示例沿用客户端数量",
 
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
   expect(detail?.requirements).toMatchObject([
-    { support: null, examples: [{ item: { id: 2 }, quantity: 1 }] },
+    {
+      support: null,
+      quantity: { configured: 2, displayed: 1 },
+      examples: [{ item: { id: 2 }, quantity: 1 }],
+    },
     { support: "展台", examples: [{ item: { id: 3 }, quantity: 2 }] },
     { examples: [{ item: { id: 4 } }, { item: { id: 3 }, quantity: 2 }] },
   ]);

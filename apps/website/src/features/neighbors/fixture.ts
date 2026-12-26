@@ -162,6 +162,7 @@ export function neighborFixture() {
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
+    cookingMastery: [],
   };
   const gameplayTags: GameplayTags = {
     tags: [

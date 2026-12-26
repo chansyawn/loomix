@@ -92,7 +92,6 @@ function omnidexItemDetails(
 ) {
   const { id } = record;
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
-  const { sellPrices, shops, items } = data.index.catalog;
   return {
     defaultReturnLocation:
       model.category === "construction"
@@ -101,7 +100,7 @@ function omnidexItemDetails(
           ? ({ to: "/clothing", search: { view: "toolSkins" } } as const)
           : undefined,
     quotes: data.view.purchaseQuotes.get(id),
-    sell: itemSellQuotes(sellPrices, id, shops, items, data.index.image),
+    sell: itemSellQuotes(data.index.catalog, id, data.index.image),
     ...omnidexCardDetails(data, model),
     uses: {
       ...omnidexGameplayUses(data, id),

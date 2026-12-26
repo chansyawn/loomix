@@ -43,6 +43,7 @@ For reproducible results, save the index and schema from the same release, downl
 - Reward item IDs link to listed items or to `catalog.rewardDisplays` for prizes such as titles and actions. A zero first cost marks an additional pass reward for the same tier. A null repeat cost means the tier has no repeat offer.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
 - For a utility item with a `giftBox`, follow `rewards[].itemId` to the actual reward. A card and the furniture it teaches have separate IDs. Weights are relative to the other candidates in that box.
+- Dish sell prices marked `ingredients` depend on the ingredients used. `catalog.cookingMastery` lists the selling bonus at each proficiency level in basis points. A null entry means the client leaves the base bonus unspecified.
 - In `catalog.gathering`, `gatherCount` gives the usual hits per deposit or daily harvests per tree. Plant drops also include fruit. Each digging rule has its own trigger. The meteor shower party changes mound spawns for the rest of the day when the party ends.
 - Check `probabilityConfirmation` before dividing a weight by its group total. The result applies to a single draw. Label inferred chances as estimates and include the reason. Unresolved groups have null weights. Keep different quantities of the same item separate.
 - In `catalog.hangoutGames`, calculate each reward's chance within its own match outcome. Treasure hunting awards a box directly. Opening that box is a separate draw.

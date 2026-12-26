@@ -423,6 +423,7 @@ export function readCatalog({
       inspoBoxes: sets,
       ...purchases.data,
       sellPrices: selling.prices,
+      cookingMastery: selling.cookingMastery,
       hangoutGames: hangouts.games,
       gathering: gathering.groups,
     } satisfies CatalogObservation,

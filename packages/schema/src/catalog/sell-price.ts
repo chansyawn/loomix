@@ -2,6 +2,11 @@ import { z } from "zod";
 import { IdSchema } from "../common/identity.ts";
 import { ShopIdSchema } from "./purchase.ts";
 
+export const CookingMasterySchema = z.strictObject({
+  id: IdSchema,
+  saleBonusBasisPoints: z.uint32().nullable(),
+});
+
 const amount = z.uint32().positive();
 const price = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("base"), amount }),

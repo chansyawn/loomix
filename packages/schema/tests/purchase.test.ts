@@ -11,6 +11,7 @@ const catalog: Catalog = {
   hangoutGames: [],
   gathering: [],
   sellPrices: [],
+  cookingMastery: [],
   shops: [
     {
       id: "neighborWardrobe",

@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { VignetteQuantitySchema } from "../vignettes/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
   CatchActivitySchema,
   CatchOutcomeSchema,
+  CookingMasterySchema,
   DiggingTriggerSchema,
   GatheringProbabilityConfirmationSchema,
   hasCatalogItemDetail,
@@ -19,7 +21,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 91;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 92;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -233,10 +235,26 @@ const hangoutSource = z.discriminatedUnion("outcome", [
 ]);
 export type HangoutRewards = z.infer<typeof hangoutRewards>;
 export type HangoutSource = z.infer<typeof hangoutSource>;
-const priceRange = z.strictObject({
-  min: z.number().int().nonnegative(),
-  max: z.number().int().nonnegative(),
-});
+const priceRange = z.strictObject({ min: IdSchema, max: IdSchema });
+const dishEstimate = priceRange
+  .extend({
+    slots: priceRange.array().min(1),
+    masteryBonuses: CookingMasterySchema.shape.saleBonusBasisPoints.array().min(1),
+    partial: z.boolean(),
+  })
+  .refine(
+    ({ min, max, slots, masteryBonuses }) =>
+      min <= max &&
+      slots.every((slot) => slot.min <= slot.max) &&
+      masteryBonuses.slice(1).every((bonus) => bonus !== null),
+    "菜肴估价区间或熟练度加成无效",
+  );
+export type DishPriceEstimate = z.infer<typeof dishEstimate>;
+const sellDisplayPrice = z.union([
+  SellPriceSchema.shape.price,
+  z.strictObject({ kind: z.literal("ingredients"), estimate: dishEstimate }),
+]);
+const sellQuote = z.object({ price: sellDisplayPrice });
 const ingredientPrices = z
   .strictObject({
     shop: z.strictObject({ id: ShopIdSchema, name: z.string() }),
@@ -245,13 +263,7 @@ const ingredientPrices = z
       z.string().refine((id) => detailId(id) !== null),
       z.strictObject({
         currencyIndex: z.number().int().nonnegative(),
-        price: z.union([
-          SellPriceSchema.shape.price,
-          z.strictObject({
-            kind: z.literal("ingredients"),
-            estimate: priceRange.extend({ slots: priceRange.array() }),
-          }),
-        ]),
+        price: sellDisplayPrice,
       }),
     ),
   })
@@ -285,6 +297,7 @@ const detailSchemas = {
       })
       .optional(),
     cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes, gatheringSources })).optional(),
+    sell: sellQuote.array().optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
@@ -308,7 +321,10 @@ const detailSchemas = {
     mineralSpawns: mineralSpawns.array(),
     specialties: list.nullable(),
   }),
-  vignettes: namedRecord.extend({ requirements: list, unassignedItemRules: list }),
+  vignettes: namedRecord.extend({
+    requirements: z.object({ quantity: VignetteQuantitySchema }).array(),
+    unassignedItemRules: list,
+  }),
 };
 const clothing = z.object({
   items: list,
@@ -319,7 +335,12 @@ const clothing = z.object({
   viewCounts: counts,
 });
 const shop = z.object({
-  currentShop: z.object({ rowsByItemId: map, purchaseCurrencies: map }).nullable(),
+  currentShop: z
+    .object({
+      rowsByItemId: z.map(IdSchema, z.object({ sell: sellQuote.optional() })),
+      purchaseCurrencies: map,
+    })
+    .nullable(),
   visibleShops: list,
 });
 const rewardCollections = namedRecord.extend({ rewards: list, members: list }).array();

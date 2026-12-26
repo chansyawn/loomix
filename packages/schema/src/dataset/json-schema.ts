@@ -13,7 +13,7 @@ export const datasetSections = {
   context: "Dataset identity, format version and language.",
   source: "Game version and source revisions.",
   catalog:
-    "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers, sell prices, collection rewards and display-only prizes.",
+    "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers, sell prices, cooking mastery bonuses, collection rewards and display-only prizes.",
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions and video references.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
@@ -56,6 +56,10 @@ export function datasetJsonSchema() {
   metadata.add(offer.sources, {
     description:
       "Each source pairs a purchase method with a shop level and its location. onDisplay indicates an in-store display. tabIds reference the shop's tabs. An empty tab list alone does not identify a display.",
+  });
+  metadata.add(DatasetSchema.shape.catalog.shape.cookingMastery, {
+    description:
+      "Proficiency levels in order. saleBonusBasisPoints is the configured selling bonus in ten-thousandths. Null records an unspecified base bonus. Ingredient-priced dishes have no fixed amount.",
   });
   metadata.add(DatasetSchema.shape.catalog.shape.gathering, {
     description:

@@ -1,3 +1,4 @@
+import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
 import { CandidateList, CandidatePanel } from "@/features/wiki-pages/detail-page/candidate-list";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { m } from "@/paraglide/messages.js";
@@ -36,13 +37,42 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
   );
 }
 
+function RequirementQuantity({ target, quantity }: Pick<Requirement, "target" | "quantity">) {
+  const { configured, displayed } = quantity;
+  const name = target.kind === "tags" ? target.name : (target.item?.name ?? m.unknown_item());
+  const conflict = configured !== displayed;
+  const item = target.kind === "item" && target.item;
+  return (
+    <>
+      {item ? (
+        <PlacementItem item={item} quantity={conflict ? undefined : displayed} />
+      ) : (
+        <>
+          <AccordionTitle>{name}</AccordionTitle>
+          {!conflict && <RelationQuantity value={displayed} />}
+        </>
+      )}
+      {conflict && (
+        <span className="relative z-1 inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption text-muted-foreground tabular-nums">
+          {m.vignette_counts({ configured, displayed })}
+          <ConfirmationBadge
+            status="unresolved"
+            subject={name}
+            description={m.vignette_counts_hint()}
+          />
+        </span>
+      )}
+    </>
+  );
+}
+
 function PlacementNotes({ requirement, position }: { requirement: Requirement; position: number }) {
   const { target, quantity, examples, sizeLabel, support, instructions } = requirement;
   const duplicate =
     target.kind === "item" &&
     examples.length === 1 &&
     examples[0].item.id === target.item?.id &&
-    examples[0].quantity === quantity;
+    examples[0].quantity === quantity.displayed;
   if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
     return null;
   return (
@@ -109,17 +139,8 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
               className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 type-body"
             >
               <div className="contents @xl:flex @xl:min-w-0 @xl:items-center @xl:gap-x-4">
-                <div className="flex min-w-0 items-center gap-2 wrap-anywhere @xl:min-w-24">
-                  {target.kind === "item" && target.item ? (
-                    <PlacementItem item={target.item} quantity={quantity} />
-                  ) : (
-                    <>
-                      <AccordionTitle>
-                        {target.kind === "tags" ? target.name : m.unknown_item()}
-                      </AccordionTitle>
-                      <RelationQuantity value={quantity} />
-                    </>
-                  )}
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere @xl:min-w-24">
+                  <RequirementQuantity target={target} quantity={quantity} />
                 </div>
                 <PlacementNotes requirement={requirement} position={position} />
               </div>

@@ -111,6 +111,7 @@ export function assembleCatalog(
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
     sellPrices: observed.sellPrices,
+    cookingMastery: observed.cookingMastery,
     hangoutGames: observed.hangoutGames,
     gathering: observed.gathering,
     items: selectedItems,

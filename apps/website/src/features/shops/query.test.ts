@@ -82,6 +82,10 @@ function fixture() {
     { id: "neighborWardrobe", name: "友邻衣橱" },
     { id: "galacticBazaar", name: "星空街市" },
   );
+  catalog.cookingMastery.push(
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 2000 },
+  );
   catalog.sellPrices.push(
     glennsSell(1, { kind: "base", amount: 24 }),
     glennsSell(2, { kind: "base", amount: 17 }),
@@ -192,11 +196,10 @@ test("合并店内购买与出售，同时保留同一物品在其他店的价�
   const wardrobe = selectShop(data, "neighborWardrobe")!;
   expect(wardrobe.hasPurchase).toBe(false);
   expect(wardrobe.rowsByItemId.get(2)?.sell?.currency.name).toBe("友邻服饰币");
-  expect(
-    itemSellQuotes(catalog.sellPrices, 2, catalog.shops, catalog.items, () => null).map(
-      ({ shop }) => shop.id,
-    ),
-  ).toEqual(["glennsGoods", "neighborWardrobe"]);
+  expect(itemSellQuotes(catalog, 2, () => null).map(({ shop }) => shop.id)).toEqual([
+    "glennsGoods",
+    "neighborWardrobe",
+  ]);
 });
 
 test.each([
@@ -207,6 +210,24 @@ test.each([
       estimate: {
         min: 32,
         max: 46,
+        partial: true,
+        masteryBonuses: [null, 2000],
+        slots: [
+          { min: 17, max: 17 },
+          { min: 15, max: 21 },
+        ],
+      },
+    },
+  },
+  {
+    candidates: [3, 4],
+    expected: {
+      kind: "ingredients",
+      estimate: {
+        min: 32,
+        max: 46,
+        partial: false,
+        masteryBonuses: [null, 2000],
         slots: [
           { min: 17, max: 17 },
           { min: 15, max: 21 },
@@ -246,8 +267,23 @@ test.each([
 
   const data = buildShopData(catalog, imageIndexFixture(catalog), tags);
   expect(selectShop(data, defaultShopId)?.rowsByItemId.get(5)?.sell?.price).toEqual(expected);
-  const quotes = itemSellQuotes(catalog.sellPrices, 5, catalog.shops, catalog.items, () => null);
+  const quotes = itemSellQuotes(catalog, 5, () => null);
   expect(quotes).toMatchObject([{ price: expected }]);
+});
+
+test("菜价按实际熟练度配置计算并在求和后四舍五入", () => {
+  const { catalog } = fixture();
+  const dish = catalog.items.find(({ id }) => id === 5);
+  if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
+  dish.cookingRecipe = cookingFixture([{ kind: "item", position: 1, itemId: 4 }]);
+  catalog.cookingMastery = [
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 1250 },
+  ];
+  expect(itemSellQuotes(catalog, 5, () => null)[0]?.price).toMatchObject({
+    kind: "ingredients",
+    estimate: { min: 15, max: 23, masteryBonuses: [null, 1250], partial: false },
+  });
 });
 
 test("衣橱按页签、部位与外观标签区分同名分类，并与穿戴对象取交集", () => {

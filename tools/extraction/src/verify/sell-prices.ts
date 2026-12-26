@@ -20,6 +20,23 @@ export function verifySellPrices(
   const recipes = groupBy(tables.rows(profile.roots.recipes), (row) => tables.uint(row, 4));
   const stores = tables.byId(674);
   const cookingText = textSource(tables, 3495468426, "售卖价格");
+  const masteryRows = tables.rows(126);
+  const masteryEvidence = evidence.filter(
+    (entry) => entry.entity.collection === "catalog.cookingMastery",
+  );
+  const levels = masteryRows.map((row) => {
+    const id = tables.id(row);
+    verifyFieldSources(masteryEvidence, "catalog.cookingMastery", id, "$", [
+      fieldSource(row, [0, 6]),
+    ]);
+    return { id, saleBonusBasisPoints: tables.uint(row, 6) };
+  });
+  assert.deepEqual(
+    catalog.cookingMastery,
+    levels.sort((a, b) => a.id - b.id),
+    "Published cooking mastery matches frozen levels",
+  );
+  assert.equal(masteryEvidence.length, levels.length, "Exact cooking mastery evidence coverage");
   const expected: SellPrice[] = [];
   const priceEvidence = evidence.filter(
     (entry) => entry.entity.collection === "catalog.sellPrices",

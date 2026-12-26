@@ -11,6 +11,7 @@ export const evidenceCollections = {
   "catalog.categoryRewards": (dataset: Dataset) => dataset.catalog.categoryRewards,
   "catalog.shops": (dataset: Dataset) => dataset.catalog.shops,
   "catalog.purchaseOffers": (dataset: Dataset) => dataset.catalog.purchaseOffers,
+  "catalog.cookingMastery": (dataset: Dataset) => dataset.catalog.cookingMastery,
   "catalog.sellPrices": (dataset: Dataset) => dataset.catalog.sellPrices,
   "catalog.gathering": (dataset: Dataset) => dataset.catalog.gathering,
   "catalog.hangoutGames": (dataset: Dataset) => dataset.catalog.hangoutGames,

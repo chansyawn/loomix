@@ -60,6 +60,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       shops: [],
       purchaseOffers: [],
       sellPrices: [],
+      cookingMastery: [],
     },
     neighbors: { commonUnlocks: [], neighbors: [] },
     starsea: { regions: [], islets: [], iconStyles: [], mineralSpawns: [], flowerSpawns: [] },

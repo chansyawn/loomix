@@ -73,6 +73,7 @@ export function catalogFixture(
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
+    cookingMastery: [],
   };
   const gameplayTags = tagsFixture();
   for (const category of view.ingredientCategories ?? [])

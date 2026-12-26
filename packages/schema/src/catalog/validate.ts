@@ -132,6 +132,17 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
           issue([...path, tabIndex], `Unknown shop tab ${tabId}`);
     }
   }
+  if (
+    !catalog.cookingMastery.length &&
+    catalog.sellPrices.some(({ price }) => price.kind === "ingredients")
+  )
+    issue(["cookingMastery"], "Ingredient pricing requires cooking mastery levels");
+  for (const [index, level] of catalog.cookingMastery.entries()) {
+    if (level.id !== index + 1)
+      issue(["cookingMastery", index, "id"], "Expected consecutive cooking mastery levels");
+    if (index > 0 && level.saleBonusBasisPoints === null)
+      issue(["cookingMastery", index, "saleBonusBasisPoints"], "Missing cooking mastery bonus");
+  }
   unique(catalog.sellPrices, (price) => `${price.shopId}:${price.itemId}`, ["sellPrices"]);
   for (const [
     index,

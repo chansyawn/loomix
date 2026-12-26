@@ -42,8 +42,7 @@ export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryD
   const ids = new Set([...cards.map(({ id }) => id), ...ingredientIds]);
   if (!ids.size) return { cardDetails };
 
-  const { sellPrices, shops, items } = data.index.catalog;
-  const quotes = indexItemSellQuotes(sellPrices, ids, shops, items, data.index.image);
+  const quotes = indexItemSellQuotes(data.index.catalog, ids, data.index.image);
   for (const { id } of cards) {
     cardDetails[id] = {
       gatheringSources: data.gathering.byReward.get(id),

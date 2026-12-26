@@ -197,6 +197,10 @@ function setup(
       price: { kind: "fixed", amount: 100 },
     },
   );
+  catalog.cookingMastery.push(
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 2000 },
+  );
   catalog.sellPrices.push(
     ...[61, 64].map((itemId) => ({
       id: `glennsGoods:${itemId}`,

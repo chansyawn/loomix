@@ -156,7 +156,7 @@ function Typography() {
         <dd>
           <QuoteTooltip
             label={m.price_varies_hint()}
-            lines={[m.price_ingredient_formula(), m.price_dish_formula(), m.price_rounding()]}
+            lines={[m.price_estimate_basis(), m.price_dish_formula(), m.price_rounding()]}
           >
             {m.price_varies()}
           </QuoteTooltip>

@@ -232,7 +232,7 @@ export function toVignetteDetail(
           target: condition,
           support: support ? describeTargetName(support) : null,
           sizeLabel: size?.label ?? null,
-          quantity: quantity.displayed,
+          quantity,
           instructions: [...rowInstructions[index]!],
           examples: shownExamples,
         };

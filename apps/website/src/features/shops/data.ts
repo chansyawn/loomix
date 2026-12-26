@@ -144,7 +144,7 @@ export function buildShopData(
     data.purchaseCurrencies.set(currencyItemId, currency);
   }
 
-  const presentSellPrice = createSellPricePresenter(catalog.sellPrices);
+  const presentSellPrice = createSellPricePresenter(catalog);
   for (const { itemId, shopId, currencyItemId, price } of catalog.sellPrices) {
     const data = shops.get(shopId);
     const item = listed.get(itemId);

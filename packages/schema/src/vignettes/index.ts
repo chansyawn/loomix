@@ -9,10 +9,11 @@ const target = z.union([
   z.strictObject({ allTagIds: IdSchema.array().min(1) }),
 ]);
 const example = z.strictObject({ itemId: IdSchema, quantity: IdSchema });
+export const VignetteQuantitySchema = z.strictObject({ configured: IdSchema, displayed: IdSchema });
 const requirement = z.strictObject({
   target,
   support: target.nullable(),
-  quantity: z.strictObject({ configured: IdSchema, displayed: IdSchema }),
+  quantity: VignetteQuantitySchema,
   area: size.nullable(),
   examples: example.array(),
 });

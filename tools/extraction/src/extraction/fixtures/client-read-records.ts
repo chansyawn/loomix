@@ -63,6 +63,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       shops: [],
       purchaseOffers: [],
       sellPrices: [],
+      cookingMastery: [],
     },
     purchaseProofs: [],
     sellProofs: [],
@@ -103,7 +104,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
         missingTvPages: [],
         emptyGroups: [],
       },
-      selling: { amountRows: [], starRules: [], mastery: [] },
+      selling: { amountRows: [], starRules: [] },
       collection: {
         ...emptyCatalog(dataset.source),
         items: [],

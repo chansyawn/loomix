@@ -6,7 +6,7 @@ import type {
   PurchaseOffer,
   PurchaseOfferSource,
   PurchasePrice,
-  SellPrice,
+  Catalog,
   Shop,
   ShopTab,
 } from "@loomix/schema/catalog";
@@ -158,29 +158,22 @@ export type ShopSellQuote = {
   currency: PriceCurrency;
 };
 
-export function itemSellQuotes(
-  records: readonly SellPrice[],
-  id: number,
-  shops: readonly Shop[],
-  items: readonly Item[],
-  image: ResolveImage,
-): ShopSellQuote[] {
-  return indexItemSellQuotes(records, new Set([id]), shops, items, image).get(id) ?? [];
+export function itemSellQuotes(catalog: Catalog, id: number, image: ResolveImage): ShopSellQuote[] {
+  return indexItemSellQuotes(catalog, new Set([id]), image).get(id) ?? [];
 }
 
 export function indexItemSellQuotes(
-  records: readonly SellPrice[],
+  catalog: Catalog,
   ids: ReadonlySet<number>,
-  shops: readonly Shop[],
-  items: readonly Item[],
   image: ResolveImage,
 ) {
   const quotes = new Map<number, ShopSellQuote[]>();
-  const selected = records.filter(({ itemId }) => ids.has(itemId));
+  const { sellPrices, shops, items } = catalog;
+  const selected = sellPrices.filter(({ itemId }) => ids.has(itemId));
   if (!selected.length) return quotes;
   const shopsById = new Map(shops.map((shop) => [shop.id, shop]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
-  const presentSellPrice = createSellPricePresenter(records);
+  const presentSellPrice = createSellPricePresenter(catalog);
   for (const { itemId, shopId, currencyItemId, price } of selected) {
     const shop = shopsById.get(shopId);
     const currency = itemsById.get(currencyItemId);

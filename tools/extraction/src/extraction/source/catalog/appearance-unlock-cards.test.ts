@@ -91,6 +91,7 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
       gathering: [],
       purchaseOffers: [],
       sellPrices: [],
+      cookingMastery: [],
       shops: [],
     },
     { data: [], collections: [], neighbors: [], displays: [], categoryRewards: [], proofs: [] },

@@ -1,10 +1,12 @@
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
+import type { DishPriceEstimate } from "@loomix/schema/website-resources";
+import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
-import { baseSellAmount, cookingMasteryMultipliers, type SellDisplayPrice } from "./sell-price";
+import { baseSellAmount, cookingMasteryRates, type SellDisplayPrice } from "./sell-price";
 
 const numbers = () => new Intl.NumberFormat(getLocale());
 const effectiveMultipliers = () =>
@@ -13,13 +15,7 @@ const effectiveMultipliers = () =>
     maximumFractionDigits: 4,
   });
 const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
-const creatureStarMultiplierLabels = creatureStarBasisPoints.map((basisPoints) =>
-  (basisPoints / 10_000).toFixed(2),
-);
-const masteryMultipliersText = cookingMasteryMultipliers
-  .map((multiplier) => multiplier.toFixed(2))
-  .join(" / ");
-const [minMastery, , , maxMastery] = cookingMasteryMultipliers;
+const rateLabel = (basisPoints: number) => effectiveMultipliers().format(basisPoints / 10_000);
 
 type SellValueProps = {
   price: SellDisplayPrice;
@@ -83,56 +79,88 @@ export function Money({
   return tooltip ? <QuoteTooltip {...tooltip}>{value}</QuoteTooltip> : value;
 }
 
-function dishPriceFormula(amounts: number[], multiplier: number, total: number) {
-  const terms = amounts.map((amount) => numbers().format(amount)).join(" + ");
-  return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers().format(total)}`;
+function dishPriceExplanation(estimate: DishPriceEstimate) {
+  const rates = cookingMasteryRates(estimate.masteryBonuses);
+  function formula(bound: "min" | "max") {
+    const terms = estimate.slots.map((slot) => numbers().format(slot[bound])).join(" + ");
+    const rate = bound === "min" ? Math.min(...rates) : Math.max(...rates);
+    return `R((${terms}) × ${rateLabel(rate)}) = ${numbers().format(estimate[bound])}`;
+  }
+  return [
+    m.price_estimate_basis(),
+    ...(estimate.partial ? [m.price_partial()] : []),
+    m.mastery_multipliers({ values: rates.map(rateLabel).join(" / ") }),
+    ...(estimate.masteryBonuses[0] === null ? [m.price_mastery_base()] : []),
+    m.price_dish_formula(),
+    m.price_minimum({ formula: formula("min") }),
+    m.price_maximum({ formula: formula("max") }),
+    m.price_rounding(),
+  ];
 }
 
-export function SellValue({ price, currency }: SellValueProps) {
-  if (price.kind === "ingredients") {
-    const { estimate } = price;
-    const text = estimate
-      ? estimate.min === estimate.max
-        ? numbers().format(estimate.min)
-        : `${numbers().format(estimate.min)} ~ ${numbers().format(estimate.max)}`
-      : m.price_varies();
+function DishSellValue({
+  estimate,
+  currency,
+  detail,
+}: {
+  estimate?: DishPriceEstimate;
+  currency: PriceCurrency;
+  detail: boolean;
+}) {
+  if (!estimate)
     return (
       <Money
-        amount={text}
+        amount={m.price_varies()}
         currency={currency}
         tooltip={{
-          label: estimate
-            ? m.price_estimate({ amount: text, currency: currency.name })
-            : m.price_varies_hint(),
-          lines: [
-            m.price_ingredient_formula(),
-            m.price_dish_formula(),
-            m.price_rounding(),
-            m.ingredient_multipliers({ values: creatureStarMultiplierLabels.join(" / ") }),
-            m.mastery_multipliers({ values: masteryMultipliersText }),
-            ...(estimate
-              ? [
-                  m.price_minimum({
-                    formula: dishPriceFormula(
-                      estimate.slots.map(({ min }) => min),
-                      minMastery,
-                      estimate.min,
-                    ),
-                  }),
-                  m.price_maximum({
-                    formula: dishPriceFormula(
-                      estimate.slots.map(({ max }) => max),
-                      maxMastery,
-                      estimate.max,
-                    ),
-                  }),
-                ]
-              : [m.price_no_estimate()]),
-          ],
+          label: m.price_varies_hint(),
+          lines: [m.price_no_estimate(), m.price_dish_formula(), m.price_rounding()],
         }}
       />
     );
-  }
+
+  const amount =
+    estimate.min === estimate.max
+      ? numbers().format(estimate.min)
+      : `${numbers().format(estimate.min)}–${numbers().format(estimate.max)}`;
+  const label = m.price_estimate({ amount, currency: currency.name });
+  if (!detail)
+    return (
+      <Money
+        amount={`≈${amount}`}
+        currency={currency}
+        tooltip={{
+          label,
+          lines: [m.price_estimate_basis(), ...(estimate.partial ? [m.price_partial()] : [])],
+        }}
+      />
+    );
+
+  return (
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <Money amount={amount} currency={currency} />
+      <ConfirmationBadge
+        status="inferred"
+        subject={label}
+        description={
+          <span className="grid gap-2 tabular-nums">
+            {dishPriceExplanation(estimate).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        }
+      />
+    </span>
+  );
+}
+
+export function SellValue({
+  price,
+  currency,
+  detail = false,
+}: SellValueProps & { detail?: boolean }) {
+  if (price.kind === "ingredients")
+    return <DishSellValue estimate={price.estimate} currency={currency} detail={detail} />;
   if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;
 
   const showMultipliers = matchesStandardStarMultipliers(price.amounts);
@@ -153,7 +181,7 @@ export function SellValue({ price, currency }: SellValueProps) {
             <span className="flex items-center gap-2">
               <SellStars stars={stars} />
               {showMultipliers ? (
-                <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
+                <span className="tabular-nums">{`×${rateLabel(creatureStarBasisPoints[index]!)}`}</span>
               ) : null}
             </span>,
           ],
@@ -196,7 +224,7 @@ export function CompactSellValue({
         {price.amounts.map((amount, index) => {
           const stars = index + 1;
           const multiplier = standard
-            ? `×${creatureStarMultiplierLabels[index]}`
+            ? `×${rateLabel(creatureStarBasisPoints[index]!)}`
             : base > 0
               ? m.price_approx({ value: effectiveMultipliers().format(amount / base) })
               : "—";
