@@ -92,14 +92,24 @@ function AboutSite() {
     <>
       <p>{m.notice_about({ site: m.site_name() })}</p>
       <p>{m.notice_assets()}</p>
-      <a
-        href={feedbackCommunity()}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-fit inline-link"
-      >
-        {m.feedback_community()}
-      </a>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <a
+          href={feedbackCommunity()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-link"
+        >
+          {m.feedback_community()}
+        </a>
+        <a
+          href="https://github.com/chansyawn/loomix"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-link"
+        >
+          GitHub
+        </a>
+      </div>
     </>
   );
 }
@@ -120,7 +130,7 @@ export function SiteNoticeFooter() {
   return (
     <footer
       aria-label={m.site_notice()}
-      className="grid gap-6 text-muted-foreground @min-[48rem]/home:grid-flow-col @min-[48rem]/home:grid-cols-2 @min-[48rem]/home:grid-rows-[auto_auto]"
+      className="mt-5 grid gap-6 border-t border-dashed pt-5 wrap-anywhere text-muted-foreground @min-[46rem]/home:mt-7 @min-[46rem]/home:grid-flow-col @min-[46rem]/home:grid-cols-2 @min-[46rem]/home:grid-rows-[auto_auto] @min-[46rem]/home:gap-x-[4cqi] @min-[46rem]/home:pt-6"
     >
       <ClientData publication={publication} />
       <OpenData />

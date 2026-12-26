@@ -49,6 +49,8 @@ export function assemble(
     else if (collection === "starsea.regions") ownerKind = "starseaRegion";
     else if (collection === "starsea.islets") ownerKind = "starseaIslet";
     else if (collection === "starsea.iconStyles") ownerKind = "starseaIconStyle";
+    else if (collection === "lifeGuide.categories") ownerKind = "guideCategory";
+    else if (collection === "lifeGuide.pages") ownerKind = "guidePage";
     else if (collection === "vignettes.templates") ownerKind = "vignette";
     else if (collection === "construction.roads") ownerKind = "roads";
     else if (collection === "construction.decalGroups") ownerKind = "decalGroups";
@@ -205,6 +207,25 @@ export function assemble(
       })),
     },
     vignettes,
+    lifeGuide: {
+      categories: observations.lifeGuide.data.categories.map((entry) => ({
+        ...entry,
+        icon: image(entry.icon.use, "lifeGuide.categories", entry.id, "icon"),
+      })),
+      pages: observations.lifeGuide.data.pages.map((entry) => {
+        function content(input: "keyboard" | "touch") {
+          const value = entry[input];
+          if (!value) return null;
+          return {
+            ...value,
+            image: value.image
+              ? image(value.image.use, "lifeGuide.pages", entry.id, input + ".image")
+              : null,
+          };
+        }
+        return { ...entry, keyboard: content("keyboard"), touch: content("touch") };
+      }),
+    },
     fertilizerBlend: observations.fertilizerBlend.data,
     hairDyeing: {
       ...observations.hairDyeing.data,
@@ -231,6 +252,7 @@ export function assemble(
     ),
     ...plantingDomainEvidence(observations.plantProofs, dataset),
     ...observations.starsea.proofs,
+    ...observations.lifeGuide.proofs,
     ...observations.construction.proofs,
     ...observations.hairDyeing.proofs,
     ...observations.fertilizerBlend.proofs,

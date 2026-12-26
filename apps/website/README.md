@@ -28,7 +28,7 @@
 
 ### 路由与布局
 
-按 [Agent 协作约定](../../AGENTS.md#网站开发)确定路径和目录，按需在[站点导航](src/features/site-shell/navigation.ts)、[工具导航](src/features/site-shell/tools-navigation.ts)或[首页桌面](src/features/home/desktop-items.ts)登记入口。
+按 [Agent 协作约定](../../AGENTS.md#网站开发)确定路径和目录，在[主导航](src/features/site-shell/navigation.ts)、[万象收藏](src/features/omnidex/list-navigation.ts)或[谷地工具](src/features/site-shell/tools-navigation.ts)登记入口。分组内的站内页面放入 `items`，依赖区服的外链由 `externalItems` 提供。[首页](src/features/home/desktop-items.ts)按侧栏的分组和顺序自动排版，新增入口时同步配置[应用图标](src/features/site-shell/app-artwork.ts)。
 
 - **静态入口**　在[页面清单](src/features/site-seo/pages.ts)登记路径与渲染方式，在[页面元信息](src/features/site-seo/head.ts)维护多语言标题和描述，路由使用 `staticPageHead`。默认 SSR。仅依赖语言和绑定资料版本的入口可选 `prerender`，依赖时间或用户的首屏使用 `ssr`。
 - **动态详情**　服务端加载可序列化的数据，核对初始正文和 `canonical`。[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。

@@ -2,6 +2,10 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { missing, ungrouped } from "./search-fields";
 import type { FilterGroup, FilterOption } from "./filter-types";
 
+type FilterValues<Key extends string> = Partial<
+  Record<Key, readonly string[] | ReadonlySet<string>>
+>;
+
 export function createFilterCounter<Key extends string>(
   selection: Record<Key, readonly string[]>,
   requireAll?: Key,
@@ -16,10 +20,7 @@ export function createFilterCounter<Key extends string>(
     return group;
   }
 
-  function matches(
-    values: Partial<Record<Key, readonly string[] | ReadonlySet<string>>>,
-    count = true,
-  ) {
+  function matches(values: FilterValues<Key>, count = true, counted?: Map<Key, Set<string>>) {
     let failed: Key | undefined;
     for (const key in values) {
       const selected = selection[key];
@@ -36,11 +37,22 @@ export function createFilterCounter<Key extends string>(
         if (failed !== undefined && failed !== key) continue;
         const group = countsFor(key);
         const options = values[key]!;
-        for (const value of "has" in options ? options : new Set(options))
+        const seen = counted?.get(key) ?? new Set<string>();
+        for (const value of options) {
+          if (seen.has(value)) continue;
+          seen.add(value);
           group.set(value, (group.get(value) ?? 0) + 1);
+        }
+        counted?.set(key, seen);
       }
     }
     return failed === undefined;
+  }
+
+  // 同一条目有多组关联条件时，逐组匹配，每个选项只为这个条目计数一次。
+  function forItem() {
+    const counted = new Map<Key, Set<string>>();
+    return (values: FilterValues<Key>) => matches(values, true, counted);
   }
 
   function groups(
@@ -73,5 +85,5 @@ export function createFilterCounter<Key extends string>(
       return { ...group, options };
     });
   }
-  return { matches, groups, countsFor };
+  return { matches, forItem, groups, countsFor };
 }

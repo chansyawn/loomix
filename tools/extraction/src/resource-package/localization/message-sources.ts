@@ -18,9 +18,15 @@ export const messageSources = {
   nav_miscellaneous: ["Codex_Item", "杂物"],
   nav_neighbors: [1350502622, "友邻"],
   nav_starsea: [4039613267, "星海"],
+  nav_life_guide: [2929336874, "生活指南"],
+  life_guide_keyboard: [1960265442, "键鼠"],
   nav_vignettes: [3582133855, "小栖地"],
   nav_flowers: [3356279653, "花卉杂交"],
   nav_fertilizer: [2674634593, "配肥"],
+
+  select_server: [719340493, "选择区服"],
+  server_heart_of_luca: [2469260843, "露卡之心"],
+  miyoushe: [178934120, "米游社"],
 
   basic_info: ["Codex_BasicInfo", "基础信息"],
   acquisition: ["Codex_Source", "获得途径"],

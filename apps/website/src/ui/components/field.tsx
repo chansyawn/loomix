@@ -104,6 +104,42 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
   );
 }
 
+function FieldChoice({
+  control,
+  children,
+  className,
+  disabled,
+  onClick,
+  inline = false,
+}: {
+  control: React.ReactElement;
+  children: React.ReactNode;
+  className?: string;
+  disabled?: boolean;
+  onClick?: () => void;
+  inline?: boolean;
+}) {
+  return (
+    <Field
+      orientation="horizontal"
+      data-disabled={disabled || undefined}
+      className={cn("min-w-0", className)}
+    >
+      <FieldLabel
+        onClick={onClick}
+        className={cn(
+          "min-h-9 w-full min-w-0 self-stretch py-1.5 pe-2 font-normal wrap-anywhere hyphens-auto",
+          inline ? "ps-1" : "ps-2",
+          disabled ? "cursor-not-allowed" : "journal-shape control-feedback cursor-pointer",
+        )}
+      >
+        {control}
+        <span className="flex min-w-0 flex-1 items-center gap-1">{children}</span>
+      </FieldLabel>
+    </Field>
+  );
+}
+
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -211,6 +247,7 @@ function FieldError({
 export {
   Field,
   FieldLabel,
+  FieldChoice,
   FieldDescription,
   FieldError,
   FieldGroup,

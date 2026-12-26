@@ -30,6 +30,8 @@ const ImageOwnerKindSchema = z.enum([
   "starseaIslet",
   "starseaIconStyle",
   "vignette",
+  "guideCategory",
+  "guidePage",
   "hairColorGroup",
   "hairColorBlock",
   "roads",

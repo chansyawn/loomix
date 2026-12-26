@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { FunnelXIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import {
@@ -10,20 +10,9 @@ import {
   AccordionTrigger,
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
-import { Button } from "@/ui/components/button";
 import { CheckboxField } from "@/ui/components/checkbox";
 import { FieldDescription, FieldGroup, FieldLegend, FieldSet } from "@/ui/components/field";
 import { SearchInput } from "@/features/name-search/search-input";
-import {
-  Sheet,
-  SheetBody,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/ui/components/sheet";
 import {
   filterSelectionValues,
   filterTree,
@@ -36,7 +25,7 @@ import { FilterTreeOption } from "./filter-tree";
 import { missing } from "./search-fields";
 import { RarityDot } from "../display/rarity";
 import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
-import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
+import { ListFilterSheet } from "@/features/wiki-pages/list-page/filter-sheet";
 
 const filterSearchThreshold = 11;
 export type { FilterGroup, FilterOption } from "./filter-types";
@@ -180,67 +169,57 @@ function FilterOptions<K extends string>({
   );
 }
 
-export function FilterPanel<K extends string>({
-  title,
-  groups,
-  query,
-  total,
-  selectedCount,
-  onFilter,
-  onClear,
-  renderGroupControls,
-  children,
-}: {
-  title: string;
+interface FilterGroupsProps<K extends string> {
   groups: FilterGroup<K>[];
   query: Record<K, string[]>;
+  onFilter: (key: K, values: string[]) => void;
+  renderGroupControls?: (group: FilterGroup<K>) => ReactNode;
+}
+
+function FilterGroups<K extends string>({
+  groups,
+  query,
+  onFilter,
+  renderGroupControls,
+}: FilterGroupsProps<K>) {
+  // 每次打开抽屉时按已选条件初始化，筛选过程中保留用户展开的分组。
+  const [initialGroups] = useState(() => {
+    const active = groups.filter((group) => query[group.key].length > 0);
+    return (active.length ? active : groups.slice(0, 1)).map((group) => group.key);
+  });
+  return (
+    <Accordion multiple defaultValue={initialGroups}>
+      {groups.map((group) => (
+        <FilterOptions
+          key={group.key}
+          group={group}
+          selected={query[group.key]}
+          controls={renderGroupControls?.(group)}
+          onChange={(values) => onFilter(group.key, values)}
+        />
+      ))}
+    </Accordion>
+  );
+}
+
+export function FilterPanel<K extends string>({
+  title,
+  total,
+  selectedCount,
+  onClear,
+  children,
+  ...filters
+}: FilterGroupsProps<K> & {
+  title: string;
   total: number;
   selectedCount: number;
-  onFilter: (key: K, values: string[]) => void;
   onClear: () => void;
   children?: ReactNode;
-  renderGroupControls?: (group: FilterGroup<K>) => ReactNode;
 }) {
-  const active = groups.filter((group) => query[group.key].length > 0);
-  const initialGroups = active.length ? active : groups.slice(0, 1);
   return (
-    <Sheet>
-      <SheetTrigger render={<ListFilterButton count={selectedCount} />} />
-      <SheetContent className="@container/filter w-[calc(100%-(--spacing(1.5)))] max-w-md **:data-[slot=filter-count]:min-w-[4.5ch]">
-        <SheetHeader>
-          <SheetTitle>{title}</SheetTitle>
-        </SheetHeader>
-        <SheetBody className="scrollbar-gutter-stable">
-          {children}
-          <Accordion multiple defaultValue={initialGroups.map((group) => group.key)}>
-            {groups.map((group) => (
-              <FilterOptions
-                key={group.key}
-                group={group}
-                selected={query[group.key]}
-                controls={renderGroupControls?.(group)}
-                onChange={(values) => onFilter(group.key, values)}
-              />
-            ))}
-          </Accordion>
-        </SheetBody>
-        <SheetFooter className="flex-row items-center">
-          <Button
-            aria-label={m.clear_filters()}
-            title={m.clear_filters()}
-            disabled={!selectedCount}
-            onClick={onClear}
-          >
-            <FunnelXIcon className="@sm/filter:hidden" aria-hidden="true" />
-            <span className="@max-sm/filter:hidden">{m.clear()}</span>
-          </Button>
-          <SheetClose render={<Button variant="primary" className="ms-auto" />}>
-            <span className="tabular-nums">
-              {m.filter_view_results({ count: formatCount(total) })}
-            </span>
-          </SheetClose>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+    <ListFilterSheet title={title} total={total} selectedCount={selectedCount} onClear={onClear}>
+      {children}
+      <FilterGroups {...filters} />
+    </ListFilterSheet>
   );
 }

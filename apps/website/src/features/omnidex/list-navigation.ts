@@ -15,7 +15,7 @@ export const omnidexItem = {
     return m.nav_all_items();
   },
   get compactTitle() {
-    return m.nav_omnidex();
+    return m.scope_all();
   },
   to: "/omnidex",
   icon: PackageIcon,

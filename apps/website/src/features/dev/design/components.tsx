@@ -2,6 +2,7 @@ import { CheckIcon, LayoutGridIcon, SlidersHorizontalIcon, TableIcon } from "luc
 import { useId, useState } from "react";
 import { TagLink } from "@/features/entry-relations/links";
 import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
+import { purchaseSourceKinds, sourceNames } from "@/features/shops/quotes";
 import { m } from "@/paraglide/messages.js";
 import {
   Accordion,
@@ -17,6 +18,7 @@ import type { ControlSize } from "@/ui/components/control";
 import { CheckboxField } from "@/ui/components/checkbox";
 import {
   Field,
+  FieldChoice,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -24,6 +26,7 @@ import {
   FieldTitle,
 } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
+import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import { SearchInput } from "@/features/name-search/search-input";
 import {
   Select,
@@ -174,7 +177,7 @@ function Choices({ disabled, invalid }: { disabled: boolean; invalid: boolean })
   const [selected, setSelected] = useState([0]);
   const all = selected.length === rarityNames.length;
   return (
-    <Accordion multiple defaultValue={["rarity"]} className="max-w-md">
+    <Accordion multiple defaultValue={["rarity", "source"]} className="max-w-md">
       <AccordionItem value="rarity">
         <AccordionTrigger>
           <AccordionTitle>{m.rarity()}</AccordionTitle>
@@ -212,6 +215,29 @@ function Choices({ disabled, invalid }: { disabled: boolean; invalid: boolean })
               ))}
             </FieldGroup>
           </FieldSet>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="source">
+        <AccordionTrigger>
+          <AccordionTitle>{m.purchase_source()}</AccordionTitle>
+        </AccordionTrigger>
+        <AccordionContent keepMounted>
+          <RadioGroup
+            aria-label={m.purchase_source()}
+            defaultValue="dailyRefresh"
+            disabled={disabled}
+            className="-mx-2 grid-cols-2"
+          >
+            {purchaseSourceKinds.map((kind) => (
+              <FieldChoice
+                key={kind}
+                disabled={disabled}
+                control={<RadioGroupItem value={kind} aria-invalid={invalid} />}
+              >
+                {sourceNames[kind]()}
+              </FieldChoice>
+            ))}
+          </RadioGroup>
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="scope">
@@ -279,7 +305,7 @@ export function Components() {
           },
           {
             id: "choices",
-            title: "Accordion · Checkbox",
+            title: "Accordion · Checkbox · RadioGroup",
             content: <Choices disabled={disabled} invalid={invalid} />,
           },
           {

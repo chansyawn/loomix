@@ -5,6 +5,7 @@ import {
 } from "../gameplay-tags/index.ts";
 import type { Dataset } from "./index.ts";
 import { ingredientExpressionTagIds } from "../catalog/recipes.ts";
+import { validateLifeGuide } from "../life-guide/index.ts";
 import { validateCatalog } from "../catalog/validate.ts";
 import { createIssueCollector } from "../common/identity.ts";
 import type { ValidationIssue } from "../common/identity.ts";
@@ -17,7 +18,11 @@ import { validateHairDyeing } from "../hair-dyeing/validate.ts";
 export function validateDataset(dataset: Dataset): ValidationIssue[] {
   const treeIssues = validateGameplayTags(dataset.gameplayTags.tags);
   const { issues, issue, unique } = createIssueCollector("invalid_reference");
-  issues.push(...treeIssues, ...validateCatalog(dataset.catalog));
+  issues.push(
+    ...treeIssues,
+    ...validateCatalog(dataset.catalog),
+    ...validateLifeGuide(dataset.lifeGuide),
+  );
   const { catalog, neighbors } = dataset;
   const tags = new Set(dataset.gameplayTags.tags.map((tag) => tag.id));
   const items = new Map(catalog.items.map((item) => [item.id, item]));

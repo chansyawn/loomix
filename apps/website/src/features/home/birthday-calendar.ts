@@ -1,16 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 import type { Birthday } from "@/features/neighbors/birthdays";
 
-const beijingOffset = "+08:00";
-
-export function beijingDay(time: number) {
-  return Temporal.Instant.fromEpochMilliseconds(time)
-    .toZonedDateTimeISO(beijingOffset)
-    .startOfDay();
-}
-
-export function upcomingBirthdays(birthdays: readonly Birthday[], day: Temporal.ZonedDateTime) {
-  const today = day.toPlainDate();
+export function upcomingBirthdays(birthdays: readonly Birthday[], today: Temporal.PlainDate) {
   return birthdays
     .flatMap((birthday) => {
       const { month, day } = birthday;

@@ -20,6 +20,7 @@ import {
   viewFile,
   WebsiteResourceFormatVersionSchema,
 } from "./views.ts";
+export * from "./life-guide.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";
 export * from "./omnidex-tabs.ts";

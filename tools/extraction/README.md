@@ -66,9 +66,11 @@ vp run --no-cache resources verify --local
 
 ## 多语言资料
 
-语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。客户端更新时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/resource-package/localization/text.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。
+语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。客户端更新时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/extraction/source/decode/textmap.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。
 
 提取结果封存简中原文和字段依据，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
+
+提取提示[生活指南原文修正](src/extraction/source/life-guide/corrections.ts)需要复核时，按语言和分页核对客户端原文及键鼠、触屏说明。移除已修复语言的摘要，全部修复时删除对应规则和过期测试。仍需修正时，核对新原文后更新匹配片段、正文摘要和测试，再运行 `refresh`。
 
 只有能核对生物表内联原文且没有匹配文本来源的描述，才允许在其他语言留空。客户端更新时若名单变化，核对字段依据和 TextMap 后更新[投影预期](src/resource-package/localization/project.ts)。已有文本来源但个别语言缺译时，按缺译排查。
 

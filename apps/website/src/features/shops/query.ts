@@ -6,9 +6,14 @@ import { createNameMatcher } from "@/features/name-search/matcher";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
-import type { ShopId } from "@loomix/schema/catalog";
+import type { PurchaseOfferSource, ShopId } from "@loomix/schema/catalog";
 import type { ShopView, ShopRow } from "./data";
-import type { PriceCurrency } from "./quotes";
+import {
+  purchaseSourceKinds,
+  shopTabLabel,
+  type PriceCurrency,
+  type PurchaseQuote,
+} from "./quotes";
 import { sellSortAmount } from "./sell-price";
 
 export const priceDirections = ["asc", "desc"] as const;
@@ -16,14 +21,6 @@ const sellSort = "sell:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
 const priceSort = z.union([z.enum(["name", sellSort]), purchaseSort]);
 const categories = Object.keys(categoryNames) as OmnidexCategory[];
-const purchaseQuotes = [
-  {
-    value: "purchase",
-    get label() {
-      return m.has_price();
-    },
-  },
-] as const;
 const wearers = [
   {
     value: "player",
@@ -46,32 +43,48 @@ export type PriceSortOption = { sort: PriceSort; label: string; currency?: Price
 export const shopSearchSchema = z
   .object({
     q: searchTerm,
-    category: z.string().optional().catch(undefined),
-    quote: z.enum(["", "purchase"]).optional().catch(undefined),
-    wearer: z.enum(["", "player", "neighbor"]).optional().catch(undefined),
-    sort: z.string().optional().catch(""),
-    direction: z.enum(priceDirections).optional().catch(undefined),
+    category: z.string().catch("").default(""),
+    quote: z
+      .enum(["", "purchase", ...purchaseSourceKinds])
+      .catch("")
+      .default("")
+      // 旧货架链接保留购买意图，避免套用界面中无法解除的条件。
+      .transform((quote) => (quote === "fixedShelf" || quote === "cropSeed" ? "purchase" : quote)),
+    position: z.string().catch("").default(""),
+    wearer: z.enum(["", "player", "neighbor"]).catch("").default(""),
+    sort: z.string().catch("").default("name"),
+    direction: z.enum(priceDirections).catch("asc").default("asc"),
   })
-  .transform(({ q, category = "", quote = "", wearer = "", sort = "name", direction = "asc" }) => {
+  .transform(({ sort, direction, ...filters }) => {
     const parsed = priceSort.safeParse(sort);
     return {
-      q,
-      category,
-      quote,
-      wearer,
+      ...filters,
       sort: parsed.success ? parsed.data : "name",
       direction: parsed.success ? direction : "asc",
     } as const;
   });
 
 export type ShopSearch = z.output<typeof shopSearchSchema>;
-export type ShopFilterSelection = Pick<ShopSearch, "category" | "quote" | "wearer">;
+export type ShopFilterSelection = Pick<ShopSearch, "category" | "quote" | "position" | "wearer">;
 export const compactShopSearch = stripSearchParams<ShopSearch>(shopSearchSchema.parse({}));
 
 export function shopFilterFields(id: ShopId | undefined): (keyof ShopFilterSelection)[] {
   if (id === "neighborWardrobe") return ["category", "wearer"];
-  if (id === "glennsGoods") return ["category", "quote"];
+  if (id === "glennsGoods") return ["category", "quote", "position"];
   return [];
+}
+
+export function selectedShopQuote({ quote, position }: ShopFilterSelection) {
+  // 位置隐含有购入价，仅用于单选组回显，移除位置后恢复原来的范围。
+  return quote || (position ? "purchase" : "");
+}
+
+export function shopQuoteChange(quote: ShopFilterSelection["quote"]): Partial<ShopFilterSelection> {
+  return quote ? { quote } : { quote, position: "" };
+}
+
+function shopPositions(source: PurchaseOfferSource) {
+  return source.onDisplay ? ["display"] : source.tabIds.map((id) => `tab-${id}`);
 }
 
 export function shopFilterOptions(data: ShopView) {
@@ -104,18 +117,33 @@ export function shopFilterOptions(data: ShopView) {
         false,
       ),
       quotes: [],
+      positions: [],
       wearers,
     };
   }
   const categoryLabel = m.item_category();
-  if (!fields.includes("quote")) return { categoryLabel, categories: [], quotes: [], wearers: [] };
+  if (!fields.includes("quote"))
+    return { categoryLabel, categories: [], quotes: [], positions: [], wearers: [] };
 
   const availableCategories = new Set<OmnidexCategory>();
-  let purchaseCount = 0;
+  const availablePositions = new Set<string>();
+  let hasDailyRefresh = false;
   for (const row of data.rowsByItemId.values()) {
     availableCategories.add(row.category);
-    if (row.purchase.length) purchaseCount++;
+    for (const quote of row.purchase) {
+      for (const source of quote.sources) {
+        if (source.kind === "dailyRefresh") hasDailyRefresh = true;
+        for (const position of shopPositions(source)) availablePositions.add(position);
+      }
+    }
   }
+  const quotes = [];
+  if (data.hasPurchase) quotes.push({ value: "purchase" as const, label: m.has_price() });
+  if (hasDailyRefresh) quotes.push({ value: "dailyRefresh" as const, label: m.daily_refresh() });
+  const positions = [
+    { value: "display", label: m.in_store_display() },
+    ...(data.shop.tabs ?? []).map((tab) => ({ value: `tab-${tab.id}`, label: shopTabLabel(tab) })),
+  ];
   return {
     categoryLabel,
     categories:
@@ -124,7 +152,8 @@ export function shopFilterOptions(data: ShopView) {
             .filter((category) => availableCategories.has(category))
             .map((value) => ({ value, label: categoryNames[value] }))
         : [],
-    quotes: purchaseCount > 0 && purchaseCount < data.rowsByItemId.size ? purchaseQuotes : [],
+    quotes,
+    positions: positions.filter(({ value }) => availablePositions.has(value)),
     wearers: [],
   };
 }
@@ -154,6 +183,9 @@ export function resolveShopSearch(
       ? search.category
       : "",
     quote: filters.quotes.some(({ value }) => value === search.quote) ? search.quote : "",
+    position: filters.positions.some(({ value }) => value === search.position)
+      ? search.position
+      : "",
     wearer: filters.wearers.some(({ value }) => value === search.wearer) ? search.wearer : "",
     sort: validSort ? search.sort : "name",
     direction: validSort ? search.direction : "asc",
@@ -162,7 +194,15 @@ export function resolveShopSearch(
 
 function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   if (sort.startsWith("purchase:")) {
-    return row.purchaseRangesByCurrency?.get(Number(sort.slice("purchase:".length)))?.[bound];
+    const currency = Number(sort.slice("purchase:".length));
+    let result: number | undefined;
+    for (const { currencyItemId, price } of row.purchase) {
+      if (currencyItemId !== currency) continue;
+      for (const { amount } of price.kind === "fixed" ? [price] : price.entries) {
+        result = result === undefined ? amount : Math[bound](result, amount);
+      }
+    }
+    return result;
   }
   return sellSortAmount(row.sell?.price, bound);
 }
@@ -173,22 +213,55 @@ export function queryShopPrices(data: ShopView, search: ShopSearch) {
   const counter = createFilterCounter({
     category: [search.category],
     quote: [search.quote],
+    position: [search.position],
     wearer: [search.wearer],
   });
   const counts = {
     category: counter.countsFor("category"),
     quote: counter.countsFor("quote"),
+    position: counter.countsFor("position"),
     wearer: counter.countsFor("wearer"),
   };
-  const rows = Array.from(data.rowsByItemId.values()).filter((row) => {
-    if (!matchName(row)) return false;
+  const rows: ShopRow[] = [];
+  let allItems = 0;
+  for (const row of data.rowsByItemId.values()) {
+    if (!matchName(row)) continue;
     const category = wardrobe ? row.clothing?.category?.value : row.category;
-    return counter.matches({
+    const item = {
       category: category ? ["", category] : [""],
-      quote: row.purchase.length ? ["", "purchase"] : [""],
       wearer: row.clothing ? ["", row.clothing.wearer] : [""],
-    });
-  });
+    };
+    // 查看范围的「全部」会同时清除位置，按物品自身的条件计数。
+    if (counter.matches(item, false)) allItems++;
+    const base = {
+      ...item,
+      quote: row.purchase.length ? ["", "purchase"] : [""],
+      position: [""],
+    };
+    if (!row.purchase.length || data.shop.id !== "glennsGoods") {
+      if (counter.matches(base)) rows.push(row);
+      continue;
+    }
+    const matches = counter.forItem();
+    const purchase: PurchaseQuote[] = [];
+    for (const quote of row.purchase) {
+      if (!quote.sources.length) {
+        if (matches(base)) purchase.push(quote);
+        continue;
+      }
+      const sources = quote.sources.filter((source) =>
+        matches({
+          ...item,
+          quote: source.kind === "dailyRefresh" ? ["", "purchase", "dailyRefresh"] : base.quote,
+          position: ["", ...shopPositions(source)],
+        }),
+      );
+      if (sources.length)
+        purchase.push(sources.length === quote.sources.length ? quote : { ...quote, sources });
+    }
+    if (purchase.length) rows.push({ ...row, purchase });
+  }
+  counts.quote.set("", allItems);
   const descending = search.direction === "desc";
   return {
     counts,

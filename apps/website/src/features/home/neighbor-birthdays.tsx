@@ -1,4 +1,5 @@
 import { useLoaderData } from "@tanstack/react-router";
+import type { Temporal } from "temporal-polyfill";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -6,16 +7,14 @@ import { useResource } from "@/features/resources/use-resource";
 import { Button } from "@/ui/components/button";
 import { upcomingBirthdays } from "./birthday-calendar";
 import { loadBirthdays } from "@/features/neighbors/birthdays";
-import { useBeijingDay } from "./use-beijing-day";
 import styles from "./home.module.css";
 
-export function NeighborBirthdays() {
+export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
   const initial = useLoaderData({ from: "/" });
-  const today = useBeijingDay(initial.now);
   const tomorrow = today.add({ days: 1 });
   const resource = useResource(initial.birthdays === null ? loadBirthdays : undefined);
   const data = initial.birthdays ?? (resource?.status === "ready" ? resource.value : []);
-  const birthdays = upcomingBirthdays(data, today).slice(0, 5);
+  const birthdays = upcomingBirthdays(data, today).slice(0, 6);
 
   function renderDate(month: number, day: number) {
     if (month === today.month && day === today.day) {
@@ -28,8 +27,10 @@ export function NeighborBirthdays() {
   }
 
   return (
-    <section className="journal-stitch relative grid min-w-0 grid-rows-[auto_1fr] gap-2 card-panel shadow-paper">
-      <h2 className="px-2 type-title">
+    <section
+      className={`${styles.birthdayCard} journal-stitch relative grid min-w-0 card-panel shadow-paper`}
+    >
+      <h2 className="px-2 type-title wrap-anywhere hyphens-auto">
         <span className="journal-marker">{m.neighbor_birthdays()}</span>
       </h2>
       {resource?.status === "error" ? (
@@ -54,20 +55,18 @@ export function NeighborBirthdays() {
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
-                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full items-center py-1`}
+                className="journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1 text-center"
               >
                 <ResourceImage
                   image={avatar}
                   alt=""
                   variant="sticker"
-                  className={`${styles.avatar} shrink-0`}
+                  className="w-(--avatar-size) shrink-0"
                 />
-                <span
-                  className={`${styles.name} min-w-0 flex-1 type-name wrap-anywhere hyphens-auto link-label`}
-                >
+                <span className="max-w-full flex-1 type-name wrap-anywhere hyphens-auto link-label">
                   {name}
                 </span>
-                <span className="shrink-0 type-caption whitespace-nowrap tabular-nums">
+                <span className="max-w-full shrink-0 type-caption wrap-anywhere hyphens-auto tabular-nums">
                   {renderDate(month, day)}
                 </span>
               </EntryLink>

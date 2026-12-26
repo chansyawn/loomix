@@ -1,11 +1,12 @@
-import { createLink, Link } from "@tanstack/react-router";
-import { LoaderCircleIcon, MessagesSquareIcon, XIcon } from "lucide-react";
+import { createLink, Link, useHydrated } from "@tanstack/react-router";
+import { ArrowUpRightIcon, LoaderCircleIcon, MessagesSquareIcon, XIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
+import { useGameServer } from "@/features/game-server/use-game-server";
 import { feedbackCommunity, openFeedback } from "@/features/site-info/feedback";
 import { m } from "@/paraglide/messages.js";
 import { useAppInstall } from "@/features/install-app/app-install";
 import { SiteMark } from "@/features/site-info/site-mark";
-import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
+import { navigationGroups, homeItem, menuItems, primaryNavigation } from "./navigation";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { SidebarTools } from "./sidebar-tools";
 import { Button } from "@/ui/components/button";
@@ -23,11 +24,57 @@ const MenuLink = createLink(function MenuAnchor({
 
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
+  const server = useGameServer();
+  const hydrated = useHydrated();
   const [loadingFeedback, setLoadingFeedback] = useState(false);
   const { isMobile, collapsed, setOpenMobile } = useSidebar();
 
   function closeDrawer() {
     if (isMobile) setOpenMobile(false);
+  }
+
+  function renderMenuItem(item: ReturnType<typeof menuItems>[number]) {
+    const external = "link" in item;
+    const trigger = external ? (
+      <a
+        {...(hydrated && item.link)}
+        data-sidebar="menu-button"
+        aria-description={item.description}
+        onClick={closeDrawer}
+      />
+    ) : (
+      <MenuLink current={activePath === item.to} to={item.to} onClick={closeDrawer} />
+    );
+
+    return (
+      <li key={item.id}>
+        <Tooltip
+          onOpenChange={(open, details) => {
+            if (!open || collapsed || external) return;
+            const label = details.trigger?.querySelector('[data-sidebar="label"]');
+            if (!label || label.scrollWidth <= label.clientWidth) details.cancel();
+          }}
+        >
+          <TooltipTrigger render={trigger}>
+            <item.icon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />
+            <span data-sidebar="label" className="truncate">
+              {item.title}
+            </span>
+            {external && (
+              <ArrowUpRightIcon
+                aria-hidden
+                data-sidebar="external"
+                className="ms-auto size-4 shrink-0"
+                strokeWidth={2.3}
+              />
+            )}
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            {external ? `${item.title} · ${item.description}` : item.title}
+          </TooltipContent>
+        </Tooltip>
+      </li>
+    );
   }
 
   return (
@@ -67,31 +114,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                 <span data-sidebar="label">{group.title}</span>
               </div>
             )}
-            <ul>
-              {group.items.map(({ to, title, icon: Icon }) => (
-                <li key={to}>
-                  <Tooltip
-                    onOpenChange={(open, details) => {
-                      if (!open || collapsed) return;
-                      const label = details.trigger?.querySelector('[data-sidebar="label"]');
-                      if (!label || label.scrollWidth <= label.clientWidth) details.cancel();
-                    }}
-                  >
-                    <TooltipTrigger
-                      render={
-                        <MenuLink current={activePath === to} to={to} onClick={closeDrawer} />
-                      }
-                    >
-                      <Icon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />
-                      <span data-sidebar="label" className="truncate">
-                        {title}
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">{title}</TooltipContent>
-                  </Tooltip>
-                </li>
-              ))}
-            </ul>
+            <ul>{menuItems(group, server).map(renderMenuItem)}</ul>
           </div>
         ))}
       </ScrollableMenu>

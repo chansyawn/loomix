@@ -46,6 +46,7 @@ export interface SourceProof extends Omit<FieldEvidence, "entity" | "fieldPath">
 }
 
 export interface ClientReadRecords {
+  lifeGuide: ReturnType<typeof import("./source/life-guide/read.ts").readLifeGuide>;
   construction: { data: WithImageUses<Dataset["construction"]>; proofs: FieldEvidence[] };
   clientIcons: ClientIconRecords;
   neighborImages: NeighborImageRecords;

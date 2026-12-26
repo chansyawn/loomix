@@ -174,6 +174,13 @@ export function verifyEvidence(
           `Required starsea provenance ${collection}:${entry.id}.${field}`,
         );
       }
+  for (const collection of ["categories", "pages"] as const)
+    for (const entry of dataset.lifeGuide[collection])
+      for (const [field, value] of Object.entries(entry)) {
+        if (field === "id" || value === null) continue;
+        const key = `lifeGuide.${collection}:${entry.id}:${field}`;
+        assert.ok(covered.has(key), `缺少生活指南字段证据 ${key}`);
+      }
   for (const collection of ["templates", "fallbackItems"] as const)
     for (const entry of dataset.vignettes[collection])
       for (const field of Object.keys(entry)) {

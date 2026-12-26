@@ -2,13 +2,12 @@ import type { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog, Shop } from "@loomix/schema/catalog";
 import { createCatalogIndex } from "@loomix/schema/catalog";
 import {
-  commonPurchaseNote,
   formatPurchasePrice,
   groupOffers,
   listedPurchaseOffers,
   priceCurrency,
   purchasePriceKey,
-  purchaseSourceLabels,
+  purchaseQuote,
   type PurchaseQuote,
 } from "@/features/shops/quotes";
 import { indexListedItems } from "./listed-items";
@@ -19,6 +18,13 @@ type IndexedPurchaseQuote = PurchaseQuote & {
 
 export interface ShopPurchaseQuotes extends Shop {
   prices: IndexedPurchaseQuote[];
+}
+
+export function hasMarketLink({ id, prices }: ShopPurchaseQuotes) {
+  return (
+    id === "glennsGoods" &&
+    prices.some(({ sources }) => sources.some(({ kind }) => kind === "dailyRefresh"))
+  );
 }
 
 export function indexPurchaseQuotes(
@@ -40,15 +46,13 @@ export function indexPurchaseQuotes(
         (left, right) => Number(left.note !== undefined) - Number(right.note !== undefined),
       );
       const prices = Array.from(groupOffers(shopOffers, purchasePriceKey).values(), (quotes) => {
-        const { id, currencyItemId, price } = quotes[0]!;
+        const { currencyItemId, price } = quotes[0]!;
         const currency = priceCurrency(currencies.get(currencyItemId)!, image);
+        const quote = purchaseQuote(quotes, currency);
         return {
-          id,
-          price,
-          currency,
+          ...quote,
           priceLabel: formatPurchasePrice(price, currency.name),
-          note: commonPurchaseNote(quotes) ?? null,
-          sourceLabels: purchaseSourceLabels(shop, quotes),
+          note: quote.note ?? null,
         };
       });
       groups.push({ ...shop, prices });
