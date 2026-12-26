@@ -194,6 +194,7 @@
   "gift_boxes": "Hộp quà",
   "other_utility_items": "Vật phẩm khác",
   "gift_box_rewards": "Phần thưởng có thể nhận",
+  "gift_box_probability": "Tỉ lệ {value}",
   "source_gift_boxes": "Hộp quà chứa vật phẩm này",
   "visitor_sent_gift": "Quà khách gửi tặng",
   "hangout_games": "Trò chơi nhỏ với hàng xóm",

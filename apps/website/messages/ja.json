@@ -194,6 +194,7 @@
   "gift_boxes": "ギフトボックス",
   "other_utility_items": "その他の道具",
   "gift_box_rewards": "ランダム報酬",
+  "gift_box_probability": "確率 {value}",
   "source_gift_boxes": "入手元のギフトボックス",
   "visitor_sent_gift": "訪問客が贈ったプレゼント",
   "hangout_games": "ご近所さんとのミニゲーム",

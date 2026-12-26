@@ -194,6 +194,7 @@
   "gift_boxes": "선물 상자",
   "other_utility_items": "기타 도구",
   "gift_box_rewards": "획득 가능한 보상",
+  "gift_box_probability": "확률 {value}",
   "source_gift_boxes": "획득 가능 상자",
   "visitor_sent_gift": "방문객이 보낸 선물",
   "hangout_games": "이웃과의 미니 게임",

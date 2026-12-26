@@ -194,6 +194,7 @@
   "gift_boxes": "Kotak hadiah",
   "other_utility_items": "Perlengkapan lainnya",
   "gift_box_rewards": "Hadiah yang mungkin diperoleh",
+  "gift_box_probability": "Peluang {value}",
   "source_gift_boxes": "Dari kotak hadiah",
   "visitor_sent_gift": "Hadiah kiriman pengunjung",
   "hangout_games": "Minigame bersama Tetangga",

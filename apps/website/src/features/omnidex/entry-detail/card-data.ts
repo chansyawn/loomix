@@ -7,6 +7,7 @@ import {
   type IngredientSellQuotes,
 } from "@/features/dishes/ingredient-prices";
 import type { OmnidexDetailData } from "./data";
+import type { GiftBoxRelation } from "./gift-boxes";
 import type { OmnidexEntryDetail } from "./model";
 import { entrySummary, type EntrySummary } from "../data/entry";
 
@@ -18,7 +19,7 @@ export type CardDetail = {
   purchase: ShopPurchaseQuotes[] | undefined;
   sell: ShopSellQuote[];
   trees: CardSourceTree[];
-  sourceGiftBoxes?: EntrySummary[];
+  sourceGiftBoxes?: GiftBoxRelation[];
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;
 

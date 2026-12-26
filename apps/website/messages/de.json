@@ -194,6 +194,7 @@
   "gift_boxes": "Geschenkboxen",
   "other_utility_items": "Sonstige Gegenstände",
   "gift_box_rewards": "Mögliche Belohnungen",
+  "gift_box_probability": "Chance {value}",
   "source_gift_boxes": "Aus Geschenkboxen",
   "visitor_sent_gift": "Geschenk vom Besucher",
   "hangout_games": "Minispiele mit Nachbarn",

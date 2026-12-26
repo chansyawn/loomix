@@ -194,6 +194,7 @@
   "gift_boxes": "Подарочные коробки",
   "other_utility_items": "Прочие предметы",
   "gift_box_rewards": "Возможные награды",
+  "gift_box_probability": "Шанс {value}",
   "source_gift_boxes": "Из подарочных коробок",
   "visitor_sent_gift": "Подарок от гостя",
   "hangout_games": "Мини-игры с соседями",

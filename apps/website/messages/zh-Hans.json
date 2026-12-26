@@ -194,6 +194,7 @@
   "gift_boxes": "礼盒",
   "other_utility_items": "其他道具",
   "gift_box_rewards": "随机奖励",
+  "gift_box_probability": "概率 {value}",
   "source_gift_boxes": "来源礼盒",
   "visitor_sent_gift": "访客送出的礼物",
   "hangout_games": "友邻小游戏",

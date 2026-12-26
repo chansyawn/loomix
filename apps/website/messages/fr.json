@@ -194,6 +194,7 @@
   "gift_boxes": "Coffrets cadeaux",
   "other_utility_items": "Autres fournitures",
   "gift_box_rewards": "Récompenses possibles",
+  "gift_box_probability": "{value} de chances",
   "source_gift_boxes": "Coffrets cadeaux d’origine",
   "visitor_sent_gift": "Cadeau envoyé par le visiteur",
   "hangout_games": "Mini-jeux entre voisins",

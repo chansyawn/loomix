@@ -194,6 +194,7 @@
   "gift_boxes": "Hediye kutuları",
   "other_utility_items": "Diğer eşyalar",
   "gift_box_rewards": "Olası ödüller",
+  "gift_box_probability": "Olasılık {value}",
   "source_gift_boxes": "Alınabildiği hediye kutuları",
   "visitor_sent_gift": "Ziyaretçinin gönderdiği hediye",
   "hangout_games": "Komşularla mini oyunlar",

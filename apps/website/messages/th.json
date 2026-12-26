@@ -194,6 +194,7 @@
   "gift_boxes": "กล่องของขวัญ",
   "other_utility_items": "อุปกรณ์อื่น ๆ",
   "gift_box_rewards": "รางวัลที่อาจได้รับ",
+  "gift_box_probability": "โอกาส {value}",
   "source_gift_boxes": "กล่องของขวัญที่ให้ไอเทมนี้",
   "visitor_sent_gift": "ของขวัญที่ผู้มาเยือนส่งให้",
   "hangout_games": "มินิเกมกับเพื่อนบ้าน",

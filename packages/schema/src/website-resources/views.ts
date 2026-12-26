@@ -7,7 +7,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 82;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 83;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -101,6 +101,12 @@ const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
+const giftBoxRelation = namedRecord.extend({ probability: z.number().positive().max(1) });
+const sourceGiftBoxes = giftBoxRelation.array().min(1).optional();
+const giftBox = z.object({
+  rewards: giftBoxRelation.extend({ quantity: IdSchema }).array().min(1),
+  sources: list,
+});
 const priceRange = z.strictObject({
   min: z.number().int().nonnegative(),
   max: z.number().int().nonnegative(),
@@ -142,7 +148,10 @@ const detailSchemas = {
     }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
     uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
-    itemRelations: z.object({ vignettes: list.optional() }).optional(),
+    itemRelations: z
+      .object({ vignettes: list.optional(), giftBox: giftBox.optional(), sourceGiftBoxes })
+      .optional(),
+    cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes })).optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({

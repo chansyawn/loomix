@@ -44,7 +44,7 @@ test("未确认支付货币时只提供店名和上游礼盒名称", () => {
   expect(data.index.byId.get(2)).toBeUndefined();
 });
 
-test("礼盒保留多重来源，创想卡跳转至卡片章节且不会把家具列为开盒奖励", () => {
+test("开盒概率按各盒权重计算，创想卡来源与跳转归属卡片章节", () => {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
   const { catalog, gameplayTags } = dataset;
   const reward = { itemId: 3, quantity: 2, weight: 10 };
@@ -58,7 +58,7 @@ test("礼盒保留多重来源，创想卡跳转至卡片章节且不会把家�
       giftBox: {
         kind: "random",
         sources: [{ kind: "visitorGift", itemId: 6 }],
-        rewards: [reward, { itemId: 4, quantity: 1, weight: 30 }],
+        rewards: [reward, { itemId: 4, quantity: 1, weight: 20 }],
       },
     },
     {
@@ -91,18 +91,27 @@ test("礼盒保留多重来源，创想卡跳转至卡片章节且不会把家�
   const box = detail(1).itemRelations!.giftBox!;
   expect(box.sources).toEqual([{ kind: "visitorGift", name: "友情惊喜礼盒" }]);
   expect(box.rewards).toMatchObject([
-    { id: 3, name: "木材", quantity: 2 },
-    { id: 4, name: "创想卡：木桌", quantity: 1, card: { kind: "inspoCard", targetId: 5 } },
+    { id: 3, name: "木材", quantity: 2, probability: 1 / 3 },
+    {
+      id: 4,
+      name: "创想卡：木桌",
+      quantity: 1,
+      probability: 2 / 3,
+      card: { kind: "inspoCard", targetId: 5 },
+    },
   ]);
   expect(box.rewards[0]).not.toHaveProperty("weight");
   expect(relatedItemLocation(box.rewards[1])).toMatchObject({
     params: { id: "5" },
     hash: "inspo-cards",
   });
-  expect(detail(3).itemRelations?.sourceGiftBoxes?.map(({ id }) => id)).toEqual([1, 2]);
+  expect(detail(3).itemRelations?.sourceGiftBoxes).toMatchObject([
+    { id: 1, probability: 1 / 3 },
+    { id: 2, probability: 1 },
+  ]);
   const furniture = detail(5);
   expect(furniture.itemRelations?.sourceGiftBoxes).toBeUndefined();
   expect(furniture.cardDetails?.[4]?.sourceGiftBoxes).toMatchObject([
-    { id: 1, name: "访客的赠礼" },
+    { id: 1, name: "访客的赠礼", probability: 2 / 3 },
   ]);
 });
