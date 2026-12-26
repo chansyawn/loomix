@@ -325,7 +325,7 @@
   "pass_tier_hint": "いずれかの「{pass}」を持っていると、通常の記念ギフトを初めて交換する際に同じ段階のパス限定ギフトも受け取れます。パス限定ギフトしかない段階では別途交換が必要です。",
   "wonder_condition": "「{pass}」を持っていると、シーズンストーリーを体験した後に交換できます。",
   "wonder_unit_cost": "1個あたり",
-  "wonder_source": "{currency}の入手先 · 各ご近所さんの第{rank}段階",
+  "wonder_source": "ご近所さんごとに第{rank}段階のパス限定ギフトで{count}個入手できます。",
   "season_exchange_guide": "トラベルパスと交換について",
   "wonder_requirement": "シーズンストーリーを体験すると交換できます",
   "wonder_exchange_price": "シーズンストーリーを体験すると、各アイテムを{currency}{count}個と交換できます。",

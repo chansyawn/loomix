@@ -325,7 +325,7 @@
   "pass_tier_hint": "Dengan salah satu jenis {pass}, saat pertama kali menukar kenang-kenangan biasa, kamu juga mendapat hadiah pass di tahap yang sama. Tahap khusus pass harus ditukar terpisah.",
   "wonder_condition": "Dengan {pass}, kamu bisa menukar kenang-kenangan ini setelah mengikuti Cerita Musim.",
   "wonder_unit_cost": "Biaya per item",
-  "wonder_source": "{currency} · Tahap {rank} setiap Tetangga",
+  "wonder_source": "Kamu mendapat {count} dari setiap Tetangga saat menukar kenang-kenangan pass tahap {rank}.",
   "season_exchange_guide": "Travel Pass dan penukaran",
   "wonder_requirement": "Ikuti Cerita Musim untuk membuka penukaran",
   "wonder_exchange_price": "Ikuti Cerita Musim untuk membuka penukaran. Setiap item memerlukan {count} {currency}.",

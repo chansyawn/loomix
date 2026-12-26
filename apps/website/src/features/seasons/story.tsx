@@ -1,36 +1,19 @@
-import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
+import { ResourcePhoto } from "@/features/resources/resource-image";
 import { DetailChapter } from "@/features/wiki-pages/detail-page/chapter";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import type { Season } from "./data";
-import { seasonLocation } from "./search";
 import styles from "./season.module.css";
 
 export function Story({ season, chapter }: { season: Season; chapter: number | null }) {
-  const { volumes, storyQuest, wonderKeepsakes } = season;
+  const { volumes, storyQuest } = season;
   if (!volumes.length) return <PageEmpty title={m.list_empty({ title: m.season_story() })} />;
   return (
     <>
-      {(storyQuest || wonderKeepsakes.length > 0) && (
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-          {storyQuest && (
-            <p className="min-w-0 flex-[1_1_20rem] type-reading text-pretty text-muted-foreground">
-              {m.season_story_start({ quest: storyQuest })}
-            </p>
-          )}
-          {!!wonderKeepsakes.length && (
-            <Link
-              {...seasonLocation(season.id, "keepsakes")}
-              hash="wonder"
-              className="ms-auto chapter-link"
-            >
-              {m.wonder_keepsakes()}
-              <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
-            </Link>
-          )}
-        </div>
+      {storyQuest && (
+        <p className="type-reading text-pretty text-muted-foreground">
+          {m.season_story_start({ quest: storyQuest })}
+        </p>
       )}
       {volumes.map((volume) => (
         <DetailChapter id={`volume-${volume.id}`} key={volume.id} title={volume.name}>
@@ -48,8 +31,8 @@ export function Story({ season, chapter }: { season: Season; chapter: number | n
                 aria-labelledby={`cover-${item.id}`}
                 className={styles.chapter}
               >
-                <div className="relative aspect-5/3">
-                  <DetailPhoto image={item.cover} alt={item.name} thumbnail />
+                <div className="aspect-5/3 drop-shadow-photo">
+                  <ResourcePhoto image={item.cover} alt={item.name} />
                 </div>
                 <h3
                   id={`cover-${item.id}`}

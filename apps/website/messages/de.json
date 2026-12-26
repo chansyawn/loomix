@@ -325,7 +325,7 @@
   "pass_tier_hint": "Mit beiden Varianten der „{pass}“ erhältst du beim ersten Tausch eines regulären Andenkens auch die Kartenbelohnung derselben Stufe. Reine Kartenstufen kosten extra.",
   "wonder_condition": "Mit einer „{pass}“ kannst du diese Andenken nach der Saison-Geschichte eintauschen.",
   "wonder_unit_cost": "Pro Gegenstand",
-  "wonder_source": "{currency} · Stufe {rank} bei jedem Nachbarn",
+  "wonder_source": "Mit der Reisekarte erhältst du auf Stufe {rank} bei jedem Nachbarn {count} davon.",
   "season_exchange_guide": "Reisekarten und Tausch",
   "wonder_requirement": "Erlebe die Saison-Geschichte, um den Tausch freizuschalten",
   "wonder_exchange_price": "Erlebe die Saison-Geschichte, um den Tausch freizuschalten. Pro Gegenstand benötigst du {currency} × {count}.",

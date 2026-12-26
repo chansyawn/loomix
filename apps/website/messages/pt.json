@@ -325,7 +325,7 @@
   "pass_tier_hint": "Com qualquer versão do “{pass}”, o primeiro resgate de uma lembrança comum também concede a do passe na mesma etapa. As etapas exclusivas do passe têm um custo à parte.",
   "wonder_condition": "Com o “{pass}”, você pode resgatar essas lembranças após vivenciar a história da temporada.",
   "wonder_unit_cost": "Custo por item",
-  "wonder_source": "{currency} · Etapa {rank} de cada vizinho",
+  "wonder_source": "Você recebe {count} por vizinho ao resgatar a lembrança do passe na etapa {rank}.",
   "season_exchange_guide": "Passe de Viagem e resgates",
   "wonder_requirement": "Vivencie a história da temporada para liberar as trocas",
   "wonder_exchange_price": "Vivencie a história da temporada para liberar as trocas. Cada item custa {currency} ×{count}.",

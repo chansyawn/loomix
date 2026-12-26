@@ -1,9 +1,28 @@
 import type { RewardAmount } from "@/features/entry-relations/reward-data";
 import { keepsakeTiers, type KeepsakeTier } from "@/features/neighbors/keepsake-tiers";
+import { groupKeepsakeSources } from "@/features/omnidex/entry-detail/reward-model";
 import type { Season } from "./data";
 
-export function sameAmount(a?: RewardAmount | null, b?: RewardAmount | null) {
+function sameAmount(a?: RewardAmount | null, b?: RewardAmount | null) {
   return a?.item.id === b?.item.id && a?.quantity === b?.quantity;
+}
+
+export function wonderExchange({
+  wonderKeepsakes,
+  neighbors,
+}: Pick<Season, "wonderKeepsakes" | "neighbors">) {
+  const first = wonderKeepsakes[0];
+  if (!first) return;
+  const commonCost = wonderKeepsakes.every(({ cost }) => sameAmount(cost, first.cost));
+  const sources = neighbors.flatMap((neighbor) =>
+    neighbor.keepsakes
+      .filter(({ reward }) => reward.item.id === first.cost.item.id)
+      .map((row) => ({ neighbor, row })),
+  );
+  const groups = groupKeepsakeSources(sources);
+  const sharedSource =
+    groups.length === 1 && sources.length === neighbors.length ? groups[0]!.row : undefined;
+  return { unitCost: commonCost ? first.cost : undefined, sharedSource, sources };
 }
 
 export function sharedCompletion(collections: Season["collections"]) {

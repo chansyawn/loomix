@@ -60,8 +60,10 @@
   @apply focus-visible:control-focus;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* 保留内容的最小高度，地名换行后仍能看到下方的站点。 */
+  overflow: clip;
   aspect-ratio: 2;
+  padding-block-end: 2rem;
   border-radius: var(--radius-xl) var(--radius-lg) / var(--radius-lg) var(--radius-xl);
   background: var(--muted);
 
@@ -76,7 +78,7 @@
 }
 
 .regionName {
-  @apply relative block p-2 type-caption text-balance text-white;
+  @apply relative flex items-center gap-1.5 p-2 type-caption text-balance text-white;
   background: linear-gradient(to bottom, rgb(10 15 40 / 76%), rgb(10 15 40 / 52%) 70%, transparent);
   text-shadow: 0 1px 3px #101633;
 }

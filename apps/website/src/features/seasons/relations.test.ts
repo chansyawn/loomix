@@ -23,7 +23,7 @@ import {
 } from "@/features/omnidex/entry-detail/reward-model";
 import { seasonsByDate, seasonStatus, selectSeason } from "./calendar";
 import { indexSeasons } from "./relations";
-import { keepsakeDifferences, sharedCompletion } from "./reward-comparison";
+import { keepsakeDifferences, sharedCompletion, wonderExchange } from "./reward-comparison";
 import { markLocation, seasonLocation, seasonsSearch, seasonViewSearch } from "./search";
 
 function fixture() {
@@ -201,6 +201,42 @@ test("纪念礼按货币分档，季卡赠品沿用普通首价，季卡独立�
     { currency: { id: 5 }, hasPass: false, tiers: [{ rank: 1, standard: { id: 21 } }] },
   ]);
   expect(groups[0]!.tiers[1]!.standard).toBeUndefined();
+});
+
+test("奇遇纪念礼的单价和星铃来源分别合并，缺档或奖励不同的友邻单独列出", () => {
+  const { season } = project();
+  const gift = season.wonderKeepsakes[0]!;
+  const neighbor = season.neighbors[0]!;
+  const bell = neighbor.keepsakes.find(({ reward }) => reward.item.id === gift.cost.item.id)!;
+  const otherBell = { ...bell, id: 43 };
+  const other = { ...neighbor, id: 3, keepsakes: [otherBell] };
+  const neighbors = [neighbor, other];
+  const wonderKeepsakes = [gift, { ...gift, id: 42, cost: { ...gift.cost, quantity: 2 } }];
+  expect(wonderExchange({ neighbors, wonderKeepsakes: [] })).toBeUndefined();
+  expect(wonderExchange({ neighbors, wonderKeepsakes: [gift, { ...gift, id: 42 }] })).toMatchObject(
+    {
+      unitCost: gift.cost,
+      sharedSource: bell,
+    },
+  );
+  expect(wonderExchange({ neighbors, wonderKeepsakes })).toMatchObject({
+    unitCost: undefined,
+    sharedSource: { rank: 2, requiresPass: true, reward: { quantity: 1 } },
+  });
+  for (const keepsakes of [
+    [],
+    [{ ...otherBell, rank: 3 }],
+    [{ ...otherBell, requiresPass: false }],
+    [{ ...otherBell, reward: { ...bell.reward, quantity: 2 } }],
+  ]) {
+    const exchange = wonderExchange({
+      neighbors: [neighbor, { ...other, keepsakes }],
+      wonderKeepsakes: [gift],
+    });
+    expect(exchange?.unitCost).toEqual(gift.cost);
+    expect(exchange?.sharedSource).toBeUndefined();
+    expect(exchange?.sources.map(({ row }) => row)).toEqual([bell, ...keepsakes]);
+  }
 });
 
 test("友邻对比按档位和普通、季卡分别匹配，只列出不同的奖品和数量", () => {

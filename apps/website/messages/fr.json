@@ -325,7 +325,7 @@
   "pass_tier_hint": "Avec l’une ou l’autre version du « {pass} », le premier échange d’un souvenir classique donne aussi le souvenir du pass du même palier. Les paliers réservés au pass ont leur propre coût.",
   "wonder_condition": "Avec le « {pass} », vous pouvez échanger ces souvenirs après avoir découvert l’histoire saisonnière.",
   "wonder_unit_cost": "Coût par objet",
-  "wonder_source": "{currency} · Palier {rank} de chaque voisin",
+  "wonder_source": "Vous en obtenez {count} par voisin avec le souvenir du pass au palier {rank}.",
   "season_exchange_guide": "Pass de voyage et échanges",
   "wonder_requirement": "Découvrez l’histoire saisonnière pour débloquer les échanges",
   "wonder_exchange_price": "Découvrez l’histoire saisonnière pour débloquer les échanges. Chaque objet coûte {currency} × {count}.",

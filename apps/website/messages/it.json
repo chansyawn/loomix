@@ -325,7 +325,7 @@
   "pass_tier_hint": "Con entrambe le versioni del «{pass}» il primo riscatto di un regalo standard include anche il regalo del pass della stessa fascia. Le fasce esclusive del pass hanno un costo a parte.",
   "wonder_condition": "Con il «{pass}» puoi riscattare questi regali dopo aver vissuto la storia stagionale.",
   "wonder_unit_cost": "Costo per oggetto",
-  "wonder_source": "{currency} · Fascia {rank} di ogni vicino",
+  "wonder_source": "Ne ottieni {count} per ogni vicino riscattando il regalo del pass di fascia {rank}.",
   "season_exchange_guide": "Pass di viaggio e riscatti",
   "wonder_requirement": "Vivi la storia stagionale per sbloccare gli scambi",
   "wonder_exchange_price": "Vivi la storia stagionale per sbloccare gli scambi. Ogni oggetto costa {currency} ×{count}.",

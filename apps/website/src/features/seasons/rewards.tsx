@@ -60,7 +60,6 @@ function Completions({ collections }: Pick<Season, "collections">) {
 }
 
 export function SeasonRewards({ season }: { season: Season }) {
-  const themeSeasons = [String(season.id)];
   const { milestones, collections } = season;
   return (
     <div
@@ -75,7 +74,7 @@ export function SeasonRewards({ season }: { season: Season }) {
           title={m.quantity_rewards()}
           link={{
             label: m.seo_catalog_title({ category: m.nav_creatures() }),
-            destination: { to: "/creatures", search: { themeSeasons } },
+            destination: { to: "/creatures", search: { themeSeasons: [String(season.id)] } },
           }}
         >
           <p className="mb-2 type-body text-pretty text-muted-foreground">
@@ -85,14 +84,7 @@ export function SeasonRewards({ season }: { season: Season }) {
         </DetailChapter>
       )}
       {!!collections.length && (
-        <DetailChapter
-          id="series"
-          title={m.completion_rewards()}
-          link={{
-            label: m.creature_series(),
-            destination: { to: "/creatures", search: { themeSeasons, view: "series" } },
-          }}
-        >
+        <DetailChapter id="series" title={m.completion_rewards()}>
           <Completions collections={collections} />
         </DetailChapter>
       )}

@@ -325,7 +325,7 @@
   "pass_tier_hint": "Con cualquiera de las dos versiones del «{pass}», el primer canje de un recuerdo normal también da el recuerdo del pase del mismo nivel. Los niveles exclusivos del pase se canjean por separado.",
   "wonder_condition": "Con el «{pass}», puedes canjear estos recuerdos tras vivir la historia de temporada.",
   "wonder_unit_cost": "Coste por objeto",
-  "wonder_source": "{currency} · Nivel {rank} de cada vecino",
+  "wonder_source": "Consigues {count} al canjear el recuerdo del pase de nivel {rank} de cada vecino.",
   "season_exchange_guide": "Pase de viaje y canjes",
   "wonder_requirement": "Vive la historia de temporada para desbloquear el canje",
   "wonder_exchange_price": "Vive la historia de temporada para desbloquear el canje. Cada objeto cuesta {currency} ×{count}.",

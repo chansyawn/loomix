@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { GiftIcon } from "lucide-react";
+import { GiftIcon, MapIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
 import { EntryLink } from "@/features/entry-relations/links";
@@ -12,14 +12,7 @@ import styles from "./season.module.css";
 
 function SeasonNeighbors({ season }: { season: Season }) {
   return (
-    <DetailChapter
-      id="neighbors"
-      title={m.season_neighbors()}
-      link={{
-        label: m.seo_catalog_title({ category: m.nav_neighbors() }),
-        destination: { to: "/neighbors", search: { themeSeasons: [String(season.id)] } },
-      }}
-    >
+    <DetailChapter id="neighbors" title={m.season_neighbors()}>
       <div className="grid grid-cols-3 gap-x-2 gap-y-1">
         {season.neighbors.map(({ id, name, portrait, avatar, keepsakes }) => (
           <div key={id} className="row-span-3 grid min-w-0 grid-rows-subgrid justify-items-center">
@@ -70,15 +63,15 @@ function SeasonNeighbors({ season }: { season: Season }) {
 function SeasonalRegion({ season, ended }: { season: Season; ended: boolean }) {
   const { region } = season;
   const search = { region: region.id, themeSeasons: [String(season.id)] };
-  const map = { to: "/starsea", search } as const;
   return (
-    <DetailChapter
-      id="starsea"
-      title={m.season_starsea()}
-      link={{ label: m.season_map(), destination: map }}
-    >
+    <DetailChapter id="starsea" title={m.season_starsea()}>
       <div className={styles.starsea}>
-        <Link {...map} tabIndex={-1} className={styles.station}>
+        <Link
+          to="/starsea"
+          search={search}
+          aria-label={`${region.name} · ${m.season_map()}`}
+          className={styles.station}
+        >
           <ResourceImage
             image={region.image}
             alt=""
@@ -86,7 +79,10 @@ function SeasonalRegion({ season, ended }: { season: Season; ended: boolean }) {
             className="absolute inset-0 aspect-auto size-full [&>img]:object-bottom"
             eager
           />
-          <span className={styles.regionName}>{region.name}</span>
+          <span className={styles.regionName}>
+            <MapIcon aria-hidden className="size-4 shrink-0" />
+            {region.name}
+          </span>
         </Link>
         <div className={styles.islets}>
           <Link

@@ -325,7 +325,7 @@
   "pass_tier_hint": "Với một trong hai loại {pass}, lần đầu đổi quà thường cũng sẽ nhận quà từ thẻ tại cùng mốc. Mốc chỉ có quà từ thẻ cần được đổi riêng.",
   "wonder_condition": "Khi có {pass}, bạn có thể đổi quà sau khi trải nghiệm Câu Chuyện Mùa Kỳ Diệu.",
   "wonder_unit_cost": "Chi phí mỗi món",
-  "wonder_source": "{currency} · Mốc {rank} của mỗi Hàng Xóm",
+  "wonder_source": "Đổi quà kỷ niệm từ thẻ ở mốc {rank} của mỗi Hàng Xóm để nhận {count} chiếc.",
   "season_exchange_guide": "Thẻ Du Hành và cách đổi quà",
   "wonder_requirement": "Trải nghiệm Câu Chuyện Mùa Kỳ Diệu để mở đổi quà",
   "wonder_exchange_price": "Trải nghiệm Câu Chuyện Mùa Kỳ Diệu để mở đổi quà. Mỗi vật phẩm cần {count} {currency}.",

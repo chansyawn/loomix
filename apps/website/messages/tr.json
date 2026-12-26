@@ -325,7 +325,7 @@
   "pass_tier_hint": "İki “{pass}” seçeneğinden biriyle normal bir yadigarı ilk kez takas ettiğinde aynı kademedeki kart ödülünü de alırsın. Yalnızca kartla açılan kademelerin takas bedeli ayrıdır.",
   "wonder_condition": "Sezon Hikayesini deneyimledikten sonra “{pass}” ile bu yadigarları takas edebilirsin.",
   "wonder_unit_cost": "Eşya başına",
-  "wonder_source": "{currency} · Her komşunun {rank}. kademesi",
+  "wonder_source": "Her komşunun {rank}. kademedeki kart yadigarından {count} adet alabilirsin.",
   "season_exchange_guide": "Seyahat Kartı ve takas",
   "wonder_requirement": "Takası açmak için Sezon Hikayesini deneyimle",
   "wonder_exchange_price": "Takası açmak için Sezon Hikayesini deneyimle. Her eşya için {count} {currency} gerekir.",

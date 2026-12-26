@@ -325,7 +325,7 @@
   "pass_tier_hint": "두 종류의 「{pass}」 중 하나를 보유하면 일반 기념 선물을 처음 교환할 때 같은 단계의 패스 선물도 받습니다. 패스 선물만 있는 단계는 별도로 교환해야 합니다.",
   "wonder_condition": "「{pass}」를 보유하면 시즌 스토리를 체험한 후 교환할 수 있습니다.",
   "wonder_unit_cost": "개당 비용",
-  "wonder_source": "{currency} 획득처 · 각 이웃의 {rank}단계",
+  "wonder_source": "각 이웃의 {rank}단계 시즌 패스 기념 선물로 {count}개씩 받을 수 있습니다.",
   "season_exchange_guide": "트래블 시즌 패스 및 교환 안내",
   "wonder_requirement": "시즌 스토리 체험 후 교환 가능",
   "wonder_exchange_price": "시즌 스토리를 체험하면 아이템 하나당 {currency} {count}개로 교환할 수 있습니다.",

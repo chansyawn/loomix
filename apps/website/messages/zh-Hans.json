@@ -325,7 +325,7 @@
   "pass_tier_hint": "持有任一「{pass}」时，首次兑换普通纪念礼可同时领取同档季卡礼。仅有季卡礼的档位需单独兑换。",
   "wonder_condition": "持有「{pass}」，体验奇季故事后可兑换。",
   "wonder_unit_cost": "每件消耗",
-  "wonder_source": "{currency}来源 · 每位友邻第 {rank} 档",
+  "wonder_source": "每位友邻的第 {rank} 档季卡礼含 {count} 枚。",
   "season_exchange_guide": "旅行季卡与兑换说明",
   "wonder_requirement": "体验奇季故事后可兑换",
   "wonder_exchange_price": "体验奇季故事后可兑换，每件消耗 {count} 枚{currency}。",
