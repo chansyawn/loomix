@@ -3,8 +3,10 @@ import { once } from "node:events";
 import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { preview } from "vite";
 import { expect, test, type TestContext } from "vite-plus/test";
 import { localResourceMiddleware } from "./local-resource-server.ts";
+import { localResources } from "./local-resources.ts";
 
 async function localServer(context: TestContext) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "loomix-resource-server-"));
@@ -63,6 +65,38 @@ test("提供全量资料、图片索引及正确的 WebP 响应类型", async (c
 });
 
 const video = `assets/${"b".repeat(64)}.mp4`;
+
+test("本地生产预览从构建副本分段读取视频，不受活动资源切换影响", async (context) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "loomix-resource-preview-"));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const outDir = "dist/client";
+  const built = path.join(root, outDir, "resources");
+  const active = path.join(root, "active");
+  const release = `releases/${"c".repeat(64)}`;
+  for (const [directory, content] of [
+    [built, "0123456789"],
+    [active, "abcdefghij"],
+  ] as const) {
+    await mkdir(path.join(directory, release, "assets"), { recursive: true });
+    await writeFile(path.join(directory, release, video), content);
+  }
+  const server = await preview({
+    root,
+    configFile: false,
+    appType: "custom",
+    environments: { client: { build: { outDir } } },
+    plugins: [localResources(active)],
+    preview: { host: "127.0.0.1", port: 0, open: false },
+  });
+  context.onTestFinished(() => server.close());
+  const address = server.httpServer.address();
+  if (!address || typeof address === "string") throw new Error("缺少预览服务地址");
+  const url = `http://127.0.0.1:${address.port}/resources/${release}/${video}`;
+  const response = await fetch(url, { headers: { Range: "bytes=2-5" } });
+  expect(response.status).toBe(206);
+  expect(response.headers.get("content-range")).toBe("bytes 2-5/10");
+  expect(await response.text()).toBe("2345");
+});
 
 test("已安装资源包的视频清单与 MP4 支持 GET 和 HEAD", async (context) => {
   const { directory, base } = await localServer(context);
