@@ -6,7 +6,7 @@ import { formatProbability } from "@/features/localization/probability";
 import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { activityNames, outcomeLabels } from "./labels";
-import { HangoutRewardsButton } from "./trigger";
+import { HangoutRewardsLink } from "./links";
 
 export function hangoutSourceField(itemId: number, sources: readonly HangoutSource[]): DetailField {
   return {
@@ -28,7 +28,7 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
               <EntryLink
                 {...activityLocation("hangouts", { item: itemId })}
                 hash={source.outcome === "participate" ? treasureAnchor : undefined}
-                className="link-label"
+                className="inline-link"
               >
                 {source.outcome === "participate"
                   ? m.hangout_treasure()
@@ -46,7 +46,7 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
             </li>
           ))}
         </ul>
-        <HangoutRewardsButton from="item" itemId={itemId} />
+        <HangoutRewardsLink label={m.hangout_view_all()} />
       </div>
     ),
   };

@@ -26,7 +26,7 @@ import {
   type IsletDetail,
 } from "@/features/starsea/view";
 import { formatProbability } from "@/features/localization/probability";
-import { HangoutRewardsButton } from "@/features/handbook/activities/hangouts/trigger";
+import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/links";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 function IsletCountHint() {
@@ -67,7 +67,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
     value: (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <NeighborAvatars neighbors={region.neighbors} />
-        {index === encounters.length - 1 && <HangoutRewardsButton from="islet" />}
+        {index === encounters.length - 1 && <HangoutRewardsLink label={m.hangout_view_rewards()} />}
       </div>
     ),
   }));

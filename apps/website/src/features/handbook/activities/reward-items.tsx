@@ -8,12 +8,10 @@ import { cn } from "@/ui/lib/utils";
 export function RewardItems({
   items,
   itemId,
-  close,
   showProbability = true,
 }: {
   items: readonly GatheringGroup["rewards"][number][];
   itemId?: number;
-  close?: () => void;
   showProbability?: boolean;
 }) {
   return (
@@ -42,15 +40,7 @@ export function RewardItems({
                   ? formatProbability(reward.probability)
                   : undefined
               }
-              destination={{
-                ...itemLocation(reward),
-                onClick: (event) => {
-                  if (!close || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-                    return;
-                  if (current) event.preventDefault();
-                  close();
-                },
-              }}
+              destination={itemLocation(reward)}
             />
           </li>
         );
