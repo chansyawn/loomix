@@ -1,5 +1,5 @@
 import { ArrowUpRightIcon, ListIcon } from "lucide-react";
-import { useContext, type ComponentProps, type ReactNode } from "react";
+import { useContext, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Kbd } from "@/ui/components/kbd";
@@ -23,8 +23,23 @@ export function HeaderAction({
   const layout = useContext(HeaderLayoutContext);
   const iconOnly = layout === "icons" || layout === "collapsed";
 
+  const expanded = props["aria-expanded"] === true;
+  const returningFocus = useRef(false);
+  useEffect(() => {
+    if (expanded) returningFocus.current = true;
+  }, [expanded]);
+
   return (
-    <Tooltip disabled={!iconOnly}>
+    <Tooltip
+      disabled={!iconOnly || expanded}
+      disableHoverablePopup
+      onOpenChange={(open, details) => {
+        if (!open || !returningFocus.current) return;
+        returningFocus.current = false;
+        // 浮层卸载后归还焦点时来源元素已离开文档，保留后续 Tab 导航的图标提示。
+        if (details.reason === "trigger-focus" && !details.event.relatedTarget) details.cancel();
+      }}
+    >
       <TooltipTrigger
         aria-label={description}
         render={
