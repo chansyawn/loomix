@@ -6,6 +6,27 @@ import { dropAnchor } from "./location";
 
 export const fellingSearchSchema = z.object({ tree: filterId });
 
+export type GatheringPreviewTarget =
+  | { tree: number; item?: never }
+  | { item: number; tree?: never };
+
+export function previewGroups(groups: GatheringGroup[], target: GatheringPreviewTarget) {
+  if (target.tree !== undefined)
+    return groups.filter((group) => group.activity === "felling" && group.id === target.tree);
+  return groups.filter((group) => group.rewards.some((reward) => reward.id === target.item));
+}
+
+// 预览只缩短列表，概率仍按整组计算。同一产物的不同数量一起保留。
+export function previewRewards(group: GatheringGroup, item?: number) {
+  const current = group.rewards.filter((reward) => reward.id === item);
+  const others = group.rewards.filter((reward) => reward.id !== item);
+  const remaining = [
+    ...others.filter((reward) => !reward.card),
+    ...others.filter((reward) => reward.card),
+  ];
+  return [...current, ...remaining.slice(0, Math.max(0, 4 - current.length))];
+}
+
 export function selectGathering(
   groups: GatheringGroup[],
   { activity, tree, anchor }: ActivitySelection,

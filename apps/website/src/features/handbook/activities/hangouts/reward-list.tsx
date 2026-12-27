@@ -1,10 +1,7 @@
 import type { HangoutRewards } from "@loomix/schema/website-resources";
-import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
 import { RewardItems } from "../reward-items";
-import { formatProbability } from "@/features/localization/probability";
 import { cn } from "@/ui/lib/utils";
-import { matchHeadings, treasureHeading } from "./labels";
+import { matchHeadings, materialChance, treasureHeading } from "./labels";
 import { matchRewardAnchor } from "./location";
 
 function RewardHeading({
@@ -58,12 +55,7 @@ export function HangoutRewardContent({ data: { matches, treasure } }: { data: Ha
               <div className="mb-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 type-caption text-muted-foreground">
                 <RewardHeading heading={headings.lose} level="h4" />
                 {match.uniformMaterialChance !== null && (
-                  <p className="tabular-nums">
-                    {m.hangout_equal_materials({
-                      count: match.lose.length.toLocaleString(getLocale()),
-                      chance: formatProbability(match.uniformMaterialChance),
-                    })}
-                  </p>
+                  <p className="tabular-nums">{materialChance(match)}</p>
                 )}
               </div>
               <RewardItems

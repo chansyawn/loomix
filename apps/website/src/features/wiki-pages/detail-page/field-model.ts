@@ -37,6 +37,7 @@ export type DetailField = {
 export type DetailFieldGroup = {
   title: string;
   guides?: readonly GuideTarget[];
+  handbook?: ReactNode;
   anchor?: string;
   fields: readonly DetailField[];
 };

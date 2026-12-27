@@ -9,21 +9,20 @@ import { HeaderLayoutContext } from "./header-layout";
 type HeaderActionProps = ComponentProps<typeof Button> & {
   label: string;
   external?: boolean;
-  endIcon?: ReactNode;
   shortcut?: ReactNode;
 };
 
 export function HeaderAction({
   label,
   external,
-  endIcon,
+  iconOnly: alwaysIcon,
   shortcut,
   "aria-label": description = label,
   children,
   ...props
 }: HeaderActionProps) {
   const layout = useContext(HeaderLayoutContext);
-  const iconOnly = layout === "icons" || layout === "collapsed";
+  const iconOnly = alwaysIcon || layout === "icons" || layout === "collapsed";
 
   const expanded = props["aria-expanded"] === true;
   const returningFocus = useRef(false);
@@ -48,13 +47,14 @@ export function HeaderAction({
           <Button iconOnly={iconOnly} className="after:absolute after:-inset-1" {...props}>
             <span className="flex items-center">
               {children}
-              <span data-header-part="label">
-                <span className="flex w-max items-center pl-2">
-                  {label}
-                  {endIcon}
-                  {external && <ArrowUpRightIcon aria-hidden className="-me-1 size-4" />}
+              {!alwaysIcon && (
+                <span data-header-part="label">
+                  <span className="flex w-max items-center pl-2">
+                    {label}
+                    {external && <ArrowUpRightIcon aria-hidden className="-me-1 size-4" />}
+                  </span>
                 </span>
-              </span>
+              )}
               {shortcut && (
                 <span
                   data-header-part="shortcut"

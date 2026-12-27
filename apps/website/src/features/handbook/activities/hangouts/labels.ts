@@ -1,5 +1,8 @@
 import type { CatchActivity, CatchOutcome } from "@loomix/schema/catalog";
+import type { HangoutRewards } from "@loomix/schema/website-resources";
+import { formatProbability } from "@/features/localization/probability";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { matchAnchor, outcomeAnchor, treasureAnchor } from "./location";
 
 const activityLabels = {
@@ -33,4 +36,12 @@ export function matchHeadings(activities: readonly CatchActivity[]) {
 
 export function treasureHeading() {
   return { anchor: treasureAnchor, label: m.hangout_treasure() };
+}
+
+export function materialChance({ uniformMaterialChance, lose }: HangoutRewards["matches"][number]) {
+  if (uniformMaterialChance === null) return null;
+  return m.hangout_equal_materials({
+    count: lose.length.toLocaleString(getLocale()),
+    chance: formatProbability(uniformMaterialChance),
+  });
 }

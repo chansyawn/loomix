@@ -1,8 +1,7 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import type { GuideTarget } from "@/features/handbook/guide-pages";
-import { GuideLinks } from "@/features/handbook/guide-links";
-import { HandbookLink } from "@/features/handbook/handbook-link";
+import { HandbookPopover } from "@/features/handbook/handbook-popover";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { HintTooltip } from "@/ui/components/tooltip";
@@ -21,6 +20,7 @@ export type DetailHeading = {
   id: string;
   title: string;
   guides?: readonly GuideTarget[];
+  handbook?: ReactNode;
   link?: ChapterLink;
 };
 
@@ -49,6 +49,7 @@ export function DetailChapter({
   id,
   title,
   guides,
+  handbook,
   count,
   link,
   hint,
@@ -70,46 +71,42 @@ export function DetailChapter({
         heading={
           <div
             className={cn(
-              "flex min-w-0 flex-1 items-center gap-x-2",
-              (link || guides?.length) && "flex-wrap gap-y-1",
+              "flex min-w-0 flex-1 items-center gap-x-1.5",
+              link && "flex-wrap gap-y-1",
             )}
           >
-            <h2
-              id={headingId}
-              tabIndex={-1}
-              data-anchor-highlight=""
-              className="min-w-0 type-section wrap-anywhere"
-            >
-              {hint ? (
-                <HintTooltip label={title} content={hint}>
-                  <span data-hint-label>{heading}</span>
-                </HintTooltip>
-              ) : (
-                heading
-              )}
-              {count !== undefined && (
-                <span
-                  aria-live="polite"
-                  className="ms-2 inline-block type-body whitespace-nowrap text-muted-foreground tabular-nums"
-                >
-                  {count}
-                </span>
-              )}
-            </h2>
-            {(link || !!guides?.length) && (
-              <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                {link?.destination.to === "/handbook" ? (
-                  <HandbookLink {...link} />
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h2
+                id={headingId}
+                tabIndex={-1}
+                data-anchor-highlight=""
+                className="min-w-0 type-section wrap-anywhere"
+              >
+                {hint ? (
+                  <HintTooltip label={title} content={hint}>
+                    <span data-hint-label>{heading}</span>
+                  </HintTooltip>
                 ) : (
-                  link && (
-                    <EntryLink {...link.destination} className="chapter-link">
-                      {link.label}
-                      <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
-                    </EntryLink>
-                  )
+                  heading
                 )}
-                {guides && <GuideLinks pages={guides} />}
-              </div>
+                {count !== undefined && (
+                  <span
+                    aria-live="polite"
+                    className="ms-2 inline-block type-body whitespace-nowrap text-muted-foreground tabular-nums"
+                  >
+                    {count}
+                  </span>
+                )}
+              </h2>
+              <HandbookPopover subject={title} pages={guides}>
+                {handbook}
+              </HandbookPopover>
+            </div>
+            {link && (
+              <EntryLink {...link.destination} className="ms-auto chapter-link">
+                {link.label}
+                <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
+              </EntryLink>
             )}
           </div>
         }

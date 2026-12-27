@@ -11,7 +11,8 @@ import {
 import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { findActivities } from "../model";
-import { selectGathering } from "./search";
+import { previewGroups, previewRewards, selectGathering } from "./search";
+import { groupLocation } from "./location";
 import { gatheringCondition, gatheringTitle } from "./labels";
 
 function fixture() {
@@ -129,6 +130,43 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
   });
   expect(detail(5).cardDetails?.[4]?.gatheringSources).toEqual({ digging: true, felling: true });
   expect(detail(5).itemRelations?.gatheringSources).toBeUndefined();
+});
+
+test("采集预览按树种或产物匹配来源，完整表定位到选中的矿点、树木和土包", () => {
+  const { gathering } = fixture();
+  const [mine, tree, regular, party, otherMine] = gathering;
+  expect(previewGroups(gathering, { tree: 6 })).toEqual([tree]);
+  expect(previewGroups(gathering, { tree: mine.id })).toEqual([]);
+  expect(previewGroups(gathering, { item: 7 })).toEqual([mine, otherMine]);
+  expect(previewGroups(gathering, { item: 4 })).toEqual([tree, regular]);
+  expect(previewGroups(gathering, { item: 3 })).toEqual([regular, party]);
+  expect(previewRewards(otherMine, 7)[0].probability).toBeNull();
+  expect(groupLocation(tree)).toMatchObject({ search: { activity: "felling", tree: 6 } });
+  expect(groupLocation(otherMine)).toMatchObject({
+    search: { activity: "mining" },
+    hash: "mine-9",
+  });
+  expect(groupLocation(regular)).toMatchObject({
+    search: { activity: "digging" },
+    hash: "regular",
+  });
+  expect(groupLocation(party)).toMatchObject({ search: { activity: "digging" }, hash: "meteor" });
+});
+
+test("缩短奖励预览时保留目标产物的所有数量和整组概率", () => {
+  const [mine, tree, regular] = fixture().gathering;
+  const [two, one, card] = regular.rewards;
+  const materials = mine.rewards.map((reward) => ({ ...reward, probability: 30 / 1010 }));
+  const group = {
+    ...regular,
+    rewards: [{ ...card, probability: 20 / 1010 }, ...materials, two, one],
+  };
+  const original = [...group.rewards];
+  const visible = previewRewards(group, 3);
+  expect(visible).toEqual([two, one, materials[0], materials[1]]);
+  expect(visible[0].probability).toBe(450 / 1010);
+  expect(previewRewards(tree)).toEqual([tree.rewards[1], tree.rewards[0]]);
+  expect(group.rewards).toEqual(original);
 });
 
 test("手册资料拒绝缺少概率或玩法不匹配的参考说明", () => {

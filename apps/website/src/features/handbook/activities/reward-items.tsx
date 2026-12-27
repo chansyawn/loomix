@@ -8,10 +8,12 @@ import { cn } from "@/ui/lib/utils";
 export function RewardItems({
   items,
   anchorFor,
+  currentItem,
   showProbability = true,
 }: {
   items: readonly GatheringGroup["rewards"][number][];
   anchorFor?: (itemId: number) => string;
+  currentItem?: number;
   showProbability?: boolean;
 }) {
   return (
@@ -25,7 +27,7 @@ export function RewardItems({
         <li
           key={`${reward.id}:${reward.quantity}`}
           data-activity-anchor={anchorFor?.(reward.id)}
-          className="min-w-0 scroll-mt-2 rounded-lg"
+          className={cn("min-w-0 scroll-mt-2 rounded-lg", reward.id === currentItem && "bg-muted")}
         >
           <GameplayRelationItem
             itemId={reward.id}
@@ -39,7 +41,7 @@ export function RewardItems({
                 ? formatProbability(reward.probability)
                 : undefined
             }
-            destination={itemLocation(reward)}
+            destination={reward.id === currentItem ? undefined : itemLocation(reward)}
           />
         </li>
       ))}

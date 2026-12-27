@@ -23,6 +23,12 @@ export function mineLocation(id: number) {
   return { ...activityLocation("mining"), hash: mineAnchor(id) };
 }
 
+export function groupLocation(group: GatheringGroup) {
+  if (group.activity === "felling") return treeLocation(group.id);
+  if (group.activity === "mining") return mineLocation(group.id);
+  return { ...activityLocation(group.activity), hash: gatheringAnchor(group) };
+}
+
 export function dropLocation(activity: "felling" | "digging", itemId: number) {
   return { ...activityLocation(activity), hash: dropAnchor(itemId) };
 }

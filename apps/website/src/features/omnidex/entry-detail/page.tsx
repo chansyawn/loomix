@@ -27,6 +27,8 @@ import { paymentShopFields, priceFields } from "./price-fields";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
 import { flowerDyeingLocation } from "@/features/hair-dyeing/search";
 import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
+import { GatheringPreview } from "@/features/handbook/activities/gathering/preview";
+import { HangoutPreview } from "@/features/handbook/activities/hangouts/preview";
 import { hangoutSourceField } from "@/features/handbook/activities/hangouts/source-field";
 import { CreatureSpawnSources } from "./creature-spawns";
 
@@ -82,6 +84,13 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     basicFields,
     completion: rewards.completion,
     sourceFields,
+    sourceHandbook:
+      itemRelations?.gatheringSources || itemRelations?.hangoutSources ? (
+        <>
+          {itemRelations.gatheringSources && <GatheringPreview item={entry.id} />}
+          {itemRelations.hangoutSources && <HangoutPreview />}
+        </>
+      ) : undefined,
     encounterFields,
     relatedFields: relatedVignetteFields(itemRelations?.vignettes),
     acquisitionFields: [

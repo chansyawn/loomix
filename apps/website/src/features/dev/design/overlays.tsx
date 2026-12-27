@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { TicketIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RewardLink } from "@/features/entry-relations/reward-item";
-import { HandbookLink } from "@/features/handbook/handbook-link";
+import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { activityLocation } from "@/features/handbook/location";
 import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
 import { useResource } from "@/features/resources/use-resource";
@@ -63,7 +64,16 @@ export function LinkExamples() {
           <SeasonIcons themeSeasons={sample.season.currency.themeSeasons} />
         </>
       )}
-      <HandbookLink label={m.hangout_rewards()} destination={activityLocation("hangouts")} />
+      <div className="flex items-center gap-1.5">
+        <h3 className="type-name">{m.handbook_hangouts()}</h3>
+        <HandbookPopover
+          subject={m.handbook_hangouts()}
+          pages={[guidePages.encounters, guidePages.voyage]}
+        />
+      </div>
+      <EntryLink {...activityLocation("hangouts")} className="inline-link">
+        {m.hangout_view_rewards()}
+      </EntryLink>
       <ReferenceBadge subject={m.starsea_flower_levels()} description={m.starsea_flower_hint()} />
       <HintTooltip label={m.season_after_label()} content={m.season_after()} />
       <HintTooltip label={m.pass_guide()} content={m.pass_tier_hint({ pass: m.travel_pass() })}>

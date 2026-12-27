@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { GuideLinks } from "@/features/handbook/guide-links";
+import { HandbookPopover } from "@/features/handbook/handbook-popover";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
 import { FertilizerLayout } from "./layout";
@@ -44,7 +44,7 @@ export function FertilizerPage({
         />
       }
     >
-      <GuideLinks
+      <HandbookPopover
         header
         pages={[
           guidePages.fertilizer,

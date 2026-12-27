@@ -2,6 +2,8 @@ import { RelationGrid } from "./relation-grid";
 import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
+import { HandbookPopover } from "@/features/handbook/handbook-popover";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
 import { DetailFrame, type ImageAspect } from "./layout";
 import styles from "./layout.module.css";
@@ -15,6 +17,7 @@ export type { DetailField } from "./detail-fields";
 export type { DetailSection } from "./chapter";
 
 export type DetailPageProps = DetailOverviewProps & {
+  guides?: readonly GuideTarget[];
   image: ReactNode;
   imageAspect?: ImageAspect;
   sections: readonly DetailSection[];
@@ -23,6 +26,7 @@ export type DetailPageProps = DetailOverviewProps & {
 export function DetailPage({
   image,
   imageAspect,
+  guides,
   overviewId = "detail-overview",
   sections,
   ...overview
@@ -44,6 +48,7 @@ export function DetailPage({
 
   return (
     <DetailSectionRevisit value={revisitSection}>
+      {guides && <HandbookPopover header pages={guides} />}
       <DetailFrame
         image={image}
         imageAspect={imageAspect}

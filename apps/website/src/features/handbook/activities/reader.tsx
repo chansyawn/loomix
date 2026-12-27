@@ -10,7 +10,7 @@ import { activityLabels, activityTool, type ActivitiesData, type ActivitySelecti
 import { GatheringContent } from "./gathering/content";
 import { HangoutRewardContent } from "./hangouts/reward-list";
 import { treasureLocation } from "./hangouts/location";
-import { GuideLinks } from "../guide-links";
+import { RelatedGuides } from "../guide-links";
 import { HandbookLink } from "../handbook-link";
 
 export function locateActivity(viewport: HTMLElement, anchor: string) {
@@ -99,9 +99,7 @@ export function ActivityReader({
               }
             />
           )}
-          <div className="border-t border-dashed pt-3">
-            <GuideLinks pages={activityGuidePages[activity]} handbook={{ guide, input }} />
-          </div>
+          <RelatedGuides pages={activityGuidePages[activity]} guide={guide} input={input} />
         </div>
       </div>
     </>

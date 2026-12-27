@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { regionSeasonEnded, useEndedSeasons } from "@/features/seasons/calendar";
 import { SeasonIcons } from "@/features/seasons/marks";
-import { TagLink } from "@/features/entry-relations/links";
+import { EntryLink, TagLink } from "@/features/entry-relations/links";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -13,7 +13,7 @@ import { isletMapLocation } from "@/features/starsea/search";
 import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { LandingLevels } from "@/features/starsea/flower-levels";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HandbookLink } from "@/features/handbook/handbook-link";
+import { HangoutPreview } from "@/features/handbook/activities/hangouts/preview";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { IsletTime } from "@/features/starsea/islet-time";
 import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
@@ -30,7 +30,7 @@ export function IsletDetailPage({
   const ended = useEndedSeasons(initialTime);
   const imageAspect = isletDetailImageAspect(islet.illustrated);
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
-  const lastEncounter = islet.regions.filter((region) => region.neighbors.length).at(-1);
+  const hasEncounters = islet.regions.some((region) => region.neighbors.length);
   const sections: DetailSection[] = [];
   const mining = islet.resources.some(({ categories }) =>
     categories.some(({ id }) => id === mineralTagId),
@@ -40,9 +40,12 @@ export function IsletDetailPage({
       id: "specialties",
       title: m.islet_specialty_heading(),
       hint: m.islet_count_hint(),
-      link: mining
-        ? { label: m.starsea_view_mining(), destination: activityLocation("mining") }
-        : undefined,
+      guides: mining ? [guidePages.mining] : undefined,
+      handbook: mining ? (
+        <EntryLink {...activityLocation("mining")} className="w-fit inline-link py-1">
+          {m.starsea_view_mining()}
+        </EntryLink>
+      ) : undefined,
       relations: islet.specialties.map((item) => ({
         key: item.id,
         name: item.name,
@@ -100,8 +103,9 @@ export function IsletDetailPage({
             ...(islet.explorationRegions.length
               ? [guidePages.companions, guidePages.abilities]
               : []),
-            ...(lastEncounter ? [guidePages.encounters] : []),
+            ...(hasEncounters ? [guidePages.encounters] : []),
           ],
+          handbook: hasEncounters ? <HangoutPreview /> : undefined,
           fields: [
             {
               kind: "content",
@@ -137,12 +141,6 @@ export function IsletDetailPage({
                               ` · ${m.season_ended()}`}
                           </span>
                           <NeighborAvatars neighbors={region.neighbors} />
-                          {region === lastEncounter && (
-                            <HandbookLink
-                              label={m.hangout_view_rewards()}
-                              destination={activityLocation("hangouts")}
-                            />
-                          )}
                         </div>
                       )}
                     </li>
@@ -160,6 +158,7 @@ export function IsletDetailPage({
             {
               kind: "content",
               label: m.islet_odds(),
+              hint: m.islet_odds_hint(),
               wide: true,
               value: islet.levelWeights.length ? <LandingLevels islet={islet} /> : null,
             },

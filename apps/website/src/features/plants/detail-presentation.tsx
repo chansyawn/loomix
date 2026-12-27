@@ -10,7 +10,7 @@ import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { flowerGuides, growthGuides } from "./guides";
-import { treeLocation } from "@/features/handbook/activities/gathering/location";
+import { GatheringPreview } from "@/features/handbook/activities/gathering/preview";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
@@ -50,12 +50,7 @@ export function plantsDetailPresentation(
           ...(detail.cultivation === "fruitTree" ? [guidePages.shakingTrees] : []),
           ...(felling ? [guidePages.felling] : []),
         ],
-        link: felling
-          ? {
-              label: m.tree_drops(),
-              destination: treeLocation(detail.record.id),
-            }
-          : undefined,
+        handbook: felling ? <GatheringPreview tree={detail.record.id} /> : undefined,
         content: <PlantDropsInfo drops={drops} />,
       });
     }

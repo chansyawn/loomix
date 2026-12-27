@@ -3,29 +3,12 @@ import { useElementScrollRestoration } from "@tanstack/react-router";
 import type { GuideInput } from "@loomix/schema/life-guide";
 import { KeyboardIcon, SmartphoneIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { Kbd } from "@/ui/components/kbd";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import { cn } from "@/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
-import type { Article, GuideSection } from "./search";
-import { keyLabel } from "./page-text";
+import type { Article } from "./search";
+import { GuideInstructions } from "./instructions";
 import { RelatedActivities } from "../activities/related";
 import { GuideVideo } from "./video";
-
-function Instructions({ body }: Pick<GuideSection, "body">) {
-  return (
-    <p className="type-reading wrap-anywhere whitespace-pre-line">
-      {body.map(({ key, text, highlight, italic }, index) => (
-        <span
-          key={index}
-          className={cn(highlight && "font-semibold text-link", italic && "italic")}
-        >
-          {key ? <Kbd className="mx-0.5">{keyLabel(text)}</Kbd> : text}
-        </span>
-      ))}
-    </p>
-  );
-}
 
 export function GuideReader({
   article,
@@ -169,7 +152,9 @@ function GuidePages({
                 onPlay={onPlay}
               />
             )}
-            <Instructions body={part.body} />
+            <p className="type-reading wrap-anywhere whitespace-pre-line">
+              <GuideInstructions body={part.body} />
+            </p>
             <RelatedActivities page={part.id} />
           </section>
         ))}
