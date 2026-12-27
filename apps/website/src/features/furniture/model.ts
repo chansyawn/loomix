@@ -6,6 +6,7 @@ import type { InspoCardView } from "@/features/omnidex/cards/data";
 export type FurnitureItem = TaggedRecord & {
   furnitureType: ItemOf<"furniture">["furnitureType"];
   size: ItemOf<"furniture">["size"];
+  areaLoad: ItemOf<"furniture">["areaLoad"];
   colors: Choice[] | null;
   materialTags: Choice[] | null;
   inspoCards: InspoCardView[];

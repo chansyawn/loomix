@@ -17,6 +17,7 @@ function item(
     rarity: null,
     classificationTags: [],
     furnitureType: null,
+    areaLoad: null,
     size: null,
     colors: null,
     materialTags: null,
@@ -119,6 +120,24 @@ function options(key: string) {
 }
 
 describe("furniture catalog", () => {
+  it("区域负荷按数值双向排序，零负荷参与比较，未知值始终排末尾", () => {
+    const source = {
+      ...data,
+      items: [
+        item(1, "墙面"),
+        item(2, "手工图桌", { areaLoad: 225 }),
+        item(3, "生态缸", { areaLoad: 1400 }),
+        item(4, "零负荷", { areaLoad: 0 }),
+      ],
+    };
+    expect(
+      ids(queryFurniture(source, "items", { ...emptyQuery(), sort: "areaLoad-asc" }).rows),
+    ).toEqual([4, 2, 3, 1]);
+    expect(
+      ids(queryFurniture(source, "items", { ...emptyQuery(), sort: "areaLoad-desc" }).rows),
+    ).toEqual([3, 2, 4, 1]);
+  });
+
   it("按占地面积比较，等面积保持顺序，未知尺寸排末尾", () => {
     const source = {
       ...data,

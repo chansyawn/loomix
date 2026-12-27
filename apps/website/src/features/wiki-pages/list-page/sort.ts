@@ -17,6 +17,7 @@ export const sortLabels = {
   strength: m.strength,
   difficulty: m.difficulty,
   size: m.footprint,
+  areaLoad: m.area_load,
   minSize: () => `${m.size()} (${m.minimum()})`,
   maxSize: () => `${m.size()} (${m.maximum()})`,
 };

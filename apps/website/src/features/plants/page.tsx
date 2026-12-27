@@ -3,6 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
 import { PlantsCard, PlantSeriesCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
+import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
 import { useResource } from "@/features/resources/use-resource";
 import { loadPlantSeriesPreviews } from "./series-preview";
 import { queryPlants } from "./query";
@@ -39,16 +40,17 @@ export function PlantsPage({
             <ItemDisplayCard
               item={row}
               subtitle={
-                row.harvestCount !== null
+                areaLoadSubtitle(row.areaLoad, search.sort) ??
+                (row.harvestCount !== null
                   ? m.harvest_times({ count: row.harvestCount })
                   : data.view === "seeds"
                     ? data.products.find((product) => row.productIds.includes(product.id))?.name
-                    : null
+                    : null)
               }
             />
           );
         if ("stockCategory" in row || "classificationTags" in row)
-          return <PlantsCard item={row} showHarvest={search.sort.startsWith("harvestCount-")} />;
+          return <PlantsCard item={row} sort={search.sort} />;
         const images = previews?.status === "ready" ? previews.value.get(row.id) : undefined;
         return <PlantSeriesCard series={row} images={images} />;
       }}

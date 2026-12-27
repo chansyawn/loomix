@@ -27,6 +27,7 @@ export function readPlantStages(
   existing: ReadonlyMap<number, string>,
   images: Pick<ReturnType<typeof imageCollector>, "need">,
   tagIds: (id: number) => number[],
+  areaLoad: (id: number) => number | null,
 ) {
   const { tables, main, scope } = context;
   const admissions = new Map<number, Admission>();
@@ -196,6 +197,7 @@ export function readPlantStages(
         description,
         rarity,
         tagIds: tagIds(id),
+        areaLoad: areaLoad(id),
         image: { use },
       };
     },

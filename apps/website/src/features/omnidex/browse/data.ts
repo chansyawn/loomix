@@ -26,6 +26,7 @@ export function projectOmnidexBrowse(
         ...base(item),
         ...(card && searchAliases(item.name, byId.get(card.targetId)?.name)),
         kind: item.kind,
+        ...("areaLoad" in item && { areaLoad: item.areaLoad }),
         card,
         houseNeighborId,
         colors: tagsFor(item, "colors")?.map((tag) => tag.label) ?? [],

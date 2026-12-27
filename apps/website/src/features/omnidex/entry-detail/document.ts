@@ -47,6 +47,7 @@ function detailEntry({
 
 export type OmnidexDetailDocument = {
   id: number;
+  areaLoad?: AreaLoadDetail;
   entry: ReturnType<typeof detailEntry>;
   model: OmnidexEntryDetail;
   rewards?: RewardRelations;
@@ -62,6 +63,12 @@ export type OmnidexDetailDocument = {
   owner?: ReturnType<typeof projectOutfitNeighbor>;
   hairDyeing?: ReturnType<typeof hairstylePalette>;
   itemRelations?: ReturnType<typeof projectItemRelations>;
+};
+
+export type AreaLoadDetail = {
+  value: number;
+  defaultLimit?: number;
+  guidePageId?: number;
 };
 
 export function buildOmnidexDetailDocument(
@@ -93,7 +100,23 @@ function omnidexItemDetails(
   const { id } = record;
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
   const { sellPrices, shops, items } = data.index.catalog;
+  const load =
+    model.category === "plants" && model.detail.kind === "item" && model.detail.stocks.length
+      ? model.detail.sourceStockLoad
+      : "areaLoad" in record
+        ? record.areaLoad
+        : null;
   return {
+    areaLoad:
+      load != null
+        ? {
+            value: load,
+            defaultLimit: dataset.construction.areaLoad?.defaultLimit,
+            guidePageId: dataset.lifeGuide.pages.find(
+              (page) => page.categoryId === 7 && page.groupId === 16 && page.page === 1,
+            )?.id,
+          }
+        : undefined,
     defaultReturnLocation:
       model.category === "construction"
         ? ({ to: "/construction", search: { view: model.detail.view } } as const)

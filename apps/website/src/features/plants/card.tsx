@@ -2,29 +2,32 @@ import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
+import type { Sort } from "./search";
 import { SeriesCard } from "@/features/omnidex/display/series-card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corner-sticker";
 import { rarityNames } from "@/features/omnidex/display/rarity";
+import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
 
 export function PlantsCard({
   item,
-  showHarvest,
+  sort,
 }: {
-  showHarvest: boolean;
+  sort: Sort;
   item: PlantsTab<"items" | "stocks">["rows"][number];
 }) {
+  const load = areaLoadSubtitle(item.areaLoad, sort);
   if ("classificationTags" in item) {
     const category = item.group?.label ?? item.classificationTags.at(-1)?.label;
     const harvest =
       item.harvestCount === null ? null : m.harvest_times({ count: item.harvestCount });
     const origin = displayValues(item.originGalaxy);
-    const detail = showHarvest ? (harvest ?? origin) : (origin ?? harvest);
+    const detail = sort.startsWith("harvestCount-") ? (harvest ?? origin) : (origin ?? harvest);
     const rarity = item.rarity === null ? null : rarityNames[item.rarity]();
     return (
       <ItemDisplayCard
         item={item}
-        subtitle={cardSubtitle([category, detail], "second") ?? rarity}
+        subtitle={cardSubtitle([category, load ?? detail], "second") ?? rarity}
       />
     );
   }
@@ -35,7 +38,7 @@ export function PlantsCard({
       sticker={item.harvest}
       label={item.harvest && m.plant_yield({ category, name: item.harvest.name })}
     >
-      <ItemDisplayCard item={item} subtitle={category} />
+      <ItemDisplayCard item={item} subtitle={cardSubtitle([category, load], "second")} />
     </ItemWithCornerSticker>
   );
 }

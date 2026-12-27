@@ -166,6 +166,7 @@ test("创想卡缺少卡底时保留配方及可用成品图", () => {
   const product: ItemOf<"furniture"> = {
     ...material(2),
     kind: "furniture",
+    areaLoad: null,
 
     furnitureType: null,
     size: null,
@@ -509,6 +510,7 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   dataset.catalog.items.push(reference(1), seed(10, growth), {
     ...material(20),
     kind: "growthStage",
+    areaLoad: null,
   });
   expect(messages(dataset)).toContain("Unknown plant 1");
   dataset.catalog.items[0] = plant(1);

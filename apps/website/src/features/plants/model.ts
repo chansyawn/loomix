@@ -38,6 +38,7 @@ export interface PlantSummary {
   drops: PlantDrops;
 }
 export type PlantItem = OmnidexEntrySummary & {
+  areaLoad?: PlantRecord["areaLoad"];
   classificationTags: { value: string; label: string }[];
   plantType?: PlantRecord["plantType"];
   originGalaxy: Choice[] | null;
@@ -47,8 +48,7 @@ export type PlantItem = OmnidexEntrySummary & {
   treeDrops: PlantRecord["drops"];
   summary: PlantSummary;
 };
-export type PlantStock = OmnidexEntrySummary &
-  (
+export type PlantStock = OmnidexEntrySummary & { areaLoad: number | null } & (
     | { stockCategory: "cropPlant" | "flowerPlant"; harvest: EntrySummary }
     | { stockCategory: "growthStage" }
   );

@@ -40,6 +40,7 @@ For reproducible results, save the index and schema from the same release, downl
 - Event-linked seasons in `themeSeasons` are independent of creature activity seasons. Each entry in `calendar.periods` uses the named server’s fixed UTC offset. End times include the last second. A missing calendar or server means the schedule is unconfirmed.
 - For each season, `limitedTitleIds` lists the titles that require reaching their collection milestone before the season ends. This deadline applies only to the listed rewards.
 - Reward item IDs link to listed items or to `catalog.rewardDisplays` for prizes such as titles and actions. A zero first cost marks an additional pass reward for the same tier. A null repeat cost means the tier has no repeat offer.
+- `areaLoad` gives the base load of a placed or growing entity. A missing field means the load does not apply, `null` means the configuration is missing, and `0` is an explicit value. For harvested crops and flowers, look up the plant by `harvestItemId`. The default limit per outdoor area is `construction.areaLoad.defaultLimit` when available.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.
 

@@ -22,6 +22,7 @@ import type { EvidenceSource } from "../evidence/domain-schema.ts";
 import type { ClientReadRecords } from "../model.ts";
 import { imageCollector } from "./images.ts";
 import { readCatalog } from "./catalog/read.ts";
+import { readConfigJson } from "./decode/config-assets.ts";
 import { readPurchaseOffers } from "./catalog/purchases/read.ts";
 import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
@@ -235,6 +236,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const catalog = readCatalog({
     assetIndex: index,
+    loadConfig: readConfigJson(source, index, "areaLoad"),
     purchases: purchases.data,
     purchaseProofs: purchases.proofs,
     hairDyeing,

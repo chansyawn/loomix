@@ -1,18 +1,13 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
 import type { ShopTab } from "@loomix/schema/catalog";
 import { IdSchema } from "@loomix/schema/common";
 import { z } from "zod";
-import { profile } from "../../../../profile.ts";
-import { digest } from "../../../../workflow/hashing.ts";
 import type { EvidenceSource } from "../../../evidence/domain-schema.ts";
 import type { IndexedAsset } from "../../../types.ts";
-import { readConfigAssets, type ExportedConfigAsset } from "../../decode/config-assets.ts";
+import { readConfigJson } from "../../decode/config-assets.ts";
 import { hashTextKey, type Tables } from "../../decode/tables.ts";
 import { textSource } from "./channels.ts";
 
-const file = "prepared/glenns-shop-ui.json";
 const storeTabsSchema = z.object({
   "1": z.object({
     storeId: z.literal(1),
@@ -41,43 +36,14 @@ export interface GlennsShopUi {
   tabEvidence: EvidenceSource[];
 }
 
-function exportedShopUi(assets: readonly ExportedConfigAsset[]) {
-  const matches = assets.filter(({ name }) => name === profile.purchases.glennsShopUi);
-  assert.equal(matches.length, 1, "Exact Glenn's Goods shop UI object");
-  return matches[0]!;
-}
-
-export function writeGlennsShopUi(work: string, assets: readonly ExportedConfigAsset[]) {
-  fs.copyFileSync(exportedShopUi(assets).file, path.join(work, file));
-}
-
-export function verifyGlennsShopUiExport(work: string, assets: readonly ExportedConfigAsset[]) {
-  assert.ok(
-    fs.readFileSync(path.join(work, file)).equals(fs.readFileSync(exportedShopUi(assets).file)),
-    "Frozen Glenn's Goods shop UI bytes",
-  );
-}
-
 export function readGlennsShopUi(
   work: string,
   assets: readonly IndexedAsset[],
   tables: Tables,
 ): GlennsShopUi {
-  const matches = readConfigAssets(work, assets).filter(
-    ({ Name }) => Name === profile.purchases.glennsShopUi,
-  );
-  assert.equal(matches.length, 1, "Exact Glenn's Goods shop UI locator");
-  const asset = matches[0]!;
-  const bytes = fs.readFileSync(path.join(work, file));
-  const { packetTabInfos } = storeTabsSchema.parse(JSON.parse(bytes.toString()))["1"];
-  const source = {
-    kind: "assetJson",
-    file,
-    source: asset.Source,
-    pathId: asset.PathID,
-    pointer: "/1/packetTabInfos",
-    sha256: digest(bytes),
-  } as const;
+  const config = readConfigJson(work, assets, "glennsShopUi");
+  const { packetTabInfos } = storeTabsSchema.parse(config.value)["1"];
+  const source = { ...config.source, pointer: "/1/packetTabInfos" };
   const tabs: ShopTab[] = [];
   const tabIdsByGroup = new Map<number, number[]>();
   const tabEvidence: EvidenceSource[] = [source];

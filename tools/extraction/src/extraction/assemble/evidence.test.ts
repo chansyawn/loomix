@@ -48,6 +48,7 @@ test("最终 kind 合并分类规则来源，展示分类映射到公开字段",
   const furniture: ItemOf<"furniture"> = {
     ...material(1),
     kind: "furniture",
+    areaLoad: null,
     furnitureType: { id: 9, label: "基础家具·桌" },
     size: null,
   };

@@ -11,6 +11,7 @@ export const messageSources = {
   nav_dishes: ["Codex_Food", "菜肴"],
   nav_furniture: ["Codex_Furniture", "家具"],
   nav_construction: [288059784, "星球建设"],
+  area_load: [1434532135, "区域负荷"],
   construction_roads: [1819944006, "路面"],
   construction_decals: [1819944007, "印花"],
   construction_rotate: [592359013, "旋转"],

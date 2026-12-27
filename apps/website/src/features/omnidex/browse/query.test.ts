@@ -171,6 +171,33 @@ test("未知稀有度在升降序都排后", () => {
     ]);
 });
 
+test("跨类型按自身区域负荷排序，收获物和缺少配置的家具始终排在数值之后", () => {
+  const source = data(
+    { id: 3, kind: "plant", plantType: "crop", name: "小麦" },
+    { id: 4, kind: "cropPlant", name: "小麦株", harvestItemId: 3, areaLoad: 200 },
+    { id: 5, kind: "furniture", name: "地板", areaLoad: null },
+    { id: 6, kind: "dish", name: "菜肴", areaLoad: 75 },
+    { id: 7, kind: "furniture", name: "零负荷家具", areaLoad: 0 },
+  );
+  const kinds = ["plant", "cropPlant", "furniture", "dish"];
+  const ascending = queryOmnidex(
+    source,
+    omnidexSearchSchema.parse({ kinds, sort: "areaLoad-asc" }),
+  );
+  expect(ascending.rows.map((row) => [row.id, row.areaLoad])).toEqual([
+    [7, 0],
+    [6, 75],
+    [4, 200],
+    [3, undefined],
+    [5, null],
+  ]);
+  const descending = queryOmnidex(
+    source,
+    omnidexSearchSchema.parse({ kinds, sort: "areaLoad-desc" }),
+  );
+  expect(descending.rows.map((row) => row.id)).toEqual([4, 6, 7, 3, 5]);
+});
+
 test.each([{ memberIds: [] }, { memberIds: null }])(
   "全部页的派生资料排除五类集合，成员为 $memberIds",
   ({ memberIds }) => {

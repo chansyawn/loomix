@@ -91,9 +91,7 @@ export function ListExample() {
                 result={state === "empty" ? { ...result, rows: [], total: 0 } : result}
                 columns={plantsTableColumns("items", plants)}
                 renderCard={(row) =>
-                  "classificationTags" in row && (
-                    <PlantsCard item={row} showHarvest={search.sort.startsWith("harvestCount-")} />
-                  )
+                  "classificationTags" in row && <PlantsCard item={row} sort={search.sort} />
                 }
               />
             )}

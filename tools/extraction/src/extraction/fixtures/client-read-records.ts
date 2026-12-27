@@ -22,7 +22,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       categoryConflicts: [],
     },
     neighborImages: [],
-    construction: { data: { roads: [], decalGroups: [], decals: [] }, proofs: [] },
+    construction: { data: { areaLoad: null, roads: [], decalGroups: [], decals: [] }, proofs: [] },
     clientIcons: {
       effects: [],
       cookware: [],
