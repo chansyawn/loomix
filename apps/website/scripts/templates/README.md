@@ -2,22 +2,17 @@
 
 > An unofficial multilingual wiki and toolkit for Petit Planet.
 
-Everyone, including AI agents, is welcome to use the data for tools, guides, research and analysis. Download one complete JSON file for your language instead of scraping individual pages. No account or API key is required.
+Use the data for tools, guides, research or AI analysis. Each download contains the full dataset for one language. No account or API key is required.
 
 ## Using the data
 
-1. Choose a language below or find its `locale` in the [dataset index]({{indexUrl}}). Save a local copy. The download links follow the current release and may redirect.
-2. For large files, extract only what you need before passing data to an AI model. For example, run `jq '.hairDyeing' dataset.json` to get hair colors and formulas.
-3. Import the result as static data. The structure changes as the website evolves, so we recommend against fetching these URLs at application runtime. Check the [schema]({{schemaUrl}}) and test your import before replacing a snapshot.
-
-For reproducible results, save the index and schema from the same release, download the selected entry’s `versionUrl`, and verify the file against its `sha256`.
+1. Choose a language below or look up its `locale` in the [dataset index]({{indexUrl}}). Download links follow the current release and may redirect.
+2. Save a local copy and import the fields you need as static data. For example, `jq '.hairDyeing' dataset.json` extracts hair colors and formulas.
+3. Check the [JSON Schema]({{schemaUrl}}) and test your import before updating. For reproducible results, archive the index and schema together, download the entry’s `versionUrl` and verify its `sha256`.
 
 ## Resources
 
-- [Website]({{origin}}/)
-- [Sitemap]({{origin}}/sitemap.xml)
-- [Dataset index with versioned URLs, file sizes and SHA-256 checksums]({{indexUrl}})
-- [JSON Schema]({{schemaUrl}})
+[Website]({{origin}}/) · [Sitemap]({{origin}}/sitemap.xml) · [Dataset index]({{indexUrl}}) · [JSON Schema]({{schemaUrl}})
 
 ## Downloads
 
@@ -34,25 +29,32 @@ For reproducible results, save the index and schema from the same release, downl
 
 ## Data conventions
 
-- Use IDs to follow references and match records across languages within a release. Names may repeat.
-- For `lifeGuide.pages`, group consecutive pages by `categoryId` and `groupId`. Use `touch` when present for touchscreen instructions, otherwise use `keyboard`.
-- Match a tutorial's `video` value to `assetId` in the same release's `video-inventory.json`. The entry's `sha256` identifies the encoded file at `/videos/<sha256>.mp4` on the resource host.
-- A missing field or an unknown value can mean something different from an empty list.
-- Event-linked seasons in `themeSeasons` are independent of creature activity seasons. Each entry in `calendar.periods` uses the named server’s fixed UTC offset. End times include the last second. A missing calendar or server means the schedule is unconfirmed.
-- For each season, `limitedTitleIds` lists the titles that require reaching their collection milestone before the season ends. This deadline applies only to the listed rewards.
-- Reward item IDs link to listed items or to `catalog.rewardDisplays` for prizes such as titles and actions. A zero first cost marks an additional pass reward for the same tier. A null repeat cost means the tier has no repeat offer.
-- Some items exist only to support references. A record’s presence does not guarantee availability in the game.
-- For a utility item with a `giftBox`, follow `rewards[].itemId` to the actual reward. A card and the furniture it teaches have separate IDs. Weights are relative to the other candidates in that box.
-- Vignette requirements give the number to place in `quantity`. Examples describe possible arrangements.
-- Dish sell prices marked `ingredients` use the sum of ingredient sell prices at Glenn’s Goods, including creature star ratings. Multiply by 1 plus the recipe proficiency bonus in `catalog.cookingMastery` divided by 10,000, then round the total to the nearest integer. The first level defaults to zero bonus. Restrict ranges to priced combinations and omit the range if a slot has no prices.
-- In `catalog.gathering`, `gatherCount` gives the usual hits per deposit or daily harvests per tree. Plant drops also include fruit. Each digging rule has its own trigger. The meteor shower party changes mound spawns for the rest of the day when the party ends.
-- Divide each non-null weight by the full group total for a single draw. When `probabilityReference` is present, explain that special mineral drops or Inspo Card limits may affect the group’s chances. Omit chances when all weights are null. Keep different quantities of the same item separate.
-- In `catalog.hangoutGames`, calculate each reward's chance within its own match outcome. Treasure hunting awards a box directly. Opening that box is a separate draw.
-- `starsea.islets[].lockedHour` gives the fixed scene time. The value 12 means day and 0 means night. Use the islet’s display lists for direct links to items.
-- In `starsea.regions[].creatureSpawns`, divide each weight by the full group total for that tier. Use the shares to compare relative weights. Regional candidates are useful for regional searches only. Group selection by scene time and tier selection by landing level are inferred.
-- `starsea.flowerSpawns` maps each flower collection to three harvested flower IDs in tier order. Infer colors only for islets listing all three colors of a single species with three or four landing levels. The fourth level reuses the third color.
-- Use `catalog.gathering` for mining rewards. The applicable deposit pool for each islet is unknown.
-- The schema describes file structure. It does not check ID uniqueness or whether references resolve.
+Match records by ID across languages within a release. Names can repeat. Verify availability separately for items marked `reference`. Distinguish missing fields, unknown values and empty lists. Check ID uniqueness and resolve references separately from schema validation.
+
+### Seasons and rewards
+
+- `themeSeasons` tracks events independently of creature activity seasons. Each entry in `calendar.periods` uses the server’s fixed UTC offset. End times are inclusive. A missing calendar or server means the schedule is unconfirmed.
+- Only titles in `limitedTitleIds` require reaching their collection milestone before the season ends. Look up reward IDs in `catalog.items` or `catalog.rewardDisplays`.
+- For neighbor keepsakes, `cost.quantity` of zero marks a pass reward included with the regular reward at that rank. A null `repeatCost` means there is no repeat offer.
+
+### Prices and drops
+
+- For dishes priced by `ingredients`, sum the ingredient sell prices at Glenn’s Goods, accounting for creature star ratings. Multiply by `1 + saleBonusBasisPoints / 10000` from `catalog.cookingMastery` and round the total to the nearest integer. Treat a null base bonus as zero. Use only priced combinations for ranges. Omit the range if any slot has no priced candidates.
+- For a single draw, divide each weight by the total for that gathering group or gift box. In `catalog.hangoutGames`, calculate chances separately for each match outcome. Keep different quantities of the same item separate. Omit chances for null weights. If `probabilityReference` is present, state the assumption behind the estimate.
+- Treasure hunting awards a box. Opening it is a separate draw. A card in `giftBox.rewards` has its own ID, distinct from the furniture it teaches.
+- For tree chopping rewards, use `catalog.gathering`. For fruit, filter the plant’s `drops` by `source == "fruit"`.
+
+### Starsea
+
+- Link items to islets using `displayedCreatureIds` and `displayedSpecialtyIds`. Use `creatureSpawns` for regional searches. For relative shares, divide each weight by the full group total for its tier. The mapping from scene time to group and landing level to tier is inferred.
+- Infer flower colors from `starsea.flowerSpawns` only when the islet lists all three colors of a single species and has three or four landing levels. The fourth level repeats the third color.
+- Mining rewards are in `catalog.gathering`. The deposit pool for each islet is unknown.
+
+### Guides and vignettes
+
+- Group consecutive `lifeGuide.pages` by `categoryId` and `groupId`. Read `body` in order and localize key names marked with `key`.
+- Match `video` to `assetId` in the release’s `video-inventory.json`. Use the entry’s `sha256` to find `/videos/<sha256>.mp4` on the resource host.
+- Use each vignette requirement’s `quantity` for the number to place. Examples illustrate possible arrangements.
 
 ## Rights
 
