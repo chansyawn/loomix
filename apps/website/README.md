@@ -41,7 +41,7 @@
 - [共享列表](src/features/wiki-pages/list-page/)的卡片和表格共用查询结果。图鉴复用 [OmnidexResults](src/features/omnidex/list.tsx) 和[对应占位](src/features/omnidex/list-loading.tsx)，两者共用列定义、默认值和筛选计数。
 - `pendingComponent` 须在页面分包加载前可用。复用[列表占位](src/features/wiki-pages/list-page/loading.tsx)、[详情布局](src/features/wiki-pages/detail-page/layout.tsx)或工具框架，避免引入完整页面。空数据、加载失败和页面不存在用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
 - 参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 声明菜单选中项和返回链接，由加载器提供标题。核对[来源路径](src/features/entry-relations/list-origin.ts)，让[关联链接](src/features/entry-relations/links.tsx)保留最初来源，为直达详情提供默认返回入口。
-- 关联生活指南时，按[游戏资料调查](../../.agents/skills/investigate-game-data/SKILL.md#核对生活指南)核对原文，在[指南分页](src/features/handbook/guide-pages.ts)登记目标。客户端更新后执行[发布契约检查](#发布契约检查)，同名分页和名称相近的玩法还需按正文复核。
+- 关联生活指南时，按[游戏资料调查](../../.agents/skills/investigate-game-data/SKILL.md#核对客户端资料)核对原文，在[指南分页](src/features/handbook/guide-pages.ts)登记目标。客户端更新后执行[发布契约检查](#发布契约检查)，同名分页和名称相近的玩法还需按正文复核。
 
 ### URL 与阅读状态
 

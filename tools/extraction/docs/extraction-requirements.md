@@ -1,6 +1,6 @@
 # 提取要求与规范
 
-> **维护范围** 跨玩法的收录条件、客户端修正和提取验收约束。调查方法见[游戏资料调查](../../../.agents/skills/investigate-game-data/SKILL.md)，具体结论和复核依据见[业务确认与调查](business-investigation.md)。
+> **维护范围** 跨玩法的收录条件、客户端修正和提取验收约束。调查方法见[游戏资料调查](../../../.agents/skills/investigate-game-data/SKILL.md)，具体结论和复核条件见[游戏机制与业务依据](../../../docs/game-mechanics.md)。
 
 ## 收录准入
 

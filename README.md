@@ -36,9 +36,9 @@ jq '.hairDyeing' dataset.json > hair-dyeing.json
 | [English README](README.en.md)                                     | 查看英文项目介绍和数据使用示例             |
 | [贡献指南](CONTRIBUTING.md)                                        | 配置环境、选择发布前后的检查或提交 PR      |
 | [Agent 协作约定](AGENTS.md)                                        | 确认全局约定、按任务查找专项指引           |
-| [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念             |
+| [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分跨模块的建模概念         |
+| [游戏机制与业务依据](docs/game-mechanics.md)                       | 按玩法查找游戏术语、收录依据与复核条件     |
 | [游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)      | 继承已验证结论，复核外部来源与修正         |
-| [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 按玩法查找已有结论、证据与复核条件         |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 判断收录范围、处理修正或修改验收逻辑       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源     |
 | [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则                 |

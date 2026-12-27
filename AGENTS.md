@@ -5,7 +5,7 @@
 - 人工维护的源码、测试、配置与脚本注释使用中文，保留必要的专业术语和工具指令语法。
 - 专属逻辑就近维护，共享能力由职责所属模块提供。仅在已有复用需求或能明显降低复杂度时提取抽象。
 - 替换内部实现时移除旧逻辑、冗余转换和无效参数。涉及公开契约、已发布资源、持久化数据或外部调用方时，先评估影响与迁移需求。
-- 领域命名与跨包概念先查[领域术语表](GLOSSARY.md)。代码、文件、文档和沟通沿用项目定义，概念变化时同步更新定义和易混淆的边界。
+- 项目命名与跨模块概念查[领域术语表](GLOSSARY.md)，游戏术语在[游戏机制与业务依据](docs/game-mechanics.md)的对应玩法中解释。概念变化时同步更新所属文档。
 - 按维护范围将同一事实写在一处，其他位置链接到来源。避免复述代码、测试和临时迁移措施。仅保留构成关键证据的版本样例并注明适用范围。
 - [根 README](README.md#项目文档) 是唯一全局文档索引。新增、移动或改名文档时，同步更新索引和受影响的引用。
 
@@ -17,7 +17,7 @@
 
 ## 按任务阅读
 
-- 核对游戏事实、复核人工资料或调整收录范围，先读[游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)和[业务确认与调查](tools/extraction/docs/business-investigation.md)对应小节。修改提取与校验逻辑时遵循[提取要求与规范](tools/extraction/docs/extraction-requirements.md)。
+- 核对游戏事实、复核人工资料或调整收录范围，先按[游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)查阅对应玩法的已有结论。修改提取与校验逻辑时遵循[提取要求与规范](tools/extraction/docs/extraction-requirements.md)。
 - 同步游戏数据按[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)执行。跨包数据和资源格式变更先查[共享数据契约](packages/schema/README.md)。
 - 开发网站先读[网站应用](apps/website/README.md)相应章节。修改文案或补译标签时遵循[多语言与审校要求](apps/website/README.md#多语言)。
 - 修改 UI 前先读[网站视觉设计](apps/website/DESIGN.md)，对照同类页面和共享组件，按[设计验收](apps/website/DESIGN.md#设计验收)交付。跨页面设计原则或组件用法变化时同步更新规范。

@@ -45,7 +45,7 @@ vp run --no-cache resources verify --local
 - **候选和排除项**　查 `client-read-records.json`。追溯[随机池](../../GLOSSARY.md#随机池与奖励)时，在 `randomPools` 下按物品 ID 查 `pools[].entries`，再用池号查 `references`。生态刷新另按 `selectionId` 查 `ecology.mappings`，按 `ruleId` 查 `ecology.rules`。
 - **最终字段**　在 `field-provenance.json` 中按 `entity.collection`、`entity.id` 和 `fieldPath` 定位。用 `ruleId` 找提取逻辑，沿 `sources` 查表号、行偏移、列或人工文件的指针与摘要。解析失败时用 `rawUint` 查原值。[字段来源结构](src/extraction/evidence/domain-schema.ts)
 
-`confirmed` 表示字段可追溯，`absent` 表示来源明确缺省，`unresolved` 表示解析失败，后两者附 `reasonCode`。业务含义另查[业务确认与调查](docs/business-investigation.md)，例如掉落权重能否用于计算概率。
+`confirmed` 表示字段可追溯，`absent` 表示来源明确缺省，`unresolved` 表示解析失败，后两者附 `reasonCode`。判断掉落权重能否用于计算概率等业务问题，查[游戏机制与业务依据](../../docs/game-mechanics.md#资源采集)。
 
 ### 视频与原图
 
