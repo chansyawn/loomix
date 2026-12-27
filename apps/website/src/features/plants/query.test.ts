@@ -264,12 +264,29 @@ describe("plant catalog", () => {
   });
 });
 
+it("种子、植株和树木使用自身负荷排序，收获物列表不继承植株负荷", () => {
+  const harvest = item(1);
+  const plants = plantsDataFixture({
+    items: [harvest, item(2, { areaLoad: 375 }), item(3, { areaLoad: 200 })],
+    seeds: [seed(4, { areaLoad: 375 }), seed(5, { areaLoad: 75 })],
+    series: [],
+  });
+  plants.stocks = [
+    { ...item(6), stockCategory: "cropPlant", areaLoad: 200, harvest },
+    { ...item(7), stockCategory: "growthStage", areaLoad: 75 },
+  ];
+  const query = { ...emptyQuery(), sort: "areaLoad-asc" as const };
+  expect(ids(queryPlants(plants, "items", query).rows)).toEqual([3, 2, 1]);
+  expect(ids(queryPlants(plants, "seeds", query).rows)).toEqual([5, 4]);
+  expect(ids(queryPlants(plants, "stocks", query).rows)).toEqual([7, 6]);
+});
+
 it("植株可按收获物名称和别名检索，主体与收获物同时命中只统计一次", () => {
   const harvest = item(1, { name: "Пшеница", aliases: ["小麦"] });
   const plants = plantsDataFixture({ items: [harvest], series: [] });
   plants.stocks = [
-    { ...item(2, { name: "Куст пшеницы" }), stockCategory: "cropPlant", harvest },
-    { ...item(3, { name: "幼苗" }), stockCategory: "growthStage" },
+    { ...item(2, { name: "Куст пшеницы" }), stockCategory: "cropPlant", areaLoad: 200, harvest },
+    { ...item(3, { name: "幼苗" }), stockCategory: "growthStage", areaLoad: 75 },
   ];
   const stocks = projectPlantsView(plants, "stocks");
   for (const q of ["Пшеница", "小麦", "пшениц", "Куст"]) {

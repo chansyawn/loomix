@@ -105,6 +105,7 @@ test("同一源对象跨用途共享原图，组装同时投影图片引用和�
     {
       ...material(1),
       kind: "furniture",
+      areaLoad: null,
 
       furnitureType: null,
       size: null,
@@ -147,6 +148,7 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
     {
       ...material(1),
       kind: "furniture",
+      areaLoad: null,
 
       furnitureType: null,
       size: null,
@@ -249,13 +251,14 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
     {
       ...material(1),
       kind: "seed",
+      areaLoad: null,
       image: { use: seed.id },
       growth: {
         kind: "staged",
         stages: [{ stageItemId: 3, relatedPlantId: 2 }],
       },
     },
-    { ...material(3), kind: "growthStage", image: { use: stage.id } },
+    { ...material(3), kind: "growthStage", areaLoad: null, image: { use: stage.id } },
   ];
   observations.catalog.items.push({
     ...material(2),

@@ -11,6 +11,22 @@ export const profile = {
   wordMask: 0x53020253,
   shortMask: 0x5555,
   assetPrefix: "assets/moleres/rel/sres/",
+  areaLoad: {
+    asset: "330785a8",
+    entityTable: 209,
+    playerTable: 558,
+    limitKey: 166,
+    droppedItemType: 101,
+    expected: {
+      furniture: 945,
+      dish: 160,
+      seed: 79,
+      cropPlant: 153,
+      flowerPlant: 93,
+      growthStage: 272,
+      plant: 20,
+    },
+  },
   construction: {
     roads: { table: 600, icon: 6, unlock: 5 },
     decalGroups: { table: 165, icon: 4, unlock: 3 },

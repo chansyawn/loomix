@@ -53,7 +53,7 @@ function setup(
           plantItemFixture({ id: 1, plantType: "crop" }),
           ...[2, 3, 4].map((id) => plantItemFixture({ id, plantType: "flower" })),
         ],
-        seeds: [plantSeedFixture({ id: 20, plantIds: [1] })],
+        seeds: [plantSeedFixture({ id: 20, plantIds: [1], areaLoad: 200 })],
         series: [
           plantSeriesFixture({ id: 100, plantIds: [1] }),
           plantSeriesFixture({
@@ -67,7 +67,7 @@ function setup(
         ],
       }),
     },
-    [{ kind: "cropPlant", id: 1001, name: "番茄株", harvestItemId: 1 }],
+    [{ kind: "cropPlant", id: 1001, name: "番茄株", harvestItemId: 1, areaLoad: 200 }],
   );
   const { catalog, gameplayTags } = resources;
   addFixtureRecords(
@@ -96,6 +96,7 @@ function setup(
       kind: "furniture",
       id: 60,
       name: "庭院木桥",
+      areaLoad: 0,
       image: { assetId: `assets/${"b".repeat(64)}.webp`, variant: "icon" },
     },
     {
@@ -117,6 +118,7 @@ function setup(
       kind: "dish",
       id: 63,
       name: "花果茶",
+      areaLoad: 125,
       image: { assetId: `assets/${"c".repeat(64)}.webp`, variant: "icon" },
       cookingRecipe: {
         difficultyId: null,
@@ -464,6 +466,21 @@ test.each([
   const router = setup(`/omnidex/${id}`);
   await router.load();
   expect(detailLoaderData(router)?.model.detail).toMatchObject(expected);
+});
+
+test.each([
+  [1, 200],
+  [20, 200],
+  [1001, 200],
+  [60, 0],
+  [63, 125],
+  [2, undefined],
+  [100, undefined],
+] as const)("图鉴详情 %i 读取单件或来源植株的负荷，缺少区域上限时仍保留数值", async (id, value) => {
+  const router = setup(`/omnidex/${id}`);
+  await router.load();
+  expect(router.state.matches.at(-1)?.status).toBe("success");
+  expect(detailLoaderData(router)?.areaLoad).toEqual(value === undefined ? undefined : { value });
 });
 
 test("发型详情在同一份文档中提供调色盘", async () => {

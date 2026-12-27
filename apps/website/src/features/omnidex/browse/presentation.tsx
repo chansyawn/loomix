@@ -1,6 +1,7 @@
 import { BookOpenIcon, GiftIcon, ListOrderedIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { omnidexTabLabels } from "../list-navigation";
+import { areaLoadColumn } from "../display/area-load";
 import { itemDisplayPresentation } from "../display/item-display-card";
 import { omnidexNameColumn } from "../table-columns";
 import { textColumn, textListColumn } from "@/features/wiki-pages/list-page/table-columns";
@@ -34,6 +35,7 @@ export function omnidexColumns() {
     textColumn<OmnidexBrowseRow>("kind", m.type(), "attribute", (record) =>
       itemKindLabels[record.kind](),
     ),
+    areaLoadColumn<OmnidexBrowseRow>(),
     ...(
       [
         ["colors", m.color()],

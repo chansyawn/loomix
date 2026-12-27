@@ -9,14 +9,13 @@ import { removeWithin } from "../../workflow/fs.ts";
 import type { AssetMapAsset } from "../../client/asset-map.ts";
 import type { ConfigSource as EnvironmentConfigSource } from "../../environment/config-source.ts";
 import { exportBinData } from "./decode/bin-assets.ts";
-import { readConfigAssets, withConfigAssets } from "./decode/config-assets.ts";
+import { readConfigAssets, withConfigAssets, writeConfigJson } from "./decode/config-assets.ts";
 import { ObbReader } from "./decode/obb.ts";
 import { decodeTextMap } from "./decode/textmap.ts";
 import { indexTables, Tables } from "./decode/tables.ts";
 import type { ConfigFile, ConfigSource, IndexedAsset } from "../types.ts";
 import { writeDyeingInputs } from "./hair-dyeing/inputs.ts";
 import { writeVignetteDiscovery } from "./vignettes/inputs.ts";
-import { writeGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 
 interface DecodeOptions {
   work: string;
@@ -93,7 +92,7 @@ export async function prepareSource({
     (exported) => {
       writeDyeingInputs(work, new ObbReader(path.join(prepared, "cs.obb")), exported);
       writeVignetteDiscovery(work, exported);
-      writeGlennsShopUi(work, exported);
+      writeConfigJson(work, exported);
     },
     jobs,
   );

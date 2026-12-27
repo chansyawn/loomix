@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { GuideViewSchema } from "./life-guide.ts";
-import { hasCatalogItemDetail, SellPriceSchema, ShopIdSchema } from "../catalog/index.ts";
+import {
+  AreaLoadSchema,
+  hasCatalogItemDetail,
+  SellPriceSchema,
+  ShopIdSchema,
+} from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
@@ -8,7 +13,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 89;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 91;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -228,7 +233,7 @@ const staticViewSchemas = {
     categories: list,
   }),
   "omnidex/index": z.object({
-    rows: list,
+    rows: namedRecord.extend({ areaLoad: AreaLoadSchema.optional() }).array(),
     tags: z.object({ roots: list, ancestryByRecord: map }),
   }),
   "furniture/index": z.object({

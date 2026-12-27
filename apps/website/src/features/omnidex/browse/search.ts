@@ -8,7 +8,7 @@ import { collectionLabels } from "../collection-labels";
 import type { OmnidexTab } from "../list-navigation";
 import { itemKindLabels } from "./kinds";
 import { filterList, idList, rarityList } from "../filters/search-fields";
-const browseSort = defineSort("name", "kind", "rarity");
+const browseSort = defineSort("name", "kind", "rarity", "areaLoad");
 export const sortOptions = browseSort.options;
 export const filterKeys = ["kinds", "themeSeasons", "rarities", "tags"] as const;
 export type FilterKey = (typeof filterKeys)[number];

@@ -15,7 +15,12 @@ export function readConstruction(
   tagIds: (id: number) => number[],
 ) {
   const config = profile.construction;
+  const { playerTable, limitKey } = profile.areaLoad;
+  const limit = tables.byId(playerTable).get(limitKey);
+  const defaultLimit = tables.uint(limit, 1);
+  assert.ok(limit && defaultLimit, "Missing outdoor area load limit");
   const data: ClientReadRecords["construction"]["data"] = {
+    areaLoad: { defaultLimit },
     roads: [],
     decalGroups: [],
     decals: [],
@@ -25,7 +30,15 @@ export function readConstruction(
   const itemProofs: SourceProof[] = [];
   const displays = groupBy(tables.rows(profile.roots.ui), (row) => tables.id(row));
   const ruleId = "client.construction";
-  function pattern(kind: keyof typeof data, row: TableRow) {
+  proofs.push({
+    entity: { collection: "construction", id: "config" },
+    fieldPath: "areaLoad.defaultLimit",
+    sources: [fieldSource(limit, [0, 1])],
+    status: "confirmed",
+    ruleId: "client.construction.areaLoad",
+    reasonCode: null,
+  });
+  function pattern(kind: "roads" | "decalGroups" | "decals", row: TableRow) {
     const id = tables.id(row);
     const name = tables.text(row, 1);
     assert.ok(name, `Missing ${kind} name ${id}`);

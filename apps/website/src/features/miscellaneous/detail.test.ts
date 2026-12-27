@@ -37,6 +37,7 @@ function furnitureFixture(
     rarity: null,
     classificationTags: [],
     furnitureType: null,
+    areaLoad: null,
     size: null,
     colors: null,
     materialTags: [{ value: "1", label: item.name }],

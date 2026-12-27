@@ -30,15 +30,20 @@ test("植株使用独立物品 ID，收获物分类及阶段关联必须一致",
   const { catalog } = datasetFixture();
   const tomato = { ...plant(1), plantType: "crop" as const };
   const flower = { ...plant(2), plantType: "flower" as const };
-  const stock = { ...material(21), kind: "cropPlant" as const, harvestItemId: 1 };
+  const stock = { ...material(21), kind: "cropPlant" as const, areaLoad: null, harvestItemId: 1 };
   const flowerStock = {
     ...material(50),
     kind: "flowerPlant" as const,
+    areaLoad: null,
     harvestItemId: 2,
     seedlingItemId: 51,
     budItemId: 52,
   };
-  const stages = [20, 22, 51, 52].map((id) => ({ ...material(id), kind: "growthStage" as const }));
+  const stages = [20, 22, 51, 52].map((id) => ({
+    ...material(id),
+    kind: "growthStage" as const,
+    areaLoad: null,
+  }));
   const valid = [tomato, flower, seed(30, crop), ...stages, stock, flowerStock];
   expect(validateCatalog({ ...catalog, items: valid })).toEqual([]);
   for (const changed of [
@@ -58,13 +63,14 @@ test("花株独立关联花苗和花苞，有种子时还须与生长配置对�
   const stock = {
     ...material(100),
     kind: "flowerPlant" as const,
+    areaLoad: null,
     harvestItemId: 1,
     seedlingItemId: 25,
     budItemId: 12,
   };
   const items = [
     { ...plant(1), plantType: "flower" as const },
-    ...[25, 12].map((id) => ({ ...material(id), kind: "growthStage" as const })),
+    ...[25, 12].map((id) => ({ ...material(id), kind: "growthStage" as const, areaLoad: null })),
     stock,
   ];
   const flowerSeed = (ids: number[]) =>
@@ -94,7 +100,10 @@ test("阶段物品可以关联植物自身，无需另设收获物", () => {
     kind: "staged",
     stages: [{ stageItemId: 50193, relatedPlantId: 50193 }],
   };
-  expect(validateCatalog({ ...catalog, items: [plant(50193), seed(30, growth)] })).toEqual([]);
+  const tree = { ...plant(50193), areaLoad: 375 };
+  expect(validateCatalog({ ...catalog, items: [tree, seed(30, growth)] })).toEqual([]);
+  expect(validateCatalog({ ...catalog, items: [tree] })).not.toEqual([]);
+  expect(validateCatalog({ ...catalog, items: [plant(50193), seed(30, growth)] })).not.toEqual([]);
   expect(growthPlantIds(growth)).toEqual([50193]);
 });
 

@@ -7,6 +7,7 @@ function constructionFixture() {
   const dataset = datasetFixture();
   dataset.catalog.items.push({ ...material(10), kind: "roadUnlock" });
   dataset.construction = {
+    areaLoad: null,
     roads: [{ id: 1, name: "石路", image: null, unlockItemId: 10 }],
     decalGroups: [{ id: 1, name: "叶中四季", image: null, unlockItemId: null }],
     decals: [{ id: 1, name: "随秋之叶印花", image: null, groupId: 1 }],

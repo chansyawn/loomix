@@ -28,7 +28,10 @@ export function queryOmnidex(data: OmnidexBrowse, search: OmnidexSearch) {
         tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
       }),
   );
-  sortRecords(rows, query.sort, { kind: (row) => itemKindLabels[row.kind]() });
+  sortRecords(rows, query.sort, {
+    kind: (row) => itemKindLabels[row.kind](),
+    areaLoad: (row) => row.areaLoad,
+  });
   return {
     query,
     rows,

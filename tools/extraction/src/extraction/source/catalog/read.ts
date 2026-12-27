@@ -13,6 +13,7 @@ import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
 import { readLucaFruits } from "./luca-fruits.ts";
 import { readConstruction } from "./construction.ts";
+import { areaLoadReader } from "./area-load.ts";
 import { readFertilizerUses, readUtilityItems } from "./utility-items.ts";
 import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { IndexedAsset } from "../../types.ts";
@@ -69,6 +70,7 @@ function toGrowth(growth: ObservedGrowth): Growth {
 }
 
 export function readCatalog({
+  loadConfig,
   purchases,
   purchaseProofs,
   hairDyeing,
@@ -83,6 +85,7 @@ export function readCatalog({
   neighborImage,
   outfitSourcesById,
 }: {
+  loadConfig: Parameters<typeof areaLoadReader>[1];
   purchases: PurchaseCatalog;
   purchaseProofs: readonly FieldEvidence[];
   hairDyeing: Pick<DyeingObservation, "data" | "proofs">;
@@ -99,6 +102,10 @@ export function readCatalog({
 }) {
   const { tables } = context;
   const proofs: SourceProof[] = [];
+  const areaLoad = areaLoadReader(context, loadConfig, proofs);
+  const stageIds = new Set(
+    observations.growths.flatMap((growth) => growth.stages.map((stage) => stage.stageItemId)),
+  );
   const source = (rows: ReturnType<typeof localizedSources>): EvidenceSource[] =>
     rows.map(({ file, table, rowOffset, fields }) => ({
       kind: "table",
@@ -220,6 +227,7 @@ export function readCatalog({
         return {
           ...listed,
           kind: "furniture",
+          areaLoad: areaLoad(record.id),
           furnitureType: record.attributes.type,
           size: furnitureSize(record.attributes.size),
         };
@@ -246,6 +254,7 @@ export function readCatalog({
         return {
           ...listed,
           kind: "plant",
+          ...(stageIds.has(record.id) && { areaLoad: areaLoad(record.id) }),
           ...(subgroupId === 302
             ? { plantType: "flower" as const }
             : subgroupId === 301
@@ -277,6 +286,7 @@ export function readCatalog({
         return {
           ...listed,
           kind: "dish",
+          areaLoad: areaLoad(record.id),
           // 力气值与观察层效果文本同源，文本未确认时不单独发布数值。
           strength:
             record.attributes.effects === null ? null : tables.uint(context.ui.get(record.id), 8),
@@ -311,6 +321,7 @@ export function readCatalog({
     items.push({
       id: seed.id,
       kind: "seed",
+      areaLoad: areaLoad(seed.id),
       name: seed.name,
       description: seed.description,
       rarity: seed.rarity,
@@ -336,7 +347,7 @@ export function readCatalog({
   proofs.push(...cardProofs, ...cookingItems.proofs);
   const existing = new Map<number, string>(items.map((item) => [item.id, item.kind]));
   for (const group of collections) existing.set(group.id, "collection");
-  const stages = readPlantStages(context, observations.growths, existing, images, tagIds);
+  const stages = readPlantStages(context, observations.growths, existing, images, tagIds, areaLoad);
   for (const stage of stages.items) admitted.add(stage.id);
   items.push(...stages.items);
   proofs.push(...stages.proofs);

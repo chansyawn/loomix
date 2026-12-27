@@ -20,7 +20,7 @@ export const filterKeys = [
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
-const itemSort = defineSort("name", "rarity", "size");
+const itemSort = defineSort("name", "rarity", "size", "areaLoad");
 
 export const sortOptions = (view: View) => (view === "sets" ? collectionSort : itemSort).options();
 const viewQuerySchema = z.object({

@@ -69,6 +69,7 @@ export const dish = (id: number): ItemOf<"dish"> => ({
   ...listed,
   id,
   kind: "dish",
+  areaLoad: null,
   strength: null,
   effects: null,
   cookingRecipe: null,
@@ -77,6 +78,7 @@ export const seed = (id: number, growth: ItemOf<"seed">["growth"]): ItemOf<"seed
   ...listed,
   id,
   kind: "seed",
+  areaLoad: null,
   growth,
 });
 

@@ -69,6 +69,7 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
     {
       ...material(1),
       kind: "furniture",
+      areaLoad: null,
       name: "木椅",
       furnitureType: null,
 

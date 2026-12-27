@@ -118,7 +118,7 @@ export function CardExamples({ markedItem }: { markedItem?: RewardItem }) {
             ))}
             {data.stock && (
               <div className="row-span-3 min-w-0">
-                <PlantsCard item={data.stock} showHarvest={false} />
+                <PlantsCard item={data.stock} sort="original" />
               </div>
             )}
             {markedItem && (

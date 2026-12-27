@@ -192,8 +192,8 @@ export function verifyEvidence(
         covered.has(`catalog.inspoBoxes:${entry.id}:${field}`),
         `Required creation card set provenance ${entry.id}.${field}`,
       );
-  for (const [key, entries] of Object.entries(dataset.construction))
-    for (const entry of entries)
+  for (const key of ["roads", "decalGroups", "decals"] as const)
+    for (const entry of dataset.construction[key])
       for (const field of Object.keys(entry))
         if (field !== "id")
           assert.ok(

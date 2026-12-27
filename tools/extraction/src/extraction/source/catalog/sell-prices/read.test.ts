@@ -38,6 +38,7 @@ function fixture() {
       id: 105,
       name: "鱼汤",
       kind: "dish",
+      areaLoad: null,
       strength: null,
       effects: null,
       cookingRecipe: {

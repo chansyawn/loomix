@@ -109,6 +109,7 @@ export function queryFurniture(data: FurnitureList, view: View, search: ViewQuer
   });
   sortRecords(filtered, query.sort, {
     size: (row) => ("size" in row && row.size ? row.size.width * row.size.depth : null),
+    areaLoad: (row) => ("areaLoad" in row ? row.areaLoad : null),
     members: (row) => ("componentIds" in row ? row.componentIds?.length : null),
   });
   return {
