@@ -164,7 +164,7 @@
   "handbook_felling_count": "Mỗi cây có thể thu thập {count} lần mỗi ngày",
   "handbook_mighty_strike": "Khi có hiệu ứng Chặt Phá Mạnh Tay, chỉ cần một nhát là cây hoặc mỏ quặng sẽ rơi ra toàn bộ vật phẩm.",
   "handbook_mineral_chance_hint": "Tỷ lệ được ước tính theo trọng số phần thưởng trong dữ liệu trò chơi. Một số khoáng vật có dấu hiệu đặc biệt liên quan đến việc rơi vật phẩm nên tỷ lệ thực tế có thể khác.",
-  "handbook_card_chance_hint": "Tính theo trọng số phần thưởng khi vẫn có thể nhận Thẻ Tạo. Nếu đạt giới hạn thẻ trong ngày, tỷ lệ của mọi phần thưởng trong nhóm có thể thay đổi.",
+  "handbook_card_chance_hint": "Tính theo trọng số phần thưởng khi vẫn có thể nhận Thẻ Tạo. Nếu việc nhận thẻ bị giới hạn, tỷ lệ nhận từng phần thưởng trong nhóm có thể thay đổi.",
   "handbook_regular_mound": "Gò đất thường",
   "handbook_regular_mound_condition": "Khi Cây Luca đạt cấp {level}, các gò đất bắt đầu xuất hiện trên hành tinh.",
   "handbook_party_mound": "Gò đất trong tiệc mưa sao băng",

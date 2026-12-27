@@ -164,7 +164,7 @@
   "handbook_felling_count": "Jusqu’à {count} récoltes par arbre et par jour",
   "handbook_mighty_strike": "Avec Frappe puissante, un seul coup suffit à faire tomber toutes les ressources d’un arbre ou d’un gisement.",
   "handbook_mineral_chance_hint": "Les probabilités sont estimées à partir du poids de chaque récompense dans les données du jeu. Certains minerais portent une marque spéciale qui peut modifier leurs chances d’obtention.",
-  "handbook_card_chance_hint": "Le calcul utilise les poids des récompenses tant que des cartes d’inspi peuvent encore tomber. Atteindre une limite quotidienne de cartes pourrait modifier les chances de tout le groupe.",
+  "handbook_card_chance_hint": "Le calcul utilise les poids des récompenses tant que des cartes d’inspi peuvent encore tomber. Une limite sur le nombre de cartes obtenues pourrait modifier les chances de gagner chaque récompense du groupe.",
   "handbook_regular_mound": "Monticules de terre ordinaires",
   "handbook_regular_mound_condition": "Des monticules de terre commencent à apparaître sur la planète quand l’Arbre de Luca atteint le niveau {level}.",
   "handbook_party_mound": "Monticules de la soirée d’observation des météores",

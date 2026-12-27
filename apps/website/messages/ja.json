@@ -164,7 +164,7 @@
   "handbook_felling_count": "1本につき1日{count}回まで採集可能",
   "handbook_mighty_strike": "「全力採集」の効果中は、木や鉱石を一度たたくだけですべての採集物がドロップします。",
   "handbook_mineral_chance_hint": "ゲーム内の報酬の抽選比率から推定しています。一部の鉱物には特殊なドロップ設定があり、実際の確率は異なる場合があります。",
-  "handbook_card_chance_hint": "クリエイトカードを入手できる場合の抽選比率で計算しています。1日の入手上限に達すると、グループ全体の確率が変わる可能性があります。",
+  "handbook_card_chance_hint": "クリエイトカードを入手できる場合の抽選比率で計算しています。カードの入手が制限されると、グループ内のすべての報酬の確率が変わる可能性があります。",
   "handbook_regular_mound": "通常の盛り上がった土",
   "handbook_regular_mound_condition": "ルカの樹がレベル{level}に達すると、星に盛り上がった土が出現するようになります。",
   "handbook_party_mound": "流星群鑑賞会の盛り上がった土",

@@ -164,7 +164,7 @@
   "handbook_felling_count": "Up to {count} harvests per tree each day",
   "handbook_mighty_strike": "With Mighty Strike, one hit makes a tree or ore deposit drop all its resources.",
   "handbook_mineral_chance_hint": "These estimates use the reward weights in the game data. Some minerals have a special drop flag that may affect the actual chances.",
-  "handbook_card_chance_hint": "The calculation uses reward weights while Inspo Cards can still drop. A daily card limit could change the chances for every reward in the group.",
+  "handbook_card_chance_hint": "The calculation uses reward weights while Inspo Cards can still drop. A limit on card drops could change the chances for every reward in the group.",
   "handbook_regular_mound": "Regular dirt mounds",
   "handbook_regular_mound_condition": "Dirt mounds start appearing on your planet once the Luca Arbor reaches level {level}.",
   "handbook_party_mound": "Meteor shower party mounds",

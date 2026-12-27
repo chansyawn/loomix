@@ -164,7 +164,7 @@
   "handbook_felling_count": "Até {count} coletas por árvore por dia",
   "handbook_mighty_strike": "Com Golpe Poderoso, um único golpe faz a árvore ou a jazida liberar todos os recursos.",
   "handbook_mineral_chance_hint": "A estimativa usa os pesos das recompensas nos dados do jogo. Alguns minerais têm uma marcação especial que pode afetar as chances reais.",
-  "handbook_card_chance_hint": "O cálculo usa os pesos das recompensas enquanto ainda for possível obter InspiraCards. Atingir um possível limite diário de cartas pode alterar as chances de todo o grupo.",
+  "handbook_card_chance_hint": "O cálculo usa os pesos das recompensas enquanto ainda for possível obter InspiraCards. Um limite na obtenção de cartas pode alterar as chances de todas as recompensas do grupo.",
   "handbook_regular_mound": "Montes de terra comuns",
   "handbook_regular_mound_condition": "Quando a Árvore Luca chega ao nível {level}, montes de terra começam a aparecer no planeta.",
   "handbook_party_mound": "Montes de terra da festa da chuva de meteoros",

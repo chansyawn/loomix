@@ -164,7 +164,7 @@
   "handbook_felling_count": "Hasta {count} recolecciones diarias por árbol",
   "handbook_mighty_strike": "Con Golpe potente, basta un golpe para obtener todos los recursos de un árbol o yacimiento.",
   "handbook_mineral_chance_hint": "La estimación se basa en el peso de cada recompensa en los datos del juego. Algunos minerales tienen una marca especial que podría afectar a las probabilidades reales.",
-  "handbook_card_chance_hint": "El cálculo usa los pesos de las recompensas mientras aún puedas conseguir inspotarjetas. Alcanzar un posible límite diario de tarjetas podría cambiar las probabilidades de todo el grupo.",
+  "handbook_card_chance_hint": "El cálculo usa los pesos de las recompensas mientras aún puedas conseguir inspotarjetas. Si se limita la obtención de tarjetas, podrían cambiar las probabilidades de todas las recompensas del grupo.",
   "handbook_regular_mound": "Montículos de tierra normales",
   "handbook_regular_mound_condition": "Cuando el Árbol Luca alcanza el nivel {level}, empiezan a aparecer montículos de tierra en tu planeta.",
   "handbook_party_mound": "Montículos de la fiesta de lluvia de estrellas",

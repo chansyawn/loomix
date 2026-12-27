@@ -164,7 +164,7 @@
   "handbook_felling_count": "Bisa dikumpulkan {count} kali sehari per pohon",
   "handbook_mighty_strike": "Saat Mighty Strike aktif, satu pukulan saja akan menjatuhkan semua hasil dari pohon atau titik tambang.",
   "handbook_mineral_chance_hint": "Perkiraan ini dihitung dari bobot hadiah dalam data game. Beberapa mineral memiliki penanda khusus yang bisa memengaruhi peluang sebenarnya.",
-  "handbook_card_chance_hint": "Perhitungan memakai bobot hadiah selama Inspo Card masih bisa diperoleh. Jika ada batas harian kartu, peluang semua hadiah dalam grup bisa berubah setelah batas itu tercapai.",
+  "handbook_card_chance_hint": "Perhitungan memakai bobot hadiah selama Inspo Card masih bisa diperoleh. Jika perolehan kartu dibatasi, peluang mendapatkan setiap hadiah dalam grup bisa berubah.",
   "handbook_regular_mound": "Dirt Mound biasa",
   "handbook_regular_mound_condition": "Dirt Mound mulai muncul di planetmu saat Luca Arbor mencapai level {level}.",
   "handbook_party_mound": "Dirt Mound pesta hujan meteor",

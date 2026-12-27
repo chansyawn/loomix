@@ -164,7 +164,7 @@
   "handbook_felling_count": "Bis zu {count} Ernten pro Baum und Tag",
   "handbook_mighty_strike": "Mit „Kräftiger Hieb“ erhältst du mit einem Schlag alle Ressourcen eines Baums oder Erzvorkommens.",
   "handbook_mineral_chance_hint": "Die Schätzung beruht auf der Gewichtung der Belohnungen in den Spieldaten. Einige Mineralien haben eine besondere Markierung, die die tatsächlichen Chancen beeinflussen kann.",
-  "handbook_card_chance_hint": "Die Berechnung verwendet die Gewichtung der Belohnungen, solange du Ideenkarten erhalten kannst. Ein Tageslimit für Karten könnte die Chancen für alle Belohnungen der Gruppe verändern.",
+  "handbook_card_chance_hint": "Die Berechnung verwendet die Gewichtung der Belohnungen, solange du Ideenkarten erhalten kannst. Ein Limit für Karten könnte die Chancen für alle Belohnungen der Gruppe verändern.",
   "handbook_regular_mound": "Gewöhnliche Erdhügel",
   "handbook_regular_mound_condition": "Sobald der Luca-Baum Stufe {level} erreicht, erscheinen Erdhügel auf deinem Planeten.",
   "handbook_party_mound": "Erdhügel der Meteorschauer-Zusammenkunft",

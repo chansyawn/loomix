@@ -164,7 +164,7 @@
   "handbook_felling_count": "한 그루당 하루 {count}회 채집 가능",
   "handbook_mighty_strike": "「힘껏 치기」 효과가 적용되면 나무나 광맥을 한 번만 쳐도 모든 자원이 떨어집니다.",
   "handbook_mineral_chance_hint": "게임 데이터의 보상 가중치로 추정한 값입니다. 일부 광물에는 특수 드롭 표시가 있어 실제 확률은 달라질 수 있습니다.",
-  "handbook_card_chance_hint": "아이디어 카드를 아직 획득할 수 있을 때의 보상 가중치로 계산해요. 일일 획득 한도에 도달하면 그룹 내 모든 보상의 확률이 달라질 수 있어요.",
+  "handbook_card_chance_hint": "아이디어 카드를 아직 획득할 수 있을 때의 보상 가중치로 계산해요. 카드 획득이 제한되면 그룹 내 모든 보상의 확률이 달라질 수 있어요.",
   "handbook_regular_mound": "일반 흙무더기",
   "handbook_regular_mound_condition": "루카 나무가 {level}레벨에 도달하면 행성에 흙무더기가 생기기 시작합니다.",
   "handbook_party_mound": "유성우 파티 흙무더기",

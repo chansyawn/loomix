@@ -164,7 +164,7 @@
   "handbook_felling_count": "每天可采集 {count} 次",
   "handbook_mighty_strike": "「大力敲伐」生效时，一击即可让树木或矿点掉落全部产物。",
   "handbook_mineral_chance_hint": "按游戏配置中的奖励权重推算。部分矿物带有特殊掉落标记，实际概率可能有所不同。",
-  "handbook_card_chance_hint": "按创想卡仍可掉落时的奖励权重计算。若达到每日获取上限，整组奖励的概率都可能变化。",
+  "handbook_card_chance_hint": "按创想卡仍可掉落时的奖励权重计算。若创想卡掉落受限，整组奖励的概率都可能变化。",
   "handbook_regular_mound": "常规土包",
   "handbook_regular_mound_condition": "露卡树达到 {level} 级后，星球上会开始刷新土包。",
   "handbook_party_mound": "流星雨聚会土包",
