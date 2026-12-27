@@ -147,6 +147,13 @@ const ingredientPrices = z
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
+    areaLoad: z
+      .strictObject({
+        value: AreaLoadSchema.unwrap(),
+        defaultLimit: z.number().int().positive().optional(),
+        guidePageId: IdSchema.optional(),
+      })
+      .optional(),
     model: z.object({
       category: z.string(),
       detail: z.object({}),
@@ -237,7 +244,7 @@ const staticViewSchemas = {
     tags: z.object({ roots: list, ancestryByRecord: map }),
   }),
   "furniture/index": z.object({
-    items: list,
+    items: namedRecord.extend({ areaLoad: AreaLoadSchema }).array(),
     sets: list,
   }),
   "creatures/index": z.object({
