@@ -2,10 +2,13 @@ import { useState, type ReactNode } from "react";
 import { TicketIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RewardLink } from "@/features/entry-relations/reward-item";
+import { HandbookLink } from "@/features/handbook/handbook-link";
+import { activityLocation } from "@/features/handbook/location";
 import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
 import { useResource } from "@/features/resources/use-resource";
 import { SeasonIcons } from "@/features/seasons/marks";
 import { seasonLocation } from "@/features/seasons/search";
+import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import {
@@ -60,6 +63,8 @@ export function LinkExamples() {
           <SeasonIcons themeSeasons={sample.season.currency.themeSeasons} />
         </>
       )}
+      <HandbookLink label={m.hangout_rewards()} destination={activityLocation("hangouts")} />
+      <ReferenceBadge subject={m.starsea_flower_levels()} description={m.starsea_flower_hint()} />
       <HintTooltip label={m.season_after_label()} content={m.season_after()} />
       <HintTooltip label={m.pass_guide()} content={m.pass_tier_hint({ pass: m.travel_pass() })}>
         <span className="inline-flex min-h-6 items-center gap-1.5">

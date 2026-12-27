@@ -42,8 +42,8 @@ export function DyeingPage({
     <DyeingLayout
       view={search.view}
       onViewChange={(view) => onChange(dyeingSearchFor(view, selection, initial))}
-      guide={<DyeingGuide data={data} selection={selection} />}
     >
+      <DyeingGuide data={data} selection={selection} />
       <TabsContent value="color" className="min-h-0">
         <ColorLookup data={data} selection={selection} onChange={select} />
       </TabsContent>

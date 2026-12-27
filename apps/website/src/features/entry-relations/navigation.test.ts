@@ -34,10 +34,7 @@ test.each([
 });
 
 test.each([
-  [
-    "/handbook?activity=mining&source=39001&item=30130",
-    { activity: "mining", source: 39001, item: 30130 },
-  ],
+  ["/handbook?activity=felling&tree=50270", { activity: "felling", tree: 50270 }],
   ["/flowers?series=95100&target=56202", { series: 95100, target: 56202 }],
   ["/hair-dyeing?view=flower&flowers=[50199,50197]", { view: "flower", flowers: [50199, 50197] }],
   ["/fertilizer?level=0&ingredients=[[30031,12]]", { level: 0, ingredients: [[30031, 12]] }],
@@ -74,6 +71,11 @@ test("直接访问没有来源，拒绝外部地址、详情地址和无效历�
     to: "/plants",
     search: { q: "番茄" },
     hash: "results",
+  });
+  expect(listReturnLocation({ href: "/handbook?activity=mining#mine-39001", index: 0 })).toEqual({
+    to: "/handbook",
+    search: { activity: "mining" },
+    hash: "mine-39001",
   });
 });
 

@@ -1,7 +1,7 @@
 import { useElementScrollRestoration, useHydrated, useRouterState } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useLayoutEffect, useState, type RefObject } from "react";
 import { anchorScrollTop, findPageScroll, pageScrollId } from "@/features/site-shell/page-scroll";
-import styles from "./layout.module.css";
+import styles from "../anchor.module.css";
 
 function anchorContext(target: HTMLElement) {
   return target.closest<HTMLElement>("[data-anchor-context]") ?? target;

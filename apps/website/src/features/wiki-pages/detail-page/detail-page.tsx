@@ -61,8 +61,10 @@ export function DetailPage({
 
 function DetailPageSection({ section }: { section: DetailSection }) {
   if (section.relations) return <RelationGrid {...section} />;
-  if ("renderChapter" in section)
-    return section.renderChapter({ id: section.id, title: section.title, guides: section.guides });
+  if ("renderChapter" in section) {
+    const { renderChapter, ...heading } = section;
+    return renderChapter(heading);
+  }
   return <DetailChapter {...section}>{section.content}</DetailChapter>;
 }
 

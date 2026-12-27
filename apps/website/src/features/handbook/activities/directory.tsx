@@ -23,19 +23,15 @@ export function ActivityDirectory({
   onSelect: (result: ActivityResult) => void;
 }) {
   function row(entry: ActivityResult) {
-    const { activity, name, item, source } = entry;
+    const { activity, name, caption, tree, anchor } = entry;
     const Icon = icons[activity];
-    const caption = item || source ? activityLabels[activity]() : entry.caption;
     const current =
       selected?.activity === activity &&
-      (!results ||
-        (selected.item === item &&
-          selected.source === source &&
-          (!entry.anchor || entry.anchor === selected.anchor)));
+      (!results || (selected.tree === tree && selected.anchor === anchor));
     return (
       <button
         type="button"
-        key={`${activity}-${source ?? ""}-${item ?? ""}`}
+        key={`${activity}-${tree ?? anchor ?? ""}`}
         className="control-row flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-start focus-visible:control-focus-inset"
         aria-pressed={current}
         onClick={() => onSelect(entry)}

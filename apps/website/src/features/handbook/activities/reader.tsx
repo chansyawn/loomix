@@ -1,16 +1,34 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Link, useElementScrollRestoration } from "@tanstack/react-router";
-import { ChevronRightIcon } from "lucide-react";
+import { useEffectEvent, useLayoutEffect, type ReactNode, type RefObject } from "react";
+import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
-import { activityGuidePages, activityLocation, relatedLocation, treasureAnchor } from "../location";
+import { anchorScrollTop } from "@/features/site-shell/page-scroll";
+import styles from "@/features/wiki-pages/anchor.module.css";
+import { activityGuidePages, activityLocation, relatedLocation } from "../location";
 import { activityLabels, activityTool, type ActivitiesData, type ActivitySelection } from "./model";
 import { GatheringContent } from "./gathering/content";
 import { HangoutRewardContent } from "./hangouts/reward-list";
+import { treasureLocation } from "./hangouts/location";
 import { GuideLinks } from "../guide-links";
+import { HandbookLink } from "../handbook-link";
+
+export function locateActivity(viewport: HTMLElement, anchor: string) {
+  // 同一掉落物可在多组出现。只在正文内滚动，重复点选时重新播放高亮。
+  const targets = viewport.querySelectorAll<HTMLElement>(
+    `[data-activity-anchor="${CSS.escape(anchor)}"]`,
+  );
+  const clear = () => {
+    for (const target of targets) target.classList.remove(styles.anchorHighlight);
+  };
+  clear();
+  viewport.scrollTop = targets[0] ? anchorScrollTop(viewport, targets[0]) : 0;
+  for (const target of targets) target.classList.add(styles.anchorHighlight);
+  return clear;
+}
 
 export function ActivityReader({
+  scroll,
   selected,
   guide,
   input,
@@ -19,27 +37,29 @@ export function ActivityReader({
   onSelect,
   children,
 }: ActivitiesData & {
+  scroll: RefObject<HTMLDivElement | null>;
   selected: ActivitySelection;
   guide: GuideView;
   input: GuideInput;
   onSelect: (result: ActivitySelection) => void;
   children: ReactNode;
 }) {
-  const { activity, item, source, anchor } = selected;
+  const { activity, tree, anchor } = selected;
   const tool = activityTool(activity);
   const title = activityLabels[activity]();
-  const scroll = useRef<HTMLDivElement>(null);
-  const scrollId = `handbook-activity-${activity}-${source ?? ""}-${item ?? ""}-${encodeURIComponent(anchor ?? "")}`;
+  const scrollId = `handbook-activity-${activity}-${tree ?? ""}-${encodeURIComponent(anchor ?? "")}`;
+  const historyIndex = useRouterState({ select: ({ location }) => location.state.__TSR_index });
   const restored = useElementScrollRestoration({ id: scrollId });
+  const savedOffset = useEffectEvent(() => restored?.scrollY);
   useLayoutEffect(() => {
     const viewport = scroll.current;
     if (!viewport) return;
-    viewport.scrollTop = restored?.scrollY ?? 0;
-    if (!restored)
-      viewport
-        .querySelector("[data-current]")
-        ?.scrollIntoView({ block: anchor ? "start" : "nearest" });
-  }, [scrollId, restored, anchor]);
+    const offset = savedOffset();
+    if (offset === undefined && anchor) return locateActivity(viewport, anchor);
+    viewport.scrollTop = offset ?? 0;
+    if (offset === undefined)
+      viewport.querySelector("[data-activity-selection]")?.scrollIntoView({ block: "nearest" });
+  }, [scroll, scrollId, anchor, historyIndex]);
 
   return (
     <>
@@ -63,23 +83,21 @@ export function ActivityReader({
       >
         <div className="mx-auto grid max-w-184 gap-4 pb-2 wrap-anywhere hyphens-auto">
           {activity === "hangouts" ? (
-            <HangoutRewardContent data={hangouts} itemId={item} anchor={anchor} />
+            <HangoutRewardContent data={hangouts} />
           ) : (
             <GatheringContent groups={gathering} selection={selected} onSelect={onSelect} />
           )}
           {(activity === "digging" || activity === "hangouts") && hangouts.treasure && (
-            <Link
-              {...relatedLocation(
-                activityLocation(activity === "digging" ? "hangouts" : "digging"),
+            <HandbookLink
+              destination={relatedLocation(
+                activity === "digging" ? treasureLocation() : activityLocation("digging"),
               )}
-              hash={activity === "digging" ? treasureAnchor : undefined}
-              className="control-row -mx-2 flex min-h-9 w-fit max-w-full items-center gap-1 rounded-lg px-2 link-label"
-            >
-              {activity === "digging"
-                ? [m.handbook_hangouts(), m.hangout_treasure()].join(" · ")
-                : m.handbook_digging()}
-              <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
-            </Link>
+              label={
+                activity === "digging"
+                  ? [m.handbook_hangouts(), m.hangout_treasure()].join(" · ")
+                  : m.handbook_digging()
+              }
+            />
           )}
           <div className="border-t border-dashed pt-3">
             <GuideLinks pages={activityGuidePages[activity]} handbook={{ guide, input }} />

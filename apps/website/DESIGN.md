@@ -28,9 +28,10 @@
 ### 资料与说明
 
 - 按[提取要求与规范](../../tools/extraction/docs/extraction-requirements.md#收录准入)展示资料。缺少依据时连同单位、标题和空入口一起省去。部分覆盖写明范围，约号只表示数值近似。
-- 需要说明前提时，在字段或组标题旁用 [ReferenceBadge](src/features/wiki-pages/reference-badge.tsx) 标记「参考 ⓘ」。同一前提只标一次，入口避开整行链接和折叠按钮。用玩家能理解的条件和操作说明推断前提、实测范围或外部来源。
-- 术语、数值和表头释义用 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
-- 关联生活指南用 [GuideLinks](src/features/handbook/guide-links.tsx)。列表和工具放在顶栏，详情放在对应章节标题旁。简短的条件说明仍放在字段旁。
+- 必要条件直接写在数据旁。术语、数值和表头释义用带虚线的 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
+- 页面说明用顶栏的 [PageInstructions](src/features/wiki-pages/page-instructions.tsx)，点击信息图标和标题打开弹窗。可单独定位的奖励表等正文保留在章节内。
+- 手册入口用书本图标，直达链接用右箭头，目录用下箭头。页面级入口放顶栏，局部入口放章节标题或对应来源旁。复用 [HandbookLink](src/features/handbook/handbook-link.tsx) 和 [GuideLinks](src/features/handbook/guide-links.tsx)。
+- 需说明依据时，在字段或组标题旁用青绿色的 [ReferenceBadge](src/features/wiki-pages/reference-badge.tsx) 标记「ⓘ 参考」。同一前提只标一次，入口避开整行链接和折叠按钮。用玩家能理解的条件和操作说明推断前提、实测范围或外部来源。
 
 ## 跨页面交互约定
 

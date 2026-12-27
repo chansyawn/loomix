@@ -3,6 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
+import { useAnchorHash } from "@/features/wiki-pages/detail-page/use-reading-section";
 import { PageTabs } from "@/features/wiki-pages/page-tabs";
 import { ToolWorkspaceLoading } from "@/features/wiki-pages/tool-workspace";
 import { TabsContent } from "@/ui/components/tabs";
@@ -11,7 +12,7 @@ import { HandbookDirectory, HandbookDirectorySheet } from "./directory";
 import { useGuideInput } from "./life-guide/use-guide-input";
 import { GuideReader } from "./life-guide/reader";
 import { resolveGuide, type GuideResult } from "./life-guide/search";
-import { ActivityReader } from "./activities/reader";
+import { ActivityReader, locateActivity } from "./activities/reader";
 import {
   findActivities,
   type ActivitiesData,
@@ -57,9 +58,8 @@ function currentActivity(
   if (search.activity)
     return {
       activity: search.activity,
-      item: search.item ?? undefined,
-      source: search.source ?? undefined,
-      anchor: search.activity === "hangouts" && hash ? hash : undefined,
+      tree: search.tree ?? undefined,
+      anchor: hash || undefined,
     };
   if (compact) return;
   return results ? results[0] : { activity: "mining" };
@@ -75,7 +75,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
   const activityResults = search.q.trim()
     ? findActivities({ gathering, hangouts }, search.q)
     : null;
-  const hash = useRouterState({ select: (state) => state.location.hash });
+  const hash = useAnchorHash();
   const selected = currentActivity(search, activityResults, hash, compact);
   // 桌面搜索优先预览当前页签的结果。只有另一页签命中时也能直接阅读，点选后再切换页签。
   const reading = search.view === "guide" ? model.reading : !!search.activity;
@@ -86,6 +86,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
   const workspace = useRef<HTMLDivElement>(null);
   const directory = useRef<HTMLElement>(null);
   const reader = useRef<HTMLElement>(null);
+  const activityScroll = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const element = workspace.current;
@@ -124,16 +125,18 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
           : handbookSearchSchema.parse({ view: search.view, input: search.input, q });
       onChange(next, { replace: true, hash: next.activity ? hash : undefined });
     },
-    onActivity: ({ activity, item, source, anchor }: ActivitySelection) =>
-      onChange(
-        handbookSearchSchema.parse({ ...search, view: "activities", activity, item, source }),
-        { hash: anchor },
-      ),
+    onActivity: ({ activity, tree, anchor }: ActivitySelection) => {
+      if (anchor && anchor === hash && activity === search.activity && activityScroll.current) {
+        locateActivity(activityScroll.current, anchor);
+        return;
+      }
+      onChange(handbookSearchSchema.parse({ q: search.q, activity, tree }), { hash: anchor });
+    },
     onSelect: (result: GuideResult) => {
       if (compact) setBookmark(result.target.id);
       onChange(
         handbookSearchSchema.parse({
-          ...search,
+          q: search.q,
           view: "guide",
           category: result.article.category.id,
           page: result.target.id,
@@ -150,9 +153,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
         label={m.nav_handbook()}
         view={search.view}
         tabs={handbookTabs()}
-        onViewChange={(view) =>
-          onChange(handbookSearchSchema.parse({ view, q: search.q, input: search.input }))
-        }
+        onViewChange={(view) => onChange(handbookSearchSchema.parse({ view, q: search.q }))}
       >
         <TabsContent value={search.view} className="flex min-h-0 flex-col">
           <div
@@ -199,6 +200,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
                 )}
                 {!isGuide && selected && (
                   <ActivityReader
+                    scroll={activityScroll}
                     selected={selected}
                     guide={guide}
                     input={input}

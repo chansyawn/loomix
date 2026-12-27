@@ -9,6 +9,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/ui/components/popover";
+import styles from "./reference-badge.module.css";
 
 export function ReferenceBadge({
   subject,
@@ -21,9 +22,12 @@ export function ReferenceBadge({
   const title = `${subject} · ${label}`;
   return (
     <Popover>
-      <PopoverTrigger render={<Badge render={<button type="button" />} />} aria-label={title}>
+      <PopoverTrigger
+        render={<Badge className={styles.reference} render={<button type="button" />} />}
+        aria-label={title}
+      >
+        <InfoIcon aria-hidden data-icon="inline-start" />
         {label}
-        <InfoIcon aria-hidden data-icon="inline-end" />
       </PopoverTrigger>
       <PopoverContent>
         <PopoverTitle className="sr-only">{title}</PopoverTitle>

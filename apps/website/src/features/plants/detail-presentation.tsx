@@ -10,7 +10,7 @@ import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { flowerGuides, growthGuides } from "./guides";
-import { activityLocation } from "@/features/handbook/location";
+import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
@@ -52,8 +52,8 @@ export function plantsDetailPresentation(
         ],
         link: felling
           ? {
-              label: m.handbook_open(),
-              destination: activityLocation("felling", { source: detail.record.id }),
+              label: m.tree_drops(),
+              destination: treeLocation(detail.record.id),
             }
           : undefined,
         content: <PlantDropsInfo drops={drops} />,

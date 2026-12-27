@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { regionSeasonEnded, useEndedSeasons } from "@/features/seasons/calendar";
 import { SeasonIcons } from "@/features/seasons/marks";
-import { EntryLink, TagLink } from "@/features/entry-relations/links";
+import { TagLink } from "@/features/entry-relations/links";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -13,7 +13,7 @@ import { isletMapLocation } from "@/features/starsea/search";
 import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { LandingLevels } from "@/features/starsea/flower-levels";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/links";
+import { HandbookLink } from "@/features/handbook/handbook-link";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { IsletTime } from "@/features/starsea/islet-time";
 import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
@@ -40,14 +40,9 @@ export function IsletDetailPage({
       id: "specialties",
       title: m.islet_specialty_heading(),
       hint: m.islet_count_hint(),
-      footer: mining && (
-        <EntryLink
-          {...activityLocation("mining")}
-          className="inline-flex min-h-8 w-fit items-center inline-link type-body"
-        >
-          {m.starsea_view_mining()}
-        </EntryLink>
-      ),
+      link: mining
+        ? { label: m.starsea_view_mining(), destination: activityLocation("mining") }
+        : undefined,
       relations: islet.specialties.map((item) => ({
         key: item.id,
         name: item.name,
@@ -143,7 +138,10 @@ export function IsletDetailPage({
                           </span>
                           <NeighborAvatars neighbors={region.neighbors} />
                           {region === lastEncounter && (
-                            <HangoutRewardsLink label={m.hangout_view_rewards()} />
+                            <HandbookLink
+                              label={m.hangout_view_rewards()}
+                              destination={activityLocation("hangouts")}
+                            />
                           )}
                         </div>
                       )}

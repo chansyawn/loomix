@@ -18,7 +18,6 @@ import { RegionalResults } from "./regional-results";
 import { mineralTagId } from "./spawns";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { GuideLinks } from "@/features/handbook/guide-links";
-import { HangoutHeaderAction } from "@/features/handbook/activities/hangouts/links";
 
 export function StarseaListPage({
   data,
@@ -89,8 +88,11 @@ export function StarseaListPage({
   );
   return (
     <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
-      <HangoutHeaderAction />
-      <GuideLinks header pages={[guidePages.voyage, guidePages.anchor, guidePages.encounters]} />
+      <GuideLinks
+        header
+        activity={{ id: "hangouts", label: m.hangout_rewards() }}
+        pages={[guidePages.voyage, guidePages.anchor, guidePages.encounters]}
+      />
       <ListToolbar
         summary={{ total: rows.length + regional.length, chips, onClear: clearFilters }}
         {...toolbar}

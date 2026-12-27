@@ -47,6 +47,7 @@
 
 - 名称搜索共用[搜索框](src/features/name-search/search-input.tsx)和 `q`。将分享或刷新时要保留的筛选、页签 `view`、布局 `layout`、排序、定位和工具输入写入 URL，省略空值与默认值。
 - 按当前路由和页签的完整选项校验，丢弃未知字段和无效值。多选只移除无效项，保留合法但无结果的组合。参数改名或格式变更无需兼容。
+- [谷地手册](src/features/handbook/search.ts)统一管理页签、章节和搜索。章节就近维护专属参数校验、链接生成和锚点命名，跨页引用用对应的链接函数。切换章节清除前一章的专属参数。查询参数保存选择，锚点用于一次定位和短暂高亮，前进后退优先恢复阅读位置。
 - 连续调整工具输入时[替换当前记录并保持滚动位置](src/features/wiki-pages/tool-navigation.ts)。临时编辑状态留在页面内。详情页用[阅读状态](src/features/wiki-pages/detail-page/reading-state.ts)保存仅需在前进或后退时恢复的内容。
 
 ## 多语言

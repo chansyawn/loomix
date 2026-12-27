@@ -1,15 +1,8 @@
-import { useId } from "react";
 import { ScriptOnce, useHydrated } from "@tanstack/react-router";
 import type { SeasonPeriod } from "@loomix/schema/seasons";
-import {
-  ArrowUpRightIcon,
-  BookOpenTextIcon,
-  CalendarDaysIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+import { ArrowUpRightIcon, CalendarDaysIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { Button } from "@/ui/components/button";
 import {
   Select,
   SelectContent,
@@ -21,7 +14,7 @@ import { cn } from "@/ui/lib/utils";
 import { serverTimeLabel } from "@/features/game-server/servers";
 import { initialGameServerScript } from "@/features/game-server/use-game-server";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
+import { PageInstructions } from "@/features/wiki-pages/page-instructions";
 import { seasonsByDate, seasonStatus, type ServerSeason } from "./calendar";
 import styles from "./season.module.css";
 
@@ -123,30 +116,11 @@ function SeasonName({ season, seasons, now, onSelect }: HeaderProps) {
 }
 
 function Instructions({ season }: { season: ServerSeason }) {
-  const [expanded, setExpanded] = useReadingState("expanded", false, `instructions-${season.id}`);
-  const id = useId();
   const { period, announcements, entryQuest, postSeasonInvitation } = season;
   if (!period || !announcements) return null;
   return (
-    <>
-      <Button
-        aria-expanded={expanded}
-        aria-controls={id}
-        className={styles.instructions}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <BookOpenTextIcon aria-hidden="true" className="@max-2xl/page:hidden" />
-        {m.season_instructions()}
-        <ChevronDownIcon
-          aria-hidden="true"
-          className="size-3.5 group-aria-expanded/button:rotate-180"
-        />
-      </Button>
-      <dl
-        id={id}
-        hidden={!expanded}
-        className="col-span-full mt-2 grid min-w-0 gap-x-4 gap-y-1 card-panel type-body wrap-anywhere @lg/page:grid-cols-[fit-content(30%)_minmax(0,1fr)] @lg/page:gap-y-2 [&>dt]:text-muted-foreground @max-lg/page:[&>dt:not(:first-child)]:mt-2"
-      >
+    <PageInstructions title={m.season_instructions()}>
+      <dl className="grid min-w-0 gap-y-1 type-body wrap-anywhere hyphens-auto [&>dt]:type-name [&>dt:not(:first-child)]:mt-2">
         <dt>{m.event_period()}</dt>
         <dd>
           <DateRange period={period} />
@@ -175,7 +149,7 @@ function Instructions({ season }: { season: ServerSeason }) {
           </a>
         </dd>
       </dl>
-    </>
+    </PageInstructions>
   );
 }
 

@@ -16,12 +16,15 @@ import { durationLabel } from "./life-guide/duration";
 import { duplicateTitleExcerpts } from "./life-guide/page-text";
 import { useGuideInput } from "./life-guide/use-guide-input";
 import { resolveGuideLinks, type GuideTarget } from "./guide-pages";
-import { guideLocation, relatedLocation } from "./location";
+import { HandbookLink } from "./handbook-link";
+import { guideLocation } from "./life-guide/location";
+import { activityLocation, relatedLocation, type Activity } from "./location";
 
 type GuideLink = ReturnType<typeof resolveGuideLinks>[number];
 
 type GuideLinksProps = {
   pages: readonly GuideTarget[];
+  activity?: { id: Activity; label: string };
   header?: boolean;
   handbook?: { guide: GuideView; input: GuideInput };
 };
@@ -66,22 +69,27 @@ function SingleGuide({ pages, header, handbook }: GuideLinksProps) {
   const label = page?.title ?? m.nav_life_guide();
   if (header)
     return (
-      <HeaderAction label={label} nativeButton={false} role="link" render={<Link {...target} />}>
+      <HeaderAction
+        label={label}
+        endIcon={<ChevronRightIcon aria-hidden className="ms-1 -me-1 size-4" />}
+        nativeButton={false}
+        role="link"
+        render={<Link {...target} />}
+      >
         <BookOpenIcon aria-hidden />
       </HeaderAction>
     );
   return (
-    <Link {...target} className="chapter-link gap-1.5 text-start hyphens-auto">
-      {handbook && page?.video ? (
-        <VideoPreview video={page.video} />
-      ) : (
-        <BookOpenIcon aria-hidden className="size-4 shrink-0" />
-      )}
-      {label}
-      <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
-    </Link>
+    <HandbookLink
+      destination={target}
+      label={label}
+      preview={handbook && page?.video ? <VideoPreview video={page.video} /> : undefined}
+    />
   );
 }
+
+const directoryLink =
+  "control-row flex min-h-10 items-center gap-2 rounded-lg p-2 type-body wrap-anywhere hyphens-auto focus-visible:control-focus-inset";
 
 function GuideDirectory({ pages, handbook }: GuideLinksProps) {
   const { guide, retry } = useGuide(handbook?.guide);
@@ -109,10 +117,7 @@ function GuideDirectory({ pages, handbook }: GuideLinksProps) {
     <ul className="grid gap-0.5">
       {links.map(({ id, title, video }) => (
         <li key={id}>
-          <Link
-            {...destination(id, handbook)}
-            className="control-row flex min-h-10 items-center gap-2 rounded-lg p-2 type-body wrap-anywhere hyphens-auto focus-visible:control-focus-inset"
-          >
+          <Link {...destination(id, handbook)} className={directoryLink}>
             <VideoPreview video={video} />
             <span className="min-w-0 flex-1">
               {title}
@@ -133,16 +138,20 @@ function GuideDirectory({ pages, handbook }: GuideLinksProps) {
 export function GuideLinks(props: GuideLinksProps) {
   const portal = useContext(HeaderActionsContext);
   if (!props.pages.length || (props.header && !portal)) return null;
-  const label = m.handbook_related_guides();
+  const { activity } = props;
+  const label = activity ? m.nav_handbook() : m.handbook_related_guides();
   const content =
-    props.pages.length === 1 ? (
+    props.pages.length === 1 && !activity ? (
       <SingleGuide {...props} />
     ) : (
       <Popover>
         {props.header ? (
           <PopoverTrigger
             render={
-              <HeaderAction label={label}>
+              <HeaderAction
+                label={label}
+                endIcon={<ChevronDownIcon aria-hidden className="ms-1 -me-1 size-4" />}
+              >
                 <BookOpenIcon aria-hidden />
               </HeaderAction>
             }
@@ -158,6 +167,12 @@ export function GuideLinks(props: GuideLinksProps) {
         )}
         <PopoverContent size="sm" align={props.header ? "end" : "start"} className="w-88">
           <PopoverTitle className="sr-only">{label}</PopoverTitle>
+          {activity && (
+            <Link {...activityLocation(activity.id)} className={directoryLink}>
+              <span className="min-w-0 flex-1">{activity.label}</span>
+              <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+          )}
           <GuideDirectory {...props} />
         </PopoverContent>
       </Popover>

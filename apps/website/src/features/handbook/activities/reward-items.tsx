@@ -7,11 +7,11 @@ import { cn } from "@/ui/lib/utils";
 
 export function RewardItems({
   items,
-  itemId,
+  anchorFor,
   showProbability = true,
 }: {
   items: readonly GatheringGroup["rewards"][number][];
-  itemId?: number;
+  anchorFor?: (itemId: number) => string;
   showProbability?: boolean;
 }) {
   return (
@@ -21,31 +21,28 @@ export function RewardItems({
         items.length > 1 && "gap-x-1 @2xs:grid-cols-2 @min-[29rem]:grid-cols-3",
       )}
     >
-      {items.map((reward) => {
-        const current = reward.id === itemId;
-        return (
-          <li
-            key={`${reward.id}:${reward.quantity}`}
-            data-current={current || undefined}
-            className="min-w-0 rounded-lg data-current:bg-(--control-selected)"
-          >
-            <GameplayRelationItem
-              itemId={reward.id}
-              name={reward.name}
-              media={cardFaceMedia(reward.image, reward.card?.face)}
-              rarity={reward.rarity}
-              quantity={reward.quantity}
-              lines="all"
-              note={
-                showProbability && reward.probability !== null
-                  ? formatProbability(reward.probability)
-                  : undefined
-              }
-              destination={itemLocation(reward)}
-            />
-          </li>
-        );
-      })}
+      {items.map((reward) => (
+        <li
+          key={`${reward.id}:${reward.quantity}`}
+          data-activity-anchor={anchorFor?.(reward.id)}
+          className="min-w-0 scroll-mt-2 rounded-lg"
+        >
+          <GameplayRelationItem
+            itemId={reward.id}
+            name={reward.name}
+            media={cardFaceMedia(reward.image, reward.card?.face)}
+            rarity={reward.rarity}
+            quantity={reward.quantity}
+            lines="all"
+            note={
+              showProbability && reward.probability !== null
+                ? formatProbability(reward.probability)
+                : undefined
+            }
+            destination={itemLocation(reward)}
+          />
+        </li>
+      ))}
     </ul>
   );
 }

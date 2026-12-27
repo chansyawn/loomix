@@ -1,5 +1,6 @@
 import { seasonLocation } from "@/features/seasons/search";
-import { activityLocation, guideLocation } from "@/features/handbook/location";
+import { activityLocation } from "@/features/handbook/location";
+import { guideLocation } from "@/features/handbook/life-guide/location";
 import { listOrigin } from "@/features/entry-relations/list-origin";
 import { flowerBreedingLocation } from "@/features/flowers/search";
 import type { ParsedLocation } from "@tanstack/react-router";

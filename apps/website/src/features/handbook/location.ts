@@ -1,5 +1,5 @@
 import { guidePages, type GuideTarget } from "./guide-pages.ts";
-import type { GuideSearch } from "./life-guide/search";
+import type { guideLocation } from "./life-guide/location";
 
 export const activityIds = ["mining", "felling", "digging", "hangouts"] as const;
 export type Activity = (typeof activityIds)[number];
@@ -12,25 +12,16 @@ export const activityGuidePages: Record<Activity, readonly GuideTarget[]> = {
   hangouts: [guidePages.encounters, guidePages.voyage],
 };
 
-export function activityLocation(
-  activity: Activity,
-  options: { source?: number; item?: number } = {},
-) {
-  return { to: "/handbook", search: { activity, ...options } } as const;
+export function activityLocation(activity: Activity) {
+  return { to: "/handbook", search: { activity } } as const;
 }
-
-export function guideLocation(page: number) {
-  return { to: "/handbook", search: { view: "guide", page } } as const;
-}
-
-export const treasureAnchor = "treasure";
 
 export function relatedLocation(
-  target: ReturnType<typeof activityLocation | typeof guideLocation>,
+  target: ReturnType<typeof activityLocation | typeof guideLocation> & { hash?: string },
 ) {
   return {
+    ...target,
     from: "/handbook",
-    to: target.to,
-    search: ({ q, input }: Pick<GuideSearch, "q" | "input">) => ({ ...target.search, q, input }),
+    search: ({ q }: { q?: string }) => ({ ...target.search, q }),
   } as const;
 }

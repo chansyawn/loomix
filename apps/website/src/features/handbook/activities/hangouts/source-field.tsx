@@ -1,12 +1,12 @@
 import type { HangoutSource } from "@loomix/schema/website-resources";
-import { EntryLink } from "@/features/entry-relations/links";
-import { activityLocation, treasureAnchor } from "../../location";
+import { HandbookLink } from "../../handbook-link";
+import { activityLocation } from "../../location";
+import { hangoutRewardLocation } from "./location";
 import { m } from "@/paraglide/messages.js";
 import { formatProbability } from "@/features/localization/probability";
 import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { activityNames, outcomeLabels } from "./labels";
-import { HangoutRewardsLink } from "./links";
 
 export function hangoutSourceField(itemId: number, sources: readonly HangoutSource[]): DetailField {
   return {
@@ -15,7 +15,7 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
     label: m.handbook_hangouts(),
     value: (
       <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
-        <ul className="grid min-w-0 gap-1 py-1">
+        <ul className="grid min-w-0 gap-1">
           {sources.map((source) => (
             <li
               key={
@@ -23,20 +23,19 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
                   ? source.outcome
                   : `${source.activities.join("-")}-${source.outcome}`
               }
-              className="flex flex-wrap items-baseline gap-x-2"
+              className="flex flex-wrap items-center gap-x-2"
             >
-              <EntryLink
-                {...activityLocation("hangouts", { item: itemId })}
-                hash={source.outcome === "participate" ? treasureAnchor : undefined}
-                className="inline-link"
-              >
-                {source.outcome === "participate"
-                  ? m.hangout_treasure()
-                  : m.hangout_result({
-                      games: activityNames(source.activities),
-                      result: outcomeLabels[source.outcome](),
-                    })}
-              </EntryLink>
+              <HandbookLink
+                destination={hangoutRewardLocation(source, itemId)}
+                label={
+                  source.outcome === "participate"
+                    ? m.hangout_treasure()
+                    : m.hangout_result({
+                        games: activityNames(source.activities),
+                        result: outcomeLabels[source.outcome](),
+                      })
+                }
+              />
               <span className="type-caption text-muted-foreground tabular-nums">
                 <RelationQuantity value={source.quantity} />
                 {source.outcome !== "participate" && source.probability < 1 && (
@@ -46,7 +45,7 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
             </li>
           ))}
         </ul>
-        <HangoutRewardsLink label={m.hangout_view_all()} />
+        <HandbookLink label={m.hangout_view_all()} destination={activityLocation("hangouts")} />
       </div>
     ),
   };

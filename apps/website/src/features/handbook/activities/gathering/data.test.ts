@@ -11,7 +11,7 @@ import {
 import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { findActivities } from "../model";
-import { selectGathering } from "./selection";
+import { selectGathering } from "./search";
 import { gatheringCondition, gatheringTitle } from "./labels";
 
 function fixture() {
@@ -177,17 +177,17 @@ test("按土包名称或任务名定位，区分等级解锁和结束聚会后�
   expect(gatheringCondition(party)).toContain("观星露营地的流星雨聚会");
   for (const query of ["流星雨", "观星露营地"])
     expect(findActivities(data, query)).toEqual([
-      { activity: "digging", name: "流星雨聚会土包", source: 22 },
+      { activity: "digging", name: "流星雨聚会土包", caption: "挖土包", anchor: "meteor" },
     ]);
 });
 
 test("跨玩法搜索同一奖励时各保留一次，同一土包物品的不同数量和规则均可定位", () => {
   const data = fixture();
-  expect(findActivities(data, "铁矿石")).toEqual([
-    { activity: "mining", name: "铁矿石", item: 2 },
-    { activity: "hangouts", name: "铁矿石", item: 2 },
+  expect(findActivities(data, "铁矿石")).toMatchObject([
+    { activity: "mining", name: "铁矿石", anchor: "drop-2" },
+    { activity: "hangouts", name: "铁矿石", anchor: "hangout-fish-win-2" },
   ]);
-  expect(findActivities(data, "银杏树")).toMatchObject([{ activity: "felling", source: 6 }]);
+  expect(findActivities(data, "银杏树")).toMatchObject([{ activity: "felling", tree: 6 }]);
   expect(findActivities(data, "木桌").map((result) => result.activity)).toEqual([
     "felling",
     "digging",
@@ -197,7 +197,27 @@ test("跨玩法搜索同一奖励时各保留一次，同一土包物品的不�
   expect(selectGathering(data.gathering, results[0]).options.map((group) => group.id)).toEqual([
     19, 22,
   ]);
-  expect(selectGathering(data.gathering, { activity: "felling", source: 999 }).selected?.id).toBe(
-    6,
-  );
+  expect(selectGathering(data.gathering, { activity: "felling", tree: 999 }).selected?.id).toBe(6);
+});
+
+test("从掉落物定位时保留同玩法的所有来源，重名树种与材料可区分", () => {
+  const data = fixture();
+  const tree = data.gathering[1];
+  if (tree.activity !== "felling") throw new Error("缺少树种");
+  const bamboo = {
+    ...tree,
+    id: 20,
+    name: "竹子",
+    rewards: [{ ...tree.rewards[0], id: 21, name: "竹子" }],
+  };
+  data.gathering.push(bamboo);
+  const [source, reward] = findActivities(data, "竹子");
+  expect(source).toMatchObject({ activity: "felling", tree: 20 });
+  expect(reward).toMatchObject({ activity: "felling", anchor: "drop-21" });
+  expect(source.caption).not.toBe(reward.caption);
+  const result = selectGathering(data.gathering, reward);
+  expect(result.selected).toBe(bamboo);
+  expect(result.options).toEqual([tree, bamboo]);
+  const [ore] = findActivities(data, "流金石");
+  expect(selectGathering(data.gathering, ore).options.map(({ id }) => id)).toEqual([1, 9]);
 });

@@ -9,12 +9,14 @@ import { HeaderLayoutContext } from "./header-layout";
 type HeaderActionProps = ComponentProps<typeof Button> & {
   label: string;
   external?: boolean;
+  endIcon?: ReactNode;
   shortcut?: ReactNode;
 };
 
 export function HeaderAction({
   label,
   external,
+  endIcon,
   shortcut,
   "aria-label": description = label,
   children,
@@ -49,6 +51,7 @@ export function HeaderAction({
               <span data-header-part="label">
                 <span className="flex w-max items-center pl-2">
                   {label}
+                  {endIcon}
                   {external && <ArrowUpRightIcon aria-hidden className="-me-1 size-4" />}
                 </span>
               </span>

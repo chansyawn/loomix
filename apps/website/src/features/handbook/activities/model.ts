@@ -2,7 +2,9 @@ import type { GatheringGroup, HangoutRewards } from "@loomix/schema/website-reso
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { matchHeadings, treasureHeading } from "./hangouts/labels";
+import { matchRewardAnchor, treasureAnchor } from "./hangouts/location";
 import { gatheringTitle } from "./gathering/labels";
+import { dropAnchor, gatheringAnchor } from "./gathering/location";
 import { activityGuidePages, activityIds, type Activity } from "../location";
 
 export type ActivitiesData = { gathering: GatheringGroup[]; hangouts: HangoutRewards };
@@ -35,8 +37,7 @@ export function relatedActivities(page: number) {
 
 export type ActivitySelection = {
   activity: Activity;
-  source?: number;
-  item?: number;
+  tree?: number;
   anchor?: string;
 };
 
@@ -57,30 +58,45 @@ export function findActivities({ gathering, hangouts }: ActivitiesData, query: s
       continue;
     }
     const seen = new Set<number>();
-    function matchItem(reward: { id: number; name: string; aliases?: string[] }) {
+    function matchItem(reward: { id: number; name: string; aliases?: string[] }, anchor: string) {
       if (!seen.has(reward.id) && matches(reward)) {
         seen.add(reward.id);
-        results.push({ activity, name: reward.name, item: reward.id });
+        results.push({
+          activity,
+          name: reward.name,
+          caption: activity === "felling" ? m.tree_drops() : name,
+          anchor,
+        });
       }
     }
     if (activity === "hangouts") {
-      const headings = hangouts.matches.flatMap(({ activities }) =>
-        Object.values(matchHeadings(activities)),
-      );
+      const games = hangouts.matches.map((match) => ({
+        match,
+        titles: matchHeadings(match.activities),
+      }));
+      const headings = games.flatMap(({ titles }) => Object.values(titles));
       if (hangouts.treasure) headings.push(treasureHeading());
       const hit = headings.find(({ label }) => matches(label));
       if (hit) results.push({ activity, name, caption: hit.label, anchor: hit.anchor });
-      for (const match of hangouts.matches)
-        for (const reward of [...match.win, ...match.draw, ...match.lose]) matchItem(reward);
-      if (hangouts.treasure) matchItem(hangouts.treasure);
+      for (const { match, titles } of games) {
+        for (const outcome of ["win", "draw", "lose"] as const)
+          for (const reward of match[outcome])
+            matchItem(reward, matchRewardAnchor(titles[outcome].anchor, reward.id));
+      }
+      if (hangouts.treasure && hit?.anchor !== treasureAnchor)
+        matchItem(hangouts.treasure, treasureAnchor);
     } else {
       for (const group of gathering) {
         if (group.activity !== activity) continue;
         const title = gatheringTitle(group);
         const party = group.activity === "digging" && group.trigger.kind === "meteorShowerPartyEnd";
-        if (matches(title) || (party && matches(m.handbook_meteor_party_quest())))
-          results.push({ activity, name: title, source: group.id });
-        for (const reward of group.rewards) matchItem(reward);
+        if (matches(title) || (party && matches(m.handbook_meteor_party_quest()))) {
+          if (group.activity === "felling")
+            results.push({ activity, name: title, caption: m.source_tree(), tree: group.id });
+          else
+            results.push({ activity, name: title, caption: name, anchor: gatheringAnchor(group) });
+        }
+        for (const reward of group.rewards) matchItem(reward, dropAnchor(reward.id));
       }
     }
   }

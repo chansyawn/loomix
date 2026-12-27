@@ -1,34 +1,33 @@
 import type { GatheringSources } from "@loomix/schema/website-resources";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { m } from "@/paraglide/messages.js";
-import { activityLocation } from "../../location";
+import { HandbookLink } from "../../handbook-link";
+import { dropLocation, mineLocation } from "./location";
 
 export function gatheringSourceFields(item: number, sources?: GatheringSources): DetailField[] {
   if (!sources) return [];
   const fields: DetailField[] = [];
-  if (sources.mining)
+  if (sources.mining?.length)
     fields.push({
-      kind: "inlineEntries",
+      kind: "content",
+      wide: true,
       label: m.handbook_mining(),
-      value: sources.mining.map(({ id, name }) => ({
-        key: id,
-        name,
-        destination: activityLocation("mining", { source: id, item }),
-      })),
+      value: (
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {sources.mining.map(({ id, name }) => (
+            <HandbookLink key={id} label={name} destination={mineLocation(id)} />
+          ))}
+        </div>
+      ),
     });
   // 树木详情已有来源树木列表，此处提供按产物定位到手册的入口。
   for (const activity of ["felling", "digging"] as const) {
     if (!sources[activity]) continue;
     fields.push({
-      kind: "inlineEntries",
+      kind: "content",
+      wide: true,
       label: activity === "felling" ? m.handbook_felling() : m.handbook_digging(),
-      value: [
-        {
-          key: activity,
-          name: m.handbook_open(),
-          destination: activityLocation(activity, { item }),
-        },
-      ],
+      value: <HandbookLink label={m.handbook_open()} destination={dropLocation(activity, item)} />,
     });
   }
   return fields;

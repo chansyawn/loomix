@@ -10,7 +10,7 @@ import {
 } from "@/features/omnidex/data/fixture";
 import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { findActivities } from "../model";
-import { treasureAnchor } from "../../location";
+import { hangoutRewardLocation, treasureAnchor } from "./location";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -92,13 +92,17 @@ test("搜索结果列出命中的实际玩法和赛果，按组定位且跳过�
   expect(search("钓鱼")).toMatchObject([
     { caption: "钓鱼、捕虫、赶海", anchor: "hangout-fish-insect-beach" },
   ]);
-  expect(search("失败")).toMatchObject([
-    { caption: "失败", anchor: "hangout-fish-insect-beach-lose" },
+  expect(search("失败")).toMatchObject([{ caption: "失败", anchor: "lose" }]);
+  expect(search("家具礼盒")).toMatchObject([
+    { activity: "hangouts", name: "家具礼盒", anchor: "win-1" },
   ]);
-  expect(search("家具礼盒")).toEqual([{ activity: "hangouts", name: "家具礼盒", item: 1 }]);
+  expect(search("碎石")).toMatchObject([{ anchor: "lose-4" }]);
+  rewards.matches = [];
+  rewards.treasure = { ...rewards.treasure!, name: "挖宝礼盒" };
+  expect(search("挖宝")).toMatchObject([{ anchor: treasureAnchor }]);
+  expect(search("礼盒")).toMatchObject([{ name: "挖宝礼盒", anchor: treasureAnchor }]);
   rewards.treasure = null;
   expect(search("挖宝")).toEqual([]);
-  rewards.matches = [];
   expect(search("失败")).toEqual([]);
 });
 
@@ -130,6 +134,10 @@ test("单个结果的数量或权重变化即拆分玩法，按各自总权重�
     ["insect", "beach"],
   ]);
   expect(byReward.get(3)).toMatchObject([{ probability: 2 / 3 }, { probability: 0.5 }]);
+  expect(byReward.get(3)?.map((source) => hangoutRewardLocation(source, 3).hash)).toEqual([
+    "hangout-fish-lose-3",
+    "hangout-insect-beach-lose-3",
+  ]);
   expect(rewards.matches[0].uniformMaterialChance).toBeNull();
   first.lose[0] = { ...first.lose[0], weight: 100, quantity: 2 };
   expect(build().hangouts.byReward.get(3)).toMatchObject([{ quantity: 2 }, { quantity: 3 }]);

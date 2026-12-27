@@ -17,6 +17,7 @@ export function RelationGrid({
   id,
   title,
   guides,
+  link,
   relations: items,
   layout = "standard",
   hint,
@@ -49,6 +50,7 @@ export function RelationGrid({
       id={id}
       title={title}
       guides={guides}
+      link={link}
       hint={hint}
       count={search ? `${filtered.length} / ${items.length}` : items.length}
       actions={
