@@ -1,6 +1,6 @@
 # 客户端资源提取
 
-本工具从客户端快照提取资料、打包并安装网站资源。以下命令在仓库根目录执行。
+以下命令在仓库根目录执行。已有匹配快照时直接[提取并安装](#提取打包与本地安装)。核对游戏机制见[游戏资料调查](../../.agents/skills/investigate-game-data/SKILL.md)，完整更新流程见[游戏数据同步](../../.agents/skills/sync-game-data/SKILL.md)。
 
 ## 首次配置
 
@@ -8,17 +8,18 @@
 
 生活指南使用本地已授权的无声 MPEG-1 原片。按[原片清单](data/external/life-guide-videos.json)把每份原片放在 `LOOMIX_DATA_ROOT/media/life-guide/<sha256>.m1v`，其中 `sha256` 是原片的内容摘要。同一份原片只需存一次。打包含视频的资源需要 `ffmpeg`（启用 `libx264`）和 `ffprobe`。
 
-在 Mac 上获取当前分支锁定的国服 PC 客户端，运行：
+### 准备客户端快照
 
-```sh
-vp run @loomix/extraction#client -- download
-```
+- 在 Mac 上下载当前分支锁定的国服 PC 客户端，运行 `vp run @loomix/extraction#client -- download`。
+- 已有客户端时，运行 `vp run @loomix/extraction#client -- import --source /path/to/client` 导入包含 `config.ini` 和客户端数据目录的文件夹。
 
-下载使用[仓库锁定清单](client-release.json)，完成后打印只读快照的 ID 和目录。中断后重跑同一命令即可续传，已有快照可以离线使用。恢复已记录的历史版本时，用 `client download --lock PATH` 指定对应清单。历史文件能否重下取决于官方 CDN 的留存，建议保留用于发布的完整快照。
+下载默认使用[锁定清单](client-release.json)，中断后重跑可续传。记录只读快照 ID 和目录，已有快照可离线使用。`init` 和 `refresh` 自动匹配锁定版本，多个快照匹配时加 `--snapshot <完整 ID>`。恢复历史版本可用 `client download --lock PATH` 指定清单。官方 CDN 留存有限，建议保留用于发布的完整快照。
 
-检查客户端更新时运行 `vp run --no-cache @loomix/extraction#client -- check`。命令刷新 `origin/master`，比较完整客户端清单，包括静默更新和各项摘要。成功时读取 JSON 中的 `changed`，有变化时 `output` 指向 `var/scratch/` 下的候选清单，可直接用于 `download --lock`。失败时查看错误，不使用之前留下的候选文件。检查不会修改仓库锁或安装新快照。
+### 检查客户端更新
 
-手动指定候选清单位置时，先生成清单，再下载候选客户端：
+运行 `vp run --no-cache @loomix/extraction#client -- check` 刷新 `origin/master` 并比较完整清单及摘要，含静默更新。检查只生成候选清单。成功时读取 JSON 中的 `changed`，有变化时用 `output` 指向的清单执行 `download --lock`。失败时先排查错误，避免误用历史候选文件。
+
+手动指定候选清单路径时，先生成再下载。
 
 ```sh
 vp run @loomix/extraction#client -- resolve --output /tmp/loomix-client-release.json
@@ -27,14 +28,6 @@ vp run @loomix/extraction#client -- download --lock /tmp/loomix-client-release.j
 
 将候选清单放到 `tools/extraction/client-release.json`，复核[提取配置](src/profile.ts)和外部资料，然后用 `refresh --snapshot <完整 ID>` 验收。通过后将清单和提取规则一起提交。
 
-已有本地客户端时，可导入包含 `config.ini` 和客户端数据目录的文件夹：
-
-```sh
-vp run @loomix/extraction#client -- import --source /path/to/client
-```
-
-`init` 和 `refresh` 自动选择与仓库锁定清单版本匹配的快照，有多个匹配时加 `--snapshot <完整 ID>`。
-
 ## 提取、打包与本地安装
 
 ```sh
@@ -42,7 +35,7 @@ vp run @loomix/extraction#refresh -- --install
 vp run --no-cache resources verify --local
 ```
 
-`refresh --install` 生成已验收的资源包并安装到当前 worktree 的 `resources/website/`。配置和原图导出默认使用 4 个并发任务，可用 `--jobs` 调整，内存紧张时用 `--jobs 1` 串行导出。打包阶段最多同时转码 4 张 WebP 图片或 2 段 MP4 视频。
+`refresh --install` 将已验收的资源包安装到当前 worktree 的 `resources/website/`。内存紧张时用 `--jobs 1` 串行导出配置和原图。发布前后的检查顺序见[贡献指南](../../CONTRIBUTING.md#提交前检查)。
 
 需要重新验收整条产物链并从客户端复核配置导出时，运行 `vp run @loomix/extraction#verify --resource-package <resource-package-id>`。共享目录中已有匹配版本配置的资源包及完整上游产物时，可运行 `vp run @loomix/extraction#install-resources --resource-package <resource-package-id>`。
 
@@ -50,7 +43,7 @@ vp run --no-cache resources verify --local
 
 ## 输入、缓存与产物
 
-同机 worktree 共用 `LOOMIX_DATA_ROOT`。按[提取要求与规范](docs/extraction-requirements.md#外部资料)复核人工资料。单独更新[花卉配方](data/external/flower-breeding.json)、[星海地图点位](docs/business-investigation.md#星海)、[奇季公告时间](docs/business-investigation.md#奇季)或[补录物品](src/extraction/source/catalog/supplemental-admissions.json)时，沿用锁定快照运行 `refresh --install`，无需更新客户端锁。
+同机 worktree 共用 `LOOMIX_DATA_ROOT`。按[提取要求与规范](docs/extraction-requirements.md#外部资料)复核人工资料。单独更新[花卉配方](data/external/flower-breeding.json)、[星海地图点位](docs/business-investigation.md#地图点位与星门)、[奇季公告时间](docs/business-investigation.md#归属与排期)或[补录物品](src/extraction/source/catalog/supplemental-admissions.json)时，沿用锁定快照运行 `refresh --install`，无需更新客户端锁。
 
 | 位置                          | 用途                                 |
 | ----------------------------- | ------------------------------------ |
@@ -60,19 +53,23 @@ vp run --no-cache resources verify --local
 | worktree `resources/website/` | 当前网站读取的本地资源               |
 | worktree `var/scratch/`       | 临时调查文件                         |
 
-产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段来源用 `field-provenance.json`。客户端源路径以快照根目录为准。
+### 字段来源
 
-[FieldProvenance](src/extraction/evidence/domain-schema.ts) 按 `entity.collection`、`entity.id` 与 `fieldPath` 定位。用 `ruleId` 找提取逻辑，沿 `sources` 回查表号、行偏移、列或人工文件的指针与摘要。`confirmed` 表示能按规则追溯字段，`absent` 表示来源明确缺省，`unresolved` 表示未能解析，后两者附 `reasonCode`。这份内部报告供独立验收和多语言取词使用。核实掉落权重后，仍须按[业务依据](docs/business-investigation.md#资源采集)判断如何解释概率。
+产物位置见阶段清单的 `outputs`，客户端路径以快照根目录为准。查候选和排除项用 `client-read-records.json`，查最终字段来源用 `field-provenance.json`。
+
+在 [FieldProvenance](src/extraction/evidence/domain-schema.ts) 中按 `entity.collection`、`entity.id` 和 `fieldPath` 定位字段。用 `ruleId` 找提取逻辑，沿 `sources` 回查表号、行偏移、列或人工文件的指针与摘要。目标或名称未解析时，用 `rawUint` 查原值。
+
+`confirmed` 表示字段可按规则追溯，`absent` 表示来源明确缺省，`unresolved` 表示解析失败，后两者附 `reasonCode`。业务含义另查对应结论，例如已核实的掉落权重能否用于计算[采集概率](docs/business-investigation.md#资源采集)。
 
 查[随机池](../../GLOSSARY.md#随机池)时，在客户端读取记录的 `randomPools` 中按物品 ID 搜索 `pools[].entries`，再用命中的池号查 `references`。生态刷新还需按 `selectionId` 查 `ecology.mappings`，再按 `ruleId` 回溯 `ecology.rules`。
 
-关联目标或名称未解析时，可从字段来源中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
+### 视频与原图
 
-**查生活指南视频**时，按 `client-read-records.json` 中的 `lifeGuide.videos` 核对分页、设备和视频引用。`videos.json` 记录客户端路径、原片文件及帧率和帧数。更换客户端时逐条比对[原片清单](data/external/life-guide-videos.json)的引用和客户端文件摘要 `sourceSha256`。来源变化时先复核与原片的对应关系，更新清单及原片后再提取。封存结果含原片与清单，可独立验收。
+**生活指南视频。** 用读取记录的 `lifeGuide.videos` 核对分页、设备和视频引用，用 `videos.json` 查客户端路径、原片、帧率和帧数。更换客户端时逐条比对[原片清单](data/external/life-guide-videos.json)的引用和 `sourceSha256`。来源变化时先复核对应关系，更新清单及原片后再提取。封存结果含原片与清单。
+
+转码和封面缓存位于 `cache/videos/`。排查编码差异见[视频打包](src/resource-package/videos.ts)，由原片定位 MP4 和封面见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
-
-打包时按原始视频哈希去重，在 `cache/videos/` 复用同一编码器、转码参数和封面策略下生成的 MP4 和封面帧。MP4 保留源分辨率和帧率，使用 H.264、yuv420p、faststart，封面取前 30 帧中的代表帧并转为 WebP。两个文件按各自的 SHA-256 写入网站资源包的 `assets/`。由原始视频定位播放文件和封面的方法见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。
 
 ## 多语言资料
 

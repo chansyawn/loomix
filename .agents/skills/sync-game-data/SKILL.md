@@ -15,8 +15,8 @@ description: 同步国服 PC 客户端更新，或用锁定快照单独更新 Lo
 
 1. **确定输入**。单独更新外部资料或补录物品时，按确认依据修改资料，沿用锁定快照。同步客户端时运行 `vp run --no-cache @loomix/extraction#client -- check`，无变化且没有待处理的同步时结束。有更新时下载 `output` 指向的候选版本，用同一清单更新客户端锁。
 2. **提取数据**。按[游戏资料调查](../investigate-game-data/SKILL.md)复核受变更影响的结论、人工来源和实体引用，检查客户端是否已修复原有问题。按[客户端资源提取](../../../tools/extraction/README.md)执行 `refresh --snapshot <完整 ID> --install`。
-3. **本地预演**。若校验指出修正失效、部分修复或新增差异，回查原始输入，缩小或移除修正后重新提取。对照[业务确认与调查](../../../tools/extraction/docs/business-investigation.md)核实差异，完成适配并补充测试。运行 `vp run ready:local`，确认当前工作区 `.env` 使用 `LOOMIX_DEV_RESOURCES=local`，运行 `vp run dev` 实测本次生成的资源。通过后按[网站资源管理](../../../tools/resources/README.md#校验与发布)校验并预演发布。
-4. **发布资源**。确认待公开文件的来源和范围，新增类型或异常文件先独立审查。执行 `publish`，核对资源绑定，运行 `vp run --no-cache resources verify` 和 `vp run ready`。
+3. **本地预演**。对照[业务确认与调查](../../../tools/extraction/docs/business-investigation.md)核实差异。修正失效或客户端部分修复时，回查输入、调整规则和测试后重新提取。按[提交前检查](../../../CONTRIBUTING.md#提交前检查)完成发布前的本地验收。确认当前工作区 `.env` 使用 `LOOMIX_DEV_RESOURCES=local`，运行 `vp run dev` 实测新资源，再按[网站资源管理](../../../tools/resources/README.md#校验与发布)校验并预演发布。
+4. **发布资源**。确认待公开文件的来源和范围，新增类型或异常文件先独立审查。执行 `publish`，按[提交前检查](../../../CONTRIBUTING.md#提交前检查)完成发布或复用后的公网验证与生产构建。
 5. **预览验收**。按[贡献指南](../../../CONTRIBUTING.md)提交 PR，说明修订、差异、验证结果和回滚目标。请独立审查者只读复核最终提交及证据，跟踪 CI，按[部署指南](../../../DEPLOYMENT.md)实测该提交的 PR 预览。
 6. **合并与正式验收**。独立审查、CI 和预览验收均通过后，用 `expectedHeadSha` 锁定已审查提交，合并本任务的 PR。确认正式部署成功、资源绑定正确，并在正式站实测通过后再报告完成。
 

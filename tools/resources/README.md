@@ -1,6 +1,6 @@
 # 网站资源管理
 
-在仓库根目录运行 `vp run resources --help` 查看参数。脚本需要解析 JSON 时，直接调用 `node apps/website/scripts/resources-cli.ts <子命令>`，从 stdout 读取结果，进度和诊断在 stderr。
+在仓库根目录运行 `vp run resources --help` 查看参数。脚本可直接调用 `node apps/website/scripts/resources-cli.ts <子命令>`，从 stdout 读取 JSON，从 stderr 查看进度和诊断。
 
 ## 配置凭证
 
@@ -16,15 +16,15 @@
 | 离线预演发布                   | `vp run resources publish --dry-run`           |
 | 发布并更新网站资源地址         | `vp run resources publish`                     |
 
-`publish` 校验当前 worktree 安装的活动资源包，再与 [resource-address.json](../../apps/website/resource-address.json) 中的清单摘要比较。摘要一致时核对公网完成标记和清单，通过后返回 `skipped: true`。摘要变化时上传到 `loomix-assets`，通过公网全量验收后原子更新绑定，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
+`publish` 校验当前 worktree 的活动包并比较 [resource-address.json](../../apps/website/resource-address.json) 的清单摘要。摘要一致时核对公网完成标记和清单，成功后返回 `skipped: true`。有变化时上传到 `loomix-assets`，通过公网全量验收后原子更新绑定。网站切换和回滚见[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)。
 
-本地校验和发布预演按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)核对各语言的资料集、索引、页面文档、图片和视频，并执行[网站应用](../../apps/website/README.md#发布契约检查)的发布契约检查。含视频的本地资源包需要 `ffprobe` 完整解码 MP4，核对单一 H.264 视频流、尺寸、时长和帧数。
+仅上传或需指定目录、目标桶时用 `vp run resources upload --content <目录> --bucket <桶>`，相对目录以仓库根目录为准。`upload` 跳过网站专属检查并保留原绑定。两种命令的 `--dry-run` 均离线校验并返回未占号的候选 ID。
 
-发布器将资料包内的 JSON 逐文件 gzip 压缩上传，图片、视频和发布标记保持原样。上传进度和存储端库存按实际存储字节统计。资源清单记录原始 JSON 的字节数和摘要，直接读取存储对象时应先按 `Content-Encoding` 解压。
+### 核对验收结果
 
-图片和视频按编码后的文件哈希存储在资源域名的 `/images/<sha256>.webp` 和 `/videos/<sha256>.mp4`。发布时复用通过校验的已有对象，缺失时才上传。公网全量验收按清单检查解压后的文件摘要、字节数和 CORS，复核页面、图片及视频库存的引用关系。全量验收与预览均抽查媒体类型、不可变缓存和文件字节，并核对视频 Range 请求的 `206`、`Content-Range` 和片段内容。
-
-仅上传或要指定输入目录、目标桶时，用 `vp run resources upload --content <目录> --bucket <桶>`。相对目录以仓库根目录为准。`upload` 不运行网站专属检查，也不更新网站地址。`--dry-run` 离线校验并返回候选 ID；正式执行 `publish` 时才比较远程内容并决定是否占号。
+- **本地**　校验和发布预演核对[共享数据契约](../../packages/schema/README.md#资料集图片与发布)并执行[网站发布契约检查](../../apps/website/README.md#发布契约检查)。含视频的资源包需要 `ffprobe` 完整解码并[校验 MP4](src/video.ts)。
+- **存储**　JSON 用 gzip 压缩，上传进度和库存按存储字节统计。与清单比对时先按 `Content-Encoding` 解压。图片和视频按编码后的文件哈希复用，路径为 `/images/<sha256>.webp` 和 `/videos/<sha256>.mp4`。
+- **公网**　全量验收按清单检查解压后的摘要、字节数、CORS 和引用关系。全量验收与预览均抽查媒体类型、不可变缓存和文件字节，核对视频 Range 请求的 `206`、`Content-Range` 和片段内容。
 
 ## 失败处理
 

@@ -1,6 +1,6 @@
 # 网站应用
 
-> **维护范围** 开发入口、代码与样式归属、页面接入、多语言或资源加载与排障流程变化时，更新本文。
+> **维护范围** 网站开发、页面接入、翻译审校、资源加载与排障。跨页面的视觉选择和交互验收见[网站视觉设计](DESIGN.md)。
 
 ## 本地开发
 
@@ -18,6 +18,11 @@
 - [ui](src/ui/) 提供基础组件和共享样式，保持独立于业务。[wiki-pages](src/features/wiki-pages/) 共享页面布局和交互，各[功能](src/features/)就近维护数据、规则和专属样式。选择样式写法见[网站视觉设计](DESIGN.md#样式组织)。
 - `/assets/` 仅存放带内容哈希的构建产物。固定网址的文件放在 `public/` 的其他路径。修改 [Logo 母版](public/logo.svg)后运行 `vp run website#generate-icons`，一并提交分享和安装图标。
 
+### React 开发
+
+- 手写 `import()` 按需加载 React 组件时，优先用 TanStack Router 的 `lazyRouteComponent`，与路由分包共用加载失败后的单次刷新机制。参照[全站搜索](src/features/global-search/trigger.tsx)。路由自动分包沿用框架默认行为。
+- 默认依赖 React Compiler 自动记忆化，仅在有明确需求或性能测量依据时手动优化。修改[编译器配置](vite.config.ts)时查阅[插件文档](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#react-compiler)，运行 `vp check` 与 `vp run website#build`，并确认产物含自动记忆化代码。
+
 ### 公开数据说明
 
 公开页面通过 HTTP `Link` 和 HTML `<link>` 指向网站英文 `/README.md`。[生成器](scripts/dataset-documents.ts)根据 [Markdown 模板](scripts/templates/README.md)、版本和[领域说明](../../packages/schema/src/dataset/json-schema.ts)生成该文档、`/datasets.json` 和 `/datasets/schema.json`。调整授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)，修改爬虫策略后检查线上 `/robots.txt` 是否被边缘配置覆盖。
@@ -28,7 +33,9 @@
 
 ### 路由与布局
 
-按 [Agent 协作约定](../../AGENTS.md#网站开发)确定路径和目录，在[主导航](src/features/site-shell/navigation.ts)、[万象收藏](src/features/omnidex/list-navigation.ts)或[谷地工具](src/features/site-shell/tools-navigation.ts)登记入口。分组内的站内页面放入 `items`，依赖区服的外链由 `externalItems` 提供。[首页](src/features/home/desktop-items.ts)按侧栏的分组和顺序自动排版，新增入口时同步配置[应用图标](src/features/site-shell/app-artwork.ts)。
+独立功能使用一级路由和同名的 `features/<功能>/` 目录。菜单分组与路由层级解耦，语言前缀交给本地化层。URL、筛选、关联和图标使用稳定标识，避免用译名作键。
+
+在[主导航](src/features/site-shell/navigation.ts)、[万象收藏](src/features/omnidex/list-navigation.ts)或[谷地工具](src/features/site-shell/tools-navigation.ts)登记入口。分组内的站内页面放入 `items`，依赖区服的外链由 `externalItems` 提供。[首页](src/features/home/desktop-items.ts)沿用侧栏分组和顺序。新增入口时按[首页应用图标](../../.agents/skills/home-app-icons/SKILL.md)准备素材并[配置图标](src/features/site-shell/app-artwork.ts)。
 
 - **静态入口**　在[页面清单](src/features/site-seo/pages.ts)登记路径与渲染方式，在[页面元信息](src/features/site-seo/head.ts)维护多语言标题和描述，路由使用 `staticPageHead`。默认 SSR。仅依赖语言和绑定资料版本的入口可选 `prerender`，依赖时间或用户的首屏使用 `ssr`。
 - **动态详情**　服务端加载可序列化的数据，核对初始正文和 `canonical`。[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
@@ -47,7 +54,7 @@
 
 参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 声明菜单选中项和返回链接，加载器提供标题。[关联链接](src/features/entry-relations/links.tsx)保留最初的列表或工具来源。检查[来源路径](src/features/entry-relations/list-origin.ts)并为直达详情提供默认返回入口。目录只做页内定位，配方、获取和用途按关系含义去重。
 
-关联生活指南时，先按[领域术语与核对步骤](../../AGENTS.md#领域术语)连读同篇各页。将对应的分页编号、分类、分组和篇内页码登记在[指南分页](src/features/handbook/guide-pages.ts)，由业务页面按对象和条件选取。标题、正文和媒体统一使用当前语言的指南视图。客户端更新后运行[手册发布检查](scripts/release-checks/checks/handbook.ts)，同名分页和名称相近的不同玩法还需按正文复核。
+关联生活指南时，先按[游戏资料调查](../../.agents/skills/investigate-game-data/SKILL.md#核对生活指南)核对原文。将分页编号、分类、分组和篇内页码登记在[指南分页](src/features/handbook/guide-pages.ts)，由业务页面按对象和条件选取。标题、正文和媒体统一使用当前语言的指南视图。客户端更新后运行[手册发布检查](scripts/release-checks/checks/handbook.ts)，同名分页和名称相近的不同玩法还需按正文复核。
 
 ### 搜索与阅读状态
 
@@ -62,9 +69,11 @@
 
 ## 多语言
 
-- 添加文案前先核对使用场景。同一简中文本在不同场景可能对应不同译法。游戏界面已有的固定文案按[客户端固定文案](../../tools/extraction/README.md#客户端固定文案)同步，不直接修改 [messages/client](messages/client/)。
-- 网站自有文案在 [messages](messages/) 下按[界面语言](src/features/localization/locales.ts)维护同名消息。把变量作为具名参数传入完整句子，让各语言决定语序、单位与空格。
-- 修改文案后运行 `vp run website#check-i18n` 检查来源、缺译和参数。该检查已纳入 `vp run ready` 和部署验证。开发时热更新成功不代表翻译完整。
+- 游戏界面已有的固定文案按[客户端固定文案](../../tools/extraction/README.md#客户端固定文案)生成，禁止手改 [messages/client](messages/client/)。原文影响机制理解或混淆选项时，按[客户端修正](../../tools/extraction/docs/extraction-requirements.md#客户端修正)在来源模块记录依据和复核条件。
+- 网站自有文案在 [messages](messages/) 下按[界面语言](src/features/localization/locales.ts)维护同名消息。数据保留可计算的数值，单位和格式由本地化层处理。把变量作为具名参数传入完整句子，让各语言决定语序与空格。
+- 网站自有文案和[玩法标签补译](../../tools/extraction/README.md#玩法标签名称)须覆盖全部支持语言。由 AI 结合界面、关联数据和游戏术语，逐条从原文直接译入目标语言并审校。禁用机翻服务、脱离语境的批量直译、经第三种语言转译或仅做简繁转换。无需母语人士复核。
+- 逐项核对条件、否定、数值、单位和占位符，检查不同数量下的语法、相邻选项的区分度与窄屏可读性。相同原文在不同场景可采用不同译法。自动检查通过后仍需语义审校。
+- 修改文案后运行 `vp run website#check-i18n` 检查来源、缺译和参数。该检查已纳入[提交前检查](../../CONTRIBUTING.md#提交前检查)和部署验证。
 - 清理文案时用 `vp run website#audit-unused-messages` 查找未使用的消息。分析不完整时工具会保留诊断并跳过未使用判定，需核对源码引用后再删除。
 - 站名取意于「种星人的手帐」，中文简作「种星手帐」。新增语言时，先从客户端核对当地玩家称谓（可查 1.0.0 版 TextMap 的 `294746520`「种星人默认头像」），再按当地习惯表达「手帐」。完整站名属于网站自有文案，`site_name` 与 `site_title` 中的品牌名保持一致。
 - 组件或函数在使用时读取消息，资料投影在目标语言上下文中运行。切换语言时检查页面文案、列表筛选和详情链接，避免复用上一种语言的结果。

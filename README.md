@@ -31,22 +31,23 @@ jq '.hairDyeing' dataset.json > hair-dyeing.json
 <details>
 <summary>展开文档索引</summary>
 
-| 文档                                                               | 何时阅读                               |
-| ------------------------------------------------------------------ | -------------------------------------- |
-| [English README](README.en.md)                                     | 查看英文项目介绍和数据使用示例         |
-| [贡献指南](CONTRIBUTING.md)                                        | 配置开发环境、运行检查或提交 PR        |
-| [Agent 协作约定](AGENTS.md)                                        | 确认代码、文档、UI 与测试约定          |
-| [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念         |
-| [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源           |
-| [网站应用](apps/website/README.md)                                 | 接入页面、读取资料或检查发布契约       |
-| [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面       |
-| [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
-| [游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)      | 继承已验证结论，复核外部来源与修正     |
-| [游戏数据同步](.agents/skills/sync-game-data/SKILL.md)             | 检查更新、评估适配、自动发布与异常恢复 |
-| [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |
-| [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 复核准入依据、版本证据与待确认事项     |
-| [网站资源管理](tools/resources/README.md)                          | 校验、发布或清理 R2 资源               |
-| [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则             |
+| 文档                                                               | 何时阅读                                   |
+| ------------------------------------------------------------------ | ------------------------------------------ |
+| [English README](README.en.md)                                     | 查看英文项目介绍和数据使用示例             |
+| [贡献指南](CONTRIBUTING.md)                                        | 配置环境、选择发布前后的检查或提交 PR      |
+| [Agent 协作约定](AGENTS.md)                                        | 确认全局约定、按任务查找专项指引           |
+| [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念             |
+| [游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)      | 继承已验证结论，复核外部来源与修正         |
+| [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 按玩法查找已有结论、证据与复核条件         |
+| [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 判断收录范围、处理修正或修改验收逻辑       |
+| [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源     |
+| [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则                 |
+| [网站应用](apps/website/README.md)                                 | 接入页面、翻译文案、读取资料或检查发布契约 |
+| [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面           |
+| [首页应用图标](.agents/skills/home-app-icons/SKILL.md)             | 生成、调整和接入首页应用图标               |
+| [游戏数据同步](.agents/skills/sync-game-data/SKILL.md)             | 检查更新、评估适配、自动发布与异常恢复     |
+| [网站资源管理](tools/resources/README.md)                          | 校验、发布或清理 R2 资源                   |
+| [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源               |
 
 </details>
 

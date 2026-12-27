@@ -27,8 +27,8 @@
 ## 资源更新流程
 
 1. 记录生产提交和正式站 `/resource-binding.json` 中的资源地址，供回滚使用。
-2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装完整的多语言资源包，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。确认公网验收通过，或发布命令已验证并复用现有版本。
-3. 将生成的完整 [resource-address.json](apps/website/resource-address.json) 与配套代码一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。正式部署时切换版本。网站显示的资源发布时间取自资源完成标记。
+2. 按[提交前检查](CONTRIBUTING.md#提交前检查)验收本地包，再按[网站资源管理](tools/resources/README.md#校验与发布)发布或复用资源。核对绑定并完成发布后的检查。
+3. 将完整的 [resource-address.json](apps/website/resource-address.json) 与配套代码一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。正式部署时切换版本。网站显示的资源发布时间取自资源完成标记。
 
 回滚时一并恢复代码和资源地址，重新发布后复核旧版本的资料、图片和视频。清理前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 
