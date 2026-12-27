@@ -69,8 +69,8 @@
 - 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。季标和友邻头像等独立小图入口用 `EntryIconLink`，让提示和可访问名称一致。同组同目的地的图文合为一个可聚焦的链接，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
 - [详情锚点](src/features/wiki-pages/detail-page/use-reading-section.ts)默认只定位。跨页指向具体字段或条目时，用 `highlightAnchor` 或 `data-anchor-highlight` 让目标行的底色短暂渐隐，展开的候选列表保持原样。
 - [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx) 默认用 `row`，表格主列用 `primary`，行内并列用 `inline`，展开后用 `lines="all"`。物品传入 `itemId`，由 [ItemSticker](src/features/omnidex/display/item-sticker.tsx) 统一收小道具原图，保留图位、稀有度底色和点击范围。悬停或键盘聚焦时，贴纸与名称同步反馈。混合列表参照[搜索缩略图](src/features/global-search/thumbnail.tsx)统一预留图位，横图保留原比例，缺图仍对齐名称。
-- [确认状态](../../GLOSSARY.md#确认状态与来源)按具体结论展示。已确认的内容直接显示，推算数值在列表可用约号，详情用「推算」，规则或对应关系用「推断」。依据不足时标「待确认」，只显示可核实的部分。若两份依据有冲突，并列标明各自的值。
-- [ConfirmationBadge](src/features/wiki-pages/confirmation-badge.tsx) 紧跟字段或组标题，共享同一前提时只标一次。点击或轻触可查看原因与适用范围，避开整行链接和折叠触发区。需要标明社区等资料来源时用同文件的 ExplanationBadge，来源与确认状态分别表达。
+- 按[业务结论](../../GLOSSARY.md#业务结论与来源)展示已收录的内容。已确认的结论直接展示，约号只表示数值近似。缺少依据时省略对应值、标题和空入口。部分覆盖用具体范围说明，例如仅覆盖已知报价的用料。
+- 需要说明前提时，用 [ReferenceBadge](src/features/wiki-pages/reference-badge.tsx) 在字段或组标题旁显示「参考 ⓘ」。同一前提只标一次，点击或轻触可读依据与适用范围。入口避开整行链接和折叠触发区。说明采用玩家能理解的条件和操作，调查过程留在业务文档。
 
 ### 列表与比较
 

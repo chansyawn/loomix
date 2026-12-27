@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Catalog, GiftBoxSource } from "@loomix/schema/catalog";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -12,7 +12,7 @@ export function verifyGiftBoxes(
   catalog: Catalog,
   { randomPools, diagnostics }: ClientReadRecords,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
 ) {
   const main = tables.byId(profile.roots.items);
   const pools = new Map(randomPools.pools.map(({ id, entries }) => [id, entries]));

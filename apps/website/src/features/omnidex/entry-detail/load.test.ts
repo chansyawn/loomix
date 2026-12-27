@@ -383,7 +383,7 @@ test.each([
   expect(card?.sell.map(({ price }) => price)).toEqual(sell ? [{ kind: "base", amount: 10 }] : []);
   expect(entry?.quotes).toBeUndefined();
   expect(entry?.sell?.map(({ price }) => price)).toMatchObject(
-    id === 63 ? [{ kind: "ingredients", estimate: { min: 4, max: 13 } }] : [],
+    id === 63 ? [{ kind: "ingredients", range: { min: 4, max: 13 } }] : [],
   );
 });
 

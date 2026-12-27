@@ -1,7 +1,7 @@
 import type { Starsea } from "@loomix/schema/starsea";
 import { z } from "zod";
 import { profile } from "../../../profile.ts";
-import type { FieldEvidence, EvidenceSource } from "../../evidence/domain-schema.ts";
+import type { FieldProvenance, EvidenceSource } from "../../evidence/domain-schema.ts";
 import type { WithImageUses } from "../../model.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
@@ -73,7 +73,7 @@ export function readStarsea(
     return [...new Set(ids)];
   };
 
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const recordProof = (
     collection: string,
     id: number,

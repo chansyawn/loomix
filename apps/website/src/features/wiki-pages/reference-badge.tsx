@@ -1,4 +1,3 @@
-import type { Confirmation } from "@loomix/schema/common";
 import type { ReactNode } from "react";
 import { InfoIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
@@ -11,29 +10,14 @@ import {
   PopoverTrigger,
 } from "@/ui/components/popover";
 
-type Explanation = {
+export function ReferenceBadge({
+  subject,
+  description,
+}: {
   subject: string;
   description: ReactNode;
-};
-
-export function ConfirmationBadge({
-  status,
-  kind = "number",
-  ...explanation
-}: Explanation & {
-  status: Exclude<Confirmation["status"], "confirmed">;
-  kind?: "number" | "rule";
 }) {
-  const label =
-    status === "unresolved"
-      ? m.confirmation_unresolved()
-      : kind === "rule"
-        ? m.confirmation_deduced()
-        : m.confirmation_inferred();
-  return <ExplanationBadge {...explanation} label={label} />;
-}
-
-export function ExplanationBadge({ label, subject, description }: Explanation & { label: string }) {
+  const label = m.reference_label();
   const title = `${subject} · ${label}`;
   return (
     <Popover>

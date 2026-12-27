@@ -213,7 +213,6 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
       activity: "digging",
       ruleId: 2,
       trigger: { kind: "lucaTreeLevel", level: 9 },
-      probabilityConfirmation: { status: "confirmed" },
       rewards: [
         { itemId: 11, quantity: 2, weight: 85 },
         { itemId: 11, quantity: 1, weight: 15 },
@@ -224,7 +223,6 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
       activity: "felling",
       itemId: 13,
       gatherCount: 3,
-      probabilityConfirmation: { status: "confirmed" },
       rewards: [{ itemId: 17, quantity: 1, weight: 10 }],
     },
     {
@@ -232,7 +230,6 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
       activity: "mining",
       itemId: 12,
       gatherCount: 5,
-      probabilityConfirmation: { status: "unresolved", reason: "unknownDropRules" },
       rewards: [
         { itemId: 10, quantity: 1, weight: null },
         { itemId: 10, quantity: 2, weight: null },
@@ -241,8 +238,11 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
   ]);
   verifyGathering(groups, records, proofs, tables, rules);
   expect(() => verifyGathering(groups, records, proofs.slice(1), tables, rules)).toThrow(
-    "evidence",
+    "field provenance",
   );
+  groups[2].rewards[0].weight = 1;
+  expect(() => verifyGathering(groups, records, proofs, tables, rules)).toThrow();
+  groups[2].rewards[0].weight = null;
   rules[0].poolId = 104;
   expect(project).toThrow("土包规则");
   rules[0].poolId = 105;
@@ -252,7 +252,7 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
   expect(project).toThrow("采集池 104");
 });
 
-test("只对普通材料混合特殊矿物或受限创想卡推算，复核次数、状态和额外标记", ({ onTestFinished }) => {
+test("特殊矿物和受限创想卡附参考说明，复核次数和额外标记", ({ onTestFinished }) => {
   const rows = fixtureRows();
   rows[327][0][2] = 8;
   rows[327][1][2] = 8;
@@ -279,12 +279,12 @@ test("只对普通材料混合特殊矿物或受限创想卡推算，复核次�
   expect(groups).toMatchObject([
     {
       gatherCount: 3,
-      probabilityConfirmation: { status: "inferred", reason: "inspoCardLimit" },
+      probabilityReference: "inspoCardLimit",
       rewards: [{ weight: 630 }, { weight: 19 }],
     },
     {
       gatherCount: 5,
-      probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" },
+      probabilityReference: "mineralSpecialDrop",
       rewards: [{ weight: 75 }, { weight: 25 }],
     },
   ]);
@@ -293,19 +293,21 @@ test("只对普通材料混合特殊矿物或受限创想卡推算，复核次�
   mine.gatherCount = 1;
   expect(verify).toThrow("常规采集次数");
   mine.gatherCount = 5;
-  mine.probabilityConfirmation = { status: "confirmed" };
+  delete mine.probabilityReference;
   expect(verify).toThrow("单次概率");
   const card = randomPools.get(106)!.entries[1];
   const ore = randomPools.get(105)!.entries[1];
   for (const change of [{ limitCode: 5 }, { trackerId: 35 }, { itemId: 11 }, { field6: 1 }]) {
     randomPools.get(106)!.entries[1] = { ...card, ...change };
     const tree = project().groups[0];
-    expect(tree.probabilityConfirmation.status).toBe("unresolved");
+    expect(tree.probabilityReference).toBeUndefined();
     expect(tree.rewards.map((reward) => reward.weight)).toEqual([null, null]);
   }
   for (const change of [{ field6: 2 }, { field7: 1 }, { limitCode: 1 }]) {
     randomPools.get(105)!.entries[1] = { ...ore, ...change };
-    expect(project().groups[1].probabilityConfirmation.status).toBe("unresolved");
+    const updated = project().groups[1];
+    expect(updated.probabilityReference).toBeUndefined();
+    expect(updated.rewards.map(({ weight }) => weight)).toEqual([null, null]);
   }
 });
 
@@ -336,7 +338,7 @@ test("按比赛结果完整提取奖励，挖宝直接交付，拒绝附加条�
     { id: 2, activity: "treasure", reward: { itemId: 14, quantity: 1 } },
   ]);
   verifyHangoutGames(games, links, proofs);
-  expect(() => verifyHangoutGames(games, links, proofs.slice(1))).toThrow("evidence");
+  expect(() => verifyHangoutGames(games, links, proofs.slice(1))).toThrow("field provenance");
   const match = games[0];
   if (match.activity !== "fish") throw new Error("缺少钓鱼比赛");
   match.lose.pop();

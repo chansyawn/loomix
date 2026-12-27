@@ -153,7 +153,7 @@ export function buildShopData(
     const displayPrice = presentSellPrice(price, item);
     shopRow(data, item).sell = { price: displayPrice, currency: priceCurrency(currency, image) };
     data.hasSell = true;
-    if (displayPrice.kind !== "ingredients" || displayPrice.estimate) {
+    if (displayPrice.kind !== "ingredients" || displayPrice.range) {
       data.sortableSellKinds.add(displayPrice.kind);
     }
   }

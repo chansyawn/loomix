@@ -1,8 +1,14 @@
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
-import type { DishPriceEstimate } from "@loomix/schema/website-resources";
-import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
+import type { DishPriceRange } from "@loomix/schema/website-resources";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/ui/components/popover";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
@@ -79,18 +85,27 @@ export function Money({
   return tooltip ? <QuoteTooltip {...tooltip}>{value}</QuoteTooltip> : value;
 }
 
-function dishPriceExplanation(estimate: DishPriceEstimate) {
-  const rates = cookingMasteryRates(estimate.masteryBonuses);
-  function formula(bound: "min" | "max") {
-    const terms = estimate.slots.map((slot) => numbers().format(slot[bound])).join(" + ");
+function dishPriceText(range?: DishPriceRange) {
+  if (!range) return m.price_varies();
+  const min = numbers().format(range.min);
+  return range.min === range.max ? min : `${min}–${numbers().format(range.max)}`;
+}
+
+function dishPriceExplanation(range: DishPriceRange | undefined, detail: boolean) {
+  const basis = [m.price_basis()];
+  if (!range) basis.push(m.price_no_range());
+  else if (range.partial) basis.push(m.price_partial());
+  if (!detail || !range) return [...basis, m.price_dish_formula(), m.price_rounding()];
+
+  const rates = cookingMasteryRates(range.masteryBonuses);
+  const formula = (bound: "min" | "max") => {
+    const terms = range.slots.map((slot) => numbers().format(slot[bound])).join(" + ");
     const rate = bound === "min" ? Math.min(...rates) : Math.max(...rates);
-    return `R((${terms}) × ${rateLabel(rate)}) = ${numbers().format(estimate[bound])}`;
-  }
+    return `R((${terms}) × ${rateLabel(rate)}) = ${numbers().format(range[bound])}`;
+  };
   return [
-    m.price_estimate_basis(),
-    ...(estimate.partial ? [m.price_partial()] : []),
+    ...basis,
     m.mastery_multipliers({ values: rates.map(rateLabel).join(" / ") }),
-    ...(estimate.masteryBonuses[0] === null ? [m.price_mastery_base()] : []),
     m.price_dish_formula(),
     m.price_minimum({ formula: formula("min") }),
     m.price_maximum({ formula: formula("max") }),
@@ -99,57 +114,41 @@ function dishPriceExplanation(estimate: DishPriceEstimate) {
 }
 
 function DishSellValue({
-  estimate,
+  range,
   currency,
   detail,
 }: {
-  estimate?: DishPriceEstimate;
+  range?: DishPriceRange;
   currency: PriceCurrency;
   detail: boolean;
 }) {
-  if (!estimate)
-    return (
-      <Money
-        amount={m.price_varies()}
-        currency={currency}
-        tooltip={{
-          label: m.price_varies_hint(),
-          lines: [m.price_no_estimate(), m.price_dish_formula(), m.price_rounding()],
-        }}
-      />
-    );
-
-  const amount =
-    estimate.min === estimate.max
-      ? numbers().format(estimate.min)
-      : `${numbers().format(estimate.min)}–${numbers().format(estimate.max)}`;
-  const label = m.price_estimate({ amount, currency: currency.name });
-  if (!detail)
-    return (
-      <Money
-        amount={`≈${amount}`}
-        currency={currency}
-        tooltip={{
-          label,
-          lines: [m.price_estimate_basis(), ...(estimate.partial ? [m.price_partial()] : [])],
-        }}
-      />
-    );
+  const amount = dishPriceText(range);
+  const label = range ? m.price_range({ amount, currency: currency.name }) : m.price_varies_hint();
+  const lines = dishPriceExplanation(range, detail);
+  if (!detail) return <Money amount={amount} currency={currency} tooltip={{ label, lines }} />;
 
   return (
     <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-      <Money amount={amount} currency={currency} />
-      <ConfirmationBadge
-        status="inferred"
-        subject={label}
-        description={
-          <span className="grid gap-2 tabular-nums">
-            {dishPriceExplanation(estimate).map((line) => (
-              <span key={line}>{line}</span>
-            ))}
+      {range?.partial && (
+        <span className="type-caption text-muted-foreground">{m.price_known_range()}</span>
+      )}
+      <Popover>
+        <PopoverTrigger type="button" aria-label={label}>
+          <span className="inline-hint">
+            <Money amount={amount} currency={currency} />
           </span>
-        }
-      />
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle className="sr-only">{label}</PopoverTitle>
+          <PopoverDescription>
+            <span className="grid gap-2 wrap-anywhere tabular-nums">
+              {lines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </span>
+          </PopoverDescription>
+        </PopoverContent>
+      </Popover>
     </span>
   );
 }
@@ -160,7 +159,7 @@ export function SellValue({
   detail = false,
 }: SellValueProps & { detail?: boolean }) {
   if (price.kind === "ingredients")
-    return <DishSellValue estimate={price.estimate} currency={currency} detail={detail} />;
+    return <DishSellValue range={price.range} currency={currency} detail={detail} />;
   if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;
 
   const showMultipliers = matchesStandardStarMultipliers(price.amounts);

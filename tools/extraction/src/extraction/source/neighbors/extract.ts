@@ -1,4 +1,4 @@
-import { enrichFieldEvidence } from "./observations.ts";
+import { enrichFieldProvenance } from "./observations.ts";
 import { readProfile } from "./profiles.ts";
 import { readAbilities, readUnlocks } from "./abilities.ts";
 import { readUpgrades } from "./upgrades.ts";
@@ -67,7 +67,7 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
   };
   normalizeNeighbors(database);
   const result = parseNeighborDatabase(database);
-  enrichFieldEvidence(tables, records);
+  enrichFieldProvenance(tables, records);
   const giftCounts = (field: "itemIds" | "tagIds") =>
     Object.fromEntries(
       giftLevels.map((level) => [

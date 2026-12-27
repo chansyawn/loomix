@@ -137,7 +137,7 @@ test("同款证据保留未解析和不符合准入的原始物品编号", ({ on
   const verify = () => verifyCatalogReferences(catalog, tables, fields);
   verify();
   fields[0]!.status = "absent";
-  assert.throws(verify, /field evidence status/);
+  assert.throws(verify, /field provenance status/);
 });
 
 test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (context) => {

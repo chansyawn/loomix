@@ -9,7 +9,7 @@ export const SourceSchema = z.strictObject({
   resourceRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   manifestId: z.string().regex(/^\d+$/),
 });
-export const DATASET_FORMAT_VERSION = 69;
+export const DATASET_FORMAT_VERSION = 70;
 export const translatedLocales = [
   "zh-Hant",
   "en",
@@ -33,19 +33,6 @@ export const ContextSchema = z.strictObject({
 });
 export type Source = z.infer<typeof SourceSchema>;
 export type DatasetContext = z.infer<typeof ContextSchema>;
-
-// 确认状态只描述所附的业务结论。各领域分别限定推断依据和待确认原因。
-export function confirmationSchema<I extends z.ZodType<string>, U extends z.ZodType<string>>(
-  inferred: I,
-  unresolved: U,
-) {
-  return z.discriminatedUnion("status", [
-    z.strictObject({ status: z.literal("confirmed") }),
-    z.strictObject({ status: z.literal("inferred"), reason: inferred }),
-    z.strictObject({ status: z.literal("unresolved"), reason: unresolved }),
-  ]);
-}
-export type Confirmation = z.infer<ReturnType<typeof confirmationSchema>>;
 
 type IssuePath = (string | number)[];
 

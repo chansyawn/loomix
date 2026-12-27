@@ -218,7 +218,7 @@ test.each([
     candidates: [3, 4, 7, 9],
     expected: {
       kind: "ingredients",
-      estimate: {
+      range: {
         min: 32,
         max: 46,
         partial: true,
@@ -234,7 +234,7 @@ test.each([
     candidates: [3, 4],
     expected: {
       kind: "ingredients",
-      estimate: {
+      range: {
         min: 32,
         max: 46,
         partial: false,
@@ -293,7 +293,7 @@ test("菜价按实际熟练度配置计算并在求和后四舍五入", () => {
   ];
   expect(itemSellQuotes(catalog, 5, () => null)[0]?.price).toMatchObject({
     kind: "ingredients",
-    estimate: { min: 15, max: 23, masteryBonuses: [null, 1250], partial: false },
+    range: { min: 15, max: 23, masteryBonuses: [null, 1250], partial: false },
   });
 });
 

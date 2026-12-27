@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { Item, SellPrice, SellPriceValue } from "@loomix/schema/catalog";
 import { profile } from "../../../../profile.ts";
 import { fieldSource, textSource } from "../../../evidence/table.ts";
-import type { EvidenceSource, FieldEvidence } from "../../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../../evidence/domain-schema.ts";
 import type { TableRow } from "../../../types.ts";
 import type { Tables } from "../../decode/tables.ts";
 import { groupBy } from "../../../../workflow/group-by.ts";
@@ -52,7 +52,7 @@ export function readSellPrices(tables: Tables, items: readonly SellableItemIdent
   const outfits = tables.byId(profile.roots.clothing);
   const recipes = groupBy(tables.rows(profile.roots.recipes), (row) => tables.uint(row, 4));
   const cookingText = textSource(tables, config.text.cooking, "售卖价格");
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const cookingMastery = tables
     .rows(config.cookingMastery)
     .map((row) => {

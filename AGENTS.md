@@ -22,9 +22,9 @@
 ## 领域术语
 
 - 领域命名与跨包概念先查[领域术语表](GLOSSARY.md)。代码、文件、文档和沟通沿用项目定义，新增或调整共享概念时同步维护定义与易混淆边界。
-- 核对玩家操作、玩法条件或官方说法时，先读 `resources/website/active.json` 的 `packageId`，在 `resources/website/releases/<packageId>/zh-CN/dataset.json` 核对 `source`，按标题和正文检索 `lifeGuide.pages`。连读同分类、同组的分页，触屏内容取 `touch ?? keyboard`。例如查「有哪些肥料？」可核对速生促根肥对单日成熟作物的限制。涉及数值、开放条件或说明冲突时，回查对应配置与[字段依据](tools/extraction/README.md#输入缓存与产物)。
-- 复核数据时，将[确认状态](GLOSSARY.md#确认状态与来源)落实到具体结论，分开记录来源、适用范围与复核条件。变更假设或补充证据时，同步检查正反向关系、派生值、说明及校验。
-- 游戏事实和官方用语以对应版本的客户端及已验证证据为准。判断收录范围时查[业务确认与调查](tools/extraction/docs/business-investigation.md)，不能从项目名称或译名推断客户端行为。
+- 核对玩家操作、玩法条件或官方说法时，先读 `resources/website/active.json` 的 `packageId`，在 `resources/website/releases/<packageId>/zh-CN/dataset.json` 核对 `source`，按标题和正文检索 `lifeGuide.pages`。连读同分类、同组的分页，触屏内容取 `touch ?? keyboard`。例如查「有哪些肥料？」可核对速生促根肥对单日成熟作物的限制。涉及数值、开放条件或说明冲突时，回查对应配置与[字段来源](tools/extraction/README.md#输入缓存与产物)。
+- 调查游戏事实、复核人工资料或调整收录范围时，先读[游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)和[业务确认与调查](tools/extraction/docs/business-investigation.md)的相关结论。沿用已有实测结果，发现新证据、原判断有误或适用条件改变时再复核。
+- 将[业务结论与来源](GLOSSARY.md#业务结论与来源)落实到具体对象和条件，按[收录准入](tools/extraction/docs/extraction-requirements.md#收录准入)同步核对正反向关系、筛选、派生值、说明及校验。游戏用语以对应版本的客户端为准。
 
 ## 网站开发
 

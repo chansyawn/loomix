@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { GuideContent, LifeGuide, GuideInput } from "@loomix/schema/life-guide";
-import type { FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../../evidence/domain-schema.ts";
 import { fieldSource, textSource } from "../../evidence/table.ts";
 import type { WithImageUses } from "../../model.ts";
 import type { Tables } from "../decode/tables.ts";
@@ -13,7 +13,7 @@ import type { GuideVideo } from "../../videos/model.ts";
 export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCollector>) {
   const { records, pages, excluded } = guideRows(tables);
   const data: WithImageUses<LifeGuide> = { categories: [], pages: [] };
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const categories = new Map<number, GuideRecord>();
   const categoryConflicts: number[] = [];
   const videos: GuideVideo[] = [];

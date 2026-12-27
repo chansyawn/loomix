@@ -26,7 +26,6 @@ test("星屿详情只在实景图可用时为骨架预留 16:9", async () => {
     fixtureRequest({
       ...catalogFixture(),
       starsea: {
-        mineralSpawns: [],
         flowerSpawns: [],
         regions: [
           {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   DiggingTriggerSchema,
-  GatheringProbabilityConfirmationSchema,
+  GatheringProbabilityReferenceSchema,
   GatheringRewardSchema,
 } from "../catalog/gathering.ts";
 import { GiftBoxSchema } from "../catalog/items.ts";
@@ -21,8 +21,7 @@ export const datasetSections = {
   neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
   themeSeasons:
     "Seasonal events, regional schedules, participation requirements, stories, pass benefits and rewards.",
-  starsea:
-    "Regions, islets, map icon styles, regional creature pools, mineral deposit pools and flower colors.",
+  starsea: "Regions, islets, map icon styles, regional creature pools and flower colors.",
   vignettes: "Vignette templates and fallback items.",
   hairDyeing: "Hair dye colors and formulas.",
   fertilizerBlend: "Fertilizer ingredients, effects and level thresholds.",
@@ -69,9 +68,9 @@ export function datasetJsonSchema() {
     description:
       "Regular mounds unlock at the specified Luca Arbor level. storyLevel identifies the meteor shower storyline. Ending the party changes mound spawns for the rest of that day.",
   });
-  metadata.add(GatheringProbabilityConfirmationSchema, {
+  metadata.add(GatheringProbabilityReferenceSchema, {
     description:
-      "Applies only to the chance per draw. An inferred chance uses base weights and may change under special mineral rules or Inspo Card limits. An unresolved chance has no published weights.",
+      "When present, the chance per draw uses base weights. Special mineral drops or Inspo Card limits may change the actual outcome.",
   });
   metadata.add(GatheringRewardSchema.shape.itemId, {
     description:
@@ -111,12 +110,12 @@ export function datasetJsonSchema() {
   });
   metadata.add(starsea.flowerSpawns.element.shape.itemIds, {
     description:
-      "Harvested flower IDs in resource tier order. The fourth profile tier reuses the third.",
+      "Harvested flower IDs in resource tier order. The fourth tier repeats the third. The mapping of colors to landing levels is inferred.",
   });
   const spawns = starsea.regions.element.shape.creatureSpawns;
   metadata.add(spawns, {
     description:
-      "Regional pools matched to islet lists, creature records and collections. Selection by the fixed scene hour is inferred.",
+      "Regional pools inferred from islet lists, creature records and collections. Use displayedCreatureIds for individual islets. The scene hour suggests which pool applies.",
   });
   metadata.add(spawns.element.shape.tagId, { description: "References gameplayTags.tags[].id." });
   const candidate = spawns.element.shape.candidates.element.shape;
@@ -128,10 +127,6 @@ export function datasetJsonSchema() {
   metadata.add(candidate.vignetteId, {
     description:
       "References vignettes.templates[].id when the pool checks for a restored vignette. The effect of an unmet condition is unknown.",
-  });
-  metadata.add(starsea.mineralSpawns.element.shape.candidates.element.shape.itemId, {
-    description:
-      "References a mining target in catalog.gathering[].itemId. Its weight applies to spawning the deposit.",
   });
   return z.toJSONSchema(DatasetSchema, { target: "draft-2020-12", io: "input", metadata });
 }

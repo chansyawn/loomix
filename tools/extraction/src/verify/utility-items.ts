@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource, uintSource } from "../extraction/evidence/table.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -10,7 +10,7 @@ import { verifyFieldSources } from "./evidence.ts";
 export function verifyUtilityItems(
   { catalog, hairDyeing, gameplayTags }: Dataset,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   existing: ReadonlySet<number>,
   tagSources: (name: string) => EvidenceSource[],
   giftBoxes: ReadonlyMap<number, EvidenceSource[]>,

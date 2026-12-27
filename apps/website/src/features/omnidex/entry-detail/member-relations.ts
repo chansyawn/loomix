@@ -25,11 +25,6 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
   );
   const collections = indexMembership(index.catalog.collections, (group) => group.memberIds);
 
-  const unconfirmedMemberKinds = new Set<string>(
-    index.catalog.collections
-      .filter((group) => group.memberIds === null)
-      .map((group) => group.memberKind),
-  );
   function memberships(record: OmnidexEntryRow["record"]) {
     if ("memberKind" in record) return [];
     const id = record.kind === "neighborOutfit" ? record.playerItemId : record.id;
@@ -127,5 +122,5 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
     }
     return result;
   }
-  return { memberships, memberRelations, unconfirmedMemberKinds };
+  return { memberships, memberRelations };
 }

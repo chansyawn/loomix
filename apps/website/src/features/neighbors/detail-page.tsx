@@ -93,10 +93,9 @@ export function NeighborDetailPage({
         },
         {
           title: m.related_entries(),
-          guides:
-            islets.islets.length || islets.unconfirmedRegions.length
-              ? [guidePages.encounters, guidePages.companions, guidePages.abilities]
-              : undefined,
+          guides: islets.length
+            ? [guidePages.encounters, guidePages.companions, guidePages.abilities]
+            : undefined,
           fields: neighborPlaceFields(islets, vignettes),
         },
       ]}

@@ -60,7 +60,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     clientReadRecords: observations,
     originals,
     imageBindings,
-    fieldEvidence,
+    fieldProvenance,
   } = bundle;
   const source = path.join(directory, "source");
   const reader = new ObbReader(path.join(source, "prepared/ed.obb"));
@@ -76,14 +76,14 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   const discovery = readVignetteDiscovery(source, index);
   verifyPurchaseOffers(
     dataset.catalog,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     tables,
     observations.diagnostics.purchases,
     readGlennsShopUi(source, index, tables),
   );
-  verifySellPrices(dataset.catalog, fieldEvidence.fields, tables);
+  verifySellPrices(dataset.catalog, fieldProvenance.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
-  verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
+  verifyPublishedAcquisitionHints(dataset.catalog, fieldProvenance.fields, tables);
   verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);
   const party = readFixedConfig(source, index, "meteorShowerParty");
   const diggingRules = readDiggingRules(tables, party);
@@ -91,11 +91,15 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyGathering(
     dataset.catalog.gathering,
     observations.randomPools,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     tables,
     diggingRules,
   );
-  verifyHangoutGames(dataset.catalog.hangoutGames, observations.randomPools, fieldEvidence.fields);
+  verifyHangoutGames(
+    dataset.catalog.hangoutGames,
+    observations.randomPools,
+    fieldProvenance.fields,
+  );
   verifyTreeInvestigation(
     tables,
     detailInvestigationSchema.parse(observations.diagnostics.investigation.details).records,
@@ -105,9 +109,9 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.starsea.diagnostics,
     tables,
     readStarseaSceneTimes(source, index),
-    fieldEvidence.fields,
+    fieldProvenance.fields,
   );
-  verifyStarseaSpawns(dataset, observations.randomPools, fieldEvidence.fields);
+  verifyStarseaSpawns(dataset, observations.randomPools, fieldProvenance.fields);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
   verifyVignettes(
     tables,
@@ -116,12 +120,12 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.vignettes,
     imageBindings,
     originals,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
   );
   const unlockCardIds = verifyAppearanceUnlockCards(
     dataset.catalog,
     tables,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     imageBindings,
     observations.imageObjects,
     observations.diagnostics.appearanceUnlockDiagnostics,
@@ -131,7 +135,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     tables,
     observations.neighbors,
     dataset.neighbors,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     dataset.catalog,
   );
   const dyeing = readDyeingInputs(source, index);
@@ -146,10 +150,10 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     tables,
     source,
     availableGroups,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     [...unlockCardIds, ...blueprintIds],
   );
-  verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
+  verifyCatalogReferences(dataset.catalog, tables, fieldProvenance.fields);
   const blend = readFertilizerBlend(
     tables,
     loadClientGameplayTags(source, tables).index,
@@ -167,13 +171,13 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     dyeing,
     hairstyleIds,
     observations.hairDyeing.diagnostics,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
   );
   verifyRewards(dataset, tables, bundle.calendar);
-  verifyFlowerBreeding(dataset.catalog, fieldEvidence.fields, bundle.flowerBreeding);
+  verifyFlowerBreeding(dataset.catalog, fieldProvenance.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
-  verifyPlantings(observations.diagnostics.collection, tables, fieldEvidence.fields);
+  verifyPlantings(observations.diagnostics.collection, tables, fieldProvenance.fields);
   for (const seed of observations.diagnostics.collection.seeds) {
     const item = dataset.catalog.items.find((item) => item.id === seed.id);
     assert.ok(item && item.kind === "seed");
@@ -207,7 +211,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     }
   }
   verifyNeighborDetails(observations.neighbors, tables);
-  verifyBond(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
+  verifyBond(dataset, tables, readMemoEntries(source), fieldProvenance.fields);
   verifyNeighborImages(
     observations.neighborImages,
     observations.neighbors,
@@ -215,7 +219,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     index,
     observations.imageObjects,
   );
-  verifyCookingRecipes(dataset.catalog, tables, fieldEvidence.fields);
+  verifyCookingRecipes(dataset.catalog, tables, fieldProvenance.fields);
   const cookingItems = dataset.catalog.items.filter((item) => item.kind === "cookingRecipeItem");
   const exclusions = observations.diagnostics.cookingItemExclusions;
   assert.deepEqual(
@@ -236,7 +240,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide, bundle.videos);
   verifyVideoManifest(directory, observations.lifeGuide.videos, bundle.videos);
   verifyImages(directory, tables, observations, originals, imageBindings);
-  verifyEvidence(directory, dataset, fieldEvidence, tables);
+  verifyEvidence(directory, dataset, fieldProvenance, tables);
   // 可重现性与独立来源断言分开；此比较不能代替上面的来源验收。
   assert.deepEqual(
     observations,

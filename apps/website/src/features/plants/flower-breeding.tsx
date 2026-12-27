@@ -1,11 +1,10 @@
 import { m } from "@/paraglide/messages.js";
 import { flowerBreedingLocation } from "@/features/flowers/search";
-import { ExplanationBadge } from "@/features/wiki-pages/confirmation-badge";
+import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { ListChoiceSelect, ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { cn } from "@/ui/lib/utils";
-import { limitedSourceProducts } from "./flower-breeding-series";
 import { FlowerBreedingGraph } from "./flower-breeding-graph";
 import { flowerBreedingLayout } from "./flower-breeding-layout";
 import { FlowerBreedingViewport } from "./flower-breeding-viewport";
@@ -70,31 +69,27 @@ export function FlowerBreedingChart({
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <FlowerTargets targets={targets} target={target} onChange={onTargetChange} />
-        <ExplanationBadge
-          label={m.breeding_source()}
+        <ReferenceBadge
           subject={m.breeding_recipe()}
           description={
             <>
               {m.breeding_source_hint()}
-              {recipes.some(({ productItemId }) => limitedSourceProducts.has(productItemId)) && (
-                <span className="mt-2 block">{m.breeding_sparse_sources()}</span>
-              )}
               <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                 <a
                   className="inline-link"
-                  href="https://gamewith.ai/petitplanet/zh-hans/articles/flower-guide"
+                  href="https://gamerch.com/petitplanet/1038775"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  GameWith
+                  Gamerch
                 </a>
                 <a
                   className="inline-link"
-                  href="https://tooltip.gg/petit-planet/guides/flower-breeding/"
+                  href="https://ram1x7.github.io/petitplalist/guide/flower-breeding/"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Tooltip.GG
+                  ぷちぷら図鑑
                 </a>
               </span>
             </>

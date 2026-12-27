@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { formatProbability } from "@/features/localization/probability";
 import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
-import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
+import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import {
@@ -16,15 +16,8 @@ import {
 import { landingLevelName } from "./landing-level";
 import styles from "./spawn-comparison.module.css";
 
-export function SpawnDisclosure({
-  section,
-  label,
-  children,
-}: {
-  section: string;
-  label: string;
-  children: ReactNode;
-}) {
+export function SpawnDisclosure({ section, children }: { section: string; children: ReactNode }) {
+  const label = m.starsea_spawn_shares();
   const [expanded, setExpanded] = useReadingState("expanded", false, section);
   return (
     <Accordion
@@ -32,28 +25,22 @@ export function SpawnDisclosure({
       onValueChange={(value) => setExpanded(value.length > 0)}
     >
       <AccordionItem value={section}>
-        <AccordionTrigger>
-          <AccordionTitle>{label}</AccordionTitle>
-        </AccordionTrigger>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+          <AccordionTrigger>
+            <AccordionTitle>{label}</AccordionTitle>
+          </AccordionTrigger>
+          <ReferenceBadge subject={label} description={m.starsea_shares_hint()} />
+        </div>
         <AccordionContent>
-          <div className="grid min-w-0 gap-3">{children}</div>
+          <div className="grid min-w-0 gap-3">
+            <p className="type-caption wrap-anywhere text-muted-foreground">
+              {m.starsea_tier_hint()}
+            </p>
+            {children}
+          </div>
         </AccordionContent>
       </AccordionItem>
     </Accordion>
-  );
-}
-
-export function SpawnWeightHint() {
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption wrap-anywhere text-muted-foreground">
-      {m.starsea_tier_hint()}
-      <ConfirmationBadge
-        status="inferred"
-        kind="rule"
-        subject={m.starsea_spawn_shares()}
-        description={m.starsea_shares_hint()}
-      />
-    </div>
   );
 }
 

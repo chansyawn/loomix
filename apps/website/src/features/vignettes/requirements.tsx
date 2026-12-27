@@ -1,4 +1,3 @@
-import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
 import { CandidateList, CandidatePanel } from "@/features/wiki-pages/detail-page/candidate-list";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { m } from "@/paraglide/messages.js";
@@ -38,30 +37,12 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
 }
 
 function RequirementQuantity({ target, quantity }: Pick<Requirement, "target" | "quantity">) {
-  const { configured, displayed } = quantity;
-  const name = target.kind === "tags" ? target.name : (target.item?.name ?? m.unknown_item());
-  const conflict = configured !== displayed;
-  const item = target.kind === "item" && target.item;
+  if (target.kind === "item" && target.item)
+    return <PlacementItem item={target.item} quantity={quantity} />;
   return (
     <>
-      {item ? (
-        <PlacementItem item={item} quantity={conflict ? undefined : displayed} />
-      ) : (
-        <>
-          <AccordionTitle>{name}</AccordionTitle>
-          {!conflict && <RelationQuantity value={displayed} />}
-        </>
-      )}
-      {conflict && (
-        <span className="relative z-1 inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption text-muted-foreground tabular-nums">
-          {m.vignette_counts({ configured, displayed })}
-          <ConfirmationBadge
-            status="unresolved"
-            subject={name}
-            description={m.vignette_counts_hint()}
-          />
-        </span>
-      )}
+      <AccordionTitle>{target.kind === "tags" ? target.name : m.unknown_item()}</AccordionTitle>
+      <RelationQuantity value={quantity} />
     </>
   );
 }
@@ -72,7 +53,7 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
     target.kind === "item" &&
     examples.length === 1 &&
     examples[0].item.id === target.item?.id &&
-    examples[0].quantity === quantity.displayed;
+    examples[0].quantity === quantity;
   if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
     return null;
   return (

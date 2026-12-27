@@ -58,14 +58,16 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     }
     unique(group.rewards, (reward) => `${reward.itemId}:${reward.quantity}`, [...path, "rewards"]);
     if (!matchesGatheringActivity(group))
-      issue([...path, "probabilityConfirmation"], "Incompatible gathering probability reason");
-    const weighted = group.probabilityConfirmation.status !== "unresolved";
+      issue([...path, "probabilityReference"], "Incompatible gathering probability reason");
+    const weighted =
+      group.probabilityReference !== undefined ||
+      group.rewards.some(({ weight }) => weight !== null);
     group.rewards.forEach(({ itemId, weight }, position) => {
       const item = items.get(itemId);
       if (!item || item.kind === "reference")
         issue([...path, "rewards", position, "itemId"], `Invalid gathering reward ${itemId}`);
       if (weighted !== (weight !== null))
-        issue([...path, "rewards", position, "weight"], "Weight conflicts with probability status");
+        issue([...path, "rewards", position, "weight"], "Missing weight for gathering probability");
     });
   });
   const hangoutItems = new Set<number>();

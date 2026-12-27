@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { EntryLink } from "@/features/entry-relations/links";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
@@ -11,17 +12,17 @@ import type { StarseaSearch } from "./search";
 export function RegionalIsletsLink({
   region,
   category,
-  isletCount,
+  categoryIsletCount,
   time,
   search,
 }: {
   region: number;
   category: { id: number; name: string };
-  isletCount: number;
+  categoryIsletCount: number;
   time: StarseaSearch["time"];
   search?: StarseaSearch;
 }) {
-  if (!isletCount) return null;
+  if (!categoryIsletCount) return null;
   return (
     <EntryLink
       to="/starsea"
@@ -36,7 +37,7 @@ export function RegionalIsletsLink({
       }}
       className="inline-flex min-h-8 max-w-full items-center inline-link type-body wrap-anywhere"
     >
-      {m.starsea_find_islets({ category: category.name, count: formatCount(isletCount) })}
+      {m.starsea_find_islets({ category: category.name, count: formatCount(categoryIsletCount) })}
     </EntryLink>
   );
 }
@@ -54,10 +55,13 @@ export function RegionalResults({
         <h2 className="type-section">
           <span className="journal-marker">{m.starsea_regional_spawns()}</span>
         </h2>
-        <p className="type-caption text-muted-foreground">{m.starsea_region_hint()}</p>
+        <ReferenceBadge
+          subject={m.starsea_regional_spawns()}
+          description={m.starsea_region_hint()}
+        />
       </div>
       <ul className="grid min-w-0 gap-x-6 gap-y-2 @5xl/page:grid-cols-2">
-        {results.map(({ item, region, isletCount, time }) => (
+        {results.map(({ item, region, categoryIsletCount, time }) => (
           <li
             key={`${region.id}:${item.id}`}
             className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-dashed py-2"
@@ -76,7 +80,7 @@ export function RegionalResults({
             <RegionalIsletsLink
               region={region.id}
               category={item.category}
-              isletCount={isletCount}
+              categoryIsletCount={categoryIsletCount}
               time={time}
               search={search}
             />

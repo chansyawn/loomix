@@ -270,7 +270,7 @@ test("同店按直接交付物、币种和完整价格规则比较；零价、�
   proof.sources = proof.sources.filter(
     (source) => source.kind !== "table" || source.table !== tiers,
   );
-  expect(mixed.verify).toThrow("Independent field evidence sources");
+  expect(mixed.verify).toThrow("Independent field provenance sources");
   proof.sources = original;
   noted[0]!.note = "常驻货架";
   expect(mixed.verify).toThrow("Frozen shelf note glennsGoods:21");
@@ -322,7 +322,7 @@ test("格连报价保留有效入口及页签，并记录已结束的限时排�
   expect(verify).not.toThrow();
   const proof = offerProof("glennsGoods:22", "sources");
   proof.sources = proof.sources.filter((source) => source.kind !== "assetJson");
-  expect(verify).toThrow("Independent field evidence sources");
+  expect(verify).toThrow("Independent field provenance sources");
 });
 
 test("格连报价按店页等级去重，只有明确的陈列组才标为店内陈列", () => {
@@ -356,7 +356,7 @@ test("格连报价按店页等级去重，只有明确的陈列组才标为店�
   proof.sources = proof.sources.filter(
     (source) => source.kind !== "table" || source.table !== displayGroups,
   );
-  expect(verify).toThrow("Independent field evidence sources");
+  expect(verify).toThrow("Independent field provenance sources");
   Object.assign(cells(pages, 1), { 7: 2, 15: 9 });
   expect(() => extract(fixture)).toThrow("also references a shop tab");
   delete cells(pages, 1)[2];
@@ -448,16 +448,16 @@ test("独立验收拒绝报价与依据一起改指同名碎钱、同值无关�
   );
   expect(verify).toThrow("Frozen purchase glennsGoods:1");
   offer.currencyItemId = 200002;
-  expect(verify).toThrow("Independent field evidence sources");
+  expect(verify).toThrow("Independent field provenance sources");
   proof.sources = original.map((source) =>
     source.kind === "table" && source.rowOffset === tables.textmap[2798898123]!.rowOffset
       ? { ...source, rowOffset: tables.textmap[25]!.rowOffset }
       : source,
   );
-  expect(verify).toThrow("Independent field evidence sources");
+  expect(verify).toThrow("Independent field provenance sources");
   proof.sources = original;
   offerProof(offer.id, "price").sources = offerProof("glennsGoods:3", "price").sources;
-  expect(verify).toThrow("Independent field evidence sources");
+  expect(verify).toThrow("Independent field provenance sources");
 });
 
 test("独立验收从冻结表检查货币类型、名称和入口诊断", () => {

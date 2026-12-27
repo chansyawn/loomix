@@ -5,7 +5,8 @@ import type { ClientReadRecords } from "../extraction/model.ts";
 import type { ImageBinding, OriginalImage } from "../extraction/images/model.ts";
 import { admitted, readVignetteAdmissionRows } from "../extraction/source/vignettes/admissions.ts";
 import type { DiscoveryEvidence } from "../extraction/source/vignettes/inputs.ts";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 
 export function verifyVignettes(
@@ -15,7 +16,7 @@ export function verifyVignettes(
   observed: ClientReadRecords["vignettes"],
   bindings: readonly ImageBinding[],
   originals: readonly OriginalImage[],
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
 ): void {
   const admissions = readVignetteAdmissionRows(tables, discovery);
   const templates = new Map(data.templates.map((entry) => [entry.id, entry]));
@@ -41,8 +42,35 @@ export function verifyVignettes(
     assert.equal(recorded.discoveryKey, discoveryKey, `Vignette source discovery key ${id}`);
     const ecology = tables.string(play, 12);
     assert.equal(recorded.ecology, ecology, `Vignette raw ecology ${id}`);
+    assert.equal(recorded.configured, tables.string(play, 10), `小栖地玩法条件 ${id}`);
+    assert.equal(recorded.displayed, tables.string(row, 7), `小栖地展示条件 ${id}`);
     const template = templates.get(id);
     if (!template) continue;
+    verifyFieldSources(fields, "vignettes.templates", id, "requirements", [
+      fieldSource(play, [10]),
+      fieldSource(row, [7]),
+    ]);
+    // 从原始条件逐条复算数量，防止校正误用于其他标签或模板。
+    assert.ok(recorded.configured && recorded.displayed);
+    const configured = recorded.configured.split(";").filter(Boolean);
+    const displayed = recorded.displayed.split(";").filter(Boolean);
+    assert.equal(template.requirements.length, configured.length);
+    assert.equal(displayed.length, configured.length);
+    for (const [index, requirement] of template.requirements.entries()) {
+      const parts = configured[index].split(",").map((part) => part.trim());
+      const quantityIndex = parts[0] === "2" ? 3 : 2;
+      const chairs = id === 1007 && parts[1] === "座椅";
+      if (chairs) {
+        assert.deepEqual(requirement.target, { allTagIds: [30008] });
+        assert.equal(Number(parts[quantityIndex]), 3, "复核观星露营地座椅玩法配置");
+      }
+      const expectedQuantity = chairs ? 2 : Number(parts[quantityIndex]);
+      assert.equal(
+        Number(displayed[index].split(":")[0].split(",")[quantityIndex]),
+        expectedQuantity,
+      );
+      assert.equal(requirement.quantity, expectedQuantity, `小栖地公开数量 ${id}:${index}`);
+    }
     assert.deepEqual(template.name, expected.nameZh, `Vignette localized name ${id}`);
     assert.equal(template.stars, tables.uint(play, 5), `Vignette stars ${id}`);
     assert.deepEqual(

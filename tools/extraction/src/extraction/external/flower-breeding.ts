@@ -3,7 +3,7 @@ import { IdSchema } from "@loomix/schema/common";
 import { FlowerBreedingRecipeSchema } from "@loomix/schema/catalog";
 import type { Catalog, FlowerBreedingRecipe } from "@loomix/schema/catalog";
 import { digest } from "../../workflow/hashing.ts";
-import type { FieldEvidence } from "../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../evidence/domain-schema.ts";
 
 export const flowerBreedingFile = "external/flower-breeding.json";
 
@@ -66,7 +66,7 @@ export function assembleFlowerBreeding(catalog: Catalog, input: FrozenFlowerBree
     bySeries.set(seriesId, entries);
   }
 
-  const fields: FieldEvidence[] = [];
+  const fields: FieldProvenance[] = [];
   const enriched = catalog.collections.map((collection) => {
     const entries = bySeries
       .get(collection.id)

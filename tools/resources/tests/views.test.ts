@@ -44,7 +44,7 @@ function detail(id: number, name = "材料") {
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [], hasUnconfirmedMembership: false },
+      overview: { memberships: [] },
     },
   };
 }

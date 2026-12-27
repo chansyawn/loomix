@@ -24,34 +24,28 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
 }
 
 export function neighborPlaceFields(
-  { islets: candidates, unconfirmedRegions }: ReturnType<typeof neighborEncounterIslets>,
+  candidates: ReturnType<typeof neighborEncounterIslets>,
   templates: ReturnType<typeof neighborVignettes>,
 ): DetailField[] {
   const isletLabel = m.candidate_islets();
   const vignetteLabel = m.related_vignettes();
-  const note = unconfirmedRegions.length
-    ? m.unknown_islets({ regions: unconfirmedRegions.join(m.list_separator()) })
-    : undefined;
   return [
-    !candidates.length
-      ? textField(isletLabel, note)
-      : {
-          kind: "entries",
-          label: isletLabel,
-          note,
-          value: candidates.map(({ id, name, image, regions, anchor }) => ({
-            key: id,
-            name,
-            image,
-            thumbnailSize: "wide",
-            note: regions.join(m.list_separator()),
-            destination: {
-              to: "/islets/$id",
-              params: { id: String(id) },
-              hash: anchor,
-            },
-          })),
+    {
+      kind: "entries",
+      label: isletLabel,
+      value: candidates.map(({ id, name, image, regions, anchor }) => ({
+        key: id,
+        name,
+        image,
+        thumbnailSize: "wide",
+        note: regions.join(m.list_separator()),
+        destination: {
+          to: "/islets/$id",
+          params: { id: String(id) },
+          hash: anchor,
         },
+      })),
+    },
     {
       kind: "entries",
       label: vignetteLabel,

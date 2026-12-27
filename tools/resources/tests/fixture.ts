@@ -186,7 +186,7 @@ export async function writeDocuments(
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [], hasUnconfirmedMembership: false },
+      overview: { memberships: [] },
     };
   }
   for (const neighbor of dataset.neighbors.neighbors) {
@@ -194,7 +194,7 @@ export async function writeDocuments(
       id: neighbor.id,
       neighbor: { ...neighbor, bondLevels: [] },
       rewards: { keepsakes: [], exclusive: null },
-      islets: { islets: [], unconfirmedRegions: [] },
+      islets: [],
       vignettes: [],
     };
   }

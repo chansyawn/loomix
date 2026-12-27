@@ -100,27 +100,20 @@ test("采集奖励允许同物不同数量，拒绝部分权重、未收录的�
     activity: "mining" as const,
     itemId: 1,
     gatherCount: 5,
-    probabilityConfirmation: { status: "confirmed" as const },
     rewards: [reward],
   };
   catalog.items = [reference(1), material(2), plant(3)];
   catalog.gathering = [{ ...group, rewards: [reward, { ...reward, quantity: 2, weight: 20 }] }];
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
-  catalog.gathering = [
-    { ...group, probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" } },
-  ];
+  catalog.gathering = [{ ...group, probabilityReference: "mineralSpecialDrop" }];
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
-  catalog.gathering[0].probabilityConfirmation = { status: "inferred", reason: "inspoCardLimit" };
+  catalog.gathering[0].probabilityReference = "inspoCardLimit";
   expect(() => parseDataset(dataset)).toThrow("probability reason");
-  catalog.gathering[0].probabilityConfirmation = {
-    status: "unresolved",
-    reason: "unknownDropRules",
-  };
-  expect(() => parseDataset(dataset)).toThrow("probability status");
+  catalog.gathering[0].probabilityReference = "mineralSpecialDrop";
   catalog.gathering[0].rewards = [{ ...reward, weight: null }];
+  expect(() => parseDataset(dataset)).toThrow("Missing weight");
+  delete catalog.gathering[0].probabilityReference;
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
-  catalog.gathering[0].probabilityConfirmation = { status: "confirmed" };
-  expect(() => parseDataset(dataset)).toThrow("probability status");
   for (const entry of [
     reward,
     { ...reward, itemId: 1 },
@@ -657,10 +650,6 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
       { itemId: 5, weights: [1, 2, 3], vignetteId: null },
     ],
   });
-  dataset.starsea.mineralSpawns.push({
-    id: "standard",
-    candidates: [{ itemId: 6, weight: 1 }],
-  });
   dataset.starsea.flowerSpawns.push({ id: 99, itemIds: [6, 7, 8] });
   dataset.starsea.islets[0].displayedCreatureIds = [6, 7];
   expect(messages(dataset)).toEqual(
@@ -674,7 +663,6 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
       "Duplicate identity 5",
       "Expected creature 5",
       "Unknown vignette 2001",
-      "Unknown mining target 6",
       "Expected creature or reference item 6",
       "Unknown item 7",
     ]),

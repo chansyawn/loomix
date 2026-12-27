@@ -107,7 +107,7 @@ export function filterIslets(
           });
           if (!visible) return [];
           const time = activeTime || search.time;
-          const isletCount = islets.filter(
+          const categoryIsletCount = islets.filter(
             (islet) =>
               (!time || isletTime(islet.lockedHour) === time) &&
               islet.regions.some(
@@ -116,7 +116,7 @@ export function filterIslets(
                   resources?.categories.some(({ id }) => id === item.category.id),
               ),
           ).length;
-          return [{ item, region: { id: region.id, name: region.name }, isletCount, time }];
+          return [{ item, region: { id: region.id, name: region.name }, categoryIsletCount, time }];
         }),
       )
     : [];

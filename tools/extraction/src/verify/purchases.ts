@@ -8,7 +8,7 @@ import type {
 } from "@loomix/schema/catalog";
 import type {
   EvidenceSource,
-  FieldEvidence,
+  FieldProvenance,
   TableFieldSource,
 } from "../extraction/evidence/domain-schema.ts";
 import {
@@ -196,7 +196,7 @@ function verifyShelfNotes(
   offers: PurchaseOffer[],
   tables: Tables,
   groups: ReturnType<typeof frozenEntrances>["groups"],
-  evidence: Map<string | number, FieldEvidence[]>,
+  evidence: Map<string | number, FieldProvenance[]>,
 ) {
   const groupKey = (offer: PurchaseOffer) =>
     `${offer.shopId}:${offer.currencyItemId}:${offer.deliveredItemId}`;
@@ -271,11 +271,11 @@ function verifyShelfNotes(
 
 function verifyShopSources(
   catalog: PurchaseCatalog,
-  fields: FieldEvidence[],
+  fields: FieldProvenance[],
   tables: Tables,
   glennsShopUi: GlennsShopUi,
 ) {
-  const evidence = new Map<string | number, FieldEvidence[]>();
+  const evidence = new Map<string | number, FieldProvenance[]>();
   for (const field of fields) {
     if (
       field.entity.collection !== "catalog.purchaseOffers" &&
@@ -433,7 +433,7 @@ function frozenGlennsSources(tables: Tables, ui: GlennsShopUi) {
 
 export function verifyPurchaseOffers(
   catalog: PurchaseCatalog,
-  fields: FieldEvidence[],
+  fields: FieldProvenance[],
   tables: Tables,
   diagnostics: Diagnostics,
   glennsShopUi: GlennsShopUi,

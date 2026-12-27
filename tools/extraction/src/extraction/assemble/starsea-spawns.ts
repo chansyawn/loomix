@@ -5,7 +5,7 @@ import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { CreatureSpawn, Starsea } from "@loomix/schema/starsea";
 import { IdSchema } from "@loomix/schema/common";
 import { profile } from "../../profile.ts";
-import type { EvidenceSource, FieldEvidence } from "../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../evidence/domain-schema.ts";
 import type { RandomPool, RandomPoolRecords } from "../source/random-pools/model.ts";
 import { simpleEntry } from "../source/random-pools/rewards.ts";
 
@@ -89,9 +89,8 @@ export function assembleStarseaSpawns(
   catalog: Pick<Catalog, "items" | "collections">,
   { tags }: GameplayTags,
 ) {
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const creatures = new Map<number, CreatureSpawn[]>();
-  const minerals: Starsea["mineralSpawns"] = [];
   const byId = new Map(pools.map((pool) => [pool.id, pool]));
   const flowers: Starsea["flowerSpawns"] = [];
   const flowerGroups = new Map<string, ResourceTiers>();
@@ -102,34 +101,7 @@ export function assembleStarseaSpawns(
   );
   const groups = new Map<string, SpawnGroup>();
   const refs = references.filter((ref) => ref.kind === "starsea");
-  if (!refs.length) return { creatures, minerals, flowers, proofs };
-
-  for (const [label, id] of [
-    ["矿石", "standard"],
-    ["1品矿石", "rare"],
-  ] as const) {
-    const matches = refs.filter((ref) => ref.label === label);
-    const pool = byId.get(matches[0]?.poolId);
-    assert.ok(pool && matches.every((ref) => ref.poolId === pool.id), `星海${label}生成池需复核`);
-    const sources: EvidenceSource[] = matches.map((ref) => ref.source);
-    const candidates = Array.from(
-      spawnEntries(pool, sources),
-      ([itemId, { weight, trackerId }]) => {
-        assert.equal(trackerId, null, `星海矿点 ${itemId} 出现附加条件`);
-        return { itemId, weight };
-      },
-    );
-    minerals.push({ id, candidates });
-    proofs.push({
-      entity: { collection: "starsea.mineralSpawns", id },
-      fieldPath: "candidates",
-      ruleId: "client.starsea.mineral_spawns",
-      status: "confirmed",
-      reasonCode: null,
-      sources,
-    });
-  }
-
+  // 矿点池能核实敲矿对象，尚无证据将其中一组分配给具体星屿。
   for (const { label, poolId, field2, source } of refs) {
     if (label === "矿石" || label === "1品矿石") continue;
     const pool = byId.get(poolId);
@@ -214,8 +186,8 @@ export function assembleStarseaSpawns(
       entity: { collection: "starsea.regions", id: regionId },
       fieldPath: "creatureSpawns",
       ruleId: "client.starsea.region_by_display_and_specialties",
-      status: "unresolved",
-      reasonCode: "regional_pool_assignment_inferred",
+      status: "confirmed",
+      reasonCode: null,
       sources: [
         profile.starsea.regions,
         profile.starsea.islets,
@@ -226,5 +198,5 @@ export function assembleStarseaSpawns(
       ].map((table) => ({ kind: "tableScan", file: "prepared/ed.obb", table })),
     });
   }
-  return { creatures, minerals, flowers, proofs };
+  return { creatures, flowers, proofs };
 }

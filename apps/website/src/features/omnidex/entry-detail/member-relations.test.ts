@@ -206,7 +206,7 @@ test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅�
   expect(detail(5).memberRelations.sourceSeeds).toEqual([]);
 });
 
-test("概览与关联成员使用同一套集合归属，保留未知成员的提示", () => {
+test("概览与关联成员使用同一套集合归属，只列已知成员", () => {
   const { catalog, gameplayTags } = catalogFixture({}, [
     { id: 1, kind: "furniture", name: "家具" },
     { id: 2, kind: "furniture", name: "同组家具" },
@@ -218,7 +218,6 @@ test("概览与关联成员使用同一套集合归属，保留未知成员的�
   const row = data.index.byId.get(1)!;
   expect(entryOverview(data, row)).toMatchObject({
     memberships: [{ id: 101 }],
-    hasUnconfirmedMembership: true,
   });
   expect(data.memberRelations(row).groups).toMatchObject([
     { id: "collection-101", items: [{ id: 2 }] },

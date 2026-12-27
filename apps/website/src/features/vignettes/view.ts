@@ -227,7 +227,7 @@ export function toVignetteDetail(
         const condition = describeCondition(target, size);
         const item = condition.kind === "item" ? condition.item : null;
         if (item && !shownExamples.some((example) => example.item.id === item.id)) {
-          shownExamples.unshift({ item, quantity: quantity.displayed });
+          shownExamples.unshift({ item, quantity });
         }
         return {
           target: condition,

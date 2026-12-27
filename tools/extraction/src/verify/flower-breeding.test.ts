@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { collection, datasetFixture, plant } from "../../../../packages/schema/tests/fixture.ts";
 import { parseFlowerBreeding } from "../extraction/external/flower-breeding.ts";
 import { flowerBreedingFile } from "../extraction/external/flower-breeding.ts";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { verifyFlowerBreeding } from "./flower-breeding.ts";
 
 test("独立验收直接核对封存关系和字段位置", () => {
@@ -14,7 +14,7 @@ test("独立验收直接核对封存关系和字段位置", () => {
   const input = parseFlowerBreeding(
     Buffer.from(JSON.stringify({ recipes: [{ ...recipe, seriesId: 10 }] })),
   );
-  const fields: FieldEvidence[] = ["flowerBreeding", "flowerBreeding.0"].map((fieldPath) => ({
+  const fields: FieldProvenance[] = ["flowerBreeding", "flowerBreeding.0"].map((fieldPath) => ({
     entity: { collection: "catalog.collections", id: 10 },
     fieldPath,
     status: "confirmed",

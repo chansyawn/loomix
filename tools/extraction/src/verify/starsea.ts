@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { StarseaSceneTimes } from "../extraction/source/starsea/inputs.ts";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -47,7 +47,7 @@ export function verifyStarseaSources(
   observed: ClientReadRecords["starsea"]["diagnostics"],
   tables: Tables,
   sceneTimes: StarseaSceneTimes,
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
 ) {
   const byId = (root: number) =>
     [...tables.rows(root)].sort((first, second) => tables.id(first) - tables.id(second));

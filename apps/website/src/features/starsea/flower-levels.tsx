@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { formatProbability } from "@/features/localization/probability";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
+import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { landingLevelName } from "./landing-level";
 import { levelProbabilities, type IsletDetail } from "./view";
 
@@ -10,12 +10,7 @@ export function FlowerLevelHint() {
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 type-caption text-muted-foreground">
       {m.starsea_flower_levels()}
-      <ConfirmationBadge
-        status="inferred"
-        kind="rule"
-        subject={m.starsea_flower_levels()}
-        description={m.starsea_flower_hint()}
-      />
+      <ReferenceBadge subject={m.starsea_flower_levels()} description={m.starsea_flower_hint()} />
     </span>
   );
 }

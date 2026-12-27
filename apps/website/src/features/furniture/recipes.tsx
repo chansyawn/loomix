@@ -16,11 +16,9 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
           className="grid min-w-0 gap-2"
         >
           {recipes.length > 1 && <h3 className="type-name">{name}</h3>}
-          {craftingMaterials === null ? (
-            <p className="type-body text-muted-foreground">{m.materials_unconfirmed()}</p>
-          ) : craftingMaterials.length > 0 ? (
+          {craftingMaterials.length > 0 ? (
             <MaterialList label={m.crafting_materials()} materials={craftingMaterials} />
-          ) : craftingMaterialsIncomplete ? null : (
+          ) : (
             <p className="type-body text-muted-foreground">{m.no_materials()}</p>
           )}
           {craftingMaterialsIncomplete && (

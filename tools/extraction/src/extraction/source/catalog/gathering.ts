@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Gathering, GatheringReward } from "@loomix/schema/catalog";
 import { profile } from "../../../profile.ts";
-import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../evidence/domain-schema.ts";
 import { fieldSource } from "../../evidence/table.ts";
 import type { RandomPool, RandomPoolRecords } from "../random-pools/model.ts";
 import { simpleEntry } from "../random-pools/rewards.ts";
@@ -43,14 +43,14 @@ function mineralSpawns(
   return spawns;
 }
 
-function probabilityConfirmation(
+function probabilityBasis(
   activity: Gathering["activity"],
   { entries }: RandomPool,
   { tables, main }: Pick<ContentContext, "tables" | "main">,
   sources: EvidenceSource[],
-): Gathering["probabilityConfirmation"] {
-  if (entries.every(simpleEntry)) return { status: "confirmed" };
-  const unresolved = { status: "unresolved", reason: "unknownDropRules" } as const;
+): Pick<Gathering, "probabilityReference"> & { weighted: boolean } {
+  if (entries.every(simpleEntry)) return { weighted: true };
+  const unresolved = { weighted: false };
   if (!entries.some(simpleEntry) || entries.some((entry) => entry.quantity !== 1))
     return unresolved;
 
@@ -70,7 +70,7 @@ function probabilityConfirmation(
         simpleEntry({ ...entry, field6: null }),
     )
   )
-    return { status: "inferred", reason: "mineralSpecialDrop" };
+    return { weighted: true, probabilityReference: "mineralSpecialDrop" };
 
   if (
     activity === "felling" &&
@@ -86,7 +86,7 @@ function probabilityConfirmation(
       "伐木创想卡限制需复核",
     );
     sources.push(fieldSource(limit, [0, 1, 2]));
-    return { status: "inferred", reason: "inspoCardLimit" };
+    return { weighted: true, probabilityReference: "inspoCardLimit" };
   }
   return unresolved;
 }
@@ -112,7 +112,7 @@ export function readGathering(
   const { tables, main, randomPools } = context;
   const spawns = mineralSpawns(records, randomPools);
   const groups: Gathering[] = [];
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   for (const ref of records.references) {
     if (ref.kind !== "mining" && ref.kind !== "digging" && ref.kind !== "felling") continue;
     const sources: EvidenceSource[] = [ref.source];
@@ -135,10 +135,10 @@ export function readGathering(
     }
     const pool = randomPools.get(ref.poolId);
     assert.ok(pool?.entries.length, `缺少采集奖励池 ${ref.poolId}`);
-    const confirmation = probabilityConfirmation(ref.kind, pool, context, sources);
-    const rewards = gatheringRewards(pool, confirmation.status !== "unresolved");
+    const { weighted, ...reference } = probabilityBasis(ref.kind, pool, context, sources);
+    const rewards = gatheringRewards(pool, weighted);
     const id = `${ref.kind}:${ref.kind === "digging" ? ref.ruleId : ref.itemId}`;
-    const group = { id, probabilityConfirmation: confirmation, rewards };
+    const group = { id, ...reference, rewards };
     if (ref.kind === "digging") {
       const rule = diggingRules.find((entry) => entry.ruleId === ref.ruleId);
       assert.ok(

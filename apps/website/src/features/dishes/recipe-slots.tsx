@@ -113,8 +113,6 @@ export function DishRecipeSlots({
     keyword,
     matchesByPosition,
   );
-  if (!slots.length)
-    return <p className="type-body text-muted-foreground">{m.unconfirmed_ingredients()}</p>;
   const hasCandidates = slots.some((slot) => slot.kind === "tags" && slot.candidates.length > 0);
   const matchCount = Array.from(matchesByPosition.values()).reduce(
     (count, items) => count + items.length,

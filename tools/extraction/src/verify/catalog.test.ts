@@ -6,10 +6,10 @@ import { createFixture } from "../extraction/source/neighbors/fixtures/tables.ts
 import { clientReadRecordsFixture } from "../extraction/fixtures/client-read-records.ts";
 import { writeJson } from "../workflow/json.ts";
 import { verifyCatalogSources } from "./catalog.ts";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 
-test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished }) => {
+test("花株的收获物及字段来源均与冻结行核对", ({ onTestFinished }) => {
   const fixture = createFixture({
     327: [
       [20, { text: "白花株" }],
@@ -42,7 +42,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     { ...stock, id: 21, name: "红花株", harvestItemId: 11, seedlingItemId: 31, budItemId: 41 },
   ];
   const [white, red, other] = tables.rows(245);
-  const proofs: FieldEvidence[] = [white, red].flatMap((row) =>
+  const proofs: FieldProvenance[] = [white, red].flatMap((row) =>
     ["kind", "harvestItemId"].map((fieldPath) => ({
       entity: { collection: "catalog.items", id: tables.id(row) },
       fieldPath,
@@ -80,7 +80,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     /Independent plant exclusions/,
   );
   proofs[1]!.sources = proofs[3]!.sources;
-  expect(verify).toThrow(/Independent field evidence sources/);
+  expect(verify).toThrow(/Independent field provenance sources/);
   stock.harvestItemId = 11;
   expect(verify).toThrow(/Independent harvest 20/);
 });
@@ -270,7 +270,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       admissionSources: [{ kind: "initial", rows: [card] }],
     },
   ];
-  const kindProof: FieldEvidence = {
+  const kindProof: FieldProvenance = {
     entity: { collection: "catalog.items", id: 601 },
     fieldPath: "kind",
     status: "confirmed",
@@ -278,7 +278,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     ruleId: "fixture",
     sources: [card],
   };
-  const categoryProof: FieldEvidence = {
+  const categoryProof: FieldProvenance = {
     ...kindProof,
     fieldPath: "category",
     sources: [
@@ -287,8 +287,8 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       { kind: "asset", file: "test.blk", pathId: "2" },
     ],
   };
-  const initialProof: FieldEvidence = { ...kindProof, fieldPath: "initiallyAvailable" };
-  const tagProof: FieldEvidence = {
+  const initialProof: FieldProvenance = { ...kindProof, fieldPath: "initiallyAvailable" };
+  const tagProof: FieldProvenance = {
     ...kindProof,
     entity: { collection: "gameplayTags.tags", id: 1 },
     fieldPath: "$",
@@ -314,7 +314,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       initialProof,
       tagProof,
     ]),
-  ).toThrow(/Independent field evidence sources catalog\.items:601\.kind/);
+  ).toThrow(/Independent field provenance sources catalog\.items:601\.kind/);
   observations.diagnostics.admissions[0]!.admissionSources = [
     { kind: "initial", rows: [unrelated] },
   ];

@@ -4,7 +4,7 @@ import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { omnidexEntryLocation, plantDropsAnchor } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
+import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/lib/utils";
 import { RewardItems } from "../reward-items";
@@ -33,7 +33,7 @@ function GatheringRewards({ group, item }: { group: GatheringGroup; item?: numbe
 
 function GatheringHeader({ group, current }: { group: GatheringGroup; current: boolean }) {
   const title = gatheringTitle(group);
-  const confirmation = group.probabilityConfirmation;
+  const reference = group.probabilityReference;
   const chance = m.handbook_single_drop_chance();
   return (
     <div className="grid min-w-0 gap-1">
@@ -67,16 +67,17 @@ function GatheringHeader({ group, current }: { group: GatheringGroup; current: b
           {gatheringCondition(group)}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-x-2 type-caption text-muted-foreground">
-        {chance}
-        {confirmation.status !== "confirmed" && (
-          <ConfirmationBadge
-            status={confirmation.status}
-            subject={`${title} · ${chance}`}
-            description={probabilityReasons[confirmation.reason]()}
-          />
-        )}
-      </div>
+      {group.rewards[0].probability !== null && (
+        <div className="flex flex-wrap items-center gap-x-2 type-caption text-muted-foreground">
+          {chance}
+          {reference && (
+            <ReferenceBadge
+              subject={`${title} · ${chance}`}
+              description={probabilityReasons[reference]()}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

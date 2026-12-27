@@ -73,7 +73,7 @@ describe("furniture details", () => {
       recipes: [],
     });
   });
-  it("多张创想卡分别标记材料缺失，套组成员省去单卡贴纸", () => {
+  it("多张创想卡只列有依据的配方，保留已知材料和全部卡片别名", () => {
     const recipeData = {
       ...data,
       items: [
@@ -131,8 +131,6 @@ describe("furniture details", () => {
           craftingMaterials: [{ itemId: 2, quantity: 3, item: { name: "木桌" } }],
           craftingMaterialsIncomplete: true,
         },
-        { id: 11, craftingMaterials: null, craftingMaterialsIncomplete: false },
-        { id: 12, craftingMaterials: [], craftingMaterialsIncomplete: true },
       ],
     });
     const collection = furnitureDetail(recipeData, "sets", set.id);

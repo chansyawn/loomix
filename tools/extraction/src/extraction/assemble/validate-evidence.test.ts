@@ -1,9 +1,9 @@
 import { expect, test } from "vite-plus/test";
 import { datasetFixture, reference } from "../../../../../packages/schema/tests/fixture.ts";
 import { validateDomainEvidence } from "./validate-evidence.ts";
-import type { FieldEvidence } from "../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../evidence/domain-schema.ts";
 
-const proof: FieldEvidence = {
+const proof: FieldProvenance = {
   entity: { collection: "catalog.items", id: 1 },
   fieldPath: "name",
   status: "confirmed",

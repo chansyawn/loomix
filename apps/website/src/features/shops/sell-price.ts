@@ -5,14 +5,14 @@ import {
   type SellPrice,
   type SellPriceValue,
 } from "@loomix/schema/catalog";
-import type { DishPriceEstimate } from "@loomix/schema/website-resources";
+import type { DishPriceRange } from "@loomix/schema/website-resources";
 
 type PriceRange = { min: number; max: number };
 type IngredientPrice = Extract<SellPriceValue, { kind: "ingredients" }>;
 
 export type SellDisplayPrice =
   | Exclude<SellPriceValue, IngredientPrice>
-  | (IngredientPrice & { estimate?: DishPriceEstimate });
+  | (IngredientPrice & { range?: DishPriceRange });
 
 export function baseSellAmount(price: Exclude<SellDisplayPrice, IngredientPrice>): number {
   return price.kind === "base" ? price.amount : price.amounts[0];
@@ -23,11 +23,11 @@ export function sellSortAmount(price: SellDisplayPrice | undefined, bound: keyof
   if (price?.kind === "creatureStars") {
     return bound === "min" ? Math.min(...price.amounts) : Math.max(...price.amounts);
   }
-  return price?.estimate?.[bound];
+  return price?.range?.[bound];
 }
 
-export function cookingMasteryRates(bonuses: DishPriceEstimate["masteryBonuses"]) {
-  // 配置中首档可留空，推算时按无加成计算。全程使用万分比，到成品总价才取整。
+export function cookingMasteryRates(bonuses: DishPriceRange["masteryBonuses"]) {
+  // 配置中首档可留空，计价时按无加成计算。全程使用万分比，到成品总价才取整。
   return bonuses.map((bonus) => 10_000 + (bonus ?? 0));
 }
 
@@ -83,7 +83,7 @@ export function createSellPricePresenter({ sellPrices, cookingMastery }: Catalog
 
     return {
       ...price,
-      estimate: {
+      range: {
         min: Math.round((min * Math.min(...rates)) / 10_000),
         max: Math.round((max * Math.max(...rates)) / 10_000),
         partial,

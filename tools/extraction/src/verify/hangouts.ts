@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { HangoutGame } from "@loomix/schema/catalog";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { RandomPoolRecords } from "../extraction/source/random-pools/model.ts";
 import { verifyFieldSources } from "./evidence.ts";
 
@@ -8,7 +8,7 @@ import { verifyFieldSources } from "./evidence.ts";
 export function verifyHangoutGames(
   games: readonly HangoutGame[],
   { references, pools, treasureGifts }: RandomPoolRecords,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
 ) {
   const collection = "catalog.hangoutGames";
   const matches = references.filter((ref) => ref.kind === "hangout");

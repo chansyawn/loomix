@@ -13,17 +13,6 @@ export function validateStarsea(
   unique(starsea.iconStyles, (style) => style.id, ["iconStyles"]);
   const templates = new Set(vignettes.templates.map(({ id }) => id));
   const tags = new Set(gameplayTags.tags.map(({ id }) => id));
-  const deposits = new Set(
-    catalog.gathering.flatMap((group) => (group.activity === "mining" ? [group.itemId] : [])),
-  );
-  unique(starsea.mineralSpawns, (group) => group.id, ["mineralSpawns"]);
-  starsea.mineralSpawns.forEach(({ candidates }, index) => {
-    const path = ["mineralSpawns", index, "candidates"];
-    unique(candidates, (candidate) => candidate.itemId, path);
-    candidates.forEach(({ itemId }, position) => {
-      if (!deposits.has(itemId)) issue([...path, position], `Unknown mining target ${itemId}`);
-    });
-  });
   unique(starsea.flowerSpawns, (group) => group.id, ["flowerSpawns"]);
   starsea.flowerSpawns.forEach(({ id, itemIds }, index) => {
     const path = ["flowerSpawns", index, "itemIds"];

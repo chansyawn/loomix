@@ -1,7 +1,7 @@
 import { evidenceEntity, evidenceField } from "./validate-evidence.ts";
-import type { EvidenceSource, FieldEvidence } from "../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../evidence/domain-schema.ts";
 import type { Dataset } from "@loomix/schema/dataset";
-import type { EvidenceRecord as ObservedFieldEvidence } from "../types.ts";
+import type { EvidenceRecord as ObservedFieldProvenance } from "../types.ts";
 import type { CollectionEvidence } from "../source/catalog/collection/evidence.ts";
 
 // 观察字段到发布字段的映射；未发布的观察字段只保留在提取审计中。
@@ -94,12 +94,12 @@ function neighborTarget(
 
 export function buildDomainEvidence(
   dataset: Dataset,
-  observed: ObservedFieldEvidence[],
+  observed: ObservedFieldProvenance[],
   details: CollectionEvidence[],
   neighborAudit: AuditRecord[],
 ) {
-  const records = new Map<string, FieldEvidence>();
-  const add = (proof: FieldEvidence) => {
+  const records = new Map<string, FieldProvenance>();
+  const add = (proof: FieldProvenance) => {
     const key = `${proof.entity.collection}:${proof.entity.id}:${proof.fieldPath}`;
     const previous = records.get(key);
     if (previous) {

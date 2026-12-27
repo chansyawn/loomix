@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Gathering } from "@loomix/schema/catalog";
 import { z } from "zod";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import type { DiggingRule } from "../extraction/source/catalog/digging.ts";
 import type { readFixedConfig } from "../extraction/source/decode/config-assets.ts";
@@ -79,7 +79,7 @@ function mineralSources(id: number, { pools, ecology, references }: RandomPoolRe
   return sources;
 }
 
-function verifyProbability(
+function expectedProbability(
   group: Gathering,
   entries: RandomPool["entries"],
   tables: Tables,
@@ -91,12 +91,9 @@ function verifyProbability(
       (value) => value !== null,
     ),
   );
-  const status = group.probabilityConfirmation;
   const label = `采集单次概率的依据与配置不一致 ${group.id}`;
-  if (!marked.length) return assert.deepEqual(status, { status: "confirmed" }, label);
-  const unknown = { status: "unresolved", reason: "unknownDropRules" };
-  if (marked.length === entries.length || entries.some((row) => row.quantity !== 1))
-    return assert.deepEqual(status, unknown, label);
+  if (!marked.length) return "direct";
+  if (marked.length === entries.length || entries.some((row) => row.quantity !== 1)) return "omit";
 
   const types = entries.map((entry) => {
     const row = main.get(entry.itemId)!;
@@ -108,13 +105,13 @@ function verifyProbability(
       [row.field7, row.trackerId, row.tier, row.field14].some((value) => value !== null),
     )
   )
-    return assert.deepEqual(status, unknown, label);
+    return "omit";
   if (
     group.activity === "mining" &&
     types.every((type) => type === 8) &&
     marked.every((row) => row.field6 === 1 && row.limitCode === null)
   )
-    return assert.deepEqual(status, { status: "inferred", reason: "mineralSpecialDrop" }, label);
+    return "mineralSpecialDrop";
   if (
     group.activity === "felling" &&
     marked.every((row) => row.field6 === null && row.limitCode === 1) &&
@@ -123,15 +120,15 @@ function verifyProbability(
     const limit = tables.rows(profile.roots.treeDrops).find((row) => tables.id(row) === 1)!;
     assert.deepEqual([tables.uint(limit, 1), tables.uint(limit, 2)], [2, 2], label);
     sources.push(fieldSource(limit, [0, 1, 2]));
-    return assert.deepEqual(status, { status: "inferred", reason: "inspoCardLimit" }, label);
+    return "inspoCardLimit";
   }
-  assert.deepEqual(status, unknown, label);
+  return "omit";
 }
 
 export function verifyGathering(
   groups: readonly Gathering[],
   records: RandomPoolRecords,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   tables: Tables,
   diggingRules: readonly DiggingRule[],
 ) {
@@ -182,7 +179,12 @@ export function verifyGathering(
       }
     }
     const entries = records.pools.find((pool) => pool.id === ref.poolId)!.entries;
-    verifyProbability(group, entries, tables, main, sources);
+    const basis = expectedProbability(group, entries, tables, main, sources);
+    assert.equal(
+      group.probabilityReference,
+      basis === "direct" || basis === "omit" ? undefined : basis,
+      `采集单次概率的依据与配置不一致 ${group.id}`,
+    );
     const remaining = new Set(entries);
     for (const reward of group.rewards) {
       const matches = [...remaining].filter(
@@ -192,9 +194,7 @@ export function verifyGathering(
       for (const entry of matches) remaining.delete(entry);
       assert.equal(
         reward.weight,
-        group.probabilityConfirmation.status === "unresolved"
-          ? null
-          : matches.reduce((sum, entry) => sum + entry.weight!, 0),
+        basis === "omit" ? null : matches.reduce((sum, entry) => sum + entry.weight!, 0),
       );
     }
     assert.equal(remaining.size, 0, `采集奖励不完整 ${group.id}`);

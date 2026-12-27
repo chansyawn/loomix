@@ -9,7 +9,7 @@ import {
   freezeAdmissionsFixture,
   freezeFlowerFixture,
 } from "./fixtures/flower-breeding.ts";
-import { CLIENT_READ_RECORDS_FILE, DATASET_FILE, FIELD_EVIDENCE_FILE } from "./files.ts";
+import { CLIENT_READ_RECORDS_FILE, DATASET_FILE, FIELD_PROVENANCE_FILE } from "./files.ts";
 import { assemble } from "./assemble/index.ts";
 import { writeAssembly, readCandidate, readVerifiedExtraction, sealExtraction } from "./bundle.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
@@ -141,8 +141,8 @@ test("封存要求统一的小栖地数据，且旧格式须重新提取", () =>
     writeAssembly(directory, assemble(observations, [], flower));
     const bundle = readCandidate(directory);
     expect(bundle.dataset.vignettes).toEqual({ templates: [], fallbackItems: [] });
-    expect(readJson(path.join(directory, FIELD_EVIDENCE_FILE))).toMatchObject({
-      kind: "field-evidence",
+    expect(readJson(path.join(directory, FIELD_PROVENANCE_FILE))).toMatchObject({
+      kind: "field-provenance",
       datasetId: bundle.dataset.context.datasetId,
     });
     const { vignettes: _vignettes, ...incomplete } = bundle.dataset;

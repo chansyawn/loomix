@@ -36,7 +36,7 @@ export function furnitureDetailPresentation(
     sections.push({
       id: furnitureRecipesAnchor,
       title: m.crafting_recipe(),
-      guides: detail.recipes.some((recipe) => recipe.craftingMaterials?.length)
+      guides: detail.recipes.some((recipe) => recipe.craftingMaterials.length)
         ? [guidePages.trackingMaterials]
         : undefined,
       content: <FurnitureRecipes recipes={detail.recipes} />,

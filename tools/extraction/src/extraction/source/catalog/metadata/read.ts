@@ -1,7 +1,7 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Tables } from "../../decode/tables.ts";
 import type { TableRow } from "../../../types.ts";
-import type { FieldEvidence } from "../../../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../../../evidence/domain-schema.ts";
 import { splitTags } from "../model.ts";
 import { profile } from "../../../../profile.ts";
 
@@ -23,7 +23,10 @@ export const TAG_SOURCE_FIELDS = {
 export type TagSourceField = keyof typeof TAG_SOURCE_FIELDS;
 export const TAG_SOURCE_FIELD_NAMES = Object.keys(TAG_SOURCE_FIELDS) as TagSourceField[];
 
-type FieldProof = Pick<FieldEvidence, "fieldPath" | "status" | "sources" | "ruleId" | "reasonCode">;
+type FieldProof = Pick<
+  FieldProvenance,
+  "fieldPath" | "status" | "sources" | "ruleId" | "reasonCode"
+>;
 type MetadataTables = Pick<Tables, "byId" | "string" | "uint">;
 
 export interface RecordTagSources {
@@ -37,7 +40,7 @@ export function readCatalogMetadata(tables: MetadataTables, tags: GameplayTagInd
   const typeRows = tables.byId(profile.roots.types, (row) =>
     tables.string(row, profile.fields.types.typetag),
   );
-  const source = (row: TableRow, fields: number[]): FieldEvidence["sources"][number] => ({
+  const source = (row: TableRow, fields: number[]): FieldProvenance["sources"][number] => ({
     kind: "table",
     file: "prepared/ed.obb",
     table: row.root,

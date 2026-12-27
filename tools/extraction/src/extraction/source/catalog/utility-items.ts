@@ -1,6 +1,6 @@
 import { profile } from "../../../profile.ts";
 import { groupBy } from "../../../workflow/group-by.ts";
-import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../evidence/domain-schema.ts";
 import { fieldSource } from "../../evidence/table.ts";
 import type { ObservedItemOf, SourceProof } from "../../model.ts";
 import type { DyeingObservation } from "../hair-dyeing/read.ts";
@@ -49,7 +49,7 @@ export function readUtilityItems(
   admitted: ReadonlySet<number>,
   hairDyeing: Pick<DyeingObservation, "data" | "proofs">,
   purchases: PurchaseCatalog,
-  purchaseProofs: readonly FieldEvidence[],
+  purchaseProofs: readonly FieldProvenance[],
   images: Pick<ReturnType<typeof imageCollector>, "itemIcon">,
   tagIds: (id: number) => number[],
   {

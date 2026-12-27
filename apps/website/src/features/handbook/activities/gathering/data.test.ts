@@ -51,7 +51,7 @@ function fixture() {
       activity: "mining",
       itemId: 1,
       gatherCount: 5,
-      probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" },
+      probabilityReference: "mineralSpecialDrop",
       rewards: [
         { itemId: 7, quantity: 1, weight: 75 },
         { itemId: 2, quantity: 1, weight: 24 },
@@ -63,7 +63,7 @@ function fixture() {
       activity: "felling",
       itemId: 6,
       gatherCount: 3,
-      probabilityConfirmation: { status: "inferred", reason: "inspoCardLimit" },
+      probabilityReference: "inspoCardLimit",
       rewards: [
         { itemId: 4, quantity: 1, weight: 19 },
         { itemId: 8, quantity: 1, weight: 630 },
@@ -73,7 +73,6 @@ function fixture() {
       id: "digging:19",
       activity: "digging",
       ruleId: 19,
-      probabilityConfirmation: { status: "confirmed" },
       trigger: { kind: "lucaTreeLevel", level: 9 },
       rewards: [ore, { ...ore, quantity: 1 }, { itemId: 4, quantity: 1, weight: 110 }],
     },
@@ -81,7 +80,6 @@ function fixture() {
       id: "digging:22",
       activity: "digging",
       ruleId: 22,
-      probabilityConfirmation: { status: "confirmed" },
       trigger: { kind: "meteorShowerPartyEnd", storyLevel: 23 },
       rewards: [ore],
     },
@@ -90,7 +88,6 @@ function fixture() {
       activity: "mining",
       itemId: 9,
       gatherCount: 1,
-      probabilityConfirmation: { status: "unresolved", reason: "unknownDropRules" },
       rewards: [{ itemId: 7, quantity: 1, weight: null }],
     },
   ];
@@ -109,12 +106,12 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
   expect(decodeView(encode(path, gathering), "zh-CN", path).data).toEqual(gathering);
   expect(gathering[0]).toMatchObject({
     gatherCount: 5,
-    probabilityConfirmation: { status: "inferred", reason: "mineralSpecialDrop" },
+    probabilityReference: "mineralSpecialDrop",
     rewards: [{ probability: 0.75 }, { probability: 0.24 }, { probability: 0.01 }],
   });
   expect(gathering[1]).toMatchObject({
     gatherCount: 3,
-    probabilityConfirmation: { status: "inferred", reason: "inspoCardLimit" },
+    probabilityReference: "inspoCardLimit",
     rewards: [{ probability: 19 / 649 }, { probability: 630 / 649 }],
   });
   expect(gathering[4].rewards[0].probability).toBeNull();
@@ -134,18 +131,17 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
   expect(detail(5).itemRelations?.gatheringSources).toBeUndefined();
 });
 
-test("手册资料拒绝待确认的数值、缺少概率的推算和错误的推算原因", () => {
+test("手册资料拒绝缺少概率或玩法不匹配的参考说明", () => {
   const { gathering, images } = fixture();
   const path = "handbook/gathering";
   const encode = createViewEncoder(images, "zh-CN");
   for (const [group, other] of [
-    [0, 4],
     [4, 0],
     [0, 1],
   ]) {
     const invalid = {
       ...gathering[group],
-      probabilityConfirmation: gathering[other].probabilityConfirmation,
+      probabilityReference: gathering[other].probabilityReference,
     };
     expect(() => decodeView(encode(path, [invalid]), "zh-CN", path)).toThrow();
   }
@@ -156,7 +152,7 @@ test("采集视图按组检查单次抽取概率之和，允许浮点误差", ()
   const path = "handbook/gathering";
   const encode = createViewEncoder(images, "zh-CN");
   const group = gathering[0];
-  const decode = (chances: number[]) =>
+  const decode = (chances: (number | null)[]) =>
     decodeView(
       encode(path, [
         {
@@ -168,6 +164,7 @@ test("采集视图按组检查单次抽取概率之和，允许浮点误差", ()
       path,
     );
   expect(() => decode([0.7, 0.2, 0.1])).not.toThrow();
+  expect(() => decode([0.75, null, 0.25])).toThrow("合计为 1");
   expect(() => decode([0.75, 0.24, 0.02])).toThrow("合计为 1");
 });
 

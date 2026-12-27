@@ -28,7 +28,7 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
         probability,
       };
     });
-    const common = { probabilityConfirmation: group.probabilityConfirmation, rewards };
+    const common = { probabilityReference: group.probabilityReference, rewards };
     if (group.activity === "digging")
       return { ...common, activity: group.activity, id: group.ruleId, trigger: group.trigger };
     if (!target) throw new Error(`缺少采集对象 ${group.id}`);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { profile } from "../profile.ts";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { RandomPoolRecords } from "../extraction/source/random-pools/model.ts";
 import { verifyFieldSources } from "./evidence.ts";
 
@@ -102,7 +102,7 @@ function verifyRegions({ starsea, catalog }: Dataset) {
 export function verifyStarseaSpawns(
   dataset: Dataset,
   { references, pools, trackers }: RandomPoolRecords,
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
 ) {
   const { starsea, gameplayTags, catalog } = dataset;
   verifyRegions(dataset);
@@ -123,8 +123,6 @@ export function verifyStarseaSpawns(
         file: "prepared/ed.obb",
         table,
       })),
-      "unresolved",
-      "regional_pool_assignment_inferred",
     );
     assert.equal(region.creatureSpawns.length, 8, `星海区域 ${region.id} 的生物刷新分组需复核`);
     for (const [index, group] of region.creatureSpawns.entries()) {
@@ -167,29 +165,40 @@ export function verifyStarseaSpawns(
       verifyFieldSources(fields, "starsea.regions", region.id, `creatureSpawns.${index}`, sources);
     }
   }
-  for (const group of starsea.mineralSpawns) {
-    const matches = refs.filter(
-      ({ label }) => label === (group.id === "standard" ? "矿石" : "1品矿石"),
-    );
-    const poolId = matches[0].poolId;
-    assert.ok(remaining.delete(poolId));
+  // 矿点池只在内部校验，所有资源配置均须能追溯到同一对池和可敲击的矿点。
+  const deposits = new Set(
+    catalog.gathering.flatMap((group) => (group.activity === "mining" ? [group.itemId] : [])),
+  );
+  for (const label of ["矿石", "1品矿石"]) {
+    const matches = refs.filter((ref) => ref.label === label);
     assert.deepEqual(
       matches.map(({ profileId }) => profileId),
       [...new Set(refs.map(({ profileId }) => profileId))],
       "每份星海配置均应引用两类矿点",
     );
-    const entries = byId.get(poolId)!;
-    assert.deepEqual(
-      group.candidates,
-      entries.map(({ itemId, weight }) => ({ itemId, weight })),
+    const poolId = matches[0]?.poolId;
+    assert.ok(
+      poolId && matches.every((ref) => ref.poolId === poolId) && remaining.delete(poolId),
+      `星海${label}生成池需复核`,
     );
-    verifyFieldSources(
-      fields,
-      "starsea.mineralSpawns",
-      group.id,
-      "candidates",
-      [...matches, ...entries].map(({ source }) => source),
+    const entries = byId.get(poolId);
+    assert.ok(
+      entries?.length && new Set(entries.map(({ itemId }) => itemId)).size === entries.length,
     );
+    for (const entry of entries)
+      assert.ok(
+        deposits.has(entry.itemId) &&
+          entry.policy === 2 &&
+          entry.quantity === 1 &&
+          entry.weight &&
+          entry.field14 === 1 &&
+          entry.trackerId === null &&
+          entry.field6 === null &&
+          entry.field7 === null &&
+          entry.tier === null &&
+          entry.limitCode === null,
+        `星海矿点 ${entry.itemId} 的来源或生成规则需复核`,
+      );
   }
   for (const { id, itemIds } of starsea.flowerSpawns) {
     const sources: EvidenceSource[] = [245, 327, 334].map((table) => ({

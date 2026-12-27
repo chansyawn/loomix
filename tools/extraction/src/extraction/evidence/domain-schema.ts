@@ -47,7 +47,7 @@ export const EvidenceSourceSchema = z.discriminatedUnion("kind", [
     sha256: HashSchema,
   }),
 ]);
-export const FieldEvidenceSchema = z
+export const FieldProvenanceSchema = z
   .strictObject({
     entity: EntityRefSchema,
     fieldPath: z.string().min(1),
@@ -70,10 +70,10 @@ export const FieldEvidenceSchema = z
         message: "Confirmed fields require concrete provenance",
       });
   });
-export const FieldEvidenceReportSchema = ContextSchema.extend({
-  kind: z.literal("field-evidence"),
-  fields: FieldEvidenceSchema.array(),
+export const FieldProvenanceReportSchema = ContextSchema.extend({
+  kind: z.literal("field-provenance"),
+  fields: FieldProvenanceSchema.array(),
 });
-export type FieldEvidence = z.infer<typeof FieldEvidenceSchema>;
+export type FieldProvenance = z.infer<typeof FieldProvenanceSchema>;
 export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
-export type FieldEvidenceReport = z.infer<typeof FieldEvidenceReportSchema>;
+export type FieldProvenanceReport = z.infer<typeof FieldProvenanceReportSchema>;

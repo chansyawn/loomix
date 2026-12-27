@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { profile } from "../../profile.ts";
-import type { FieldEvidence, TableFieldSource } from "../../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance, TableFieldSource } from "../../extraction/evidence/domain-schema.ts";
 import { plainText } from "../../extraction/source/catalog/model.ts";
 import type { Tables } from "../../extraction/source/decode/tables.ts";
 import {
@@ -23,7 +23,7 @@ export function uniqueTranslation(
   return unique.values().next().value ?? null;
 }
 
-export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence[]) {
+export function clientTranslation(tables: Tables, proofs: readonly FieldProvenance[]) {
   const rowText = new Map(Object.values(tables.textmap).map((entry) => [entry.rowOffset, entry]));
   const byField = new Map(
     proofs.map((proof) => [

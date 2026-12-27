@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { vignetteObjectIds } from "@loomix/schema/vignettes";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { FieldEvidence, EvidenceSource } from "../../evidence/domain-schema.ts";
+import type { FieldProvenance, EvidenceSource } from "../../evidence/domain-schema.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
@@ -12,8 +12,8 @@ import {
   readEcologyCreature,
   readPlacementRules,
   readRequirements,
+  stargazingCampId,
   targetReader,
-  verifyRequirementDifferences,
 } from "./conditions.ts";
 import { vignetteFields, vignetteTables } from "./profile.ts";
 import { profile } from "../../../profile.ts";
@@ -50,13 +50,16 @@ function proof(
   fieldPath: string,
   sources: EvidenceSource[],
   absent = false,
-): FieldEvidence {
+): FieldProvenance {
   return {
     entity: { collection, id },
     fieldPath,
     sources,
     status: absent ? "absent" : "confirmed",
-    ruleId: "client.vignettes.configuration",
+    ruleId:
+      id === stargazingCampId && fieldPath === "requirements"
+        ? "client.vignettes.correct_camp_seating"
+        : "client.vignettes.configuration",
     reasonCode: absent ? "not_configured" : null,
   };
 }
@@ -76,7 +79,7 @@ export function readVignettes(
   const target = targetReader(tagId);
   const templates: (Omit<Vignette, "illustration"> & { illustration: { use: string } })[] = [];
   const candidates = new Map<number, Vignettes["fallbackItems"][number]>();
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const observe = admissionRows.map(
     ({ id, play, shown, order, discoveryKey, decision, sources: discoverySources }) => {
       const playName = localized(tables, tables.uint(play, gameplay.name));
@@ -86,7 +89,11 @@ export function readVignettes(
       const preview = tables.string(play, gameplay.preview);
       const reference = tables.string(shown, display.image);
       assert.ok(preview && reference, `Missing vignette preview or image ${id}`);
+      const configured = tables.string(play, gameplay.requirements);
+      const displayed = tables.string(shown, display.requirements);
       const observation = {
+        configured,
+        displayed,
         id,
         order,
         discoveryKey,
@@ -121,8 +128,6 @@ export function readVignettes(
         tables.string(shown, display.ground)?.endsWith(`_${ground}_${width}x${height}.prefab`),
         `Vignette ground ${id}`,
       );
-      const configured = tables.string(play, gameplay.requirements);
-      const displayed = tables.string(shown, display.requirements);
       assert.ok(configured && displayed, `Missing vignette requirements ${id}`);
       const requirements = readRequirements(id, configured, displayed, target);
       const ruleIds = tables.vector(shown, display.rules);
@@ -218,7 +223,10 @@ export function readVignettes(
     },
   );
 
-  verifyRequirementDifferences(templates, target);
+  assert.ok(
+    templates.some(({ id }) => id === stargazingCampId),
+    "观星露营地已移除，请复核座椅数量修正",
+  );
   return {
     templates: templates.sort((left, right) => left.id - right.id),
     candidates: [...candidates.values()].sort((left, right) => left.id - right.id),

@@ -59,7 +59,6 @@ test("同时匹配摆放物和承载物时，小栖地用途只链接一次布�
   const item = { ...material(2), tagIds: [10] };
   const template = vignette();
   template.requirements[0]!.support = { allTagIds: [10] };
-  template.requirements[0]!.quantity.displayed = 2;
   const { catalog, gameplayTags } = catalogFixture();
   catalog.items.push(item);
   gameplayTags.tags.push({ id: 10, internalName: "矮桌", displayName: null, parentId: null });

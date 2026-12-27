@@ -14,8 +14,6 @@ import {
   isletFlowerIds,
   regionalCreatures,
   isletCreatureSpawns,
-  mineralSpawnGroups,
-  mineralTagId,
   resourceTagIds,
 } from "./spawns";
 
@@ -211,7 +209,7 @@ export function neighborEncounterIslets(
   image: ReturnType<typeof createImageResolver>,
 ) {
   const { membershipsByIslet, isletById, summarize } = indexStarsea(starsea, image);
-  const islets = Array.from(membershipsByIslet).flatMap(([id, memberships]) => {
+  return Array.from(membershipsByIslet).flatMap(([id, memberships]) => {
     const candidates = memberships.filter(({ neighborIds }) => neighborIds.has(neighborId));
     if (!candidates.length) return [];
     const {
@@ -229,14 +227,6 @@ export function neighborEncounterIslets(
       },
     ];
   });
-  const unconfirmedRegions = starsea.regions
-    .filter(({ encounters }) =>
-      encounters.some(
-        (entry) => entry.neighborId === neighborId && entry.candidateIsletIds === null,
-      ),
-    )
-    .map(({ name }) => name);
-  return { islets, unconfirmedRegions };
 }
 
 export function itemExplorationHints(
@@ -325,22 +315,11 @@ export function toIsletDetail(
 
   const exploration = memberships.some((entry) => entry.exploration);
   const resources = isletCreatureSpawns(islet, starsea.regions, tags, templates);
-  const extraIds = new Set(
-    resources.flatMap(({ groups }) =>
-      groups.flatMap(({ candidates }) => candidates.map(({ itemId }) => itemId)),
-    ),
-  );
-  for (const id of islet.displayedCreatureIds ?? []) extraIds.delete(id);
-  const mining = resources.some(({ categories }) =>
-    categories.some(({ id }) => id === mineralTagId),
-  );
   return {
     ...summarize(islet, memberships),
     levelWeights: exploration ? islet.levelWeights : [],
     levelFlowerIds: exploration ? isletFlowerIds(islet, starsea.flowerSpawns) : null,
     resources,
-    regionalCreatures: displayItems([...extraIds])!,
-    mineralSpawns: mining ? mineralSpawnGroups(starsea.mineralSpawns, catalog, image) : [],
     creatures: displayItems(islet.displayedCreatureIds),
     specialties: displayItems(islet.displayedSpecialtyIds),
     regions: memberships.map(({ region, neighborIds }) => ({

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { CatchOutcome, HangoutGame } from "@loomix/schema/catalog";
 import { groupBy } from "../../../workflow/group-by.ts";
-import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../evidence/domain-schema.ts";
 import type { RandomPool, RandomPoolRecords } from "../random-pools/model.ts";
 import { readWeightedRewards } from "../random-pools/rewards.ts";
 
@@ -10,7 +10,7 @@ export function readHangoutGames(
   { references, treasureGifts }: Pick<RandomPoolRecords, "references" | "treasureGifts">,
 ) {
   const games: HangoutGame[] = [];
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const acquisitions: { itemId: number; evidence: EvidenceSource[] }[] = [];
   function record(id: number, fieldPath: string, sources: EvidenceSource[]) {
     proofs.push({

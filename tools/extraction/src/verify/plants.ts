@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { profile } from "../profile.ts";
 import type { CollectionObservations } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
@@ -11,7 +11,7 @@ import type { ObservedGrowth } from "../extraction/source/catalog/plants/schema.
 export function verifyPlantings(
   catalog: CollectionObservations,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
 ) {
   const main = tables.byId(profile.roots.items),
     next = tables.byId(profile.roots.plantStageLinks),

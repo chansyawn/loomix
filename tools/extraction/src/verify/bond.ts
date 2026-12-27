@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { Neighbor } from "@loomix/schema/neighbors";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { neighborAllowlist } from "../extraction/source/neighbors/allowlist.ts";
 import { bondBranches } from "../extraction/source/neighbors/upgrades.ts";
@@ -42,7 +42,7 @@ function directRoute(tables: Tables, row: TableRow, id: number): Route {
   };
 }
 
-function bondEvidence(evidence: FieldEvidence[]) {
+function bondEvidence(evidence: FieldProvenance[]) {
   const proofs = new Map(
     evidence.map((proof) => [
       `${proof.entity.collection}/${proof.entity.id}/${proof.fieldPath}`,
@@ -208,7 +208,7 @@ export function verifyBond(
   dataset: Dataset,
   tables: Tables,
   entries: MemoEntry[],
-  evidence: FieldEvidence[],
+  evidence: FieldProvenance[],
 ) {
   const { neighbors } = dataset.neighbors;
   const proofs = bondEvidence(evidence);

@@ -60,11 +60,13 @@ vp run --no-cache resources verify --local
 | worktree `resources/website/` | 当前网站读取的本地资源               |
 | worktree `var/scratch/`       | 临时调查文件                         |
 
-产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段依据用 `field-evidence.json`。客户端源路径以快照根目录为准。
+产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段来源用 `field-provenance.json`。客户端源路径以快照根目录为准。
+
+[FieldProvenance](src/extraction/evidence/domain-schema.ts) 按 `entity.collection`、`entity.id` 与 `fieldPath` 定位。用 `ruleId` 找提取逻辑，沿 `sources` 回查表号、行偏移、列或人工文件的指针与摘要。`confirmed` 表示能按规则追溯字段，`absent` 表示来源明确缺省，`unresolved` 表示未能解析，后两者附 `reasonCode`。这份内部报告供独立验收和多语言取词使用。核实掉落权重后，仍须按[业务依据](docs/business-investigation.md#资源采集)判断如何解释概率。
 
 查[随机池](../../GLOSSARY.md#随机池)时，在客户端读取记录的 `randomPools` 中按物品 ID 搜索 `pools[].entries`，再用命中的池号查 `references`。生态刷新还需按 `selectionId` 查 `ecology.mappings`，再按 `ruleId` 回溯 `ecology.rules`。
 
-关联目标或名称未解析时，可从字段依据中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
+关联目标或名称未解析时，可从字段来源中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
 
 **查生活指南视频**时，按 `client-read-records.json` 中的 `lifeGuide.videos` 核对分页、设备和视频引用。`videos.json` 记录客户端路径、原片文件及帧率和帧数。更换客户端时逐条比对[原片清单](data/external/life-guide-videos.json)的引用和客户端文件摘要 `sourceSha256`。来源变化时先复核与原片的对应关系，更新清单及原片后再提取。封存结果含原片与清单，可独立验收。
 
@@ -76,11 +78,11 @@ vp run --no-cache resources verify --local
 
 语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。客户端更新时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/extraction/source/decode/textmap.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。
 
-提取结果封存简中原文和字段依据，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
+提取结果封存简中原文和字段来源，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
 
 提取提示[生活指南原文修正](src/extraction/source/life-guide/corrections.ts)需要复核时，按语言和分页核对客户端原文及键鼠、触屏说明。移除已修复语言的摘要，全部修复时删除对应规则和过期测试。仍需修正时，核对新原文后更新匹配片段、正文摘要和测试，再运行 `refresh`。
 
-只有能核对生物表内联原文且没有匹配文本来源的描述，才允许在其他语言留空。客户端更新时若名单变化，核对字段依据和 TextMap 后更新[投影预期](src/resource-package/localization/project.ts)。已有文本来源但个别语言缺译时，按缺译排查。
+只有能核对生物表内联原文且没有匹配文本来源的描述，才允许在其他语言留空。客户端更新时若名单变化，核对字段来源和 TextMap 后更新[投影预期](src/resource-package/localization/project.ts)。已有文本来源但个别语言缺译时，按缺译排查。
 
 ### 客户端固定文案
 
@@ -97,7 +99,7 @@ vp run @loomix/extraction#messages -- --extraction <提取结果ID或目录名> 
 
 ## 玩法标签名称
 
-从资源包 `validation.json` 的 `gameplayTagNames.coverage` 找到补译或缺名的语言和 ID，按 `resolutions` 中的[解析来源](src/extraction/source/gameplay-tags/names.ts)与提取结果的 `field-evidence.json` 回查 TextMap。
+从资源包 `validation.json` 的 `gameplayTagNames.coverage` 找到补译或缺名的语言和 ID，按 `resolutions` 中的[解析来源](src/extraction/source/gameplay-tags/names.ts)与提取结果的 `field-provenance.json` 回查 TextMap。
 
 标签或其祖先缺名时，先核对客户端文本，再按枚举和内部名更新[站点补译词典](src/resource-package/localization/tag-labels.ts)。补译只填补缺失的显示名。客户端更新时复核枚举推导、同名冲突与内部名变化，客户端补齐全部译文后删除对应补译。
 

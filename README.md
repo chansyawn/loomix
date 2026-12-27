@@ -41,6 +41,7 @@ jq '.hairDyeing' dataset.json > hair-dyeing.json
 | [网站应用](apps/website/README.md)                                 | 接入页面、读取资料或检查发布契约       |
 | [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
+| [游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)      | 继承已验证结论，复核外部来源与修正     |
 | [游戏数据同步](.agents/skills/sync-game-data/SKILL.md)             | 检查更新、评估适配、自动发布与异常恢复 |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |
 | [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 复核准入依据、版本证据与待确认事项     |

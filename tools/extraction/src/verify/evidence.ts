@@ -4,8 +4,8 @@ import path from "node:path";
 import type { Dataset } from "@loomix/schema/dataset";
 import type {
   EvidenceSource,
-  FieldEvidence,
-  FieldEvidenceReport,
+  FieldProvenance,
+  FieldProvenanceReport,
 } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { digest } from "../workflow/hashing.ts";
@@ -14,13 +14,13 @@ import { readJson } from "../workflow/json.ts";
 import { evidenceEntity, evidenceField } from "../extraction/assemble/validate-evidence.ts";
 
 export function verifyFieldSources(
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
   collection: string,
   id: string | number,
   fieldPath: string,
   sources: EvidenceSource[],
-  status: FieldEvidence["status"] = "confirmed",
-  reasonCode: FieldEvidence["reasonCode"] = null,
+  status: FieldProvenance["status"] = "confirmed",
+  reasonCode: FieldProvenance["reasonCode"] = null,
 ): void {
   const proof = fields.find(
     (entry) =>
@@ -29,9 +29,9 @@ export function verifyFieldSources(
       entry.fieldPath === fieldPath,
   );
   const label = `${collection}:${id}.${fieldPath}`;
-  assert.ok(proof, `Missing independent field evidence ${label}`);
-  assert.equal(proof.status, status, `Independent field evidence status ${label}`);
-  assert.equal(proof.reasonCode, reasonCode, `Independent field evidence reason ${label}`);
+  assert.ok(proof, `Missing independent field provenance ${label}`);
+  assert.equal(proof.status, status, `Independent field provenance status ${label}`);
+  assert.equal(proof.reasonCode, reasonCode, `Independent field provenance reason ${label}`);
   const normalize = (source: EvidenceSource) => {
     const { file, ...rest } = source;
     return JSON.stringify(
@@ -44,14 +44,14 @@ export function verifyFieldSources(
   assert.deepEqual(
     [...new Set(proof.sources.map(normalize))].sort(),
     [...new Set(sources.map(normalize))].sort(),
-    `Independent field evidence sources ${label}`,
+    `Independent field provenance sources ${label}`,
   );
 }
 
 export function verifyEvidence(
   directory: string,
   dataset: Dataset,
-  evidence: FieldEvidenceReport,
+  evidence: FieldProvenanceReport,
   tables: Tables,
 ): void {
   const assets = readJson<{ Source: string; PathID: string; Container?: string; Type?: string }[]>(
@@ -214,13 +214,7 @@ export function verifyEvidence(
             covered.has(`construction.${key}:${entry.id}:${field}`),
             `Missing construction evidence ${key}:${entry.id}.${field}`,
           );
-  for (const collection of [
-    "regions",
-    "islets",
-    "iconStyles",
-    "mineralSpawns",
-    "flowerSpawns",
-  ] as const)
+  for (const collection of ["regions", "islets", "iconStyles", "flowerSpawns"] as const)
     for (const entry of dataset.starsea[collection])
       for (const field of Object.keys(entry)) {
         if (field === "id") continue;

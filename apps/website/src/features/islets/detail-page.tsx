@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { regionSeasonEnded, useEndedSeasons } from "@/features/seasons/calendar";
 import { SeasonIcons } from "@/features/seasons/marks";
-import { TagLink } from "@/features/entry-relations/links";
+import { EntryLink, TagLink } from "@/features/entry-relations/links";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -17,7 +17,8 @@ import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/link
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { IsletTime } from "@/features/starsea/islet-time";
 import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
-import { MineralSpawns } from "./mineral-spawns";
+import { activityLocation } from "@/features/handbook/location";
+import { mineralTagId } from "@/features/starsea/spawns";
 
 export function IsletDetailPage({
   islet,
@@ -31,11 +32,22 @@ export function IsletDetailPage({
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const lastEncounter = islet.regions.filter((region) => region.neighbors.length).at(-1);
   const sections: DetailSection[] = [];
+  const mining = islet.resources.some(({ categories }) =>
+    categories.some(({ id }) => id === mineralTagId),
+  );
   if (islet.specialties?.length)
     sections.push({
       id: "specialties",
       title: m.islet_specialty_heading(),
       hint: m.islet_count_hint(),
+      footer: mining && (
+        <EntryLink
+          {...activityLocation("mining")}
+          className="inline-flex min-h-8 w-fit items-center inline-link type-body"
+        >
+          {m.starsea_view_mining()}
+        </EntryLink>
+      ),
       relations: islet.specialties.map((item) => ({
         key: item.id,
         name: item.name,
@@ -51,12 +63,6 @@ export function IsletDetailPage({
           />
         ),
       })),
-    });
-  if (islet.mineralSpawns.length)
-    sections.push({
-      id: "mineral-spawns",
-      title: m.starsea_deposits(),
-      renderChapter: (heading) => <MineralSpawns {...heading} groups={islet.mineralSpawns} />,
     });
   if (islet.creatures?.length)
     sections.push({

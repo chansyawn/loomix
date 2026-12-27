@@ -22,7 +22,6 @@ test("底图内容和手测坐标均与封存来源核对", () => {
   const data = {
     islets: [],
     iconStyles: [],
-    mineralSpawns: [],
     flowerSpawns: [],
     regions: maps.regions.map(({ id }) => ({
       id,

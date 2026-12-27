@@ -28,7 +28,7 @@ export function nullableText(
   return row ? localized(tables, row, field)?.trim() || null : null;
 }
 
-export function enrichFieldEvidence(tables: Tables, records: NeighborEvidence[]): void {
+export function enrichFieldProvenance(tables: Tables, records: NeighborEvidence[]): void {
   const localized: NeighborEvidence[] = [];
   const textFields: Record<number, readonly number[]> = {
     [profile.roots.neighborProfiles]: [1],

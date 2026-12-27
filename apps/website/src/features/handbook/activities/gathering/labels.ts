@@ -28,5 +28,4 @@ export function gatheringCondition(group: GatheringGroup) {
 export const probabilityReasons = {
   mineralSpecialDrop: m.handbook_mineral_chance_hint,
   inspoCardLimit: m.handbook_card_chance_hint,
-  unknownDropRules: m.handbook_unknown_chance_hint,
 };

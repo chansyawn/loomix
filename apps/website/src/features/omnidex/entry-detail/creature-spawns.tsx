@@ -2,29 +2,19 @@ import { m } from "@/paraglide/messages.js";
 import { RegionalIsletsLink } from "@/features/starsea/regional-results";
 import { timeName } from "@/features/starsea/islet-time";
 import { spawnTime } from "@/features/starsea/spawns";
-import {
-  SpawnComparison,
-  SpawnDisclosure,
-  SpawnWeightHint,
-} from "@/features/starsea/spawn-comparison";
+import { SpawnComparison, SpawnDisclosure } from "@/features/starsea/spawn-comparison";
 import type { projectItemRelations } from "./item-relations";
 
 type Sources = NonNullable<ReturnType<typeof projectItemRelations>["creatureSpawns"]>;
 
-export function CreatureSpawnSources({
-  sources,
-  hasIslets,
-}: {
-  sources: Sources;
-  hasIslets: boolean;
-}) {
+export function CreatureSpawnSources({ sources }: { sources: Sources }) {
   const rows = sources.flatMap(({ region, category, weights }) =>
     weights.map((weight) => ({ ...weight, region, category })),
   );
   return (
     <div className="grid min-w-0 gap-1">
       <ul className="grid min-w-0 gap-1">
-        {sources.map(({ region, category, isletCount, weights }) => {
+        {sources.map(({ region, category, categoryIsletCount, weights }) => {
           const time = spawnTime(weights.length === 1 ? weights[0]!.variant : null);
           return (
             <li
@@ -35,18 +25,14 @@ export function CreatureSpawnSources({
               <RegionalIsletsLink
                 region={region.id}
                 category={category}
-                isletCount={isletCount}
+                categoryIsletCount={categoryIsletCount}
                 time={time}
               />
             </li>
           );
         })}
       </ul>
-      {!hasIslets && (
-        <p className="type-caption text-muted-foreground">{m.starsea_region_hint()}</p>
-      )}
-      <SpawnDisclosure section="starsea-spawns" label={m.starsea_spawn_shares()}>
-        <SpawnWeightHint />
+      <SpawnDisclosure section="starsea-spawns">
         <SpawnComparison
           label={m.islet_region()}
           rows={rows}

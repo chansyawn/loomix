@@ -67,7 +67,7 @@ test("同步改写区域数据、读取记录和依据仍无法通过冻结输�
       changed.proofs,
     ),
   ).toThrow(
-    /Independent field evidence sources hairDyeing\.hairstyleConfigs:601\.regions\.0\.name/,
+    /Independent field provenance sources hairDyeing\.hairstyleConfigs:601\.regions\.0\.name/,
   );
   expect(() =>
     verifyHairDyeing(

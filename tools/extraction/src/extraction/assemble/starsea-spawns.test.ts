@@ -62,7 +62,7 @@ test("星海三档按物品合并，末档共用一份候选，附加条件和�
       { items: [], collections: [] },
       { tags: [{ id: 37, internalName: "河鱼", displayName: "河鱼", parentId: null }] },
     );
-  const { creatures, minerals } = project();
+  const { creatures, proofs } = project();
   expect(creatures.get(1)).toEqual([
     {
       tagId: 37,
@@ -73,10 +73,7 @@ test("星海三档按物品合并，末档共用一份候选，附加条件和�
       ],
     },
   ]);
-  expect(minerals).toEqual([
-    { id: "standard", candidates: [{ itemId: 39000, weight: 1 }] },
-    { id: "rare", candidates: [{ itemId: 39005, weight: 1 }] },
-  ]);
+  expect(proofs.every(({ entity }) => entity.collection === "starsea.regions")).toBe(true);
   const fish = pools.get(7100011)!.entries[0];
   fish.trackerId = null;
   expect(project).toThrow("条件不一致");

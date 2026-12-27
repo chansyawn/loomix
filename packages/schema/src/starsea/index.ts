@@ -20,7 +20,6 @@ const RegionMapSchema = z.strictObject({
 
 export const LockedHourSchema = z.union([z.literal(0), z.literal(12)]);
 export const SpawnVariantSchema = z.enum(["regular", "night"]);
-export const MineralGroupSchema = z.enum(["standard", "rare"]);
 export const CreatureSpawnSchema = z.strictObject({
   tagId: IdSchema.clone(),
   variant: SpawnVariantSchema,
@@ -35,11 +34,6 @@ export const CreatureSpawnSchema = z.strictObject({
 });
 export type CreatureSpawn = z.infer<typeof CreatureSpawnSchema>;
 export type SpawnVariant = CreatureSpawn["variant"];
-
-export const MineralSpawnSchema = z.strictObject({
-  id: MineralGroupSchema,
-  candidates: z.strictObject({ itemId: IdSchema.clone(), weight: IdSchema }).array().min(1),
-});
 
 const RegionSchema = z.strictObject({
   id: IdSchema,
@@ -79,7 +73,6 @@ export const StarseaSchema = z.strictObject({
   regions: RegionSchema.array(),
   islets: IsletSchema.array(),
   iconStyles: IconStyleSchema.array(),
-  mineralSpawns: MineralSpawnSchema.array(),
   flowerSpawns: z
     .strictObject({
       id: IdSchema.clone(),

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { z } from "zod";
 import { IdSchema } from "@loomix/schema/common";
 import type { HairDyeing } from "@loomix/schema/hair-dyeing";
-import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../evidence/domain-schema.ts";
 import { AssetJsonSourceSchema, TableFieldSourceSchema } from "../../evidence/domain-schema.ts";
 import type { WithImageUses } from "../../model.ts";
 import type { IndexedAsset, Row, TableRow } from "../../types.ts";
@@ -52,7 +52,7 @@ export const dyeingDiagnosticsSchema = z.strictObject({
 
 export interface DyeingObservation {
   data: WithImageUses<HairDyeing>;
-  proofs: FieldEvidence[];
+  proofs: FieldProvenance[];
   diagnostics: z.infer<typeof dyeingDiagnosticsSchema>;
 }
 
@@ -192,7 +192,7 @@ export function observeHairDyeing(
           : null,
     };
   };
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const prove = (
     collection: keyof HairDyeing,
     id: number,

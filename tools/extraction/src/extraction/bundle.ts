@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
 import { parseDataset } from "@loomix/schema/dataset";
-import { FieldEvidenceReportSchema } from "./evidence/domain-schema.ts";
+import { FieldProvenanceReportSchema } from "./evidence/domain-schema.ts";
 import type { ClientReadRecords } from "./model.ts";
 import { acquisitionHintsSchema } from "./source/catalog/acquisition-hints.ts";
 import { randomPoolRecordsSchema } from "./source/random-pools/model.ts";
@@ -15,7 +15,7 @@ import { dyeingDiagnosticsSchema } from "./source/hair-dyeing/read.ts";
 import {
   CLIENT_READ_RECORDS_FILE,
   DATASET_FILE,
-  FIELD_EVIDENCE_FILE,
+  FIELD_PROVENANCE_FILE,
   NEIGHBOR_IMAGES_FILE,
   VIDEOS_FILE,
 } from "./files.ts";
@@ -54,7 +54,7 @@ export function writeAssembly(directory: string, assembly: Assembly): void {
   writeJson(path.join(directory, "client-icons.json"), assembly.clientIcons);
   writeJson(path.join(directory, NEIGHBOR_IMAGES_FILE), assembly.neighborImages);
   writeJson(path.join(directory, DATASET_FILE), assembly.dataset);
-  writeJson(path.join(directory, FIELD_EVIDENCE_FILE), assembly.fieldEvidence);
+  writeJson(path.join(directory, FIELD_PROVENANCE_FILE), assembly.fieldProvenance);
   writeJson(path.join(directory, "image-bindings.json"), assembly.imageBindings);
   writeJson(path.join(directory, "image-jobs.json"), assembly.imageJobs);
 }
@@ -117,11 +117,15 @@ export function readCandidate(directory: string) {
     "Client icon index matches frozen records",
   );
   const dataset = parseDataset(readJson(path.join(directory, DATASET_FILE)));
-  const fieldEvidence = FieldEvidenceReportSchema.parse(
-    readJson(path.join(directory, FIELD_EVIDENCE_FILE)),
+  const fieldProvenance = FieldProvenanceReportSchema.parse(
+    readJson(path.join(directory, FIELD_PROVENANCE_FILE)),
   );
   assert.deepEqual(dataset, rebuilt.dataset, "Dataset matches frozen inputs");
-  assert.deepEqual(fieldEvidence, rebuilt.fieldEvidence, "Field evidence matches frozen inputs");
+  assert.deepEqual(
+    fieldProvenance,
+    rebuilt.fieldProvenance,
+    "Field provenance matches frozen inputs",
+  );
   assert.deepEqual(
     readJson(path.join(directory, "image-bindings.json")),
     rebuilt.imageBindings,

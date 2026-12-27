@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
-import type { FieldEvidence, EvidenceSource } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance, EvidenceSource } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
@@ -10,7 +10,7 @@ import { profile } from "../profile.ts";
 export function verifyCatalogReferences(
   catalog: Catalog,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
 ) {
   const fields = evidence.filter(
     (proof) =>

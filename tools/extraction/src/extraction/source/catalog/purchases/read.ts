@@ -8,7 +8,7 @@ import {
 } from "@loomix/schema/catalog";
 import type {
   EvidenceSource,
-  FieldEvidence,
+  FieldProvenance,
   TableFieldSource,
 } from "../../../evidence/domain-schema.ts";
 import type { Tables } from "../../decode/tables.ts";
@@ -59,7 +59,7 @@ function currencyEvidence(tables: Tables) {
 export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
   const { entrances, tvPageLinks, missingTvPages, testGroups } = readEntrances(tables);
   const currencyIdentity = currencyEvidence(tables);
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   function prove(collection: string, id: string, fieldPath: string, sources: EvidenceSource[]) {
     proofs.push({
       entity: { collection, id },

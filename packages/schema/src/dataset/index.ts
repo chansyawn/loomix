@@ -63,7 +63,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       cookingMastery: [],
     },
     neighbors: { commonUnlocks: [], neighbors: [] },
-    starsea: { regions: [], islets: [], iconStyles: [], mineralSpawns: [], flowerSpawns: [] },
+    starsea: { regions: [], islets: [], iconStyles: [], flowerSpawns: [] },
     vignettes: { templates: [], fallbackItems: [] },
     hairDyeing: emptyHairDyeing(),
     fertilizerBlend: emptyFertilizerBlend(),

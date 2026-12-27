@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
-import type { FieldEvidence, TableFieldSource } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance, TableFieldSource } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource, textSource } from "../extraction/evidence/table.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
@@ -10,7 +10,7 @@ import { verifyFieldSources } from "./evidence.ts";
 export function verifyFlowerStages(
   tables: Tables,
   catalog: Catalog,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   seedStages: ReadonlySet<number>,
 ) {
   const expected = new Set<number>();

@@ -5,8 +5,8 @@ import { assembleNeighborImages } from "../neighbor-images/model.ts";
 import { conceptImages, imageKey } from "@loomix/schema/assets";
 import { referencedImages } from "@loomix/schema/dataset/images";
 import { parseDataset } from "@loomix/schema/dataset";
-import type { FieldEvidence } from "../evidence/domain-schema.ts";
-import { FieldEvidenceReportSchema } from "../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../evidence/domain-schema.ts";
+import { FieldProvenanceReportSchema } from "../evidence/domain-schema.ts";
 import { bindImages } from "../images/bind.ts";
 import type { OriginalImage } from "../images/model.ts";
 import type { ClientReadRecords } from "../model.ts";
@@ -41,7 +41,7 @@ export function assemble(
   const bound = bindImages(observations.imageNeeds, originals);
   const needs = new Map(observations.imageNeeds.map((need) => [need.id, need]));
   const objects = new Map(observations.imageObjects.map((object) => [object.key, object]));
-  const imageProofs: FieldEvidence[] = [];
+  const imageProofs: FieldProvenance[] = [];
   const image = (
     use: string | null,
     collection: string,
@@ -98,7 +98,7 @@ export function assemble(
   const readAcquisitionHint = acquisitionHintIndex(
     observations.diagnostics.investigation.acquisitionHints,
   );
-  const acquisitionProofs: FieldEvidence[] = [];
+  const acquisitionProofs: FieldProvenance[] = [];
   const clientCatalog = assembleCatalog(
     observations.catalog,
     observations.rewards,
@@ -196,7 +196,6 @@ export function assemble(
     catalog,
     neighbors,
     starsea: {
-      mineralSpawns: spawns.minerals,
       flowerSpawns: spawns.flowers,
       regions: observations.starsea.data.regions.map((region) => ({
         ...region,
@@ -321,9 +320,9 @@ export function assemble(
     }),
     ...imageProofs,
   ];
-  const fieldEvidence = FieldEvidenceReportSchema.parse({
+  const fieldProvenance = FieldProvenanceReportSchema.parse({
     ...dataset.context,
-    kind: "field-evidence",
+    kind: "field-provenance",
     fields: validateDomainEvidence(dataset, fields).map((proof) => ({
       ...proof,
       sources: proof.sources.map((source) =>
@@ -343,7 +342,7 @@ export function assemble(
     throw new Error("Image jobs do not cover the dataset reference graph");
   return {
     dataset,
-    fieldEvidence,
+    fieldProvenance,
     imageBindings: bound.bindings,
     imageJobs: jobs,
     neighborImages: assembleNeighborImages(

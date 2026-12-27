@@ -1,8 +1,6 @@
-import type { Catalog } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { CreatureSpawn, SpawnVariant, Starsea } from "@loomix/schema/starsea";
 import type { Vignettes } from "@loomix/schema/vignettes";
-import type { createImageResolver } from "@loomix/schema/assets";
 
 export const mineralTagId = 1627209080;
 export const resourceTagIds = [37, 38, 22, 21, mineralTagId];
@@ -120,7 +118,7 @@ export function creatureSpawnSources(
     return Array.from(byCategory, ([tagId, weights]) => ({
       region: { id, name },
       category: resourceCategory(tags, tagId),
-      isletCount: starsea.islets.filter(
+      categoryIsletCount: starsea.islets.filter(
         (islet) =>
           explorationIsletIds.includes(islet.id) &&
           isletGroups(islet, creatureSpawns).some(
@@ -140,38 +138,24 @@ export function isletCreatureSpawns(
   tags: GameplayTagIndex,
   templates: Templates,
 ) {
+  const displayed = new Set(islet.displayedCreatureIds);
   return regions.flatMap(({ id, name, explorationIsletIds, creatureSpawns }) => {
     if (!explorationIsletIds.includes(islet.id)) return [];
     const summary = isletResources(islet, creatureSpawns, tags);
     if (!summary) return [];
     const groups = isletGroups(islet, creatureSpawns).map((group) => {
+      // 占比始终使用区域全组作分母，单岛只投影该岛明确列出的生物。
       const totals = tierTotals(group);
       return {
         tagId: group.tagId,
-        candidates: group.candidates.map((candidate) => ({
-          itemId: candidate.itemId,
-          ...spawnShares(candidate, totals, templates),
-        })),
+        candidates: group.candidates
+          .filter(({ itemId }) => displayed.has(itemId))
+          .map((candidate) => ({
+            itemId: candidate.itemId,
+            ...spawnShares(candidate, totals, templates),
+          })),
       };
     });
     return [{ id, name, ...summary, groups }];
-  });
-}
-
-export function mineralSpawnGroups(
-  groups: Starsea["mineralSpawns"],
-  catalog: Catalog,
-  image: ReturnType<typeof createImageResolver>,
-) {
-  return groups.map(({ id, candidates }) => {
-    const total = candidates.reduce((sum, item) => sum + item.weight, 0);
-    return {
-      id,
-      candidates: candidates.map(({ itemId, weight }) => {
-        const item = catalog.items.find((item) => item.id === itemId);
-        if (!item) throw new Error(`找不到星海矿点 ${itemId}`);
-        return { id: itemId, name: item.name, image: image(item.image), share: weight / total };
-      }),
-    };
   });
 }
