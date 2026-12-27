@@ -28,7 +28,7 @@ export function indexGiftBoxes(indexes: OmnidexIndexes) {
     if (!name) throw new Error(`找不到礼盒来源物品 ${source.itemId}`);
     return { kind: source.kind, name };
   }
-  for (const item of indexes.listed) {
+  for (const item of indexes.detailItems) {
     if (item.kind !== "utilityItem" || !item.giftBox) continue;
     const box = entrySummary(base(item));
     const rewards = rewardProbabilities(item.giftBox.rewards).map(

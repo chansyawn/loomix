@@ -8,14 +8,14 @@ import {
 } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
-import { createOmnidexIndexes } from "./indexes";
+import { createOmnidexIndexes, type OmnidexIndexes } from "./indexes";
 import { omnidexCategory } from "../category";
 export { hasCatalogItemDetail };
 import { createOmnidexTagFilter } from "../filters/tags";
 
 export { categoryNames } from "../category.ts";
 
-export type ListedEntry = ReturnType<typeof createOmnidexIndexes>["listed"][number] | Collection;
+type OmnidexDetailEntry = OmnidexIndexes["detailItems"][number] | Collection;
 
 export function createOmnidexIndex(
   catalog: Catalog,
@@ -25,14 +25,16 @@ export function createOmnidexIndex(
 ) {
   const tagIndex = createGameplayTagIndex(gameplayTags.tags, options.publicTagIds);
   const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex, options.seasons);
-  const { image, base, listed } = indexes;
+  const { image, base, detailItems } = indexes;
   const browseItems = catalog.items.filter(isListedItem).sort((left, right) => left.id - right.id);
-  const row = (record: ListedEntry) => ({
+  const row = (record: OmnidexDetailEntry) => ({
     ...base(record),
     category: omnidexCategory(record),
     record,
   });
-  const records = new Map([...listed, ...catalog.collections].map((record) => [record.id, record]));
+  const records = new Map(
+    [...detailItems, ...catalog.collections].map((record) => [record.id, record]),
+  );
   const rowCache = new Map<number, ReturnType<typeof row>>();
   const byId = {
     get(id: number) {

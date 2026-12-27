@@ -25,14 +25,14 @@ export function projectFurnitureList({ items, sets }: FurnitureData): FurnitureL
 
 export function projectFurniture({
   catalog,
-  listed,
+  detailItems,
   cards,
   base,
   tagsFor,
   tagIndex,
 }: OmnidexIndexes): FurnitureData {
   return {
-    items: listed
+    items: detailItems
       .filter((item) => item.kind === "furniture")
       .map((item) => ({
         ...base(item),

@@ -61,7 +61,7 @@ vp run --no-cache resources verify --local
 
 `confirmed` 表示字段可按规则追溯，`absent` 表示来源明确缺省，`unresolved` 表示解析失败，后两者附 `reasonCode`。业务含义另查对应结论，例如已核实的掉落权重能否用于计算[采集概率](docs/business-investigation.md#资源采集)。
 
-查[随机池](../../GLOSSARY.md#随机池)时，在客户端读取记录的 `randomPools` 中按物品 ID 搜索 `pools[].entries`，再用命中的池号查 `references`。生态刷新还需按 `selectionId` 查 `ecology.mappings`，再按 `ruleId` 回溯 `ecology.rules`。
+查[随机池](../../GLOSSARY.md#随机池与奖励)时，在客户端读取记录的 `randomPools` 中按物品 ID 搜索 `pools[].entries`，再用命中的池号查 `references`。生态刷新还需按 `selectionId` 查 `ecology.mappings`，再按 `ruleId` 回溯 `ecology.rules`。
 
 ### 视频与原图
 

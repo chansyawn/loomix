@@ -11,7 +11,7 @@ export type CreaturesData = {
 
 export function projectCreatures({
   catalog,
-  listed,
+  detailItems,
   icons,
   base,
   tagIndex,
@@ -26,7 +26,7 @@ export function projectCreatures({
     }).map(([key, id]) => [key, icons.habits.byId.get(id) ?? null]),
   );
   return {
-    items: listed
+    items: detailItems
       .filter((item) => item.kind === "creature")
       .map((item) => ({
         ...base(item),

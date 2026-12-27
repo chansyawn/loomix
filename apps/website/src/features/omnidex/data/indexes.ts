@@ -25,7 +25,7 @@ export function createOmnidexIndexes(
   seasons?: SeasonMarks,
 ) {
   const image = createImageResolver(imageIndex);
-  const listed = catalog.items.filter(hasCatalogItemDetail);
+  const detailItems = catalog.items.filter(hasCatalogItemDetail);
   const resolveTags = createRecordTagResolver(tagIndex);
   let icons: ReturnType<typeof indexConceptImages> | undefined;
   let cards: ReturnType<typeof indexOmnidexCards> | undefined;
@@ -37,7 +37,7 @@ export function createOmnidexIndexes(
     imageIndex,
     tagIndex,
     image,
-    listed,
+    detailItems,
     get icons() {
       return (icons ??= indexConceptImages(imageIndex.conceptIcons, image));
     },
@@ -48,7 +48,7 @@ export function createOmnidexIndexes(
       return (purchaseQuotes ??= indexPurchaseQuotes(catalog, image));
     },
     get ingredientTagSource() {
-      return (ingredientTagSource ??= createIngredientTagSource(tagIndex, listed));
+      return (ingredientTagSource ??= createIngredientTagSource(tagIndex, detailItems));
     },
     get ingredientItemsById() {
       if (ingredientItemsById) return ingredientItemsById;

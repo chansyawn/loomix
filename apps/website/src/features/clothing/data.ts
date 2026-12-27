@@ -25,7 +25,7 @@ export type ClothingRow = ClothingData[View][number];
 
 export function projectClothing({
   catalog,
-  listed,
+  detailItems,
   cards,
   purchaseQuotes,
   base,
@@ -39,7 +39,7 @@ export function projectClothing({
     neighborOutfit: [],
     outfits: [],
   };
-  for (const item of listed) {
+  for (const item of detailItems) {
     switch (item.kind) {
       case "clothing": {
         const row: ClothingItem = {
