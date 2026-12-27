@@ -1,5 +1,6 @@
 export const maxFirstColumnPercent = 48;
 
+// initialTableScript 通过 toString() 将此函数嵌入首屏脚本，函数体不能依赖模块作用域中的变量。
 export function fitTableColumns(widths: readonly number[], available: number, endInset: number) {
   const page = available - endInset;
   let remaining = widths.reduce((total, width) => total + width, 0);
