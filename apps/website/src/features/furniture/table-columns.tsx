@@ -16,6 +16,7 @@ import type { FurnitureList } from "./data";
 import type { FurnitureRow } from "./model";
 import type { View } from "./search";
 import { formatFurnitureSize } from "./size";
+import { areaLoadColumn } from "@/features/omnidex/display/area-load";
 
 export function furnitureTableColumns(
   view: View,
@@ -39,6 +40,7 @@ export function furnitureTableColumns(
     numericColumn("size", m.footprint(), "attribute", (row) =>
       "size" in row && row.size ? formatFurnitureSize(row.size) : null,
     ),
+    areaLoadColumn<FurnitureRow>(),
     textListColumn("colors", m.color(), "attribute", (row) =>
       "colors" in row ? row.colors : null,
     ),

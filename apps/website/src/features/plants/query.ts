@@ -149,7 +149,7 @@ export function queryPlants(data: PlantsTab, search: ViewQuery) {
     );
     return {
       query,
-      rows: sortRecords(rows, query.sort),
+      rows: sortRecords(rows, query.sort, { areaLoad: (row) => row.areaLoad }),
       total: rows.length,
       groups: groups(),
     };
@@ -167,7 +167,10 @@ export function queryPlants(data: PlantsTab, search: ViewQuery) {
     });
     return {
       query,
-      rows: sortRecords(filtered, query.sort, { harvestCount: (row) => row.harvestCount }),
+      rows: sortRecords(filtered, query.sort, {
+        harvestCount: (row) => row.harvestCount,
+        areaLoad: (row) => row.areaLoad,
+      }),
       total: filtered.length,
       groups: groups(),
     };
@@ -201,7 +204,10 @@ export function queryPlants(data: PlantsTab, search: ViewQuery) {
   );
   return {
     query,
-    rows: sortRecords(filtered, query.sort, { harvestCount: (row) => row.harvestCount }),
+    rows: sortRecords(filtered, query.sort, {
+      harvestCount: (row) => row.harvestCount,
+      areaLoad: (row) => row.areaLoad,
+    }),
     total: filtered.length,
     groups: groups(),
   };

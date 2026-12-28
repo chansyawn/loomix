@@ -82,12 +82,37 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
   });
   const data = plantsDataFixture({ items: [first, second, tree], seeds: [seed], series: [] });
   for (const id of [101, 102])
-    data.stocks.push({ ...first, id, stockCategory: "flowerPlant", harvest: first });
+    data.stocks.push({ ...first, id, stockCategory: "flowerPlant", areaLoad: 75, harvest: first });
   expect(plantsDetail(data, "seeds", seed.id)).toMatchObject({
     harvests: [entrySummary(first)],
     grownPlants: [entrySummary(tree)],
     relatedPlants: [entrySummary(second)],
   });
+});
+
+test("收获物仅在来源植株负荷已知且一致时展示植株负荷", () => {
+  const data = plantsDataFixture({ items: [first], series: [] });
+  const load = () => {
+    const detail = plantsDetail(data, "items", first.id);
+    if (detail.kind !== "item") throw new Error("应为单品详情");
+    return detail.sourceStockLoad;
+  };
+  expect(load()).toBeNull();
+  const stock = {
+    ...first,
+    id: 11,
+    stockCategory: "flowerPlant" as const,
+    harvest: first,
+    areaLoad: 75,
+  };
+  data.stocks.push(stock);
+  expect(load()).toBe(75);
+  data.stocks.push({ ...stock, id: 12 });
+  expect(load()).toBe(75);
+  data.stocks[1] = { ...stock, id: 12, areaLoad: null };
+  expect(load()).toBeNull();
+  data.stocks[1] = { ...stock, id: 12, areaLoad: 200 };
+  expect(load()).toBeNull();
 });
 
 test("系列成员保留顺序，未知成员与空列表分开表达", () => {

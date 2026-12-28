@@ -31,6 +31,7 @@ const seed = plantSeedFixture({ id: 10, plantIds: [1, 2], growth });
 const stocks: PlantStock[] = [1, 2].map((id) => ({
   ...plantItemFixture({ id: 11 + id }),
   stockCategory: "cropPlant",
+  areaLoad: 200,
   harvest: plantItemFixture({ id }),
 }));
 

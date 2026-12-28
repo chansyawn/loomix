@@ -105,7 +105,7 @@ export function catalogFixture(
     add({
       ...catalogBase(record),
       kind: "furniture",
-
+      areaLoad: record.areaLoad,
       furnitureType: record.furnitureType,
       size: record.size,
       colors: record.colors,
@@ -148,6 +148,7 @@ export function catalogFixture(
     add({
       ...catalogBase(record),
       kind: "plant",
+      areaLoad: record.areaLoad,
       plantType: record.plantType,
 
       origins: record.originGalaxy,
@@ -163,10 +164,12 @@ export function catalogFixture(
         add({
           ...catalogBase({ ...stage, id: stage.stageItemId, description: null, rarity: null }),
           kind: "growthStage",
+          areaLoad: record.areaLoad,
         });
     add({
       ...catalogBase(record),
       kind: "seed",
+      areaLoad: record.areaLoad,
       growth: {
         ...record.growth,
         stages: record.growth.stages.map(({ stageItemId, relatedPlantId }) => ({
@@ -336,7 +339,7 @@ function facetTag(
 
 // 默认补齐各种类的可空字段，并把颜色等文本属性映射为对应标签树。
 const kindDefaults: Record<string, Record<string, unknown>> = {
-  furniture: { furnitureType: null, size: null },
+  furniture: { furnitureType: null, size: null, areaLoad: null },
   inspoCard: { front: { background: null }, inspoBoxId: null },
   clothing: {},
   appearance: {},
@@ -350,9 +353,12 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     size: null,
   },
   plant: { flowerColorTagIds: null, drops: null },
-  dish: { strength: null, effects: null, cookingRecipe: null },
+  dish: { strength: null, effects: null, cookingRecipe: null, areaLoad: null },
   material: {},
-  seed: {},
+  seed: { areaLoad: null },
+  cropPlant: { areaLoad: null },
+  flowerPlant: { areaLoad: null },
+  growthStage: { areaLoad: null },
   neighborOutfit: {
     slotId: 5,
     slotName: null,

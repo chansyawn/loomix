@@ -6,6 +6,7 @@ import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
 import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
 import { readDiggingRules } from "./source/catalog/digging.ts";
 import { readFixedConfig } from "./source/decode/config-assets.ts";
+import { verifyAreaLoads } from "../verify/area-load.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
@@ -74,6 +75,12 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   const tables = new Tables(path.join(source, "prepared"));
   const index = readJson<IndexedAsset[]>(path.join(source, "prepared/asset-index.json"));
   const discovery = readVignetteDiscovery(source, index);
+  verifyAreaLoads(
+    dataset,
+    fieldProvenance.fields,
+    tables,
+    readFixedConfig(source, index, "areaLoad"),
+  );
   verifyPurchaseOffers(
     dataset.catalog,
     fieldProvenance.fields,

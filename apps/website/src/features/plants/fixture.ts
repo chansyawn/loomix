@@ -66,6 +66,7 @@ export function plantSeedFixture(fields: Partial<PlantSeed> = {}): PlantSeed {
     description: null,
     rarity: null,
     plantIds,
+    areaLoad: null,
     acquisitionHints: null,
     growth: {
       kind: "staged",

@@ -18,6 +18,7 @@ import {
 import { seedSeries } from "./model";
 import type { View } from "./search";
 import { HarvestCell } from "./harvest-cell";
+import { areaLoadColumn } from "@/features/omnidex/display/area-load";
 
 export type PlantsRow = PlantsTab["rows"][number];
 
@@ -56,6 +57,8 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
   const complete = groups.every((group) => group.plantIds !== null);
   return [
     omnidexNameColumn<PlantsRow>({ sortableRarity: false }),
+    harvestColumn("seeds"),
+    areaLoadColumn<PlantsRow>(m.planting_load()),
     {
       id: "products",
       header: m.related_plants(),
@@ -81,7 +84,6 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
           />
         ) : null,
     },
-    harvestColumn("seeds"),
   ];
 }
 
@@ -93,6 +95,7 @@ function itemTableColumns(data?: PlantsTab<"items">): ListColumn<PlantsRow>[] {
       "classificationTags" in record ? displayValues(record.originGalaxy) : null,
     ),
     harvestColumn("items"),
+    areaLoadColumn<PlantsRow>(),
     textColumn("category", m.category(), "short", (record) =>
       "classificationTags" in record ? record.classificationTags.at(-1)?.label : null,
     ),
@@ -104,6 +107,7 @@ function itemTableColumns(data?: PlantsTab<"items">): ListColumn<PlantsRow>[] {
 function stockTableColumns(): ListColumn<PlantsRow>[] {
   return [
     omnidexNameColumn<PlantsRow>(),
+    areaLoadColumn<PlantsRow>(),
     {
       id: "harvest",
       header: m.harvestable(),

@@ -4,7 +4,7 @@ import {
   GatheringProbabilityReferenceSchema,
   GatheringRewardSchema,
 } from "../catalog/gathering.ts";
-import { GiftBoxSchema } from "../catalog/items.ts";
+import { AreaLoadSchema, GiftBoxSchema } from "../catalog/items.ts";
 import { HangoutGameSchema, HangoutRewardsSchema } from "../catalog/hangouts.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
 import { DatasetSchema, type Dataset } from "./index.ts";
@@ -17,7 +17,8 @@ export const datasetSections = {
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions and video references.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
-  construction: "Roads, decal groups and individual decals.",
+  construction:
+    "Outdoor area load limit on the home planet, roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
   themeSeasons:
     "Seasonal events, regional schedules, participation requirements, stories, pass benefits and rewards.",
@@ -32,6 +33,10 @@ export function datasetJsonSchema() {
   const metadata = z.registry<{ description: string }>();
   for (const key of Object.keys(datasetSections) as (keyof Dataset)[])
     metadata.add(DatasetSchema.shape[key], { description: datasetSections[key] });
+  metadata.add(AreaLoadSchema, {
+    description:
+      "Base area load of this placed or growing entity. Null means no matching configuration. For plants this field applies only to growth stages.",
+  });
   const guidePage = DatasetSchema.shape.lifeGuide.shape.pages.element.shape;
   metadata.add(guidePage.categoryId, { description: "References lifeGuide.categories[].id." });
   metadata.add(guidePage.groupId, { description: "Identifies an article within its category." });

@@ -322,6 +322,11 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     }
   });
   catalog.items.forEach((item, index) => {
+    if (item.kind === "plant" && (item.areaLoad !== undefined) !== stageIds.has(item.id))
+      issue(
+        ["items", index, "areaLoad"],
+        "Only plants that are growth stages carry their own area load",
+      );
     if (item.kind === "growthStage" && !stageIds.has(item.id) && !flowerStages.has(item.id))
       issue(["items", index, "id"], `Growth stage ${item.id} has no seed or flower plant`);
   });

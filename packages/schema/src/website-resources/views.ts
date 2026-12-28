@@ -3,6 +3,7 @@ import { VignetteSchema } from "../vignettes/index.ts";
 import { AbilitySchema } from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
+  AreaLoadSchema,
   CatchActivitySchema,
   CatchOutcomeSchema,
   CookingMasterySchema,
@@ -22,7 +23,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 96;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 97;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -333,6 +334,12 @@ export type PlantCultivation = z.infer<typeof plantCultivation>;
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
+    areaLoad: z
+      .strictObject({
+        value: AreaLoadSchema.unwrap(),
+        defaultLimit: z.number().int().positive().optional(),
+      })
+      .optional(),
     model: z
       .object({
         category: z.string(),
@@ -461,11 +468,11 @@ const staticViewSchemas = {
     categories: list,
   }),
   "omnidex/index": z.object({
-    rows: list,
+    rows: namedRecord.extend({ areaLoad: AreaLoadSchema.optional() }).array(),
     tags: z.object({ roots: list, ancestryByRecord: map }),
   }),
   "furniture/index": z.object({
-    items: list,
+    items: namedRecord.extend({ areaLoad: AreaLoadSchema }).array(),
     sets: list,
   }),
   "creatures/index": z.object({

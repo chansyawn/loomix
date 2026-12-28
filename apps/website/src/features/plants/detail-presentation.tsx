@@ -21,13 +21,16 @@ import { plantSeriesFields } from "./series-fields";
 import { seedDetailPresentation } from "./seed-detail-presentation";
 import { FlowerBreedingChapter } from "./flower-breeding";
 import { growthSections } from "./growth-section";
+import { areaLoadFields } from "@/features/omnidex/entry-detail/area-load";
+import type { AreaLoadDetail } from "@/features/omnidex/entry-detail/document";
 
 export function plantsDetailPresentation(
   detail: PlantsDetail,
   origins: readonly OverviewTag[],
   felling?: GatheringGroup,
+  areaLoad?: AreaLoadDetail,
 ): OmnidexDetailPresentation {
-  if (detail.kind === "seed") return seedDetailPresentation(detail);
+  if (detail.kind === "seed") return seedDetailPresentation(detail, areaLoad);
 
   const sourceFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
@@ -41,6 +44,7 @@ export function plantsDetailPresentation(
         );
   if (detail.kind === "item") {
     addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
+    if (detail.stocks.length) sourceFields.push(...areaLoadFields(areaLoad, m.stock_load()));
     addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
     const { drops } = detail.record.summary;
     if (drops.groups.length || felling) {
@@ -82,6 +86,7 @@ export function plantsDetailPresentation(
       addRelationField(resultFields, m.harvestable(), "plant-harvest", [detail.record.harvest]);
     return {
       classification: stockCategoryLabel(detail.record.stockCategory),
+      fields: areaLoadFields(areaLoad),
       resultFields,
       sourceFields,
       sections,
@@ -92,6 +97,7 @@ export function plantsDetailPresentation(
     detail.kind === "item"
       ? [omnidexTagField(m.label_growing_region(), origins)]
       : plantSeriesFields(detail.record);
+  if (detail.kind === "item" && !detail.stocks.length) fields.push(...areaLoadFields(areaLoad));
   const { harvestCounts } = detail.record.summary;
   if (harvestCounts.length)
     resultFields.push(

@@ -50,6 +50,10 @@ Match records by ID across languages within a release. Names can repeat. Verify 
 - Infer flower colors from `starsea.flowerSpawns` only when the islet lists all three colors of a single species and has three or four landing levels. The fourth level repeats the third color.
 - Mining rewards are in `catalog.gathering`. The deposit pool for each islet is unknown.
 
+### Area load
+
+`areaLoad` gives the base load of a placed or growing entity. An omitted field means the load does not apply, `null` means the configuration is missing, and `0` is an explicit value. For harvested crops and flowers, look up the plant by `harvestItemId`. The default limit per outdoor area is `construction.areaLoad.defaultLimit` when available.
+
 ### Guides and vignettes
 
 - Group consecutive `lifeGuide.pages` by `categoryId` and `groupId`. Read `body` in order and localize key names marked with `key`.

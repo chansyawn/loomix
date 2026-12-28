@@ -20,6 +20,7 @@ export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections" | "guid
 
 export function omnidexDetailPresentation({
   model,
+  areaLoad,
   overview,
   hairDyeing,
   cardDetails,
@@ -33,13 +34,19 @@ export function omnidexDetailPresentation({
       if (model.detail.view === "lucaFruits") return fruitPresentation(model.detail.record);
       return constructionPresentation(model.detail.view, model.detail.decals);
     case "furniture":
-      return furnitureDetailPresentation(model.detail, tags, cardDetails, rewards?.exclusive);
+      return furnitureDetailPresentation(
+        model.detail,
+        tags,
+        cardDetails,
+        rewards?.exclusive,
+        areaLoad,
+      );
     case "clothing":
       return clothingDetailPresentation(model.detail, hairDyeing, cardDetails);
     case "creatures":
       return creaturesDetailPresentation(model.detail);
     case "plants":
-      return plantsDetailPresentation(model.detail, tags.origin, itemRelations?.felling);
+      return plantsDetailPresentation(model.detail, tags.origin, itemRelations?.felling, areaLoad);
     case "dishes":
       return dishesDetailPresentation(
         model.detail,
@@ -47,6 +54,7 @@ export function omnidexDetailPresentation({
         cardDetails,
         ingredientPrices,
         rewards?.exclusive,
+        areaLoad,
       );
     case "miscellaneous":
       return miscellaneousDetailPresentation(model.detail);

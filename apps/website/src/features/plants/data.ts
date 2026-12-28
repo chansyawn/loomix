@@ -47,6 +47,7 @@ const projectTab: {
       group: item.group,
       originGalaxy: item.originGalaxy,
       harvestCount: item.harvestCount,
+      areaLoad: item.areaLoad ?? null,
     })),
     series: memberships(series),
   }),
@@ -68,6 +69,7 @@ const projectTab: {
       ...entrySummary(seed),
       description: seed.description,
       harvestCount: plantSeedHarvestCount(seed),
+      areaLoad: seed.areaLoad,
       productIds: seed.plantIds,
     })),
     series: memberships(series),
@@ -82,6 +84,7 @@ const projectTab: {
     rows: stocks.map((stock) => ({
       ...entrySummary(stock),
       stockCategory: stock.stockCategory,
+      areaLoad: stock.areaLoad,
       harvest: "harvest" in stock ? stock.harvest : undefined,
     })),
   }),

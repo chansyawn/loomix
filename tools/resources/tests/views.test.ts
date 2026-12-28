@@ -1,7 +1,9 @@
 import {
+  decodeView,
   isDetailViewPath,
   isViewPath,
   OMNIDEX_SHARD_BYTES,
+  parseOmnidexShard,
   viewFile,
   websiteViewPaths,
   websiteViewLocales,
@@ -17,6 +19,7 @@ import { emptyWebsiteResources } from "./fixture.ts";
 
 const detailPath = "zh-CN/omnidex/details/1.json";
 const inventory = Buffer.from("[]");
+const viewHeader = { locale: "zh-CN", formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION, images: [] };
 
 test("详情按功能归档，只接受已登记的类别和正整数 ID", () => {
   for (const feature of ["omnidex", "neighbors", "islets", "vignettes"]) {
@@ -50,12 +53,44 @@ function detail(id: number, name = "材料") {
 }
 
 function shard(entries: unknown[], formatVersion = WEBSITE_RESOURCE_FORMAT_VERSION) {
-  return Buffer.from(JSON.stringify({ locale: "zh-CN", formatVersion, images: [], entries }));
+  return Buffer.from(JSON.stringify({ ...viewHeader, formatVersion, entries }));
 }
 
 function detailBytes(id: number, formatVersion = WEBSITE_RESOURCE_FORMAT_VERSION) {
   return shard([{ ...detail(id), viewPath: "omnidex/details/1" }], formatVersion);
 }
+
+test("家具列表的区域负荷允许零值和空值，拒绝负数、非整数和字段缺失", () => {
+  const decode = (areaLoad: unknown) => {
+    const document = {
+      ...viewHeader,
+      viewPath: "furniture/index",
+      data: { items: [{ id: 1, name: "椅子", areaLoad }], sets: [] },
+    };
+    return decodeView(document, "zh-CN", "furniture/index");
+  };
+  for (const value of [0, null, 225]) expect(() => decode(value)).not.toThrow();
+  for (const value of [-1, 0.5, undefined]) expect(() => decode(value)).toThrow("areaLoad");
+});
+
+test("详情有区域负荷时必须提供基础值，默认上限可省略且须为正整数", () => {
+  const record = detail(1);
+  const decode = (areaLoad: unknown) => {
+    const entries = [{ ...record, data: { ...record.data, areaLoad } }];
+    return parseOmnidexShard({ ...viewHeader, entries }, "zh-CN", 1).decode(1);
+  };
+  expect(() => decode({ value: 0 })).not.toThrow();
+  expect(() => decode({ value: 225, defaultLimit: 10000 })).not.toThrow();
+  for (const load of [
+    {},
+    { value: null },
+    { value: -1 },
+    { value: 225, defaultLimit: 0 },
+    { value: 225, defaultLimit: 1.5 },
+  ]) {
+    expect(() => decode(load)).toThrow("areaLoad");
+  }
+});
 
 function fixture(detail: Buffer) {
   const { dataset, imageIndex } = emptyWebsiteResources();

@@ -1,6 +1,8 @@
 import { m } from "@/paraglide/messages.js";
 import type { DetailField } from "@/features/wiki-pages/detail-page/detail-page";
 import { addRelationField, memberSection } from "@/features/omnidex/entry-detail/relation-fields";
+import { areaLoadFields } from "@/features/omnidex/entry-detail/area-load";
+import type { AreaLoadDetail } from "@/features/omnidex/entry-detail/document";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { PlantsDetail } from "./detail";
 import { matureFormsCoverHarvests } from "./growth";
@@ -10,6 +12,7 @@ import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 
 export function seedDetailPresentation(
   detail: Extract<PlantsDetail, { kind: "seed" }>,
+  areaLoad?: AreaLoadDetail,
 ): OmnidexDetailPresentation {
   const relatedFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
@@ -48,6 +51,7 @@ export function seedDetailPresentation(
   }
   return {
     classification: m.seeds(),
+    fields: areaLoadFields(areaLoad, m.planting_load()),
     resultFields,
     relatedFields,
     sections,

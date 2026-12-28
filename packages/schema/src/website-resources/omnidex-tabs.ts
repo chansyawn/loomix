@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CookingRecipeSchema, RaritySchema } from "../catalog/index.ts";
+import { AreaLoadSchema, CookingRecipeSchema, RaritySchema } from "../catalog/index.ts";
 import { IdSchema } from "../common/identity.ts";
 
 const label = z.string();
@@ -83,6 +83,7 @@ export const omnidexTabSchemas = {
         group: choice.nullable(),
         originGalaxy: choice.array().nullable(),
         harvestCount: count.nullable(),
+        areaLoad: AreaLoadSchema,
       })
       .array(),
     series: named.extend({ plantIds: ids.nullable() }).array(),
@@ -100,7 +101,9 @@ export const omnidexTabSchemas = {
   }),
   "plants/seeds": plantsTab.extend({
     view: z.literal("seeds"),
-    rows: describedRow.extend({ harvestCount: count.nullable(), productIds: ids }).array(),
+    rows: describedRow
+      .extend({ harvestCount: count.nullable(), productIds: ids, areaLoad: AreaLoadSchema })
+      .array(),
     series: named.extend({ plantIds: ids.nullable() }).array(),
     products: cardRow
       .extend({
@@ -114,6 +117,7 @@ export const omnidexTabSchemas = {
     rows: cardRow
       .extend({
         stockCategory: z.enum(["cropPlant", "flowerPlant", "growthStage"]),
+        areaLoad: AreaLoadSchema,
         harvest: cardRow.optional(),
       })
       .array(),

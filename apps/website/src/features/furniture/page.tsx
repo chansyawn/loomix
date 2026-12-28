@@ -1,6 +1,7 @@
 import { guidePages } from "@/features/handbook/guide-pages";
 import { OmnidexList } from "@/features/omnidex/list";
 import { cardSubtitle } from "@/features/omnidex/display/display-values";
+import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
 import { formatFurnitureSize } from "./size";
 import type { FurnitureItem } from "./model";
 import type { FurnitureList } from "./data";
@@ -39,10 +40,7 @@ export function FurniturePage({
       columns={furnitureTableColumns(search.view, data)}
       renderCard={(row) =>
         "furnitureType" in row ? (
-          <ItemDisplayCard
-            item={row}
-            subtitle={furnitureSubtitle(row, search.sort.startsWith("size-"))}
-          />
+          <ItemDisplayCard item={row} subtitle={furnitureSubtitle(row, search.sort)} />
         ) : (
           <FurnitureSetCard set={row} />
         )
@@ -50,8 +48,16 @@ export function FurniturePage({
     />
   );
 }
-function furnitureSubtitle(row: Pick<FurnitureItem, "size" | "furnitureType">, sizeFirst: boolean) {
+
+function furnitureSubtitle(
+  row: Pick<FurnitureItem, "size" | "furnitureType" | "areaLoad">,
+  sort: FurnitureSearch["sort"],
+) {
   const size = row.size && formatFurnitureSize(row.size);
   const type = row.furnitureType?.label;
-  return sizeFirst ? cardSubtitle([size, type]) : cardSubtitle([type, size], "second");
+  const load = areaLoadSubtitle(row.areaLoad, sort);
+  if (load) return cardSubtitle([size ?? type, load], "second");
+  return sort.startsWith("size-")
+    ? cardSubtitle([size, type])
+    : cardSubtitle([type, size], "second");
 }

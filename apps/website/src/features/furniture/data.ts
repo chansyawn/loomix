@@ -39,6 +39,7 @@ export function projectFurniture({
         classificationTags: projectTagFacet(tagIndex, item.tagIds, "家具"),
         furnitureType: item.furnitureType,
         size: item.size,
+        areaLoad: item.areaLoad,
         colors: tagsFor(item, "colors"),
         materialTags: tagsFor(item, "materialTags"),
         inspoCards: cards.inspoByTarget.get(item.id) ?? [],

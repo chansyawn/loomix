@@ -19,12 +19,14 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
     const record = itemsById.get(id);
     if (!record) throw notFound();
     const stocks = data.stocks.filter((stock) => "harvest" in stock && stock.harvest.id === id);
+    const firstLoad = stocks[0]?.areaLoad ?? null;
     const { harvestCounts, drops } = record.summary;
     return {
       kind: "item" as const,
       record: { ...entrySummary(record), summary: { harvestCounts, drops } },
       ...plantGrowth(data, id, stocks),
       stocks: stocks.map(entrySummary),
+      sourceStockLoad: stocks.every((stock) => stock.areaLoad === firstLoad) ? firstLoad : null,
       sourceTrees: sourceTreesForItem(data, id),
       breeding: data.breeding.filter((group) => group.members.some((member) => member.id === id)),
     };

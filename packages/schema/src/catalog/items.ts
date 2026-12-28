@@ -21,6 +21,7 @@ const acquisitionHints = z
   .nullable();
 
 export const RaritySchema = z.number().int().min(0).max(4);
+export const AreaLoadSchema = z.number().int().nonnegative().nullable();
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
 export const DropSchema = z.strictObject({
   itemId: IdSchema,
@@ -70,6 +71,7 @@ const cardFront = z.strictObject({
 export const ItemSchema = z.discriminatedUnion("kind", [
   item.extend({
     kind: z.literal("furniture"),
+    areaLoad: AreaLoadSchema,
     furnitureType: z.strictObject({ id: IdSchema, label: NullableTextSchema }).nullable(),
     size: z.strictObject({ width: z.number().positive(), depth: z.number().positive() }).nullable(),
   }),
@@ -125,22 +127,25 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   }),
   item.extend({
     kind: z.literal("plant"),
+    areaLoad: AreaLoadSchema.optional(),
     plantType: z.enum(["flower", "crop"]).optional(),
     omnidexTab: tab,
     flowerColorTagIds: IdSchema.array().min(1).nullable(),
     drops: DropSchema.array().min(1).nullable(),
   }),
-  item.extend({ kind: z.literal("seed"), growth: GrowthSchema }),
-  item.extend({ kind: z.literal("growthStage") }),
-  item.extend({ kind: z.literal("cropPlant"), harvestItemId: IdSchema }),
+  item.extend({ kind: z.literal("seed"), growth: GrowthSchema, areaLoad: AreaLoadSchema }),
+  item.extend({ kind: z.literal("growthStage"), areaLoad: AreaLoadSchema }),
+  item.extend({ kind: z.literal("cropPlant"), harvestItemId: IdSchema, areaLoad: AreaLoadSchema }),
   item.extend({
     kind: z.literal("flowerPlant"),
+    areaLoad: AreaLoadSchema,
     harvestItemId: IdSchema.describe("Harvested flower. References catalog.items[].id."),
     seedlingItemId: IdSchema.describe("Matching seedling. References catalog.items[].id."),
     budItemId: IdSchema.describe("Matching bud. References catalog.items[].id."),
   }),
   item.extend({
     kind: z.literal("dish"),
+    areaLoad: AreaLoadSchema,
     strength: z.number().int().positive().nullable(),
     effects: DishEffectSchema.array().min(1).nullable(),
     cookingRecipe: CookingRecipeSchema.nullable(),

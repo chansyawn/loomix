@@ -158,7 +158,7 @@ export function assemble(
   const conceptIcons = conceptIconIndex(clientIcons);
   const construction = observations.construction.data;
   function patterns<Entry extends { id: number; image: { use: string } | null }>(
-    key: keyof typeof construction,
+    key: "roads" | "decalGroups" | "decals",
     entries: Entry[],
   ) {
     return entries.map((entry) => ({
@@ -168,6 +168,7 @@ export function assemble(
   }
   const dataset = parseDataset({
     construction: {
+      areaLoad: construction.areaLoad,
       roads: patterns("roads", construction.roads),
       decalGroups: patterns("decalGroups", construction.decalGroups),
       decals: patterns("decals", construction.decals),

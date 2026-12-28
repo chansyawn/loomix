@@ -2,6 +2,8 @@ import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
+import { areaLoadSubtitle } from "../display/area-load";
+import { cardSubtitle } from "../display/display-values";
 import { ItemDisplayCard } from "../display/item-display-card";
 import { OmnidexResults } from "../list";
 import { itemKindLabels } from "./kinds";
@@ -62,7 +64,10 @@ export function OmnidexPage({
             imageSize={
               record.kind === "roadUnlock" || record.kind === "utilityItem" ? "compact" : "default"
             }
-            subtitle={itemKindLabels[record.kind]()}
+            subtitle={cardSubtitle(
+              [itemKindLabels[record.kind](), areaLoadSubtitle(record.areaLoad, query.sort)],
+              "second",
+            )}
           />
         )}
       />

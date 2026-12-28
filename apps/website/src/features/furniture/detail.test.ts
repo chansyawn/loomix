@@ -20,6 +20,7 @@ const first: FurnitureItem = {
   description: null,
   classificationTags: [],
   furnitureType: null,
+  areaLoad: null,
   size: null,
   colors: null,
   materialTags: null,

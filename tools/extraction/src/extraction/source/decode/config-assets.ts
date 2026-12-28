@@ -38,6 +38,7 @@ const fixedConfigs = {
     name: profile.gathering.meteorShowerParty,
     file: "prepared/meteor-shower-party.json",
   },
+  areaLoad: { name: profile.areaLoad.asset, file: "prepared/area-load.json" },
 };
 
 function exportedFile(assets: readonly ExportedConfigAsset[], name: string) {

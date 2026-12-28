@@ -1,6 +1,7 @@
 import { stripSearchParams } from "@tanstack/react-router";
 import { searchTerm, viewSearch } from "@/features/wiki-pages/list-page/search";
-import { defineSort, collectionSort, recordSort } from "@/features/wiki-pages/list-page/sort";
+import { defineSort, collectionSort } from "@/features/wiki-pages/list-page/sort";
+import { m } from "@/paraglide/messages.js";
 import {
   missing,
   optionalIdList,
@@ -23,17 +24,14 @@ export const filterKeys = [
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
-const itemSort = defineSort("name", "rarity", "harvestCount");
-const seedSort = defineSort("name", "harvestCount");
-export const sortOptions = (view: View) =>
-  (view === "series"
-    ? collectionSort
-    : view === "seeds"
-      ? seedSort
-      : view === "stocks"
-        ? recordSort
-        : itemSort
-  ).options();
+const itemSort = defineSort("name", "rarity", "harvestCount", "areaLoad");
+const seedSort = defineSort("name", "harvestCount", "areaLoad");
+const stockSort = defineSort("name", "rarity", "areaLoad");
+export function sortOptions(view: View) {
+  if (view === "series") return collectionSort.options();
+  if (view === "seeds") return { ...seedSort.options(), areaLoad: m.planting_load() };
+  return (view === "stocks" ? stockSort : itemSort).options();
+}
 const viewQuerySchema = z.object({
   q: searchTerm,
   sort: itemSort.schema,
@@ -57,7 +55,7 @@ const seriesQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, rarities: true, flowerColors: true })
   .extend({ sort: collectionSort.schema });
 const stockQuerySchema = viewQuerySchema.pick({ q: true, sort: true }).extend({
-  sort: recordSort.schema,
+  sort: stockSort.schema,
   categories: filterList(/^(cropPlant|flowerPlant|growthStage)$/),
 });
 const seedQuerySchema = z.object({

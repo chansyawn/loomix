@@ -14,6 +14,8 @@ import type { CardDetailsIndex } from "@/features/omnidex/entry-detail/card-data
 import type { IngredientSellPrices } from "./ingredient-prices";
 import { omnidexCardsSection } from "@/features/omnidex/cards/detail-section";
 import type { RewardRelations } from "@/features/entry-relations/reward-index";
+import { areaLoadFields } from "@/features/omnidex/entry-detail/area-load";
+import type { AreaLoadDetail } from "@/features/omnidex/entry-detail/document";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
@@ -21,6 +23,7 @@ export function dishesDetailPresentation(
   cards?: CardDetailsIndex,
   ingredientPrices?: IngredientSellPrices,
   exclusive?: RewardRelations["exclusive"],
+  areaLoad?: AreaLoadDetail,
 ): OmnidexDetailPresentation {
   if (detail.kind === "series") return collectionMembers("dish", detail.items);
   const { record } = detail;
@@ -44,6 +47,7 @@ export function dishesDetailPresentation(
     fields: [
       textField(m.label_taste(), formatTastes(record.tastes)),
       omnidexTagField(m.label_galactic_flavor(), origins),
+      ...areaLoadFields(areaLoad),
     ],
     sourceFields: record.chanceSource
       ? [textField(m.chance_conditions(), chanceSourceLabel(record.chanceSource))]

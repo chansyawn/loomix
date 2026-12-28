@@ -21,6 +21,7 @@ const pattern = z.strictObject({
 });
 const selectable = pattern.extend({ unlockItemId: IdSchema.nullable() });
 export const ConstructionSchema = z.strictObject({
+  areaLoad: z.strictObject({ defaultLimit: z.number().int().positive() }).nullable(),
   roads: selectable.array(),
   decalGroups: selectable.array(),
   decals: pattern.extend({ groupId: IdSchema }).array(),
@@ -46,7 +47,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
     context: { ...context },
     source: { ...source },
     gameplayTags: { tags: [] },
-    construction: { roads: [], decalGroups: [], decals: [] },
+    construction: { areaLoad: null, roads: [], decalGroups: [], decals: [] },
     themeSeasons: [],
     lifeGuide: { categories: [], pages: [] },
     catalog: {

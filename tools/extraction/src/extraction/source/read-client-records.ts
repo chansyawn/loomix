@@ -249,6 +249,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const catalog = readCatalog({
     assetIndex: index,
+    loadConfig: readFixedConfig(source, index, "areaLoad"),
     diggingRules: readDiggingRules(
       context.tables,
       readFixedConfig(source, index, "meteorShowerParty"),

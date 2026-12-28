@@ -30,6 +30,7 @@ test("花株的收获物及字段来源均与冻结行核对", ({ onTestFinished
   const stock = {
     ...material(20),
     kind: "flowerPlant" as const,
+    areaLoad: null,
     name: "白花株",
     harvestItemId: 10,
     seedlingItemId: 30,

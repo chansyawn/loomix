@@ -24,7 +24,10 @@ test("印花组在建设列表、图鉴与商店共用横图，原始物品保�
   const projected = withDecalCovers(catalog, decalGroups);
   const images = imageIndexFixture(projected);
   const index = createOmnidexIndex(projected, images, gameplayTags);
-  const construction = projectConstruction({ roads: [], decalGroups, decals: [] }, index);
+  const construction = projectConstruction(
+    { areaLoad: null, roads: [], decalGroups, decals: [] },
+    index,
+  );
   const shop = selectShop(buildShopData(projected, images, index.tagIndex), "glennsGoods");
   expect(catalog.items[0]?.image).toEqual(icon);
   expect(construction.decalGroups[0]?.image).toBe("cover");

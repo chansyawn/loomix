@@ -159,6 +159,7 @@ export function buildPlantsData(
       rarity: record.rarity,
       classificationTags: projectTagFacet(tagIndex, record.tagIds, "植物"),
       plantType: record.plantType,
+      areaLoad: record.areaLoad,
       originGalaxy: origins.length ? origins : null,
       harvestCount: harvestCounts.length === 1 ? harvestCounts[0] : null,
       group: record.omnidexTab
@@ -184,6 +185,7 @@ export function buildPlantsData(
     .map((stock): PlantStock => {
       const record = {
         id: stock.id,
+        areaLoad: stock.areaLoad,
         name: stock.name,
         description: stock.description,
         image: image(stock.image),
