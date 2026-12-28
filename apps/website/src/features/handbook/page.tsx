@@ -231,19 +231,20 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
               <article ref={reader} className={styles.reader} aria-label={title} tabIndex={-1}>
                 <ReaderHeading>
                   <Button
+                    iconOnly
                     className="-ms-2 @4xl/page:hidden"
                     aria-label={m.back_to_directory()}
+                    title={m.back_to_directory()}
                     onClick={backToDirectory}
                   >
                     <ArrowLeftIcon aria-hidden />
-                    <span className="@max-lg/reader:sr-only">{m.table_of_contents()}</span>
                   </Button>
                   <h2 className="min-h-8 min-w-[min(8rem,100%)] flex-1 content-center type-section">
                     {title}
                   </h2>
                   {tool && (
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="type-caption text-muted-foreground @max-lg/reader:sr-only">
+                      <span className="type-caption text-muted-foreground @max-4xl/page:sr-only">
                         {m.handbook_tool()}
                       </span>
                       <span className="type-name">{tool}</span>
