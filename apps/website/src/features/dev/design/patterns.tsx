@@ -2,7 +2,11 @@ import type { ActivitiesView } from "@loomix/schema/website-resources";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relationSearchThreshold } from "@/features/entry-relations/model";
 import { RewardLink } from "@/features/entry-relations/reward-item";
+import { fertilizerGuide } from "@/features/fertilizer/guide";
 import { loadFurniture } from "@/features/furniture/data";
+import { loadHairDyeingData } from "@/features/hair-dyeing/data";
+import { dyeingGuide } from "@/features/hair-dyeing/dyeing-guide";
+import { defaultDyeSelection } from "@/features/hair-dyeing/selection";
 import { AbilityComparison } from "@/features/handbook/activities/abilities";
 import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { GatheringRewards } from "@/features/handbook/activities/gathering/rewards";
@@ -11,7 +15,7 @@ import { guidePages } from "@/features/handbook/guide-pages";
 import { HandbookLink } from "@/features/handbook/handbook-link";
 import { prepareNameSearch } from "@/features/name-search/matcher";
 import { KeepsakeCost } from "@/features/neighbors/keepsakes";
-import { personalGuide } from "@/features/neighbors/guides";
+import { bondGuides, personalGuide } from "@/features/neighbors/guides";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import {
   ItemDisplayCard,
@@ -96,6 +100,46 @@ function HandbookExamples({ gathering, abilities }: ActivitiesView) {
         </div>
       )}
       <AbilityComparison neighbors={neighbors} />
+    </div>
+  );
+}
+
+async function loadDyeingExample() {
+  const { data } = await loadHairDyeingData();
+  const selection = defaultDyeSelection(data);
+  return selection && dyeingGuide(data, selection);
+}
+
+function GuideExamples({ gathering }: Pick<ActivitiesView, "gathering">) {
+  const apple = gathering.find((group) => group.activity === "felling" && group.id === 50193);
+  const dyeing = useResource(loadDyeingExample);
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 type-name">
+      {apple?.activity === "felling" && (
+        <div className="flex items-center gap-1">
+          {apple.name}
+          <GuideDialog subject={apple.name} pages={[guidePages.shakingTrees, guidePages.felling]} />
+        </div>
+      )}
+      <div className="flex items-center gap-1">
+        {m.bond()}
+        <GuideDialog subject={m.bond()} pages={bondGuides([{ level: 7 }, { level: 8 }])} />
+      </div>
+      <div className="flex items-center gap-1">
+        {m.area_load()}
+        <GuideDialog subject={m.area_load()} pages={[guidePages.capacity]} />
+      </div>
+      <div className="flex items-center gap-1">
+        {m.dye_guide()}
+        {dyeing?.status === "ready" && dyeing.value && (
+          <GuideDialog subject={m.dye_guide()} local={dyeing.value} />
+        )}
+        {dyeing?.status === "error" && <Button onClick={dyeing.retry}>{m.reload()}</Button>}
+      </div>
+      <div className="flex items-center gap-1">
+        {m.fertilizer_guide()}
+        <GuideDialog subject={m.fertilizer_guide()} {...fertilizerGuide()} />
+      </div>
     </div>
   );
 }
@@ -259,6 +303,15 @@ export function Patterns() {
           id: "tables",
           title: "Table",
           content: retry || <TableExamples rows={data?.rows} plants={data?.plants} />,
+        },
+        {
+          id: "guide-dialog",
+          title: "GuideDialog",
+          content: data ? (
+            <GuideExamples gathering={data.activities.gathering} />
+          ) : (
+            exampleFallback(examples, m.game_guide())
+          ),
         },
         {
           id: "handbook",

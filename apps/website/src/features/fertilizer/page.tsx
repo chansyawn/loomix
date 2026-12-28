@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { guidePages } from "@/features/handbook/guide-pages";
 import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
@@ -7,6 +6,7 @@ import { FertilizerLayout } from "./layout";
 import type { FertilizerData } from "./data";
 import { BlendPanel, BlendSummary, blendPreview } from "./blend-panel";
 import { FarmingLevel } from "./farming-level";
+import { fertilizerGuide } from "./guide";
 import { IngredientPicker } from "./ingredient-picker";
 import { setIngredientCount, type IngredientSelection } from "./model";
 import { fertilizerSearchFor, resolveFertilizerSearch, type FertilizerSearch } from "./search";
@@ -44,20 +44,7 @@ export function FertilizerPage({
         />
       }
     >
-      <GuideDialog
-        header
-        title={m.fertilizer_guide()}
-        localLabel={m.calculation_instructions()}
-        pages={[
-          guidePages.mixingFertilizer,
-          guidePages.fertilizerIngredients,
-          guidePages.fertilizer,
-          guidePages.fertilizerEffects,
-          guidePages.applyingFertilizer,
-        ]}
-      >
-        <p className="type-reading wrap-anywhere">{m.fertilizer_calculation()}</p>
-      </GuideDialog>
+      <GuideDialog header title={m.fertilizer_guide()} {...fertilizerGuide()} />
       <ToolWorkspace
         title={m.fertilizer_preview()}
         summary={<BlendSummary preview={preview} />}

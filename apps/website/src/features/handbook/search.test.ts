@@ -48,6 +48,9 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
   const treasure = hangoutRewardLocation({ outcome: "participate", quantity: 1 }, 22035);
   expect(router.buildLocation(treasure).href).toBe("/handbook?activity=hangouts#treasure");
   expect(router.buildLocation(guideLocation(15)).href).toBe("/handbook?view=guide&page=15");
+  expect(router.buildLocation(guideLocation(13, "touch")).href).toBe(
+    "/handbook?view=guide&page=13&input=touch",
+  );
   const search = {
     activity: "mining",
     source: 39001,

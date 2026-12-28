@@ -1,5 +1,4 @@
 import { guidePages, type GuideTarget } from "../handbook/guide-pages.ts";
-import type { NeighborDetail } from "./view";
 
 // 同一位友邻可能分多个等级解锁不同能力。分页与能力按客户端编号和对应的解锁等级一同复核。
 export const personalGuides = new Map<number, { level: number; target: GuideTarget }>([
@@ -19,7 +18,7 @@ export function personalGuide(id: number, level: number) {
   return interaction?.level === level ? [interaction.target] : [];
 }
 
-export function bondGuides(levels: NeighborDetail["bondLevels"]) {
+export function bondGuides(levels: readonly { level: number }[]) {
   return [
     guidePages.bond,
     guidePages.gifts,

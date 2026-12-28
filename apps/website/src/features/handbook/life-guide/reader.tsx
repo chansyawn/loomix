@@ -5,8 +5,7 @@ import { KeyboardIcon, SmartphoneIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { m } from "@/paraglide/messages.js";
-import { cn } from "@/ui/lib/utils";
-import styles from "@/features/wiki-pages/anchor.module.css";
+import { GuideBlock, GuideContent } from "../guide-content";
 import type { Article, GuideSection } from "./search";
 import { GuideInstructions } from "./instructions";
 import { RelatedActivities } from "../activities/related";
@@ -22,7 +21,7 @@ export function GuideInputSwitch({
   return (
     <ToggleGroup
       size="sm"
-      className="max-w-full flex-wrap"
+      className="max-w-full shrink-0 flex-wrap"
       aria-label={m.life_guide_input()}
       value={[input]}
       onValueChange={([next]) => {
@@ -31,13 +30,13 @@ export function GuideInputSwitch({
         }
       }}
     >
-      <ToggleGroupItem value="keyboard">
+      <ToggleGroupItem value="keyboard" title={m.life_guide_keyboard()}>
         <KeyboardIcon aria-hidden className="@max-xs/reader:hidden" />
-        {m.life_guide_keyboard()}
+        <span className="@max-lg/guide:sr-only">{m.life_guide_keyboard()}</span>
       </ToggleGroupItem>
-      <ToggleGroupItem value="touch">
+      <ToggleGroupItem value="touch" title={m.life_guide_touch()}>
         <SmartphoneIcon aria-hidden className="@max-xs/reader:hidden" />
-        {m.life_guide_touch()}
+        <span className="@max-lg/guide:sr-only">{m.life_guide_touch()}</span>
       </ToggleGroupItem>
     </ToggleGroup>
   );
@@ -171,42 +170,48 @@ export function GuideSections({
     playing.current = video;
   }
   return (
-    <div className="mx-auto max-w-184 divide-y divide-dashed pb-2">
+    <GuideContent>
       {pages.map((part, index) => (
-        <section
+        <GuideBlock
           key={part.id}
           ref={target === part.id ? section : null}
-          className={cn(
-            "flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1",
-            markTarget && pages.length > 1 && part.id === target && styles.anchorHighlight,
-          )}
+          inHandbook={target !== undefined}
+          highlighted={markTarget && pages.length > 1 && part.id === target}
+          heading={
+            (!hideTitle || index > 0) && part.title !== pages[index - 1]?.title
+              ? part.title
+              : undefined
+          }
+          media={
+            <>
+              {part.image && (
+                <ResourceImage
+                  variant="illustration"
+                  image={part.image}
+                  alt={part.title}
+                  className="mx-auto aspect-video w-full max-w-[calc(var(--guide-image-height,100cqh)*16/9)] overflow-hidden rounded-xl"
+                />
+              )}
+              {part.video && (
+                <GuideVideo
+                  key={part.video.file}
+                  video={part.video}
+                  title={part.title}
+                  page={index + 1}
+                  onPlay={onPlay}
+                />
+              )}
+            </>
+          }
+          body={
+            <p className="whitespace-pre-line">
+              <GuideInstructions body={part.body} />
+            </p>
+          }
         >
-          {(!hideTitle || index > 0) && part.title !== pages[index - 1]?.title && (
-            <h2 className="type-section wrap-anywhere">{part.title}</h2>
-          )}
-          {part.image && (
-            <ResourceImage
-              variant="illustration"
-              image={part.image}
-              alt={part.title}
-              className="mx-auto aspect-video w-full max-w-[calc(var(--guide-media-height,100cqh)*16/9)] overflow-hidden rounded-xl"
-            />
-          )}
-          {part.video && (
-            <GuideVideo
-              key={part.video.file}
-              video={part.video}
-              title={part.title}
-              page={index + 1}
-              onPlay={onPlay}
-            />
-          )}
-          <p className="type-reading wrap-anywhere whitespace-pre-line">
-            <GuideInstructions body={part.body} />
-          </p>
           {target && <RelatedActivities page={part.id} />}
-        </section>
+        </GuideBlock>
       ))}
-    </div>
+    </GuideContent>
   );
 }

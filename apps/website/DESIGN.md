@@ -36,7 +36,8 @@
 - 按[提取要求与规范](../../tools/extraction/docs/extraction-requirements.md#收录准入)展示资料。缺少依据时连同单位、标题和空入口一起省去。部分覆盖写明范围，约号只表示数值近似。
 - 必要条件直接写在数据旁。术语、数值和表头释义用带虚线的 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
 - 概览中各非空分组统一显示标题。数量、次数、概率和触发条件写在正文。需要独立查阅或比较时用文字链接，指向对应条目或章节。
-- 图文、视频和多步规则用 [GuideDialog](src/features/handbook/guide-dialog.tsx)。ⓘ 靠近解释对象，能力说明跟随能力名称，整页共用时放顶栏。工具操作和游戏规则都有内容时在弹窗内分成两个页签。
+- 图文、视频和多步规则用 [GuideDialog](src/features/handbook/guide-dialog.tsx)。ⓘ 靠近解释对象，能力说明跟随能力名称，整页共用时放顶栏。单个主题直接展示正文，连续步骤顺序阅读。多个主题用问题目录，宽屏 Dialog 左侧选题、右侧阅读，窄屏在同一个底部 Sheet 内进出正文。切换时保持浮层尺寸、关闭位置和各主题的阅读进度，返回目录时定位到原选项。
+- 网站专属说明放在首个主题，按[正文小节](src/features/handbook/guide-content.tsx)提供标题、内容和可选示例。业务组件负责示例内部的排列和交互，弹窗统一正文排版与示例底色、间距。游戏指南主题提供直达原文的链接。[说明弹窗示例](http://localhost:3250/zh-hans/dev/design?section=patterns#guide-dialog)
 - 需说明依据时，在字段或组标题旁用青绿色的 [ReferenceBadge](src/features/wiki-pages/reference-badge.tsx) 标记「ⓘ 参考」。同一前提只标一次，入口避开整行链接和折叠按钮。用玩家能理解的条件和操作说明推断前提、实测范围或外部来源。
 
 ## 跨页面交互约定

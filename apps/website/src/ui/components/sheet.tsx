@@ -2,9 +2,7 @@ import * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
 
-import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
-import { XIcon } from "lucide-react";
+import { DialogPopup } from "@/ui/components/dialog";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -34,38 +32,21 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 
 function SheetContent({
   className,
-  children,
   side = "right",
-  showCloseButton = true,
   ...props
-}: SheetPrimitive.Popup.Props & {
-  side?: "top" | "right" | "bottom" | "left";
-  showCloseButton?: boolean;
-}) {
+}: React.ComponentProps<typeof DialogPopup>) {
   return (
     <SheetPortal>
       <SheetOverlay />
-      <SheetPrimitive.Popup
-        data-slot="sheet-content"
-        data-side={side}
+      <DialogPopup
+        side={side}
         className={cn(
-          "fixed sheet-surface z-50 flex flex-col",
+          "flex flex-col",
           (side === "left" || side === "right") && "w-3/4 max-w-sm",
           className,
         )}
         {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <SheetPrimitive.Close
-            data-slot="sheet-close"
-            render={<Button className="modal-close" iconOnly size="sm" />}
-          >
-            <XIcon />
-            <span className="sr-only">{m.close()}</span>
-          </SheetPrimitive.Close>
-        )}
-      </SheetPrimitive.Popup>
+      />
     </SheetPortal>
   );
 }

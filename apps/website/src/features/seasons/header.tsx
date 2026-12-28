@@ -14,6 +14,7 @@ import { cn } from "@/ui/lib/utils";
 import { serverTimeLabel } from "@/features/game-server/servers";
 import { initialGameServerScript } from "@/features/game-server/use-game-server";
 import { ResourceImage } from "@/features/resources/resource-image";
+import type { GuideBlockContent } from "@/features/handbook/guide-content";
 import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { seasonsByDate, seasonStatus, type ServerSeason } from "./calendar";
 import styles from "./season.module.css";
@@ -118,39 +119,33 @@ function SeasonName({ season, seasons, now, onSelect }: HeaderProps) {
 function Instructions({ season }: { season: ServerSeason }) {
   const { period, announcements, entryQuest, postSeasonInvitation } = season;
   if (!period || !announcements) return null;
-  return (
-    <GuideDialog header title={m.season_guide()}>
-      <dl className="grid min-w-0 gap-y-1 type-body wrap-anywhere hyphens-auto [&>dt]:type-name [&>dt:not(:first-child)]:mt-2">
-        <dt>{m.event_period()}</dt>
-        <dd>
-          <DateRange period={period} />
-        </dd>
-        {entryQuest && (
-          <>
-            <dt>{m.season_entry_label()}</dt>
-            <dd>{m.season_start({ quest: entryQuest })}</dd>
-          </>
-        )}
-        {postSeasonInvitation && (
-          <>
-            <dt>{m.season_invite_label()}</dt>
-            <dd>{m.season_invitation(postSeasonInvitation)}</dd>
-          </>
-        )}
-        <dt>{m.season_after_label()}</dt>
-        <dd>{m.season_after()}</dd>
-        <dt>{m.season_sources()}</dt>
-        <dd className="flex flex-wrap gap-x-5 gap-y-2">
+  const sections: GuideBlockContent[] = [
+    { heading: m.event_period(), body: <DateRange period={period} /> },
+  ];
+  if (entryQuest)
+    sections.push({ heading: m.season_entry_label(), body: m.season_start({ quest: entryQuest }) });
+  if (postSeasonInvitation)
+    sections.push({
+      heading: m.season_invite_label(),
+      body: m.season_invitation(postSeasonInvitation),
+    });
+  sections.push(
+    { heading: m.season_after_label(), body: m.season_after() },
+    {
+      heading: m.season_sources(),
+      body: (
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           <a className="inline-link" href={announcements.guide} target="_blank" rel="noreferrer">
             {m.season_guide()} <ArrowUpRightIcon aria-hidden="true" className="inline size-3.5" />
           </a>
           <a className="inline-link" href={announcements.pass} target="_blank" rel="noreferrer">
             {m.travel_pass()} <ArrowUpRightIcon aria-hidden="true" className="inline size-3.5" />
           </a>
-        </dd>
-      </dl>
-    </GuideDialog>
+        </div>
+      ),
+    },
   );
+  return <GuideDialog header local={{ title: m.season_guide(), sections }} />;
 }
 
 export function SeasonHeader(props: HeaderProps) {

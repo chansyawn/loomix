@@ -34,36 +34,52 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   );
 }
 
-function DialogContent({
+function DialogPopup({
   className,
   children,
+  side,
   showCloseButton = true,
   ...props
 }: DialogPrimitive.Popup.Props & {
+  side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
   return (
+    <DialogPrimitive.Popup
+      data-slot={side ? "sheet-content" : "dialog-content"}
+      data-side={side}
+      className={cn(
+        "fixed z-50",
+        side ? "sheet-surface" : "dialog-surface -translate-1/2",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton && (
+        <DialogPrimitive.Close
+          data-slot={side ? "sheet-close" : "dialog-close"}
+          render={<Button className="modal-close" iconOnly size="sm" />}
+        >
+          <XIcon />
+          <span className="sr-only">{m.close()}</span>
+        </DialogPrimitive.Close>
+      )}
+    </DialogPrimitive.Popup>
+  );
+}
+
+function DialogContent({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof DialogPopup>, "side">) {
+  return (
     <DialogPortal>
       <DialogOverlay />
-      <DialogPrimitive.Popup
-        data-slot="dialog-content"
-        className={cn(
-          "fixed dialog-surface z-50 grid -translate-1/2 grid-cols-1 gap-4 overflow-y-auto px-6 py-4 sm:max-w-md",
-          className,
-        )}
+      <DialogPopup
+        className={cn("grid grid-cols-1 gap-4 overflow-y-auto px-6 py-4 sm:max-w-md", className)}
         {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={<Button className="modal-close" iconOnly size="sm" />}
-          >
-            <XIcon />
-            <span className="sr-only">{m.close()}</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Popup>
+      />
     </DialogPortal>
   );
 }
@@ -122,6 +138,7 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
+  DialogPopup,
   DialogPortal,
   DialogTitle,
   DialogTrigger,

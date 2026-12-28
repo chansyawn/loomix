@@ -62,10 +62,8 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":
       return flowerBreedingLocation(target.id);
-    case "guidePage": {
-      const { to, search } = guideLocation(target.id);
-      return { to, search: { ...search, input: target.input } };
-    }
+    case "guidePage":
+      return guideLocation(target.id, target.input);
     case "handbook":
       if (target.id === "guide" || target.id === "activities")
         return { to: "/handbook", search: { view: target.id } } as const;

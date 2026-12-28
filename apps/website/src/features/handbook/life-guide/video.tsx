@@ -32,7 +32,7 @@ export function GuideVideo({
   const showVideo = ready && !failed;
   const aspectRatio = video.width / video.height;
   // 矮屏给单行标题、间距和进度条预留空间。
-  const maxWidth = `max(12rem, calc(var(--guide-media-height, calc(100cqh - 3.5rem)) * ${aspectRatio}))`;
+  const maxWidth = `max(10rem, calc((100cqh - 3.5rem) * ${aspectRatio}))`;
 
   useLayoutEffect(() => {
     const element = player.current;
