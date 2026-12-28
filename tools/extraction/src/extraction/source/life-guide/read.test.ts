@@ -71,6 +71,12 @@ test("功能说明按当前语言解析操作分支，只在键鼠和触屏文�
     body: [{ text: "选择" }],
     touch: null,
   });
+  const instruction =
+    "[LAYOUT_KEYMOUSE#Click][LAYOUT_TOUCH#Tap] <style=Highlight_Teaching>Reply</style>";
+  expect(introductionBody(instruction, 1261466590, "en")).toEqual({
+    body: [{ text: "Click " }, { text: "Reply", highlight: true }],
+    touch: [{ text: "Tap " }, { text: "Reply", highlight: true }],
+  });
 });
 
 test("孤立设备、重复、断页或部分未投放的篇目需要复核", () => {

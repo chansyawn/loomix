@@ -14,7 +14,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       displays: [],
       proofs: [],
     },
-    introductions: { data: [], proofs: [], excluded: [] },
+    introductions: { data: [], proofs: [], reviews: [] },
     lifeGuide: {
       data: { categories: [], pages: [] },
       proofs: [],

@@ -18,23 +18,31 @@ function checkGuidePages(
   issues: ReleaseCheckIssue[],
 ) {
   const additions = introductionPages(lifeGuide.pages, introductions);
-  const topics = introductionTopics.flatMap(({ dialogs }) => dialogs);
+  const topics = new Set(introductionTopics.flatMap(({ dialogs }) => dialogs));
   const ids = new Set(introductions.map(({ id }) => id));
   for (const id of topics)
     if (!ids.has(id)) issues.push({ path: `introductions/${id}`, message: "缺少已关联的功能说明" });
   const categories = new Set(lifeGuide.categories.map(({ id }) => id));
   const pages = new Map([...lifeGuide.pages, ...additions].map((page) => [page.id, page]));
+  const assigned = new Set<number>();
   const positions = new Set(
     lifeGuide.pages.map((page) => [page.categoryId, page.groupId, page.page].join("/")),
   );
   for (const page of additions) {
+    if (assigned.has(page.id))
+      issues.push({ path: `introductions/${page.id}`, message: "同一功能说明被重复编入游戏指南" });
+    assigned.add(page.id);
     const position = [page.categoryId, page.groupId, page.page].join("/");
     if (!categories.has(page.categoryId) || positions.has(position))
       issues.push({ path: position, message: "功能说明所属分类缺失或与其他分页重叠" });
     positions.add(position);
   }
+  for (const { sectionIds } of introductionTopics)
+    for (const id of sectionIds ?? [])
+      if (!assigned.has(id))
+        issues.push({ path: `introductions/${id}`, message: "指定分篇的功能说明小节缺失" });
   for (const { id, sections } of introductions)
-    if (!topics.includes(id) || sections.some((section) => !pages.has(section.id)))
+    if (!topics.has(id) || sections.some((section) => !assigned.has(section.id)))
       issues.push({ path: `introductions/${id}`, message: "功能说明未编入游戏指南" });
   for (const activity of activityIds) {
     const available =

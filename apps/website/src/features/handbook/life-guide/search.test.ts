@@ -250,3 +250,36 @@ test("整篇说明保留同名后续步骤，指定分页只读相应操作", ()
   const whole = instructionTopics([{ ...start, article: true }, next], data, "keyboard");
   expect(whole.map((topic) => topic.pages.map(({ id }) => id))).toEqual([[36, 37]]);
 });
+
+test("同一弹窗按主题分篇，搜索星蓝图容量时定位原教学，小栖地就地说明只读布景步骤", () => {
+  const guide: GuideView = {
+    categories: [{ id: 7, name: "装修建设", icon }],
+    pages: [
+      {
+        id: 97,
+        categoryId: 7,
+        groupId: 111,
+        page: 1,
+        keyboard: content("什么是星蓝图？", "快捷装饰星球"),
+        touch: null,
+      },
+    ],
+    introductions: [
+      {
+        id: 42,
+        title: "功能说明",
+        sections: [
+          { id: 443862490, title: "发现小栖地", body: [{ text: "发现" }], touch: null },
+          { id: 443862491, title: "布景小栖地", body: [{ text: "布景" }], touch: null },
+          { id: 443862498, title: "开启更多星蓝图", body: [{ text: "存储容量" }], touch: null },
+        ],
+      },
+    ],
+  };
+  const result = resolveGuide(guide, guideSearchSchema.parse({ q: "容量" }), "keyboard");
+  expect(result.results).toHaveLength(1);
+  expect(result.page).toBe(443862498);
+  expect(result.article?.pages.map(({ id }) => id)).toEqual([97, 443862498]);
+  const [topic] = instructionTopics([guidePages.vignette], guide, "keyboard");
+  expect(topic?.pages.map(({ id }) => id)).toEqual([443862490, 443862491]);
+});

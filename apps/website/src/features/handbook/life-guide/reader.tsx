@@ -133,6 +133,18 @@ function GuidePages({
   );
 }
 
+function continuesText(previous?: GuideSection, next?: GuideSection) {
+  return (
+    previous &&
+    next &&
+    previous.title === next.title &&
+    !previous.image &&
+    !previous.video &&
+    !next.image &&
+    !next.video
+  );
+}
+
 export function GuideSections({
   pages,
   target,
@@ -178,6 +190,8 @@ export function GuideSections({
           ref={target === part.id ? section : null}
           className={cn(
             "flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1",
+            continuesText(pages[index - 1], part) && "pt-1",
+            continuesText(part, pages[index + 1]) && "border-b-0 pb-1",
             markTarget && pages.length > 1 && part.id === target && styles.anchorHighlight,
           )}
         >

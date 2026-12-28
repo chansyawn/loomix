@@ -1,82 +1,11 @@
 import assert from "node:assert/strict";
-import type { Introduction, LifeGuide } from "@loomix/schema/life-guide";
-import { z } from "zod";
+import type { LifeGuide } from "@loomix/schema/life-guide";
 import type { ClientReadRecords } from "../extraction/model.ts";
-import { hashTextKey, type Tables } from "../extraction/source/decode/tables.ts";
-import { dialogSchema } from "../extraction/source/life-guide/introductions.ts";
+import type { Tables } from "../extraction/source/decode/tables.ts";
 import { guideBody, guideLabel } from "../extraction/source/life-guide/text.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import type { EvidenceSource } from "../extraction/evidence/domain-schema.ts";
 import { guideVideoUse, type ExtractedVideo } from "../extraction/videos/model.ts";
-
-export function verifyIntroductions(tables: Tables, raw: unknown, entries: Introduction[]) {
-  const dialogs = z.record(z.string(), z.unknown()).parse(raw);
-  const expected = new Map([
-    [1, 4],
-    [2, 5],
-    [4, 3],
-    [5, 2],
-    [6, 3],
-    [12, 2],
-    [18, 1],
-    [31, 5],
-    [32, 1],
-    [41, 2],
-    [42, 2],
-    [55, 2],
-  ]);
-  assert.deepEqual(
-    entries.map(({ id }) => id),
-    [...expected.keys()],
-    "功能说明准入范围",
-  );
-  const original = (key: string) => {
-    const text = tables.textmap[hashTextKey(key)]?.nameZh;
-    assert.ok(text, `功能说明缺少原文 ${key}`);
-    return text;
-  };
-  for (const entry of entries) {
-    const { mainTitle, subIntroductionInfos } = dialogSchema.parse(dialogs[entry.id]);
-    assert.equal(entry.title, guideLabel(original(mainTitle.textId)));
-    assert.equal(
-      entry.sections.length,
-      expected.get(entry.id),
-      `请复核功能说明 ${entry.id} 的章节`,
-    );
-    if (entry.id === 42) {
-      const omitted = subIntroductionInfos.slice(entry.sections.length);
-      assert.ok(
-        entry.sections.every(({ title }) => title.includes("小栖地")) &&
-          omitted.every(({ title }) => original(title.textId).includes("星蓝图")),
-        "功能说明 42 的小栖地与星蓝图分界已变化，请复核收录范围",
-      );
-    }
-    entry.sections.forEach((section, index) => {
-      const { title, desc } = subIntroductionInfos[index];
-      assert.equal(section.id, hashTextKey(desc.textId));
-      assert.equal(section.title, guideLabel(original(title.textId)));
-      assert.deepEqual(
-        section.body,
-        guideBody(original(desc.textId), section.id, "zh-CN", "keyboard"),
-      );
-      assert.deepEqual(
-        section.touch ?? section.body,
-        guideBody(original(desc.textId), section.id, "zh-CN", "touch"),
-      );
-    });
-  }
-  // 配肥弹窗与指南的两项分歧须分别复核，客户端修复任一项时应重新评估收录。
-  const fertilizer = dialogSchema.parse(dialogs[13]).subIntroductionInfos;
-  assert.match(original(fertilizer[0].desc.textId), /第二天将收获/u, "复核配肥收获时间");
-  assert.match(
-    original(fertilizer[1].desc.textId),
-    /食物类.*生长类.*\n.*植物类.*健壮类/u,
-    "复核配肥原料方向",
-  );
-  const guide = new Map(tables.rows(725).map((row) => [tables.uint(row, 1), row]));
-  assert.match(tables.text(guide.get(303), 12) ?? "", /倒计时结束将收获/u);
-  assert.match(tables.text(guide.get(305), 12) ?? "", /植物类.*生长类.*\n.*食物类.*健壮类/u);
-}
 
 export function verifyLifeGuide(
   tables: Tables,

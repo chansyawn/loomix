@@ -99,6 +99,7 @@ export const guidePages = {
   season: guideArticle(1471373033, 3, 1471373033),
   vitality: guideArticle(419029708, 3, 419029708),
   shopping: guidePage(1311773843, 5, 1311773843),
+  wishlist: guidePage(3012755044, 3, 3012755044),
   hairDye: guideArticle(1329233380, 3, 1329233380),
   vignette: guideArticle(443862490, 7, 443862490),
   decoration: guideArticle(4030056751, 7, 4030056751),
