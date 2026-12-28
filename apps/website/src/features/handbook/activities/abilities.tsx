@@ -45,7 +45,7 @@ export function AbilityComparison({ neighbors }: { neighbors: ActivitiesView["ab
           render: ({ ability }) => m.number_level({ level: ability.unlockLevel }),
         },
         {
-          label: m.handbook_abilities(),
+          label: m.handbook_ability_column(),
           shortLabel: null,
           render: ({ neighbor, ability }) => (
             <NeighborAbility neighborId={neighbor.id} ability={ability} />

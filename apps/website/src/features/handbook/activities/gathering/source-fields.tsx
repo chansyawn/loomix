@@ -11,7 +11,7 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { activityLabels } from "../model";
 import { gatheringTitle } from "./labels";
-import { DropChance } from "./rewards";
+import { DropSummary } from "./rewards";
 import { groupGathering } from "./search";
 import { dropLocation, groupLocation } from "./location";
 
@@ -19,14 +19,13 @@ const initialCount = 4;
 
 type SourceRow = { source: GatheringSource; outcomes: GatheringSource[] };
 
-function SourceRows({ rows, explain }: { rows: SourceRow[]; explain: boolean }) {
+function SourceRows({ rows }: { rows: SourceRow[] }) {
   const first = rows[0]!.source;
   return (
     <div className="grid min-w-0 gap-0.5">
-      <DropChance
+      <DropSummary
         groups={rows.map(({ source }) => source)}
-        explain={explain}
-        subject={activityLabels[first.activity]()}
+        referenceSubject={activityLabels[first.activity]()}
       />
       <ul className="grid min-w-0">
         {rows.map(({ source, outcomes }) => (
@@ -78,8 +77,8 @@ function SourceList({ item, sources }: { item: number; sources: GatheringSource[
   const groups = groupGathering(visible, ({ source }) => source.probabilityReference);
   return (
     <div className="grid max-w-96 min-w-0 gap-1.5 py-1">
-      {Array.from(groups, ([reason, entries], index) => (
-        <SourceRows key={reason ?? "direct"} rows={entries} explain={index === 0} />
+      {Array.from(groups, ([reason, entries]) => (
+        <SourceRows key={reason ?? "direct"} rows={entries} />
       ))}
       {rows.length > initialCount && (
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">

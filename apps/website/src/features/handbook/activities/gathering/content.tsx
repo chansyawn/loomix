@@ -1,38 +1,29 @@
 import type { GatheringGroup } from "@loomix/schema/website-resources";
 import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/components/select";
+import { Badge } from "@/ui/components/badge";
 import type { ActivitySelection } from "../model";
 import { groupGathering, selectGathering } from "./search";
 import { gatheringAnchor } from "./location";
 import { gatheringCondition, gatheringTitle } from "./labels";
-import { GatheringRewards } from "./rewards";
+import { DropSummary, GatheringRewards } from "./rewards";
 import { GatheringComparison, type CardExpansion } from "./comparison";
 
 export function GatheringContent({
   groups,
   selection,
   expansion,
-  onSelect,
+  onClearDrop,
 }: {
   groups: GatheringGroup[];
   selection: ActivitySelection;
   expansion: CardExpansion;
-  onSelect: (selection: ActivitySelection) => void;
+  onClearDrop: () => void;
 }) {
-  const { activity } = selection;
-  const { options, visible, selected, drops, common } = selectGathering(groups, selection);
+  const { options, visible, selected, common } = selectGathering(groups, selection);
   const first = options[0];
   if (!first) return null;
-  if (activity === "digging")
+  if (first.activity === "digging")
     return options.map((group) => (
       <section
         key={group.id}
@@ -42,54 +33,33 @@ export function GatheringContent({
           {gatheringTitle(group)}
         </h3>
         <p className="type-body">{gatheringCondition(group)}</p>
-        <GatheringRewards group={group} explainChance={group === first} />
+        <GatheringRewards group={group} />
       </section>
     ));
   const countVaries = options.some(
-    (group) =>
-      group.activity !== "digging" &&
-      first.activity !== "digging" &&
-      group.gatherCount !== first.gatherCount,
+    (group) => group.activity !== "digging" && group.gatherCount !== first.gatherCount,
   );
   const sections = groupGathering(visible, (group) => group.rewards.some((reward) => reward.card));
-  const filter = m.handbook_drop_filter();
   return (
     <>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {!countVaries && <p className="type-body tabular-nums">{gatheringCondition(first)}</p>}
-        <div className="flex max-w-full min-w-0 items-center gap-1.5">
-          <span className="type-caption text-muted-foreground">{filter}</span>
-          <Select
-            value={selected?.id ?? 0}
-            onValueChange={(value) => onSelect({ activity, drop: value || undefined })}
+      <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
+        <DropSummary
+          groups={visible}
+          condition={countVaries ? undefined : gatheringCondition(first)}
+          referenceSubject={first.activity === "mining" ? m.handbook_mining() : undefined}
+        />
+        {selected && (
+          <Badge
+            render={<button type="button" />}
+            aria-label={m.remove_filter({ label: selected.name })}
+            onClick={onClearDrop}
           >
-            <SelectTrigger aria-label={filter} className="max-w-60 min-w-0 flex-1">
-              <SelectValue>{selected?.name ?? m.scope_all()}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={0}>{m.scope_all()}</SelectItem>
-                {drops.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          {selected && (
-            <Button
-              size="sm"
-              iconOnly
-              aria-label={m.filter_clear_group({ label: filter })}
-              onClick={() => onSelect({ activity })}
-            >
-              <XIcon aria-hidden />
-            </Button>
-          )}
-        </div>
+            {selected.name}
+            <XIcon aria-hidden data-icon="inline-end" />
+          </Badge>
+        )}
       </div>
-      {Array.from(sections, ([showCards, rows], index) => (
+      {Array.from(sections, ([showCards, rows]) => (
         <GatheringComparison
           key={showCards ? "cards" : "materials"}
           showCards={showCards}
@@ -98,10 +68,8 @@ export function GatheringContent({
           selected={selected}
           expansion={expansion}
           showCount={countVaries}
-          explain={index === 0}
         />
       ))}
-      <p className="type-caption text-muted-foreground">{m.handbook_mighty_strike()}</p>
     </>
   );
 }

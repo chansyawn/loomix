@@ -58,7 +58,6 @@ export const messageSources = {
   mound_source: [180227289, "推荐：挖掘土包可能获得"],
   handbook_mattock: [1023450394, "镐斧"],
   handbook_shovel: [1023450389, "铲子"],
-  handbook_tool: [3799520228, "工具"],
   handbook_mound: [1022528791, "土包"],
   handbook_meteor_party_quest: [profile.gathering.meteorShowerTaskName, "观星露营地的流星雨聚会"],
   life_guide_keyboard: [1960265442, "键鼠"],

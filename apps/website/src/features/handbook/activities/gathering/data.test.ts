@@ -191,6 +191,12 @@ test("只合并已有采集记录的通用提示，保留并行来源和带条�
   expect([...remainingSourceHints(hints)]).toEqual(hints);
 });
 
+test("采集次数按每棵树和每个矿点说明，只有树木标注每日次数", () => {
+  const [mine, tree] = fixture().gathering;
+  expect(gatheringCondition(tree)).toBe("每棵树每天可砍 3 次");
+  expect(gatheringCondition(mine)).toBe("每个矿点可敲击 5 次");
+});
+
 test("完整表按一次定位的锚点找到矿点、树木和土包", () => {
   const { gathering } = fixture();
   const [, tree, regular, party, otherMine] = gathering;

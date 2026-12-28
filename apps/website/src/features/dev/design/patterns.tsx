@@ -97,7 +97,7 @@ function HandbookExamples({ gathering, abilities }: ActivitiesView) {
               label={m.handbook_tree_comparison()}
             />
           </div>
-          <GatheringRewards group={tree} explainChance />
+          <GatheringRewards group={tree} />
         </div>
       )}
       <AbilityComparison neighbors={neighbors} />

@@ -25,6 +25,8 @@ export function ActivityDirectory({
     const current =
       selected?.activity === activity &&
       (!results || (selected.drop === drop && selected.anchor === anchor));
+    // 普通目录项可恢复行定位，只有搜索结果会带入掉落物条件。
+    const target = current && !results ? { activity, anchor: selected.anchor } : entry;
     return (
       <DirectoryItem
         key={`${activity}-${drop ?? anchor ?? ""}`}
@@ -32,7 +34,7 @@ export function ActivityDirectory({
         caption={caption}
         compact={compact}
         selected={current}
-        onSelect={() => onSelect(current && !results ? selected : entry)}
+        onSelect={() => onSelect(target)}
       />
     );
   }

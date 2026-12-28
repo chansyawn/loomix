@@ -15,12 +15,7 @@ import { useGuideInput } from "./life-guide/use-guide-input";
 import { GuideInputSwitch, GuideSections } from "./life-guide/reader";
 import { resolveGuide, type GuideResult } from "./life-guide/search";
 import { ActivityReader } from "./activities/reader";
-import {
-  activityLabels,
-  activityTool,
-  findActivities,
-  type ActivitySelection,
-} from "./activities/model";
+import { activityLabels, findActivities, type ActivitySelection } from "./activities/model";
 import { handbookSearchSchema, type HandbookSearch } from "./search";
 import { locateActivity, useHandbookLayout, useHandbookScroll } from "./use-handbook-scroll";
 import styles from "./handbook.module.css";
@@ -131,7 +126,6 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
     target: model?.page ?? selected?.activity,
   });
   const title = selected ? activityLabels[selected.activity]() : model?.article?.pages[0]?.title;
-  const tool = selected && activityTool(selected.activity);
 
   useLayoutEffect(() => {
     if (search.page) setExpanded(undefined);
@@ -242,14 +236,6 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
                   <h2 className="min-h-8 min-w-[min(8rem,100%)] flex-1 content-center type-section">
                     {title}
                   </h2>
-                  {tool && (
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="type-caption text-muted-foreground @max-4xl/page:sr-only">
-                        {m.handbook_tool()}
-                      </span>
-                      <span className="type-name">{tool}</span>
-                    </div>
-                  )}
                   {model?.article?.switchable && (
                     <GuideInputSwitch
                       input={model.input}
@@ -282,7 +268,10 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
                       onChange: (key, open) =>
                         setExpandedRows((prev) => ({ ...prev, [key]: open })),
                     }}
-                    onSelect={(selection) => onChange(handbookSearchSchema.parse(selection))}
+                    onClearDrop={() => {
+                      reader.current?.focus({ preventScroll: true });
+                      onChange(handbookSearchSchema.parse({ activity: selected.activity }));
+                    }}
                   />
                 )}
               </article>

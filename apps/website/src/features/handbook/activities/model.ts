@@ -19,7 +19,7 @@ export const activityLabels = {
   abilities: m.handbook_abilities,
 };
 
-export function activityTool(activity: Activity) {
+function activityTool(activity: Activity) {
   if (activity === "hangouts" || activity === "abilities") return null;
   return activity === "digging" ? m.handbook_shovel() : m.handbook_mattock();
 }

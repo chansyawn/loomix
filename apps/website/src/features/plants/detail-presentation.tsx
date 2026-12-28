@@ -12,7 +12,6 @@ import { guidePages } from "@/features/handbook/guide-pages";
 import { flowerGuides, growthGuides } from "./guides";
 import type { GatheringGroup } from "@loomix/schema/website-resources";
 import { GatheringRewards } from "@/features/handbook/activities/gathering/rewards";
-import { gatheringCondition } from "@/features/handbook/activities/gathering/labels";
 import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
@@ -64,13 +63,8 @@ export function plantsDetailPresentation(
             {!!drops.groups.length && <PlantDropsInfo drops={drops} />}
             {felling && (
               <div className="grid min-w-0 gap-1.5 not-first:border-t not-first:border-dashed not-first:pt-3">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="type-name">{m.tree_drops()}</h3>
-                  <p className="type-caption text-muted-foreground">
-                    {gatheringCondition(felling)}
-                  </p>
-                </div>
-                <GatheringRewards group={felling} explainChance />
+                <h3 className="type-name">{m.tree_drops()}</h3>
+                <GatheringRewards group={felling} />
               </div>
             )}
           </div>

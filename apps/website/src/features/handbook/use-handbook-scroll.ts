@@ -53,7 +53,7 @@ export function locateActivity(reader: HTMLElement, anchor: string) {
     for (const target of targets) target.classList.remove(styles.anchorHighlight);
   };
   clear();
-  // 首屏内保留筛选栏。其余行按表头和相邻行预留的滚动边距定位。
+  // 目标在首屏内时保留篇首。其余行按表头和相邻行预留的滚动边距定位。
   const target = targets[0];
   const belowFold =
     target &&

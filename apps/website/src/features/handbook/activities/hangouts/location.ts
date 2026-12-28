@@ -19,12 +19,10 @@ export function matchRewardAnchor(heading: string, itemId: number) {
   return `${heading}-${itemId}`;
 }
 
-export function treasureLocation() {
-  return { ...activityLocation("hangouts"), hash: treasureAnchor };
-}
-
 export function hangoutRewardLocation(source: HangoutSource, itemId: number) {
-  if (source.outcome === "participate") return treasureLocation();
-  const hash = matchRewardAnchor(outcomeAnchor(source.activities, source.outcome), itemId);
+  const hash =
+    source.outcome === "participate"
+      ? treasureAnchor
+      : matchRewardAnchor(outcomeAnchor(source.activities, source.outcome), itemId);
   return { ...activityLocation("hangouts"), hash };
 }

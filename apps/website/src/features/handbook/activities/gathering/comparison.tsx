@@ -15,7 +15,7 @@ import { Button } from "@/ui/components/button";
 import { RewardItems } from "../reward-items";
 import { gatheringAnchor } from "./location";
 import { gatheringCondition, gatheringTitle } from "./labels";
-import { DropChance } from "./rewards";
+import { DropReference } from "./rewards";
 import { gatheringRewards, type GatheringReward } from "./search";
 
 function Target({ group, showCount }: { group: GatheringGroup; showCount: boolean }) {
@@ -96,7 +96,6 @@ export function GatheringComparison({
   expansion,
   showCards,
   showCount,
-  explain,
 }: {
   groups: GatheringGroup[];
   common: GatheringReward[];
@@ -104,7 +103,6 @@ export function GatheringComparison({
   expansion: CardExpansion;
   showCards: boolean;
   showCount: boolean;
-  explain: boolean;
 }) {
   const first = groups[0]!;
   const shared = new Set(common.map(({ id }) => id));
@@ -145,10 +143,12 @@ export function GatheringComparison({
   }
   return (
     <section className="grid min-w-0 gap-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {first.activity === "felling" && <h3 className="type-name">{label}</h3>}
-        <DropChance groups={groups} explain={explain} subject={label} />
-      </div>
+      {first.activity === "felling" && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 className="type-name">{label}</h3>
+          <DropReference groups={groups} subject={label} />
+        </div>
+      )}
       <DetailComparison
         label={label}
         rows={rows}

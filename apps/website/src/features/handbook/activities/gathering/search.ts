@@ -49,15 +49,10 @@ export function selectGathering(groups: GatheringGroup[], { activity, drop }: Ac
       else drops.set(item.id, { item, count: 1 });
     }
   }
-  const ordered = [...drops.values()].sort(
-    (a, b) =>
-      Number(!!a.item.card) - Number(!!b.item.card) ||
-      b.count - a.count ||
-      (b.item.probability ?? 0) - (a.item.probability ?? 0),
-  );
-  // 始终按全章选出最常见的两种材料，切换筛选时保持列和整组概率稳定。
-  const common = ordered
+  // 按全章选出最常见的两种材料，查看指定掉落物时保持列和整组概率稳定。
+  const common = [...drops.values()]
     .filter(({ item, count }) => !item.card && count > 1)
+    .sort((a, b) => b.count - a.count || (b.item.probability ?? 0) - (a.item.probability ?? 0))
     .slice(0, 2)
     .map(({ item }) => item)
     .sort((a, b) => (b.probability ?? 0) - (a.probability ?? 0));
@@ -65,5 +60,5 @@ export function selectGathering(groups: GatheringGroup[], { activity, drop }: Ac
   const visible = selected
     ? options.filter((group) => group.rewards.some((reward) => reward.id === selected.id))
     : options;
-  return { options, visible, selected, common, drops: ordered.map(({ item }) => item) };
+  return { options, visible, selected, common };
 }

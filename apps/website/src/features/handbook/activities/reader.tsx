@@ -1,15 +1,12 @@
 import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView, ActivitiesView } from "@loomix/schema/website-resources";
-import { m } from "@/paraglide/messages.js";
-import { activityGuidePages, activityLocation } from "../location";
+import { activityGuidePages } from "../location";
 import type { ActivitySelection } from "./model";
 import { AbilityComparison } from "./abilities";
 import type { CardExpansion } from "./gathering/comparison";
 import { GatheringContent } from "./gathering/content";
 import { HangoutRewardContent } from "./hangouts/reward-list";
-import { treasureLocation } from "./hangouts/location";
 import { RelatedGuides } from "../guide-links";
-import { HandbookLink } from "../handbook-link";
 
 export function ActivityReader({
   selected,
@@ -17,14 +14,14 @@ export function ActivityReader({
   input,
   activities: { hangouts, abilities, gathering },
   expansion,
-  onSelect,
+  onClearDrop,
 }: {
   activities: ActivitiesView;
   selected: ActivitySelection;
   guide: GuideView;
   input: GuideInput;
   expansion: CardExpansion;
-  onSelect: (selection: ActivitySelection) => void;
+  onClearDrop: () => void;
 }) {
   const { activity } = selected;
   return (
@@ -38,17 +35,7 @@ export function ActivityReader({
           groups={gathering}
           selection={selected}
           expansion={expansion}
-          onSelect={onSelect}
-        />
-      )}
-      {(activity === "digging" || activity === "hangouts") && hangouts.treasure && (
-        <HandbookLink
-          destination={activity === "digging" ? treasureLocation() : activityLocation("digging")}
-          label={
-            activity === "digging"
-              ? [m.handbook_hangouts(), m.hangout_treasure()].join(" · ")
-              : m.handbook_digging()
-          }
+          onClearDrop={onClearDrop}
         />
       )}
       <RelatedGuides pages={activityGuidePages[activity]} guide={guide} input={input} />
