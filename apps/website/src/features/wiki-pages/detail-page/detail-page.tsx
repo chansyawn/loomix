@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { GuideTarget } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
 import { DetailFrame, type ImageAspect } from "./layout";
 import styles from "./layout.module.css";
@@ -48,7 +48,7 @@ export function DetailPage({
 
   return (
     <DetailSectionRevisit value={revisitSection}>
-      {guides && <HandbookPopover header pages={guides} />}
+      {guides && <GuideDialog header pages={guides} />}
       <DetailFrame
         image={image}
         imageAspect={imageAspect}

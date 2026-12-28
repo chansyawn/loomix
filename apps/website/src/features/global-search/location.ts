@@ -71,6 +71,7 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
         return { to: "/handbook", search: { view: target.id } } as const;
       return activityLocation(target.id);
     case "starseaMap":
+    case "shops":
     case "tool":
       return { to: target.id, search: {} } as const;
   }

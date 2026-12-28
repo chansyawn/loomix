@@ -16,6 +16,7 @@ export const datasetSections = {
     "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers, sell prices, cooking mastery bonuses, collection rewards and display-only prizes.",
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions and video references.",
+  introductions: "Selected in-game help dialogs, with sections in reading order.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
@@ -41,6 +42,16 @@ export function datasetJsonSchema() {
   });
   metadata.add(guidePage.touch, {
     description: "Touch instructions for this language. Use keyboard when null.",
+  });
+  const introduction = DatasetSchema.shape.introductions.element.shape;
+  metadata.add(introduction.id, {
+    description: "Dialog configuration key, independent of the view type.",
+  });
+  metadata.add(introduction.sections.element.shape.id, {
+    description: "Client text key of the section body, shared across languages.",
+  });
+  metadata.add(introduction.sections.element.shape.touch, {
+    description: "Touch-specific body. Use body when null.",
   });
   const offer = PurchaseOfferSchema.shape;
   metadata.add(offer.shopId, {

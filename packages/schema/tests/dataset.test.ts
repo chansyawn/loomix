@@ -9,7 +9,7 @@ import {
   viewFile,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   parseWebsiteResources,
-  projectLifeGuide,
+  projectGameGuide,
   WebsiteResourceManifestSchema,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
@@ -490,6 +490,30 @@ test("网站资源清单须包含唯一的派生路径，图片索引须包含�
   ).toThrow(`Missing image ${assetId}:concept-icon`);
 });
 
+test("游戏指南定位编号须在功能说明各节和生活指南分页间唯一", () => {
+  const dataset = datasetFixture();
+  const section = { id: 42, title: "发型染色", body: [{ text: "选择染色区域" }], touch: null };
+  dataset.introductions = [{ id: 31, title: "发型染色", sections: [section] }];
+  expect(messages(dataset)).toEqual([]);
+  dataset.introductions.push({ id: 55, title: "染色兑换", sections: [section] });
+  expect(messages(dataset)).toContain("Duplicate guide section 42");
+  dataset.introductions.pop();
+  dataset.lifeGuide.categories.push({
+    id: 1,
+    name: "基础",
+    icon: { assetId: "category", variant: "icon" },
+  });
+  dataset.lifeGuide.pages.push({
+    id: 42,
+    categoryId: 1,
+    groupId: 1,
+    page: 1,
+    keyboard: { title: "拾取", body: [{ text: "按键" }], image: null, video: null },
+    touch: null,
+  });
+  expect(messages(dataset)).toContain("Duplicate guide section 42");
+});
+
 test("生活指南按来源选择设备视频和封面，多个来源可共用同一 MP4", () => {
   const dataset = datasetFixture();
   const icon = { assetId: "category", variant: "icon" as const };
@@ -518,7 +542,7 @@ test("生活指南按来源选择设备视频和封面，多个来源可共用�
     videoInventory: videos,
   };
   const { imageIndex, videoInventory } = parseWebsiteResources(resources);
-  const [page] = projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory).pages;
+  const [page] = projectGameGuide(dataset, imageIndex, videoInventory).pages;
   expect(page.keyboard.video).toEqual({
     file: `assets/${file}.mp4`,
     poster: images[1].file,

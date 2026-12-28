@@ -1,34 +1,24 @@
-import type { GatheringGroup } from "@loomix/schema/website-resources";
+import type { GatheringGroup, GatheringSource } from "@loomix/schema/website-resources";
 import { activityLocation } from "../../location";
 
-export function mineAnchor(id: number) {
-  return `mine-${id}`;
-}
-
-export function gatheringAnchor(group: GatheringGroup) {
-  if (group.activity === "mining") return mineAnchor(group.id);
+export function gatheringAnchor(group: GatheringGroup | GatheringSource) {
   if (group.activity === "digging")
     return group.trigger.kind === "meteorShowerPartyEnd" ? "meteor" : "regular";
+  return group.activity === "mining" ? `mine-${group.id}` : `tree-${group.id}`;
 }
 
 export function dropAnchor(itemId: number) {
   return `drop-${itemId}`;
 }
 
-export function treeLocation(tree: number) {
-  return { to: "/handbook", search: { activity: "felling", tree } } as const;
+export function treeLocation(id: number) {
+  return { ...activityLocation("felling"), hash: `tree-${id}` };
 }
 
-export function mineLocation(id: number) {
-  return { ...activityLocation("mining"), hash: mineAnchor(id) };
-}
-
-export function groupLocation(group: GatheringGroup) {
-  if (group.activity === "felling") return treeLocation(group.id);
-  if (group.activity === "mining") return mineLocation(group.id);
+export function groupLocation(group: GatheringGroup | GatheringSource) {
   return { ...activityLocation(group.activity), hash: gatheringAnchor(group) };
 }
 
-export function dropLocation(activity: "felling" | "digging", itemId: number) {
-  return { ...activityLocation(activity), hash: dropAnchor(itemId) };
+export function dropLocation(activity: "felling" | "mining", drop: number) {
+  return { to: "/handbook", search: { activity, drop } } as const;
 }

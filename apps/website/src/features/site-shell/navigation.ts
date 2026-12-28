@@ -18,6 +18,7 @@ import {
   omnidexTabLabels,
 } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
+import { shopsItem } from "@/features/shops/navigation";
 import { seasonsItem } from "@/features/seasons/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
 import { pageLocation } from "./page-location";
@@ -88,6 +89,7 @@ export const primaryNavigation = [
   seasonsItem,
   starseaItem,
   vignettesItem,
+  shopsItem,
   {
     get title() {
       return m.nav_handbook();

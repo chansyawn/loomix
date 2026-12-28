@@ -1,7 +1,7 @@
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
@@ -41,7 +41,15 @@ export function VignetteListPage({
 
   return (
     <ListPage layout={search.layout} title={toolbar.title}>
-      <HandbookPopover header pages={[guidePages.site, guidePages.placingItems]} />
+      <GuideDialog
+        header
+        pages={[
+          guidePages.vignette,
+          guidePages.site,
+          guidePages.placingItems,
+          guidePages.decoration,
+        ]}
+      />
       <ListToolbar
         summary={{ total: visible.length, chips, onClear: clearFilters }}
         {...toolbar}

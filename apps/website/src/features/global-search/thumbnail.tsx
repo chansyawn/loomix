@@ -13,7 +13,7 @@ export function SearchThumbnail({ target, image }: { target: SearchTarget; image
   const artwork =
     target.kind === "handbook" || target.kind === "guidePage"
       ? appArtwork("/handbook")
-      : target.kind === "tool" || target.kind === "starseaMap"
+      : target.kind === "shops" || target.kind === "tool" || target.kind === "starseaMap"
         ? appArtwork(target.id)
         : undefined;
   const src = photo && image ? (image.startsWith("/") ? image : resourceUrl(image)) : undefined;

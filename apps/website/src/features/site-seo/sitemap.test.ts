@@ -49,7 +49,7 @@ test("公开入口的标题、分享地址和规范链接一致", () => {
 test("图鉴、系列和商店标题按页面身份组合", () => {
   const cases = [
     [staticPageHead("/dishes"), "星布谷地菜谱大全｜种星手帐"],
-    [staticPageHead("/handbook"), "星布谷地手册 - 采集掉落、小游戏奖励与生活指南｜种星手帐"],
+    [staticPageHead("/handbook"), "星布谷地手册 - 玩法速查与游戏指南｜种星手帐"],
     [
       detailHead("/omnidex/1", "甘蔬米酪", catalogSection("菜肴")),
       "甘蔬米酪 - 星布谷地菜肴图鉴｜种星手帐",

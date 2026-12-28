@@ -245,6 +245,7 @@ export function assemble(
       })),
     },
     vignettes,
+    introductions: observations.introductions.data,
     lifeGuide: {
       categories: observations.lifeGuide.data.categories.map((entry) => ({
         ...entry,
@@ -299,6 +300,7 @@ export function assemble(
     ...observations.starsea.proofs,
     ...spawns.proofs,
     ...observations.lifeGuide.proofs,
+    ...observations.introductions.proofs,
     ...observations.construction.proofs,
     ...observations.hairDyeing.proofs,
     ...observations.fertilizerBlend.proofs,

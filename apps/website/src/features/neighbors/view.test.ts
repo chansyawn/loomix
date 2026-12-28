@@ -124,12 +124,13 @@ test("formats profile fields for display", () => {
   });
 });
 
-test("友邻专属互动同时核对对象和个人能力，通用家装解锁不能代替专属互动", () => {
+test("专属说明只关联对应的友邻和能力解锁等级", () => {
   const { view } = fixture();
   const bondLevels = view.neighbors[0]!.bondLevels;
-  expect(personalGuide({ id: 11, bondLevels }).map((page) => page.id)).toEqual([903]);
-  expect(personalGuide({ id: 11, bondLevels: view.neighbors[1]!.bondLevels })).toEqual([]);
-  expect(personalGuide({ id: 1015, bondLevels })).toEqual([]);
+  expect(personalGuide(11, 6).map((page) => page.id)).toEqual([903]);
+  expect(personalGuide(1011, 2).map((page) => page.id)).toEqual([901]);
+  expect(personalGuide(1011, 4)).toEqual([]);
+  expect(personalGuide(1015, 6)).toEqual([]);
   expect(bondGuides(bondLevels).map((page) => page.id)).toEqual([137, 139, 145, 191]);
 });
 

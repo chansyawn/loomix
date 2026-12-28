@@ -4,6 +4,7 @@ import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
 import { personalGuides } from "../../../src/features/neighbors/guides.ts";
 import { guidePages } from "../../../src/features/handbook/guide-pages.ts";
+import { introductionTopics } from "../../../src/features/handbook/introduction-pages.ts";
 import { handbookCheck } from "./handbook.ts";
 
 function resources() {
@@ -24,17 +25,45 @@ function resources() {
         gathering: [{ activity: "mining" }, { activity: "felling" }, { activity: "digging" }],
         hangoutGames: [{ activity: "fish" }, { activity: "treasure" }],
       },
-      lifeGuide: {
-        pages: Object.values(guidePages).map((target) => ({
-          ...target,
-          keyboard: {
-            title: "如何用镐斧？",
-            body: [{ text: "使用镐斧" }],
-            image: null,
-            video: null,
-          },
-          touch: null,
+      introductions: introductionTopics
+        .flatMap(({ dialogs }) => dialogs)
+        .map((id) => ({
+          id,
+          title: "功能说明",
+          sections: [
+            {
+              id:
+                (
+                  {
+                    1: 2237125164,
+                    2: 1471373033,
+                    12: 419029708,
+                    18: 1311773843,
+                    31: 1329233380,
+                    42: 443862490,
+                    41: 4030056751,
+                  } as Record<number, number>
+                )[id] ?? id + 100000,
+              title: "功能说明",
+              body: [{ text: "说明正文" }],
+              touch: null,
+            },
+          ],
         })),
+      lifeGuide: {
+        categories: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id })),
+        pages: Object.values(guidePages)
+          .filter(({ id }) => id < 100000)
+          .map((target) => ({
+            ...target,
+            keyboard: {
+              title: "如何用镐斧？",
+              body: [{ text: "使用镐斧" }],
+              image: null,
+              video: null,
+            },
+            touch: null,
+          })),
       },
     },
   } as WebsiteResources;
@@ -88,4 +117,13 @@ test("校验当前设备实际读取的标题和正文，触屏缺页沿用键�
     "felling/13/touch",
     "mining/15/touch",
   ]);
+});
+
+test("新增说明必须有归属，原篇目追加分页时提示复核合并位置", async () => {
+  const input = resources();
+  input.dataset.introductions.push({ ...input.dataset.introductions[0]!, id: 99 });
+  const pages = input.dataset.lifeGuide.pages;
+  pages.push({ ...pages.find(({ id }) => id === 241)!, id: 242, page: 2 });
+  const result = await handbookCheck.run(input);
+  expect(result.issues.map(({ path }) => path)).toEqual(["6/7/2", "introductions/99"]);
 });

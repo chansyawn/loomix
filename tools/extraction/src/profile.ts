@@ -67,6 +67,7 @@ export const profile = {
     planetSettings: 558,
   },
   lifeGuide: {
+    introductions: "ed81a015",
     videoDirectory: "PetitPlanet_Data/StreamingAssets/GenerateAssets/VideoAssets",
   },
   purchases: {

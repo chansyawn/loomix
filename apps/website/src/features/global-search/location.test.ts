@@ -22,6 +22,8 @@ test("搜索地图、手册和玩法可以从其他阅读位置直接进入对�
     ["谷地手册", { view: "activities" }],
     ["玩法速查", { view: "activities" }],
     ["生活指南", { view: "guide" }],
+    ["游戏指南", { view: "guide" }],
+    ["专属能力", { activity: "abilities" }],
     ["敲矿", { activity: "mining" }],
     ["砍树", { activity: "felling" }],
     ["土包", { activity: "digging" }],
@@ -43,6 +45,7 @@ test("同篇同名分页只显示一次，其他篇目用摘要区分，设备�
   }
   const base = { categoryId: 1, groupId: 2, page: 1, touch: null };
   const guide = {
+    introductions: [],
     categories: [],
     pages: [
       { ...base, id: 13, keyboard: content("如何用镐斧？", "砍树") },
@@ -232,4 +235,20 @@ test("房屋图纸跳转友邻房屋并保留图鉴来源", () => {
     hash: "house",
     state: { listOrigin: { href: origin.href, index: 0 } },
   });
+});
+
+test("商店可通过全站搜索直达，已有同名对象时只在手册范围展示指南", () => {
+  const rows = prepareSearch([]);
+  const shops = findResults(rows, "商店", "all")[0]!;
+  expect(shops.label).toBe("探索谷地");
+  expect(searchLocation(shops.target, from("/"))).toEqual({ to: "/shops", search: {} });
+  expect(findResults(rows, "商店", "tools")).toEqual([]);
+  const entries = prepareTargets([
+    { kind: "neighbor", id: 1011, name: "多杰朗" },
+    { kind: "guidePage", id: 901, name: "多杰朗", input: "keyboard" },
+  ]);
+  expect(findResults(entries, "多杰朗", "all").map((row) => row.target.kind)).toEqual(["neighbor"]);
+  expect(findResults(entries, "多杰朗", "handbook").map((row) => row.target.kind)).toEqual([
+    "guidePage",
+  ]);
 });

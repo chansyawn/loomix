@@ -2,42 +2,62 @@ import type { GatheringGroup } from "@loomix/schema/website-resources";
 import { z } from "zod";
 import { filterId } from "@/features/wiki-pages/list-page/search";
 import type { ActivitySelection } from "../model";
-import { dropAnchor } from "./location";
 
-export const fellingSearchSchema = z.object({ tree: filterId });
+export const gatheringSearchSchema = z.object({ drop: filterId });
 
-export type GatheringPreviewTarget =
-  | { tree: number; item?: never }
-  | { item: number; tree?: never };
+export type GatheringReward = GatheringGroup["rewards"][number];
 
-export function previewGroups(groups: GatheringGroup[], target: GatheringPreviewTarget) {
-  if (target.tree !== undefined)
-    return groups.filter((group) => group.activity === "felling" && group.id === target.tree);
-  return groups.filter((group) => group.rewards.some((reward) => reward.id === target.item));
+export function gatheringRewards(group: GatheringGroup, selectedId?: number) {
+  const rewards = [...group.rewards].sort(
+    (a, b) =>
+      Number(b.id === selectedId) - Number(a.id === selectedId) ||
+      (b.probability ?? 0) - (a.probability ?? 0),
+  );
+  return {
+    cards: rewards.filter((reward) => reward.card),
+    materials: rewards.filter((reward) => !reward.card),
+  };
 }
 
-// 预览只缩短列表，概率仍按整组计算。同一产物的不同数量一起保留。
-export function previewRewards(group: GatheringGroup, item?: number) {
-  const current = group.rewards.filter((reward) => reward.id === item);
-  const others = group.rewards.filter((reward) => reward.id !== item);
-  const remaining = [
-    ...others.filter((reward) => !reward.card),
-    ...others.filter((reward) => reward.card),
-  ];
-  return [...current, ...remaining.slice(0, Math.max(0, 4 - current.length))];
-}
-
-export function selectGathering(
-  groups: GatheringGroup[],
-  { activity, tree, anchor }: ActivitySelection,
-) {
-  const options = groups.filter((group) => group.activity === activity);
-  // 从产物反查时默认打开首个匹配的树种，保留其他树种供切换。
-  let selected = options.find((group) => group.id === tree);
-  if (!selected && activity === "felling" && anchor) {
-    selected = options.find((group) =>
-      group.rewards.some((reward) => dropAnchor(reward.id) === anchor),
-    );
+export function groupGathering<Row, Key>(rows: Row[], keyOf: (row: Row) => Key) {
+  const grouped = new Map<Key, Row[]>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    const entries = grouped.get(key);
+    if (entries) entries.push(row);
+    else grouped.set(key, [row]);
   }
-  return { options, selected: selected ?? options[0] };
+  return grouped;
+}
+
+export function selectGathering(groups: GatheringGroup[], { activity, drop }: ActivitySelection) {
+  const options = groups.filter((group) => group.activity === activity);
+  const drops = new Map<number, { item: GatheringReward; count: number }>();
+  for (const group of options) {
+    const seen = new Set<number>();
+    for (const item of group.rewards) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      const existing = drops.get(item.id);
+      if (existing) existing.count++;
+      else drops.set(item.id, { item, count: 1 });
+    }
+  }
+  const ordered = [...drops.values()].sort(
+    (a, b) =>
+      Number(!!a.item.card) - Number(!!b.item.card) ||
+      b.count - a.count ||
+      (b.item.probability ?? 0) - (a.item.probability ?? 0),
+  );
+  // 始终按全章选出最常见的两种材料，切换筛选时保持列和整组概率稳定。
+  const common = ordered
+    .filter(({ item, count }) => !item.card && count > 1)
+    .slice(0, 2)
+    .map(({ item }) => item)
+    .sort((a, b) => (b.probability ?? 0) - (a.probability ?? 0));
+  const selected = drop ? drops.get(drop)?.item : undefined;
+  const visible = selected
+    ? options.filter((group) => group.rewards.some((reward) => reward.id === selected.id))
+    : options;
+  return { options, visible, selected, common, drops: ordered.map(({ item }) => item) };
 }

@@ -7,7 +7,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
-  projectLifeGuide,
+  projectGameGuide,
   omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
@@ -122,10 +122,13 @@ export async function writeDocuments(
     "construction/index": { roads: [], decalGroups: [], lucaFruits: [] },
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
-    "handbook/gathering": [],
-    "handbook/hangouts": { matches: [], treasure: null },
+    "handbook/activities": {
+      gathering: [],
+      hangouts: { matches: [], treasure: null },
+      abilities: [],
+    },
     "vignettes/index": [],
-    "handbook/guide": projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory),
+    "handbook/guide": projectGameGuide(dataset, imageIndex, videoInventory),
     "flowers/index": [],
     "hair-dyeing/index": {
       colors: [],

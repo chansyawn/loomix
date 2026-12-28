@@ -13,7 +13,6 @@ import { isletMapLocation } from "@/features/starsea/search";
 import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { LandingLevels } from "@/features/starsea/flower-levels";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HangoutPreview } from "@/features/handbook/activities/hangouts/preview";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { IsletTime } from "@/features/starsea/islet-time";
 import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
@@ -41,11 +40,9 @@ export function IsletDetailPage({
       title: m.islet_specialty_heading(),
       hint: m.islet_count_hint(),
       guides: mining ? [guidePages.mining] : undefined,
-      handbook: mining ? (
-        <EntryLink {...activityLocation("mining")} className="w-fit inline-link py-1">
-          {m.starsea_view_mining()}
-        </EntryLink>
-      ) : undefined,
+      link: mining
+        ? { label: m.starsea_view_mining(), destination: activityLocation("mining") }
+        : undefined,
       relations: islet.specialties.map((item) => ({
         key: item.id,
         name: item.name,
@@ -101,51 +98,60 @@ export function IsletDetailPage({
           title: m.basic_info(),
           guides: [
             ...(islet.explorationRegions.length
-              ? [guidePages.companions, guidePages.abilities]
+              ? [guidePages.companions, guidePages.abilities, guidePages.vitality]
               : []),
             ...(hasEncounters ? [guidePages.encounters] : []),
           ],
-          handbook: hasEncounters ? <HangoutPreview /> : undefined,
           fields: [
             {
               kind: "content",
               label: m.islet_region(),
               wide: true,
               value: (
-                <ul className="grid gap-2">
-                  {islet.regions.map((region) => (
-                    <li
-                      key={region.id}
-                      id={region.encounterAnchor}
-                      data-anchor-highlight=""
-                      tabIndex={-1}
-                      className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1"
-                    >
-                      <div className="flex min-w-0 items-center gap-1">
-                        <SeasonIcons themeSeasons={region.themeSeasons} />
-                        <TagLink
-                          name={region.name}
-                          destination={isletMapLocation(region.id, islet.id)}
-                        />
-                      </div>
-                      {region.neighbors.length > 0 && (
-                        <div
-                          role="group"
-                          aria-label={m.encounter_in_region({ region: region.name })}
-                          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
-                        >
-                          <span className="type-caption text-muted-foreground">
-                            {m.encounter_neighbors()}
-                            {!islet.explorationRegions.includes(region.id) &&
-                              regionSeasonEnded(region, ended) &&
-                              ` · ${m.season_ended()}`}
-                          </span>
-                          <NeighborAvatars neighbors={region.neighbors} />
+                <>
+                  <ul className="grid gap-2">
+                    {islet.regions.map((region) => (
+                      <li
+                        key={region.id}
+                        id={region.encounterAnchor}
+                        data-anchor-highlight=""
+                        tabIndex={-1}
+                        className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1"
+                      >
+                        <div className="flex min-w-0 items-center gap-1">
+                          <SeasonIcons themeSeasons={region.themeSeasons} />
+                          <TagLink
+                            name={region.name}
+                            destination={isletMapLocation(region.id, islet.id)}
+                          />
                         </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                        {region.neighbors.length > 0 && (
+                          <div
+                            role="group"
+                            aria-label={m.encounter_in_region({ region: region.name })}
+                            className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+                          >
+                            <span className="type-caption text-muted-foreground">
+                              {m.encounter_neighbors()}
+                              {!islet.explorationRegions.includes(region.id) &&
+                                regionSeasonEnded(region, ended) &&
+                                ` · ${m.season_ended()}`}
+                            </span>
+                            <NeighborAvatars neighbors={region.neighbors} />
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {hasEncounters && (
+                    <EntryLink
+                      {...activityLocation("hangouts")}
+                      className="mt-1 w-fit inline-link py-1 type-caption"
+                    >
+                      {m.hangout_view_rewards()}
+                    </EntryLink>
+                  )}
+                </>
               ),
             },
             {

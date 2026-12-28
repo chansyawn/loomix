@@ -27,6 +27,7 @@ export const evidenceCollections = {
   "starsea.iconStyles": (dataset: Dataset) => dataset.starsea.iconStyles,
   "lifeGuide.categories": (dataset: Dataset) => dataset.lifeGuide.categories,
   "lifeGuide.pages": (dataset: Dataset) => dataset.lifeGuide.pages,
+  introductions: (dataset: Dataset) => dataset.introductions,
   "vignettes.templates": (dataset: Dataset) => dataset.vignettes.templates,
   "vignettes.fallbackItems": (dataset: Dataset) => dataset.vignettes.fallbackItems,
   "fertilizerBlend.ingredients": (dataset: Dataset) => dataset.fertilizerBlend.ingredients,

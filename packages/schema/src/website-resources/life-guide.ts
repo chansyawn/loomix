@@ -7,7 +7,8 @@ import {
   type ImageIndex,
 } from "../assets/index.ts";
 import { HashSchema } from "../common/identity.ts";
-import { LifeGuideSchema, type GuideContent, type LifeGuide } from "../life-guide/index.ts";
+import { IntroductionSchema, LifeGuideSchema, type GuideContent } from "../life-guide/index.ts";
+import type { Dataset } from "../dataset/index.ts";
 
 const videoMetadata = z.strictObject({
   width: z.number().int().positive(),
@@ -34,13 +35,14 @@ const content = page.shape.keyboard.extend({
   video: videoMetadata.extend({ file: VideoFileSchema, poster: ImageFileSchema }).nullable(),
 });
 export const GuideViewSchema = LifeGuideSchema.extend({
+  introductions: IntroductionSchema.array(),
   categories: LifeGuideSchema.shape.categories.element.extend({ icon: ImageFileSchema }).array(),
   pages: page.extend({ keyboard: content, touch: content.nullable() }).array(),
 });
 export type GuideView = z.infer<typeof GuideViewSchema>;
 
-export function projectLifeGuide(
-  guide: LifeGuide,
+export function projectGameGuide(
+  { lifeGuide: guide, introductions }: Pick<Dataset, "lifeGuide" | "introductions">,
   index: ImageIndex,
   videos: readonly WebsiteVideo[],
 ): GuideView {
@@ -60,6 +62,7 @@ export function projectLifeGuide(
     };
   }
   return {
+    introductions,
     categories: guide.categories.map((entry) => ({ ...entry, icon: image(entry.icon)! })),
     pages: guide.pages.map((entry) => ({
       ...entry,

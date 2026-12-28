@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import type { GuideView } from "@loomix/schema/website-resources";
+import type { GuideView, ActivitiesView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { useAnchorHash } from "@/features/wiki-pages/detail-page/use-reading-section";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { PageTabs } from "@/features/wiki-pages/page-tabs";
 import { ToolWorkspaceLoading } from "@/features/wiki-pages/tool-workspace";
 import { TabsContent } from "@/ui/components/tabs";
@@ -13,18 +14,13 @@ import { useGuideInput } from "./life-guide/use-guide-input";
 import { GuideReader } from "./life-guide/reader";
 import { resolveGuide, type GuideResult } from "./life-guide/search";
 import { ActivityReader, locateActivity } from "./activities/reader";
-import {
-  findActivities,
-  type ActivitiesData,
-  type ActivityResult,
-  type ActivitySelection,
-} from "./activities/model";
+import { findActivities, type ActivityResult, type ActivitySelection } from "./activities/model";
 import { handbookSearchSchema, type HandbookSearch } from "./search";
 
 function handbookTabs() {
   return [
     { value: "activities" as const, label: m.handbook_activities() },
-    { value: "guide" as const, label: m.nav_life_guide() },
+    { value: "guide" as const, label: m.game_guide() },
   ];
 }
 
@@ -43,7 +39,8 @@ export function HandbookLoading() {
   );
 }
 
-type HandbookProps = ActivitiesData & {
+type HandbookProps = {
+  activities: ActivitiesView;
   guide: GuideView;
   search: HandbookSearch;
   onChange: (next: HandbookSearch, options?: { replace?: boolean; hash?: string }) => void;
@@ -58,31 +55,32 @@ function currentActivity(
   if (search.activity)
     return {
       activity: search.activity,
-      tree: search.tree ?? undefined,
+      drop: search.drop ?? undefined,
       anchor: hash || undefined,
     };
   if (compact) return;
   return results ? results[0] : { activity: "mining" };
 }
 
-export function HandbookPage({ guide, gathering, hangouts, search, onChange }: HandbookProps) {
+export function HandbookPage({ guide, activities, search, onChange }: HandbookProps) {
+  const views = useRef<
+    Partial<Record<HandbookSearch["view"], { search: HandbookSearch; hash: string }>>
+  >({});
+  const [offsets] = useState(() => new Map<string, number>());
+  const [expandedRows, setExpandedRows] = useReadingState("expandedRows", {}, "handbook");
+  const hash = useAnchorHash();
+  useLayoutEffect(() => {
+    views.current[search.view] = { search, hash };
+  }, [search, hash]);
+  const isGuide = search.view === "guide";
   const input = useGuideInput(search.input);
   const [compact, setCompact] = useState<boolean>();
   const [bookmark, setBookmark] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<number | null>();
-  const model = resolveGuide(guide, search, input, { compact, bookmark });
-  const { article, page } = model;
-  const activityResults = search.q.trim()
-    ? findActivities({ gathering, hangouts }, search.q)
-    : null;
-  const hash = useAnchorHash();
-  const selected = currentActivity(search, activityResults, hash, compact);
-  // 桌面搜索优先预览当前页签的结果。只有另一页签命中时也能直接阅读，点选后再切换页签。
-  const reading = search.view === "guide" ? model.reading : !!search.activity;
-  const isGuide =
-    !compact && activityResults && !reading
-      ? !!article && (search.view === "guide" || !selected)
-      : search.view === "guide";
+  const model = isGuide ? resolveGuide(guide, search, input, { compact, bookmark }) : undefined;
+  const activityResults = !isGuide && search.q.trim() ? findActivities(activities, search.q) : null;
+  const selected = isGuide ? undefined : currentActivity(search, activityResults, hash, compact);
+  const reading = model?.reading ?? !!search.activity;
   const workspace = useRef<HTMLDivElement>(null);
   const directory = useRef<HTMLElement>(null);
   const reader = useRef<HTMLElement>(null);
@@ -112,10 +110,10 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
 
   const directoryProps = {
     model,
-    selected: isGuide ? undefined : selected,
+    selected,
     activityResults,
     search,
-    expanded: expanded === undefined ? (model.category?.id ?? null) : expanded,
+    expanded: expanded === undefined ? (model?.category?.id ?? null) : expanded,
     onExpand: setExpanded,
     onSearch: (q: string) => {
       // 窄屏在目录抽屉中搜索，关闭抽屉后仍能回到原来的阅读位置。
@@ -125,12 +123,12 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
           : handbookSearchSchema.parse({ view: search.view, input: search.input, q });
       onChange(next, { replace: true, hash: next.activity ? hash : undefined });
     },
-    onActivity: ({ activity, tree, anchor }: ActivitySelection) => {
+    onActivity: ({ activity, drop, anchor }: ActivitySelection) => {
       if (anchor && anchor === hash && activity === search.activity && activityScroll.current) {
         locateActivity(activityScroll.current, anchor);
         return;
       }
-      onChange(handbookSearchSchema.parse({ q: search.q, activity, tree }), { hash: anchor });
+      onChange(handbookSearchSchema.parse({ q: search.q, activity, drop }), { hash: anchor });
     },
     onSelect: (result: GuideResult) => {
       if (compact) setBookmark(result.target.id);
@@ -153,7 +151,10 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
         label={m.nav_handbook()}
         view={search.view}
         tabs={handbookTabs()}
-        onViewChange={(view) => onChange(handbookSearchSchema.parse({ view, q: search.q }))}
+        onViewChange={(view) => {
+          const saved = views.current[view];
+          onChange(saved?.search ?? handbookSearchSchema.parse({ view }), { hash: saved?.hash });
+        }}
       >
         <TabsContent value={search.view} className="flex min-h-0 flex-col">
           <div
@@ -172,7 +173,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
                 <HandbookDirectory {...directoryProps} compact={compact} />
               )}
             </nav>
-            {(!compact || reading) && (isGuide ? article && page : selected) && (
+            {(!compact || reading) && (model?.article || selected) && (
               <article
                 ref={reader}
                 tabIndex={-1}
@@ -181,32 +182,37 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
                   reading ? "flex" : "hidden @3xl/page:flex",
                 )}
               >
-                {isGuide && article && page && (
+                {model?.article && model.page && (
                   <GuideReader
                     key={String(reading)}
-                    article={article}
-                    page={page}
+                    article={model.article}
+                    offsets={offsets}
+                    page={model.page}
                     input={model.input}
                     markTarget={!!search.page || !!model.results}
                     onInput={(input) =>
-                      onChange(
-                        handbookSearchSchema.parse({ ...search, view: "guide", input, page }),
-                        { replace: true },
-                      )
+                      onChange(handbookSearchSchema.parse({ ...search, input, page: model.page }), {
+                        replace: true,
+                      })
                     }
                   >
                     {sheet}
                   </GuideReader>
                 )}
-                {!isGuide && selected && (
+                {selected && (
                   <ActivityReader
                     scroll={activityScroll}
                     selected={selected}
                     guide={guide}
                     input={input}
-                    gathering={gathering}
-                    hangouts={hangouts}
-                    onSelect={directoryProps.onActivity}
+                    activities={activities}
+                    offsets={offsets}
+                    expansion={{
+                      rows: expandedRows,
+                      onChange: (key, open) =>
+                        setExpandedRows((prev) => ({ ...prev, [key]: open })),
+                    }}
+                    onSelect={(selection) => onChange(handbookSearchSchema.parse(selection))}
                   >
                     {sheet}
                   </ActivityReader>

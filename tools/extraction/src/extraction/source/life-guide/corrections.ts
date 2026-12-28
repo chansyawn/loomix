@@ -88,6 +88,19 @@ const corrections: Correction[] = [
       text.replace(/<color=#be6106>([、,] *)<color=#be6106>/u, "</color>$1<color=#be6106>"),
   },
   {
+    id: 305,
+    reason: "印尼语把健壮肥对应的食物原料也写成了植物",
+    sharedBody: true,
+    originalHashes: {
+      id: "b889a9925aebee4fc2c22cbcd7a4628ba5ab0f8a0c1d7ccea8006e95a94155be",
+    },
+    fix: (text) =>
+      text.replace(
+        "Bahan tipe tanaman lebih cenderung menghasilkan Fertilizer jenis ketahanan",
+        "Bahan tipe makanan lebih cenderung menghasilkan Fertilizer jenis ketahanan",
+      ),
+  },
+  {
     id: 331,
     reason: "当面赠礼的鼠标左键图标落在设备分支之外",
     sharedBody: true,

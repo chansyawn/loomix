@@ -34,7 +34,7 @@ type DirectoryProps = {
   activityResults: ActivityResult[] | null;
   selected?: ActivitySelection;
   onActivity: (result: ActivitySelection) => void;
-  model: ReturnType<typeof resolveGuide>;
+  model?: ReturnType<typeof resolveGuide>;
   expanded: number | null;
   onExpand: (category: number | null) => void;
   onSelect: (entry: GuideResult) => void;
@@ -42,10 +42,11 @@ type DirectoryProps = {
 };
 
 function DirectorySearch({ search, onSearch }: DirectoryProps) {
+  const label = search.view === "guide" ? m.game_guide() : m.handbook_activities();
   return (
     <SearchInput
-      ariaLabel={m.filter_search_label({ label: m.nav_handbook() })}
-      placeholder={m.handbook_search()}
+      ariaLabel={m.filter_search_label({ label })}
+      placeholder={m.filter_search_label({ label })}
       value={search.q}
       onValueChange={onSearch}
     />
@@ -64,6 +65,7 @@ function DirectoryList({
   compact,
   sheetBody,
 }: DirectoryProps & { compact: boolean; sheetBody?: RefObject<HTMLDivElement | null> }) {
+  const searching = !!(activityResults || model?.results);
   const Viewport = sheetBody ? SheetBody : "div";
   const viewportProps = sheetBody
     ? { tabIndex: -1 }
@@ -75,9 +77,9 @@ function DirectoryList({
       };
   const directoryId = sheetBody ? "sheet" : compact ? "mobile" : "desktop";
   function entries(results: GuideResult[], label: string) {
-    const showMatch = results === model.results;
+    const showMatch = results === model?.results;
     const excerpts = duplicateTitleExcerpts(results.map(({ article }) => article.pages[0]!));
-    const current = !selected && (!model.results || showMatch) ? model.article : undefined;
+    const current = !model?.results || showMatch ? model?.article : undefined;
     const list = (
       <div className={cn("flex min-w-0 flex-col gap-0.5", compact && "-mx-1")}>
         {results.map((entry) => {
@@ -120,20 +122,17 @@ function DirectoryList({
       </ScrollableMenu>
     );
   }
-  const activities = (
-    <ActivityDirectory selected={selected} results={activityResults} onSelect={onActivity} />
-  );
   return (
     <>
       {/* 搜索时隐藏原目录，保留分类和篇目列表各自的滚动位置。 */}
       <Viewport
         {...viewportProps}
         data-scroll-restoration-id={`handbook-${search.view}-${directoryId}`}
-        ref={model.results ? null : sheetBody}
-        hidden={!!model.results}
+        ref={searching ? null : sheetBody}
+        hidden={searching}
       >
-        {search.view === "activities" ? (
-          activities
+        {!model ? (
+          <ActivityDirectory selected={selected} results={null} onSelect={onActivity} />
         ) : (
           <Accordion
             value={expanded === null ? [] : [expanded]}
@@ -167,29 +166,21 @@ function DirectoryList({
           </Accordion>
         )}
       </Viewport>
-      {model.results && (
+      {searching && (
         <Viewport
           {...viewportProps}
-          data-scroll-restoration-id={`handbook-results-${directoryId}`}
+          data-scroll-restoration-id={`handbook-${search.view}-results-${directoryId}`}
           ref={sheetBody}
         >
           {!!activityResults?.length && (
-            <section className="grid gap-1 pb-3">
-              <h2 className="flex items-center gap-2 px-2 py-1 type-name">
-                {m.handbook_activities()} <FilterCount count={activityResults.length} />
-              </h2>
-              {activities}
-            </section>
+            <ActivityDirectory
+              selected={selected}
+              results={activityResults}
+              onSelect={onActivity}
+            />
           )}
-          {!!model.results.length && (
-            <section className="grid gap-1 not-first:border-t not-first:border-dashed not-first:pt-3">
-              <h2 className="flex items-center gap-2 px-2 py-1 type-name">
-                {m.nav_life_guide()} <FilterCount count={model.results.length} />
-              </h2>
-              {entries(model.results, m.nav_life_guide())}
-            </section>
-          )}
-          {!activityResults?.length && !model.results.length && (
+          {!!model?.results?.length && entries(model.results, m.game_guide())}
+          {!activityResults?.length && !model?.results?.length && (
             <PageEmpty title={m.handbook_no_results()} />
           )}
         </Viewport>

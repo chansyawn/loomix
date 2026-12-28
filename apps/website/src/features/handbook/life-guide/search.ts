@@ -4,7 +4,8 @@ import type { GuideView } from "@loomix/schema/website-resources";
 import { prepareNameQuery } from "@/features/name-search/matcher";
 import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
 import { getLocale } from "@/paraglide/runtime.js";
-import { guideText } from "./page-text";
+import { gameGuidePages } from "../introduction-pages";
+import { guideHeading, guideText } from "./page-text";
 
 export const guideSearchSchema = z.object({
   q: searchTerm,
@@ -32,12 +33,12 @@ export type GuideResult = {
 function articlesFor(data: GuideView, input: GuideInput): Article[] {
   const categories = new Map(data.categories.map((category) => [category.id, category]));
   const articles: Article[] = [];
-  for (const page of data.pages) {
+  for (const page of gameGuidePages(data)) {
     if (page.page === 1)
       articles.push({ category: categories.get(page.categoryId)!, pages: [], switchable: false });
     const article = articles.at(-1)!;
     const content = page[input] ?? page.keyboard;
-    article.pages.push({ ...content, id: page.id });
+    article.pages.push({ ...content, id: page.id, title: guideHeading(page.id, content.title) });
     if (page.touch) article.switchable = true;
   }
   return articles;

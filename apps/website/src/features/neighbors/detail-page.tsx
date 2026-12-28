@@ -8,7 +8,7 @@ import { neighborTone } from "./neighbor-card";
 import { SeasonTags } from "@/features/seasons/marks";
 import { neighborRewardSections } from "./exclusive-rewards";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { personalGuide, bondGuides } from "./guides";
+import { bondGuides } from "./guides";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
 import { NeighborBondSection } from "./bond-section";
@@ -34,7 +34,13 @@ export function NeighborDetailPage({
       title: m.bond(),
       guides: bondGuides(neighbor.bondLevels),
       count: neighbor.bondLevels.length,
-      content: <NeighborBondSection levels={neighbor.bondLevels} exclusive={rewards.exclusive} />,
+      content: (
+        <NeighborBondSection
+          neighborId={neighbor.id}
+          levels={neighbor.bondLevels}
+          exclusive={rewards.exclusive}
+        />
+      ),
     });
   sections.push(...neighborRewardSections(rewards, neighbor.name));
   if (neighbor.house?.stages.length)
@@ -60,7 +66,6 @@ export function NeighborDetailPage({
       overviewId="overview"
       titleId="neighbor-heading"
       title={neighbor.name}
-      guides={personalGuide(neighbor)}
       titleMetadata={
         <DetailTitleMetadata category={m.nav_neighbors()}>
           {neighbor.bodyType ? m.neighbor_body_type({ type: neighbor.bodyType }) : m.body_unknown()}

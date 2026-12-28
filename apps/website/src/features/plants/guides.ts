@@ -4,7 +4,12 @@ import type { PlantCultivation } from "@loomix/schema/website-resources";
 export const flowerGuides = [guidePages.flowerBreeding, guidePages.flowerRegression];
 const cropGuides = [guidePages.sowing, guidePages.watering, guidePages.transplanting];
 
-export const plantingGuides = [...cropGuides, guidePages.largeCrops, guidePages.unusualCrops];
+export const plantingGuides = [
+  ...cropGuides,
+  guidePages.fieldSign,
+  guidePages.largeCrops,
+  guidePages.unusualCrops,
+];
 
 export function growthGuides(
   type: PlantCultivation | null,

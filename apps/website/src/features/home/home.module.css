@@ -24,10 +24,10 @@
   }
 }
 
-/* 五列时每格至少 7rem，另留四个 0.5rem 的列间距。 */
+/* 六列时每格至少 5.75rem，另留五个 0.5rem 的列间距。 */
 @container apps (width >= 37rem) {
   .apps {
-    --columns: 5;
+    --columns: 6;
   }
 }
 

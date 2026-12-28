@@ -15,7 +15,7 @@ description: 调查或复核 Loomix 的游戏机制、实测结论、社区资�
 
 使用本地资料时，读 `resources/website/active.json` 的 `packageId`，将 `resources/website/releases/<packageId>/zh-CN/dataset.json` 的 `source` 与[客户端锁定清单](../../../tools/extraction/client-release.json)对照。调查新快照时核实正式服分支，记录版本、区服、设备及数据和资源修订。
 
-- **生活指南**　核对玩家操作、玩法条件或官方用语时，先按标题和正文搜索 `lifeGuide.pages`。按页码连读同一 `categoryId` 和 `groupId` 的全部分页，触屏取 `touch ?? keyboard`。游戏用语以对应版本客户端为准。
+- **游戏指南**　核对操作、条件或用语时，按标题和正文搜索生活指南 `lifeGuide.pages` 与功能说明 `introductions`。前者按分类和组号连读各页，后者按配置键连读各节。核对触屏与键鼠分支，遇到差异时回查[适用范围和已有冲突](../../../docs/game-mechanics.md#游戏指南)。
 - **配置**　核对数值、开放条件、物品关联或说明冲突时，从[字段来源](../../../tools/extraction/README.md#字段来源)追溯原始记录。从操作查结果，再从结果反查来源，排查重复 ID、额外条件和未投放项。
 - **客户端代码**　核对触发时机和公式时，追踪调用方如何读取配置、判断条件和计算结果。区分界面预览与实际结算。调用只到服务端请求时，另查结算依据。
 - **资源**　核对图像、视频或场景时，沿配置引用查同一快照的资源索引，对照原件或预制体中实际生效的组件。注意同名资源和设备差异。[视频与原图](../../../tools/extraction/README.md#视频与原图)

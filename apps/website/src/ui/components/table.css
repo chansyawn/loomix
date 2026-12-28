@@ -119,5 +119,17 @@
     & [data-slot="table-label"] {
       @apply block py-1.5 type-caption text-muted-foreground;
     }
+
+    & tbody tr:has(> [data-paired]) {
+      @apply grid-cols-2 gap-x-3;
+
+      & > :not([data-paired]) {
+        grid-column: 1 / -1;
+      }
+
+      & > td[data-paired]:has(> [data-slot="table-label"]):not([data-empty]) {
+        @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0;
+      }
+    }
   }
 }

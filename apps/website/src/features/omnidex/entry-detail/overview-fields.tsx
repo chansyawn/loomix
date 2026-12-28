@@ -78,7 +78,6 @@ export function overviewFieldGroups(
     completion,
     acquisitionFields = [],
     sourceFields = [],
-    sourceHandbook,
     priceFields = [],
     relatedFields = [],
     encounterFields = [],
@@ -89,7 +88,6 @@ export function overviewFieldGroups(
     completion?: DetailField;
     acquisitionFields?: readonly DetailField[];
     sourceFields?: readonly DetailField[];
-    sourceHandbook?: DetailFieldGroup["handbook"];
     priceFields?: readonly DetailField[];
     relatedFields?: readonly DetailField[];
     encounterFields?: readonly DetailField[];
@@ -148,7 +146,6 @@ export function overviewFieldGroups(
     {
       title: m.acquisition_requirements(),
       guides: presentation.sourceGuides,
-      handbook: sourceHandbook,
       fields: [
         ...acquisitionFields,
         ...(presentation.sourceFields ?? []),

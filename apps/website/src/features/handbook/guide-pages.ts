@@ -1,12 +1,18 @@
 import type { GuideView } from "@loomix/schema/website-resources";
 import type { GuideInput } from "@loomix/schema/life-guide";
 
+import { gameGuidePages } from "./introduction-pages.ts";
+
 // 编号定位分页。分类、分组和篇内页码用于识别客户端更新导致的错连。
 function guidePage(id: number, categoryId: number, groupId: number, page = 1) {
   return { id, categoryId, groupId, page };
 }
 
-export type GuideTarget = ReturnType<typeof guidePage>;
+export type GuideTarget = ReturnType<typeof guidePage> & { article?: boolean };
+
+function guideArticle(id: number, category: number, group: number) {
+  return { ...guidePage(id, category, group), article: true };
+}
 
 export const guidePages = {
   felling: guidePage(13, 1, 6),
@@ -19,9 +25,9 @@ export const guidePages = {
   companions: guidePage(341, 4, 17),
   abilities: guidePage(343, 4, 17, 2),
   tracking: guidePage(25, 1, 8, 4),
-  fishing: guidePage(35, 2, 1),
+  fishing: guideArticle(35, 2, 1),
   catchingInsects: guidePage(39, 2, 2),
-  beachcombing: guidePage(41, 2, 3),
+  beachcombing: guideArticle(41, 2, 3),
   seasonAndWeather: guidePage(62, 2, 11),
   shakingTrees: guidePage(5, 1, 3),
   treeSpacing: guidePage(75, 2, 13),
@@ -50,46 +56,52 @@ export const guidePages = {
   freeCooking: guidePage(59, 3, 1, 3),
   dishQuality: guidePage(297, 3, 2),
   proficiency: guidePage(49, 3, 2, 2),
-  dishEffects: guidePage(20, 3, 6),
+  dishEffects: guideArticle(20, 3, 6),
   creatingFurniture: guidePage(24, 3, 3),
   trackingMaterials: guidePage(23, 1, 8, 3),
-  dyeingFurniture: guidePage(317, 3, 34),
-  furniturePlacement: guidePage(67, 7, 1),
+  dyeingFurniture: guideArticle(317, 3, 34),
+  furniturePlacement: guideArticle(67, 7, 1),
   lucaFruit: guidePage(47, 3, 9),
   planetBuilding: guidePage(90, 7, 11),
-  roads: guidePage(93, 7, 13),
-  roller: guidePage(116, 7, 15),
-  capacity: guidePage(122, 7, 16),
+  roads: guideArticle(93, 7, 13),
+  roller: guideArticle(116, 7, 15),
+  capacity: guideArticle(122, 7, 16),
   selling: guidePage(33, 1, 13),
   market: guidePage(311, 3, 30),
   forecast: guidePage(313, 3, 31),
   comparing: guidePage(315, 3, 32),
   harvestPeriod: guidePage(28, 3, 33),
   bazaar: guidePage(221, 5, 6),
-  magicWheel: guidePage(247, 5, 10),
-  wardrobe: guidePage(348, 4, 20),
+  magicWheel: guideArticle(247, 5, 10),
+  wardrobe: guideArticle(348, 4, 20),
   neighborClothing: guidePage(349, 4, 20, 2),
-  matchingOutfit: guidePage(350, 4, 20, 3),
   sizes: guidePage(351, 4, 20, 4),
-  neighborProfile: guidePage(127, 4, 1),
+  neighborProfile: guideArticle(127, 4, 1),
   bond: guidePage(137, 4, 2),
-  gifts: guidePage(139, 4, 3),
+  gifts: guideArticle(139, 4, 3),
   preferences: guidePage(141, 4, 3, 2),
   levelUp: guidePage(145, 4, 4),
-  movingIn: guidePage(147, 4, 5),
+  movingIn: guideArticle(147, 4, 5),
   houseUpgrade: guidePage(167, 4, 8),
-  friendshipFlower: guidePage(146, 4, 18),
-  invitation: guidePage(191, 4, 14),
-  wrapping: guidePage(70, 4, 47),
-  hats: guidePage(901, 4, 901),
-  wingChun: guidePage(903, 4, 903),
-  appraisal: guidePage(907, 4, 907),
-  trafficQuiz: guidePage(911, 4, 911),
-  beetleBattle: guidePage(914, 4, 914),
-  dollExchange: guidePage(917, 4, 917),
-  expedition: guidePage(919, 4, 919),
-  weeding: guidePage(923, 4, 923),
-  garden: guidePage(275, 4, 16),
+  friendshipFlower: guideArticle(146, 4, 18),
+  invitation: guideArticle(191, 4, 14),
+  wrapping: guideArticle(70, 4, 47),
+  hats: guideArticle(901, 4, 901),
+  wingChun: guideArticle(903, 4, 903),
+  appraisal: guideArticle(907, 4, 907),
+  trafficQuiz: guideArticle(911, 4, 911),
+  beetleBattle: guideArticle(914, 4, 914),
+  dollExchange: guideArticle(917, 4, 917),
+  expedition: guideArticle(919, 4, 919),
+  weeding: guideArticle(923, 4, 923),
+  garden: guideArticle(275, 4, 16),
+  fieldSign: guideArticle(241, 6, 7),
+  season: guideArticle(1471373033, 3, 1471373033),
+  vitality: guideArticle(419029708, 3, 419029708),
+  shopping: guidePage(1311773843, 5, 1311773843),
+  hairDye: guideArticle(1329233380, 3, 1329233380),
+  vignette: guideArticle(443862490, 7, 443862490),
+  decoration: guideArticle(4030056751, 7, 4030056751),
 };
 
 export function matchesGuidePage(target: GuideTarget, candidate: GuideTarget) {
@@ -106,14 +118,28 @@ export function resolveGuideLinks(
   guide: GuideView,
   input: GuideInput,
 ) {
-  const links = [];
+  return instructionTopics(targets, guide, input).map((topic) => topic.pages[0]!);
+}
+
+export function instructionTopics(
+  targets: readonly GuideTarget[],
+  guide: GuideView,
+  input: GuideInput,
+) {
+  const pages = gameGuidePages(guide);
   const seen = new Set<number>();
-  for (const target of targets) {
-    if (seen.has(target.id)) continue;
-    const page = guide.pages.find((page) => matchesGuidePage(target, page));
-    if (!page) continue;
-    seen.add(target.id);
-    links.push({ id: page.id, ...(page[input] ?? page.keyboard) });
-  }
-  return links;
+  return targets.flatMap((target) => {
+    const page = pages.find((part) => matchesGuidePage(target, part));
+    if (!page || seen.has(page.id)) return [];
+    const parts = target.article
+      ? pages.filter((part) => part.categoryId === page.categoryId && part.groupId === page.groupId)
+      : [page];
+    const sections = parts
+      .filter(({ id }) => !seen.has(id))
+      .map((part) => {
+        seen.add(part.id);
+        return { id: part.id, ...(part[input] ?? part.keyboard) };
+      });
+    return [{ id: page.id, pages: sections, switchable: parts.some((part) => !!part.touch) }];
+  });
 }

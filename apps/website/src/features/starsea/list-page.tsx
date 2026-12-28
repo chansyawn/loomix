@@ -17,8 +17,7 @@ import { MapResults } from "./map-results";
 import { RegionalResults } from "./regional-results";
 import { mineralTagId } from "./spawns";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
-import { HangoutPreview } from "@/features/handbook/activities/hangouts/preview";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 
 export function StarseaListPage({
   data,
@@ -89,9 +88,10 @@ export function StarseaListPage({
   );
   return (
     <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
-      <HandbookPopover header pages={[guidePages.voyage, guidePages.anchor, guidePages.encounters]}>
-        <HangoutPreview />
-      </HandbookPopover>
+      <GuideDialog
+        header
+        pages={[guidePages.voyage, guidePages.anchor, guidePages.vitality, guidePages.encounters]}
+      />
       <ListToolbar
         summary={{ total: rows.length + regional.length, chips, onClear: clearFilters }}
         {...toolbar}

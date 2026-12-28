@@ -223,6 +223,12 @@ export function verifyEvidence(
           `Required starsea provenance ${collection}:${entry.id}.${field}`,
         );
       }
+  for (const { id, sections } of dataset.introductions) {
+    assert.ok(covered.has(`introductions:${id}:title`));
+    for (const index of sections.keys())
+      for (const field of ["title", "body"])
+        assert.ok(covered.has(`introductions:${id}:sections.${index}.${field}`));
+  }
   for (const collection of ["categories", "pages"] as const)
     for (const entry of dataset.lifeGuide[collection])
       for (const [field, value] of Object.entries(entry)) {

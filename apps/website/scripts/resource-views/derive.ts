@@ -1,7 +1,7 @@
 import { createImageResolver } from "@loomix/schema/assets";
 import {
   clothingViewPaths,
-  projectLifeGuide,
+  projectGameGuide,
   shopSlugs,
   type SearchRecord,
   type ViewPath,
@@ -10,6 +10,7 @@ import {
 import { indexSeasons } from "@/features/seasons/relations";
 import { indexRewards } from "@/features/entry-relations/reward-index";
 import { projectBirthdays } from "@/features/neighbors/birthdays";
+import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/features/starsea/view";
 import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/vignettes/view";
@@ -98,8 +99,20 @@ export function* deriveWebsiteViews({
   yield ["miscellaneous/index", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["neighbors/index", projectNeighborList(neighborView)];
   yield ["starsea/index", isletView];
-  yield ["handbook/gathering", detail.gathering.groups];
-  yield ["handbook/hangouts", detail.hangouts.rewards];
+  yield [
+    "handbook/activities",
+    {
+      gathering: detail.gathering.groups,
+      hangouts: detail.hangouts.rewards,
+      abilities: neighbors.neighbors
+        .filter(({ abilities }) => abilities.length)
+        .map((neighbor) => ({
+          ...neighborAvatar(neighbor, image),
+          ...neighborAliases(neighbor),
+          abilities: neighbor.abilities,
+        })),
+    },
+  ];
   yield ["vignettes/index", vignetteView];
   for (const key of ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const)
     yield [clothingViewPaths[key], projectClothingView(view.clothing, key, publicSlotIds)];
@@ -179,6 +192,6 @@ export function* deriveWebsiteViews({
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
   ];
-  yield ["handbook/guide", projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory)];
+  yield ["handbook/guide", projectGameGuide(dataset, imageIndex, videoInventory)];
   yield ["fertilizer/index", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

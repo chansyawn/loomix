@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { createFixture } from "../neighbors/fixtures/tables.ts";
 import { verifyGuideCorrections } from "./corrections.ts";
+import { introductionBody } from "./introductions.ts";
 import { groupGuideRecords, guideRows, guideTable, guideText, type GuideRecord } from "./rows.ts";
 import { guideBody, guideLabel } from "./text.ts";
 import { guideVideoInput } from "./videos.ts";
@@ -59,6 +60,17 @@ test("逐语言比较触屏内容，继承或相同内容不重复展示，同�
       shared,
     ).hasTouch,
   ).toBe(true);
+});
+
+test("功能说明按当前语言解析操作分支，只在键鼠和触屏文案有区别时提供切换", () => {
+  expect(introductionBody("[LAYOUT_KEYMOUSE#Press][LAYOUT_TOUCH#Tap]", 42, "en")).toEqual({
+    body: [{ text: "Press" }],
+    touch: [{ text: "Tap" }],
+  });
+  expect(introductionBody("[LAYOUT_KEYMOUSE#选择][LAYOUT_TOUCH#选择]", 42, "zh-CN")).toEqual({
+    body: [{ text: "选择" }],
+    touch: null,
+  });
 });
 
 test("孤立设备、重复、断页或部分未投放的篇目需要复核", () => {

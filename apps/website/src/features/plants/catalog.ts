@@ -75,6 +75,10 @@ export function buildPlantsData(
 ): PlantsData {
   const image = createImageResolver(imageIndex);
   const tagsFor = createRecordTagResolver(tagIndex);
+  // 有完整采集组时，砍伐产物和反向来源都由采集组提供。果实仍使用植物配置。
+  const fellingTrees = new Set(
+    catalog.gathering.flatMap((group) => (group.activity === "felling" ? [group.itemId] : [])),
+  );
   const seeds: PlantSeed[] = catalog.items
     .filter((item): item is ItemOf<"seed"> => item.kind === "seed")
     .map(({ kind: _kind, tagIds: _tagIds, growth, ...seed }) => ({
@@ -163,7 +167,11 @@ export function buildPlantsData(
       flowerColors: record.flowerColorTagIds
         ? directOptions(tagIndex, record.flowerColorTagIds)
         : null,
-      treeDrops: record.drops?.filter(({ itemId }) => itemRefs.has(itemId)) ?? null,
+      treeDrops:
+        record.drops?.filter(
+          ({ itemId, source }) =>
+            itemRefs.has(itemId) && (source !== "felling" || !fellingTrees.has(record.id)),
+        ) ?? null,
     };
     return { ...item, summary: summarize([item]) };
   });

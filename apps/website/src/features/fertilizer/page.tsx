@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
 import { FertilizerLayout } from "./layout";
@@ -44,14 +44,20 @@ export function FertilizerPage({
         />
       }
     >
-      <HandbookPopover
+      <GuideDialog
         header
+        title={m.fertilizer_guide()}
+        localLabel={m.calculation_instructions()}
         pages={[
-          guidePages.fertilizer,
           guidePages.mixingFertilizer,
           guidePages.fertilizerIngredients,
+          guidePages.fertilizer,
+          guidePages.fertilizerEffects,
+          guidePages.applyingFertilizer,
         ]}
-      />
+      >
+        <p className="type-reading wrap-anywhere">{m.fertilizer_calculation()}</p>
+      </GuideDialog>
       <ToolWorkspace
         title={m.fertilizer_preview()}
         summary={<BlendSummary preview={preview} />}

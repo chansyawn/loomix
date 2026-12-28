@@ -55,8 +55,11 @@ test("相同比赛合并，挖宝独立，反查仅指向直接奖励且保留�
   const data = build();
   const { rewards } = data.hangouts;
   const encode = createViewEncoder(images, "zh-CN");
-  const path = "handbook/hangouts";
-  expect(decodeView(encode(path, rewards), "zh-CN", path).data).toEqual(rewards);
+  const path = "handbook/activities";
+  expect(
+    decodeView(encode(path, { gathering: [], hangouts: rewards, abilities: [] }), "zh-CN", path)
+      .data,
+  ).toMatchObject({ hangouts: rewards });
   const activities = ["fish", "insect", "beach"];
   expect(rewards.matches).toMatchObject([
     {
@@ -85,7 +88,8 @@ test("相同比赛合并，挖宝独立，反查仅指向直接奖励且保留�
 
 test("搜索结果列出命中的实际玩法和赛果，按组定位且跳过没有配置的挖宝", () => {
   const { rewards } = fixture().build().hangouts;
-  const search = (term: string) => findActivities({ gathering: [], hangouts: rewards }, term);
+  const search = (term: string) =>
+    findActivities({ gathering: [], hangouts: rewards, abilities: [] }, term);
   expect(search("挖宝")).toMatchObject([
     { activity: "hangouts", caption: "参与挖宝", anchor: treasureAnchor },
   ]);
@@ -109,9 +113,10 @@ test("搜索结果列出命中的实际玩法和赛果，按组定位且跳过�
 test("各比赛结果独立校验概率总和与等概率提示，挖宝直接发放礼盒", () => {
   const { images, build } = fixture();
   const { rewards } = build().hangouts;
-  const path = "handbook/hangouts";
+  const path = "handbook/activities";
   const encode = createViewEncoder(images, "zh-CN");
-  const decode = () => decodeView(encode(path, rewards), "zh-CN", path);
+  const decode = () =>
+    decodeView(encode(path, { gathering: [], hangouts: rewards, abilities: [] }), "zh-CN", path);
   const match = rewards.matches[0]!;
   match.win[0]!.probability = 0.5;
   expect(decode).toThrow("奖励概率之和");

@@ -1,102 +1,107 @@
-import { ChevronRightIcon } from "lucide-react";
 import type { GatheringGroup } from "@loomix/schema/website-resources";
+import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { EntryLink } from "@/features/entry-relations/links";
-import { omnidexEntryLocation, plantDropsAnchor } from "@/features/omnidex/entry-location";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { Button } from "@/ui/components/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select";
 import type { ActivitySelection } from "../model";
-import { selectGathering } from "./search";
+import { groupGathering, selectGathering } from "./search";
 import { gatheringAnchor } from "./location";
 import { gatheringCondition, gatheringTitle } from "./labels";
 import { GatheringRewards } from "./rewards";
-
-function GatheringHeader({ group }: { group: GatheringGroup }) {
-  const title = gatheringTitle(group);
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <h3 data-activity-anchor={gatheringAnchor(group)} className="min-w-0 scroll-mt-2 type-name">
-        {group.activity === "felling" ? (
-          <EntryLink
-            {...omnidexEntryLocation(group)}
-            hash={plantDropsAnchor}
-            className="control-row -mx-2 inline-flex min-h-8 items-center gap-2 rounded-lg px-2 link-label"
-          >
-            <ResourceImage
-              image={group.image}
-              alt=""
-              variant="sticker"
-              className="size-8 shrink-0"
-            />
-            {title} <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
-          </EntryLink>
-        ) : (
-          title
-        )}
-      </h3>
-      <p
-        className={
-          group.activity === "digging"
-            ? "w-full type-body"
-            : "type-caption text-muted-foreground tabular-nums"
-        }
-      >
-        {gatheringCondition(group)}
-      </p>
-    </div>
-  );
-}
+import { GatheringComparison, type CardExpansion } from "./comparison";
 
 export function GatheringContent({
   groups,
   selection,
+  expansion,
   onSelect,
 }: {
   groups: GatheringGroup[];
   selection: ActivitySelection;
+  expansion: CardExpansion;
   onSelect: (selection: ActivitySelection) => void;
 }) {
   const { activity } = selection;
-  const { options, selected } = selectGathering(groups, selection);
-  if (!selected) return null;
-  const trees = options.flatMap((group) => (group.activity === "felling" ? [group] : []));
-  const visible = trees.length ? [selected] : options;
-  const firstWithChance = visible.find((group) => group.rewards[0].probability !== null);
+  const { options, visible, selected, drops, common } = selectGathering(groups, selection);
+  const first = options[0];
+  if (!first) return null;
+  if (activity === "digging")
+    return options.map((group) => (
+      <section
+        key={group.id}
+        className="grid min-w-0 gap-2 not-first:border-t not-first:border-dashed not-first:pt-4"
+      >
+        <h3 data-activity-anchor={gatheringAnchor(group)} className="w-fit scroll-mt-2 type-name">
+          {gatheringTitle(group)}
+        </h3>
+        <p className="type-body">{gatheringCondition(group)}</p>
+        <GatheringRewards group={group} explainChance={group === first} />
+      </section>
+    ));
+  const countVaries = options.some(
+    (group) =>
+      group.activity !== "digging" &&
+      first.activity !== "digging" &&
+      group.gatherCount !== first.gatherCount,
+  );
+  const sections = groupGathering(visible, (group) => group.rewards.some((reward) => reward.card));
+  const filter = m.handbook_drop_filter();
   return (
     <>
-      {trees.length > 1 && (
-        <div className="grid grid-cols-2 gap-1 @sm/reader:grid-cols-3 @2xl/reader:grid-cols-4">
-          {trees.map((tree) => (
-            <button
-              key={tree.id}
-              type="button"
-              className="control-row flex min-w-0 cursor-pointer items-center gap-2 rounded-xl px-2 py-1.5 text-start type-body wrap-anywhere focus-visible:control-focus-inset"
-              aria-pressed={tree === selected}
-              onClick={() => onSelect({ activity: "felling", tree: tree.id })}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {!countVaries && <p className="type-body tabular-nums">{gatheringCondition(first)}</p>}
+        <div className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="type-caption text-muted-foreground">{filter}</span>
+          <Select
+            value={selected?.id ?? 0}
+            onValueChange={(value) => onSelect({ activity, drop: value || undefined })}
+          >
+            <SelectTrigger aria-label={filter} className="max-w-60 min-w-0 flex-1">
+              <SelectValue>{selected?.name ?? m.scope_all()}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value={0}>{m.scope_all()}</SelectItem>
+                {drops.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          {selected && (
+            <Button
+              size="sm"
+              iconOnly
+              aria-label={m.filter_clear_group({ label: filter })}
+              onClick={() => onSelect({ activity })}
             >
-              <ResourceImage
-                image={tree.image}
-                alt=""
-                variant="sticker"
-                className="size-8 shrink-0"
-              />
-              {tree.name}
-            </button>
-          ))}
+              <XIcon aria-hidden />
+            </Button>
+          )}
         </div>
-      )}
-      {activity !== "digging" && (
-        <p className="type-caption text-muted-foreground">{m.handbook_mighty_strike()}</p>
-      )}
-      {visible.map((group) => (
-        <section
-          key={group.id}
-          data-activity-selection={group.id === selection.tree || undefined}
-          className="grid min-w-0 gap-2 not-first:border-t not-first:border-dashed not-first:pt-4"
-        >
-          <GatheringHeader group={group} />
-          <GatheringRewards group={group} explainChance={group === firstWithChance} />
-        </section>
+      </div>
+      {Array.from(sections, ([showCards, rows], index) => (
+        <GatheringComparison
+          key={showCards ? "cards" : "materials"}
+          showCards={showCards}
+          groups={rows}
+          common={common}
+          selected={selected}
+          expansion={expansion}
+          showCount={countVaries}
+          explain={index === 0}
+        />
       ))}
+      <p className="type-caption text-muted-foreground">{m.handbook_mighty_strike()}</p>
     </>
   );
 }

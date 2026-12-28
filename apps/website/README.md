@@ -41,13 +41,13 @@
 - [共享列表](src/features/wiki-pages/list-page/)的卡片和表格共用查询结果。图鉴复用 [OmnidexResults](src/features/omnidex/list.tsx) 和[对应占位](src/features/omnidex/list-loading.tsx)，两者共用列定义、默认值和筛选计数。
 - `pendingComponent` 须在页面分包加载前可用。复用[列表占位](src/features/wiki-pages/list-page/loading.tsx)、[详情布局](src/features/wiki-pages/detail-page/layout.tsx)或工具框架，避免引入完整页面。空数据、加载失败和页面不存在用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
 - 参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 声明菜单选中项和返回链接，由加载器提供标题。核对[来源路径](src/features/entry-relations/list-origin.ts)，让[关联链接](src/features/entry-relations/links.tsx)保留最初来源，为直达详情提供默认返回入口。
-- 关联生活指南时，按[游戏资料调查](../../.agents/skills/investigate-game-data/SKILL.md#核对客户端资料)核对原文，在[指南分页](src/features/handbook/guide-pages.ts)登记目标。客户端更新后执行[发布契约检查](#发布契约检查)，同名分页和名称相近的玩法还需按正文复核。
+- 按[内容归属](DESIGN.md#内容归属)选择展示位置。关联游戏指南时，按[游戏资料调查](../../.agents/skills/investigate-game-data/SKILL.md#核对客户端资料)核对原文，在[指南分页](src/features/handbook/guide-pages.ts)登记单页或整篇目标。新增功能说明在[主题编排](src/features/handbook/introduction-pages.ts)中指定分类和合并顺序。客户端更新后执行[发布契约检查](#发布契约检查)，同名分页和名称相近的玩法还需按正文复核。
 
 ### URL 与阅读状态
 
 - 名称搜索共用[搜索框](src/features/name-search/search-input.tsx)和 `q`。将分享或刷新时要保留的筛选、页签 `view`、布局 `layout`、排序、定位和工具输入写入 URL，省略空值与默认值。
 - 按当前路由和页签的完整选项校验，丢弃未知字段和无效值。多选只移除无效项，保留合法但无结果的组合。参数改名或格式变更无需兼容。
-- [谷地手册](src/features/handbook/search.ts)统一管理页签、章节和搜索。章节就近维护专属参数校验、链接生成和锚点命名，跨页引用用对应的链接函数。切换章节清除前一章的专属参数。查询参数保存选择，锚点用于一次定位和短暂高亮，前进后退优先恢复阅读位置。
+- [谷地手册](src/features/handbook/search.ts)统一管理页签、章节和搜索。章节就近维护专属参数校验、链接生成和锚点命名，跨页引用用对应的链接函数。各页签记住搜索和阅读位置。切换章节清除前一章的专属参数。查询参数保存选择，锚点用于一次定位和短暂高亮，前进后退优先恢复阅读位置。
 - 连续调整工具输入时[替换当前记录并保持滚动位置](src/features/wiki-pages/tool-navigation.ts)。临时编辑状态留在页面内。详情页用[阅读状态](src/features/wiki-pages/detail-page/reading-state.ts)保存仅需在前进或后退时恢复的内容。
 
 ## 多语言

@@ -1,26 +1,16 @@
-import type { GatheringGroup, GatheringSources } from "@loomix/schema/website-resources";
+import type { GatheringGroup, GatheringSource } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import { rewardProbabilities } from "@/features/omnidex/data/reward-probabilities";
 import { entrySummary } from "@/features/omnidex/data/entry";
 
 export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexIndexes) {
   const items = new Map(catalog.items.map((item) => [item.id, item]));
-  const byReward = new Map<number, GatheringSources>();
   const groups = catalog.gathering.map((group): GatheringGroup => {
     const target = group.activity === "digging" ? null : items.get(group.itemId);
     const rewards = rewardProbabilities(group.rewards).map(({ itemId, quantity, probability }) => {
       const item = ingredientItemsById.get(itemId);
       if (!item?.browsable && !item?.card)
         throw new Error(`采集来源 ${group.id} 的奖励 ${itemId} 缺少详情入口`);
-      const sources = byReward.get(itemId) ?? {};
-      if (group.activity === "mining" && target) {
-        const minerals = (sources.mining ??= []);
-        if (!minerals.some((mineral) => mineral.id === target.id))
-          minerals.push({ id: target.id, name: target.name });
-      }
-      if (group.activity === "felling") sources.felling = true;
-      if (group.activity === "digging") sources.digging = true;
-      byReward.set(itemId, sources);
       return {
         ...entrySummary(item),
         card: item.card,
@@ -41,5 +31,16 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
       gatherCount: group.gatherCount,
     };
   });
-  return { groups, byReward };
+  const byTree = new Map<number, GatheringGroup>();
+  const byReward = new Map<number, GatheringSource[]>();
+  for (const group of groups) {
+    if (group.activity === "felling") byTree.set(group.id, group);
+    const { rewards, ...source } = group;
+    for (const { id, quantity, probability } of rewards) {
+      const sources = byReward.get(id) ?? [];
+      sources.push({ ...source, quantity, probability });
+      byReward.set(id, sources);
+    }
+  }
+  return { groups, byReward, byTree };
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { VignetteSchema } from "../vignettes/index.ts";
+import { AbilitySchema } from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
   CatchActivitySchema,
@@ -21,7 +22,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 94;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 95;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -68,8 +69,7 @@ export const staticViewPaths = [
   "neighbors/index",
   "starsea/index",
   "vignettes/index",
-  "handbook/gathering",
-  "handbook/hangouts",
+  "handbook/activities",
   "handbook/guide",
   ...Object.values(clothingViewPaths),
   ...omnidexTabPaths,
@@ -204,20 +204,22 @@ const gatheringReward = hangoutReward.extend({
 const gatheringBase = z.strictObject({
   id: IdSchema,
   probabilityReference: GatheringProbabilityReferenceSchema,
-  rewards: gatheringReward.array().min(1),
 });
+const gatheringTarget = gatheringBase.extend({
+  activity: z.enum(["mining", "felling"]),
+  name: z.string().min(1),
+  image: z.string().nullable(),
+  gatherCount: IdSchema,
+});
+const diggingRule = gatheringBase.extend({
+  activity: z.literal("digging"),
+  trigger: DiggingTriggerSchema,
+});
+const rewardList = { rewards: gatheringReward.array().min(1) };
 const gatheringGroup = z
   .discriminatedUnion("activity", [
-    gatheringBase.extend({
-      activity: z.enum(["mining", "felling"]),
-      name: z.string().min(1),
-      image: z.string().nullable(),
-      gatherCount: IdSchema,
-    }),
-    gatheringBase.extend({
-      activity: z.literal("digging"),
-      trigger: DiggingTriggerSchema,
-    }),
+    gatheringTarget.extend(rewardList),
+    diggingRule.extend(rewardList),
   ])
   .refine(matchesGatheringActivity)
   .refine(
@@ -226,15 +228,14 @@ const gatheringGroup = z
       (rewards.every(({ probability }) => probability !== null) && completeRewardChances(rewards)),
     "采集概率应整组留空或合计为 1，有参考说明时必须提供概率",
   );
-const gatheringSources = z
-  .strictObject({
-    mining: namedRecord.array().min(1).optional(),
-    felling: z.literal(true).optional(),
-    digging: z.literal(true).optional(),
-  })
-  .optional();
+const outcome = { quantity: IdSchema, probability: probability.nullable() };
+const gatheringSource = z
+  .discriminatedUnion("activity", [gatheringTarget.extend(outcome), diggingRule.extend(outcome)])
+  .refine(matchesGatheringActivity)
+  .refine((source) => !source.probabilityReference || source.probability !== null);
+const gatheringSources = gatheringSource.array().min(1).optional();
 export type GatheringGroup = z.infer<typeof gatheringGroup>;
-export type GatheringSources = NonNullable<z.infer<typeof gatheringSources>>;
+export type GatheringSource = z.infer<typeof gatheringSource>;
 const matchRewards = hangoutReward
   .array()
   .min(1)
@@ -265,6 +266,20 @@ const hangoutSource = z.discriminatedUnion("outcome", [
 ]);
 export type HangoutRewards = z.infer<typeof hangoutRewards>;
 export type HangoutSource = z.infer<typeof hangoutSource>;
+const activitiesView = z.strictObject({
+  gathering: gatheringGroup.array(),
+  hangouts: hangoutRewards,
+  abilities: z
+    .strictObject({
+      id: IdSchema,
+      name: z.string().min(1),
+      aliases: z.string().array().optional(),
+      avatar: z.string().nullable(),
+      abilities: AbilitySchema.array().min(1),
+    })
+    .array(),
+});
+export type ActivitiesView = z.infer<typeof activitiesView>;
 const priceRange = z.strictObject({ min: IdSchema, max: IdSchema });
 const dishPriceRange = priceRange
   .extend({
@@ -344,6 +359,7 @@ const detailSchemas = {
         creatureSpawns: creatureSpawnSource.array().min(1).optional(),
         giftBox: giftBox.optional(),
         sourceGiftBoxes,
+        felling: gatheringGroup.refine((group) => group.activity === "felling").optional(),
         gatheringSources,
         hangoutSources: hangoutSource.array().min(1).optional(),
       })
@@ -473,8 +489,7 @@ const staticViewSchemas = {
       })
       .array(),
   }),
-  "handbook/gathering": gatheringGroup.array(),
-  "handbook/hangouts": hangoutRewards,
+  "handbook/activities": activitiesView,
   "vignettes/index": list,
   "handbook/guide": GuideViewSchema,
   [clothingViewPaths.items]: clothing,

@@ -1,9 +1,17 @@
+import type { ActivitiesView } from "@loomix/schema/website-resources";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relationSearchThreshold } from "@/features/entry-relations/model";
 import { RewardLink } from "@/features/entry-relations/reward-item";
 import { loadFurniture } from "@/features/furniture/data";
+import { AbilityComparison } from "@/features/handbook/activities/abilities";
+import { treeLocation } from "@/features/handbook/activities/gathering/location";
+import { GatheringRewards } from "@/features/handbook/activities/gathering/rewards";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { HandbookLink } from "@/features/handbook/handbook-link";
 import { prepareNameSearch } from "@/features/name-search/matcher";
 import { KeepsakeCost } from "@/features/neighbors/keepsakes";
+import { personalGuide } from "@/features/neighbors/guides";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import {
   ItemDisplayCard,
@@ -29,9 +37,10 @@ import { loadSeasonExample, type SeasonExample } from "./season-example";
 import { KeepsakeExamples, TableExamples } from "./table-examples";
 
 async function loadItemExamples() {
-  const [{ data }, plants] = await Promise.all([
+  const [{ data }, plants, activities] = await Promise.all([
     loadMiscellaneous(),
     readWebsiteView<PlantsTab<"items">>("plants/items"),
+    readWebsiteView<ActivitiesView>("handbook/activities"),
   ]);
   const examples = [
     ...data.items.map((item) => ({ item })),
@@ -53,10 +62,42 @@ async function loadItemExamples() {
   const other = plants.rows.find((item) => item.harvestCount === null && item.description);
   return {
     rarities,
+    activities,
     rows: [longest, materials[0], utility].filter((item) => item !== undefined),
     relations: [...materials, ...(utility ? [utility] : [])],
     plants: [harvest, other].filter((item) => item !== undefined),
   };
+}
+
+function HandbookExamples({ gathering, abilities }: ActivitiesView) {
+  const tree = gathering.find(
+    (group) => group.activity === "felling" && group.rewards.some((reward) => reward.card),
+  );
+  const neighbors = abilities
+    .filter((neighbor) =>
+      neighbor.abilities.some((ability) => personalGuide(neighbor.id, ability.unlockLevel).length),
+    )
+    .slice(0, 2);
+  return (
+    <div className="@container grid min-w-0 gap-5">
+      {tree?.activity === "felling" && (
+        <div className="grid min-w-0 gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <h3 className="flex min-w-0 items-center gap-1 type-name wrap-anywhere">
+              {tree.name}
+              <GuideDialog subject={tree.name} pages={[guidePages.felling]} />
+            </h3>
+            <HandbookLink
+              destination={treeLocation(tree.id)}
+              label={m.handbook_tree_comparison()}
+            />
+          </div>
+          <GatheringRewards group={tree} explainChance />
+        </div>
+      )}
+      <AbilityComparison neighbors={neighbors} />
+    </div>
+  );
 }
 
 type RarityExamples = Awaited<ReturnType<typeof loadItemExamples>>["rarities"];
@@ -218,6 +259,15 @@ export function Patterns() {
           id: "tables",
           title: "Table",
           content: retry || <TableExamples rows={data?.rows} plants={data?.plants} />,
+        },
+        {
+          id: "handbook",
+          title: m.nav_handbook(),
+          content: data ? (
+            <HandbookExamples {...data.activities} />
+          ) : (
+            exampleFallback(examples, m.nav_handbook())
+          ),
         },
         {
           id: "keepsakes",

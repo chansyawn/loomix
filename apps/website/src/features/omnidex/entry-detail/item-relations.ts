@@ -19,6 +19,7 @@ export function projectItemRelations(
   return {
     giftBox: data.giftBoxes.boxes.get(id),
     sourceGiftBoxes: data.giftBoxes.byReward.get(id),
+    felling: data.gathering.byTree.get(id),
     gatheringSources: data.gathering.byReward.get(id),
     hangoutSources: data.hangouts.byReward.get(id),
     gifts: itemGiftPreferences(dataset.neighbors, item, tagIndex, image),

@@ -4,6 +4,7 @@ import type { SearchRecord } from "@loomix/schema/website-resources";
 import { prepareNameQuery, createSearchNormalizer } from "@/features/name-search/matcher";
 import { activitySearchTerms } from "@/features/handbook/activities/model";
 import { activityIds, type Activity } from "@/features/handbook/location";
+import { shopsItem } from "@/features/shops/navigation";
 import { flowersItem, toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { omnidexCategory, categoryNames } from "@/features/omnidex/category";
 import { collectionLabels } from "@/features/omnidex/collection-labels";
@@ -36,6 +37,7 @@ export type SearchTarget =
   | SearchRecord
   | SeasonTarget
   | GuidePageTarget
+  | { kind: "shops"; id: typeof shopsItem.to; name: string }
   | { kind: "starseaMap"; id: "/starsea"; name: string; aliases: string[] }
   | {
       kind: "handbook";
@@ -57,7 +59,8 @@ const kinds = {
   islet: ["starsea", m.search_islet],
   vignette: ["vignettes", m.nav_vignettes],
   handbook: ["handbook", m.nav_handbook],
-  guidePage: ["handbook", m.nav_life_guide],
+  guidePage: ["handbook", m.game_guide],
+  shops: ["all", m.home_explore],
   tool: ["tools", m.scope_tools],
   flowerSeries: ["tools", m.nav_flowers],
 } as const;
@@ -114,7 +117,8 @@ export function prepareSearch(records: SearchRecord[]) {
       name: m.handbook_activities(),
       aliases: [m.nav_handbook()],
     },
-    { kind: "handbook", id: "guide", name: m.nav_life_guide() },
+    { kind: "handbook", id: "guide", name: m.game_guide(), aliases: [m.nav_life_guide()] },
+    { kind: "shops", id: shopsItem.to, name: shopsItem.title },
     ...activityIds.map((id): SearchTarget => {
       const { name, aliases, tool } = activitySearchTerms(id);
       return { kind: "handbook", id, name, aliases, keywords: tool ? [tool] : [] };
@@ -153,5 +157,10 @@ export function findResults(rows: SearchRows, keyword: string, scope: Scope) {
     else continue;
     buckets[rank]!.push(row);
   }
-  return buckets.flat();
+  const results = buckets.flat();
+  if (scope !== "all") return results;
+  const direct = new Set(
+    results.filter(({ target }) => target.kind !== "guidePage").map(({ name }) => name),
+  );
+  return results.filter(({ target, name }) => target.kind !== "guidePage" || !direct.has(name));
 }

@@ -1,6 +1,7 @@
 import { SeasonIcons } from "@/features/seasons/marks";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon, MapIcon } from "lucide-react";
+import { activityLocation } from "@/features/handbook/location";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RelationIconGroup } from "@/features/entry-relations/relation-icon-group";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
@@ -81,7 +82,12 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
       )}
       {islet.neighbors.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <span className="type-caption text-muted-foreground">{m.encounter_neighbors()}</span>
+          <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 type-caption">
+            <span className="text-muted-foreground">{m.encounter_neighbors()}</span>
+            <EntryLink {...activityLocation("hangouts")} className="inline-link">
+              {m.hangout_view_rewards()}
+            </EntryLink>
+          </div>
           <NeighborAvatars
             neighbors={islet.neighbors.map(({ id, name, image }) => ({ id, name, avatar: image }))}
           />

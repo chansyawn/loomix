@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { HandbookLink } from "../handbook-link";
-import { activityLocation, relatedLocation } from "../location";
+import { activityLocation } from "../location";
 import { activityLabels, relatedActivities } from "./model";
 
 export function RelatedActivities({ page }: { page: number }) {
@@ -12,7 +12,7 @@ export function RelatedActivities({ page }: { page: number }) {
       {activities.map((activity) => (
         <HandbookLink
           key={activity}
-          destination={relatedLocation(activityLocation(activity))}
+          destination={activityLocation(activity)}
           label={activityLabels[activity]()}
         />
       ))}

@@ -14,11 +14,9 @@ export const personalGuides = new Map<number, { level: number; target: GuideTarg
   [1018, { level: 4, target: guidePages.weeding }],
 ]);
 
-export function personalGuide({ id, bondLevels }: Pick<NeighborDetail, "id" | "bondLevels">) {
+export function personalGuide(id: number, level: number) {
   const interaction = personalGuides.get(id);
-  if (!interaction) return [];
-  const level = bondLevels.find((row) => row.level === interaction.level);
-  return level?.unlocks.some((unlock) => unlock.personal) ? [interaction.target] : [];
+  return interaction?.level === level ? [interaction.target] : [];
 }
 
 export function bondGuides(levels: NeighborDetail["bondLevels"]) {

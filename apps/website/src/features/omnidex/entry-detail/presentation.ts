@@ -25,6 +25,7 @@ export function omnidexDetailPresentation({
   cardDetails,
   rewards,
   ingredientPrices,
+  itemRelations,
 }: OmnidexDetailDocument): OmnidexDetailPresentation {
   const tags = overview.detailTags;
   switch (model.category) {
@@ -38,7 +39,7 @@ export function omnidexDetailPresentation({
     case "creatures":
       return creaturesDetailPresentation(model.detail);
     case "plants":
-      return plantsDetailPresentation(model.detail, tags.origin);
+      return plantsDetailPresentation(model.detail, tags.origin, itemRelations?.felling);
     case "dishes":
       return dishesDetailPresentation(
         model.detail,

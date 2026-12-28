@@ -10,6 +10,7 @@ import { textField, type DetailField } from "@/features/wiki-pages/detail-page/f
 import { omnidexRelationEntry } from "../entry-detail/relation-fields";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
+import { remainingSourceHints } from "@/features/handbook/activities/gathering/labels";
 import { sourceGiftBoxFields } from "../entry-detail/gift-box-fields";
 import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
@@ -53,13 +54,18 @@ function CardInformation({
   exclusive?: RewardRelations["exclusive"];
 }) {
   const fields: DetailField[] = [];
-  const source = exclusiveSourceField(exclusive, card, m.acquisition());
+  const hints = [...remainingSourceHints(card.acquisitionHints, detail?.gatheringSources)];
+  const source = exclusiveSourceField(
+    exclusive,
+    { id: card.id, acquisitionHints: hints },
+    m.acquisition(),
+  );
   if (source) fields.push(source);
-  else if (card.acquisitionHints?.length) {
+  else if (hints.length) {
     fields.push({
       kind: "textList",
       label: m.acquisition(),
-      value: card.acquisitionHints,
+      value: hints,
       separator: " ·",
     });
   }

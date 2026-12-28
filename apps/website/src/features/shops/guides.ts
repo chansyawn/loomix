@@ -5,14 +5,8 @@ export const jellyItemId = 200006;
 export const jellyGuides = [guidePages.bazaar, guidePages.magicWheel];
 
 export function shopGuides(shop: ShopId, category: string) {
-  if (shop === "neighborWardrobe")
-    return [
-      guidePages.wardrobe,
-      guidePages.neighborClothing,
-      guidePages.matchingOutfit,
-      guidePages.sizes,
-    ];
-  if (shop !== "glennsGoods") return [];
+  if (shop === "neighborWardrobe") return [guidePages.wardrobe];
+  if (shop !== "glennsGoods") return shop === "loomixMart" ? [guidePages.shopping] : [];
   if (category === "dishes") return [guidePages.selling, guidePages.proficiency];
   if (category && category !== "plants") return [guidePages.selling];
   return [

@@ -8,30 +8,32 @@ import { cn } from "@/ui/lib/utils";
 export function RewardItems({
   items,
   anchorFor,
-  currentItem,
   showProbability = true,
 }: {
   items: readonly GatheringGroup["rewards"][number][];
   anchorFor?: (itemId: number) => string;
-  currentItem?: number;
   showProbability?: boolean;
 }) {
   return (
     <ul
       className={cn(
         "-mx-2.5 grid min-w-0",
-        items.length > 1 && "gap-x-1 @2xs:grid-cols-2 @min-[29rem]:grid-cols-3",
+        items.length > 1 && "gap-x-1 @2xs:grid-cols-2",
+        items.length !== 4 && items.length > 2 && "@min-[29rem]:grid-cols-3",
+        items.length === 4 && "@min-[43rem]:grid-cols-4",
       )}
     >
       {items.map((reward) => (
         <li
           key={`${reward.id}:${reward.quantity}`}
           data-activity-anchor={anchorFor?.(reward.id)}
-          className={cn("min-w-0 scroll-mt-2 rounded-lg", reward.id === currentItem && "bg-muted")}
+          className="min-w-0 scroll-mt-2 rounded-lg"
         >
           <GameplayRelationItem
             itemId={reward.id}
-            name={reward.name}
+            name={
+              reward.card?.kind === "inspoCard" ? (reward.aliases?.[0] ?? reward.name) : reward.name
+            }
             media={cardFaceMedia(reward.image, reward.card?.face)}
             rarity={reward.rarity}
             quantity={reward.quantity}
@@ -41,7 +43,7 @@ export function RewardItems({
                 ? formatProbability(reward.probability)
                 : undefined
             }
-            destination={reward.id === currentItem ? undefined : itemLocation(reward)}
+            destination={itemLocation(reward)}
           />
         </li>
       ))}

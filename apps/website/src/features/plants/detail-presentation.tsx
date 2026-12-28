@@ -10,7 +10,10 @@ import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { flowerGuides, growthGuides } from "./guides";
-import { GatheringPreview } from "@/features/handbook/activities/gathering/preview";
+import type { GatheringGroup } from "@loomix/schema/website-resources";
+import { GatheringRewards } from "@/features/handbook/activities/gathering/rewards";
+import { gatheringCondition } from "@/features/handbook/activities/gathering/labels";
+import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
@@ -22,6 +25,7 @@ import { growthSections } from "./growth-section";
 export function plantsDetailPresentation(
   detail: PlantsDetail,
   origins: readonly OverviewTag[],
+  felling?: GatheringGroup,
 ): OmnidexDetailPresentation {
   if (detail.kind === "seed") return seedDetailPresentation(detail);
 
@@ -39,10 +43,7 @@ export function plantsDetailPresentation(
     addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
     addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
     const { drops } = detail.record.summary;
-    if (drops.groups.length > 0) {
-      const felling = drops.groups.some((group) =>
-        group.entries.some((entry) => entry.source === "felling"),
-      );
+    if (drops.groups.length || felling) {
       sections.push({
         id: plantDropsAnchor,
         title: m.produce_and_drops(),
@@ -50,8 +51,26 @@ export function plantsDetailPresentation(
           ...(detail.cultivation === "fruitTree" ? [guidePages.shakingTrees] : []),
           ...(felling ? [guidePages.felling] : []),
         ],
-        handbook: felling ? <GatheringPreview tree={detail.record.id} /> : undefined,
-        content: <PlantDropsInfo drops={drops} />,
+        link: felling && {
+          label: m.handbook_tree_comparison(),
+          destination: treeLocation(detail.record.id),
+        },
+        content: (
+          <div className="@container grid min-w-0 gap-3">
+            {!!drops.groups.length && <PlantDropsInfo drops={drops} />}
+            {felling && (
+              <div className="grid min-w-0 gap-1.5 not-first:border-t not-first:border-dashed not-first:pt-3">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="type-name">{m.tree_drops()}</h3>
+                  <p className="type-caption text-muted-foreground">
+                    {gatheringCondition(felling)}
+                  </p>
+                </div>
+                <GatheringRewards group={felling} explainChance />
+              </div>
+            )}
+          </div>
+        ),
       });
     }
   }

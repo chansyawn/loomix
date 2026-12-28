@@ -11,9 +11,9 @@ import {
 import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { findActivities } from "../model";
-import { previewGroups, previewRewards, selectGathering } from "./search";
+import { gatheringRewards, selectGathering } from "./search";
 import { groupLocation } from "./location";
-import { gatheringCondition, gatheringTitle } from "./labels";
+import { gatheringCondition, gatheringTitle, remainingSourceHints } from "./labels";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -97,14 +97,31 @@ function fixture() {
   const images = imageIndexFixture(catalog);
   const data = omnidexDetailFixture(catalog, images, gameplayTags);
   const detail = (id: number) => buildOmnidexDetailDocument(data, id, dataset);
-  return { gathering: data.gathering.groups, hangouts: data.hangouts.rewards, detail, images };
+  const abilities = [
+    {
+      id: 1011,
+      name: "多杰朗",
+      avatar: null,
+      abilities: [
+        { name: "制帽师的好运帽", description: null, unlockLevel: 2, additionalRequirement: null },
+      ],
+    },
+  ];
+  return {
+    gathering: data.gathering.groups,
+    hangouts: data.hangouts.rewards,
+    abilities,
+    detail,
+    images,
+  };
 }
 
 test("手册与物品反查使用同一份采集结果，规则独立计算，创想卡回到家具的卡片章节", () => {
-  const { gathering, detail, images } = fixture();
-  const path = "handbook/gathering";
+  const { gathering, detail, images, hangouts, abilities } = fixture();
+  const path = "handbook/activities";
   const encode = createViewEncoder(images, "zh-CN");
-  expect(decodeView(encode(path, gathering), "zh-CN", path).data).toEqual(gathering);
+  const activities = { gathering, hangouts, abilities };
+  expect(decodeView(encode(path, activities), "zh-CN", path).data).toEqual(activities);
   expect(gathering[0]).toMatchObject({
     gatherCount: 5,
     probabilityReference: "mineralSpecialDrop",
@@ -122,26 +139,62 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
     { id: 4, probability: 110 / 1010 },
   ]);
   expect(gathering[3].rewards[0].probability).toBe(1);
-  expect(detail(2).itemRelations?.gatheringSources).toEqual({ mining: [{ id: 1, name: "铁矿" }] });
-  expect(detail(3).itemRelations?.gatheringSources).toEqual({ digging: true });
+  expect(detail(6).itemRelations?.felling).toEqual(gathering[1]);
+  expect(detail(2).itemRelations?.gatheringSources).toMatchObject([
+    {
+      activity: "mining",
+      id: 1,
+      name: "铁矿",
+      quantity: 1,
+      probability: 0.24,
+      probabilityReference: "mineralSpecialDrop",
+    },
+  ]);
+  expect(detail(3).itemRelations?.gatheringSources).toMatchObject([
+    { activity: "digging", id: 19, quantity: 2, probability: 450 / 1010 },
+    { activity: "digging", id: 19, quantity: 1, probability: 450 / 1010 },
+    { activity: "digging", id: 22, quantity: 2, probability: 1 },
+  ]);
+  expect(detail(7).itemRelations?.gatheringSources).toMatchObject([
+    { probability: 0.75 },
+    { probability: null },
+  ]);
   expect(itemLocation(gathering[2].rewards[2])).toMatchObject({
     params: { id: "5" },
     hash: "inspo-cards",
   });
-  expect(detail(5).cardDetails?.[4]?.gatheringSources).toEqual({ digging: true, felling: true });
+  expect(detail(5).cardDetails?.[4]?.gatheringSources).toMatchObject([
+    { activity: "felling", probability: 19 / 649 },
+    { activity: "digging", probability: 110 / 1010 },
+  ]);
   expect(detail(5).itemRelations?.gatheringSources).toBeUndefined();
 });
 
-test("采集预览按树种或产物匹配来源，完整表定位到选中的矿点、树木和土包", () => {
+test("只合并已有采集记录的通用提示，保留并行来源和带条件的原文", () => {
+  const { detail } = fixture();
+  const hints = ["伐木", "敲矿", "铲子挖取获得", "开启礼盒", "推荐：铁矿敲矿可能获得"];
+  expect([...remainingSourceHints(hints, detail(7).itemRelations?.gatheringSources)]).toEqual([
+    "伐木",
+    "铲子挖取获得",
+    "开启礼盒",
+    "推荐：铁矿敲矿可能获得",
+  ]);
+  expect([...remainingSourceHints(hints, detail(5).cardDetails?.[4]?.gatheringSources)]).toEqual([
+    "敲矿",
+    "开启礼盒",
+    "推荐：铁矿敲矿可能获得",
+  ]);
+  const mound = ["推荐：挖掘土包可能获得", "完成相关备忘事项"];
+  expect([...remainingSourceHints(mound, detail(3).itemRelations?.gatheringSources)]).toEqual([
+    "完成相关备忘事项",
+  ]);
+  expect([...remainingSourceHints(hints)]).toEqual(hints);
+});
+
+test("完整表按一次定位的锚点找到矿点、树木和土包", () => {
   const { gathering } = fixture();
-  const [mine, tree, regular, party, otherMine] = gathering;
-  expect(previewGroups(gathering, { tree: 6 })).toEqual([tree]);
-  expect(previewGroups(gathering, { tree: mine.id })).toEqual([]);
-  expect(previewGroups(gathering, { item: 7 })).toEqual([mine, otherMine]);
-  expect(previewGroups(gathering, { item: 4 })).toEqual([tree, regular]);
-  expect(previewGroups(gathering, { item: 3 })).toEqual([regular, party]);
-  expect(previewRewards(otherMine, 7)[0].probability).toBeNull();
-  expect(groupLocation(tree)).toMatchObject({ search: { activity: "felling", tree: 6 } });
+  const [, tree, regular, party, otherMine] = gathering;
+  expect(groupLocation(tree)).toMatchObject({ search: { activity: "felling" }, hash: "tree-6" });
   expect(groupLocation(otherMine)).toMatchObject({
     search: { activity: "mining" },
     hash: "mine-9",
@@ -153,25 +206,43 @@ test("采集预览按树种或产物匹配来源，完整表定位到选中的�
   expect(groupLocation(party)).toMatchObject({ search: { activity: "digging" }, hash: "meteor" });
 });
 
-test("缩短奖励预览时保留目标产物的所有数量和整组概率", () => {
-  const [mine, tree, regular] = fixture().gathering;
-  const [two, one, card] = regular.rewards;
-  const materials = mine.rewards.map((reward) => ({ ...reward, probability: 30 / 1010 }));
-  const group = {
-    ...regular,
-    rewards: [{ ...card, probability: 20 / 1010 }, ...materials, two, one],
-  };
-  const original = [...group.rewards];
-  const visible = previewRewards(group, 3);
-  expect(visible).toEqual([two, one, materials[0], materials[1]]);
-  expect(visible[0].probability).toBe(450 / 1010);
-  expect(previewRewards(tree)).toEqual([tree.rewards[1], tree.rewards[0]]);
-  expect(group.rewards).toEqual(original);
+test("按掉落物筛选保留每组的概率、其他产物和公共列，无效筛选回到全部", () => {
+  const { gathering } = fixture();
+  const all = selectGathering(gathering, { activity: "mining" });
+  const selected = selectGathering(gathering, { activity: "mining", drop: 2 });
+  expect(selected.visible).toEqual([gathering[0]]);
+  expect(selected.selected).toMatchObject({ name: "铁矿石", probability: 0.24 });
+  expect(selected.common).toEqual(all.common);
+  expect(selected.common.map(({ id }) => id)).toEqual([7]);
+  expect(selectGathering(gathering, { activity: "mining", drop: 7 }).visible).toEqual(all.visible);
+  expect(selectGathering(gathering, { activity: "mining", drop: 999 })).toEqual(all);
+});
+
+test("详情按概率展示，速查优先显示选中的创想卡并保留同组的其他奖励", () => {
+  const tree = fixture().gathering[1];
+  const [card, wood] = tree.rewards;
+  const rare = { ...card, id: 42, probability: 0.01 };
+  const common = { ...card, probability: 0.09 };
+  const material = { ...wood, probability: 0.9 };
+  const group = { ...tree, rewards: [rare, material, common] };
+  expect(gatheringRewards(group)).toEqual({ materials: [material], cards: [common, rare] });
+  expect(gatheringRewards(group, rare.id)).toEqual({
+    materials: [material],
+    cards: [rare, common],
+  });
+  expect(group.rewards).toEqual([rare, material, common]);
+});
+
+test("按友邻或专属能力搜索定位同一位友邻", () => {
+  for (const word of ["多杰朗", "好运帽"])
+    expect(findActivities(fixture(), word)).toMatchObject([
+      { activity: "abilities", anchor: "neighbor-1011" },
+    ]);
 });
 
 test("手册资料拒绝缺少概率或玩法不匹配的参考说明", () => {
-  const { gathering, images } = fixture();
-  const path = "handbook/gathering";
+  const { gathering, images, hangouts, abilities } = fixture();
+  const path = "handbook/activities";
   const encode = createViewEncoder(images, "zh-CN");
   for (const [group, other] of [
     [4, 0],
@@ -181,23 +252,32 @@ test("手册资料拒绝缺少概率或玩法不匹配的参考说明", () => {
       ...gathering[group],
       probabilityReference: gathering[other].probabilityReference,
     };
-    expect(() => decodeView(encode(path, [invalid]), "zh-CN", path)).toThrow();
+    expect(() =>
+      decodeView(encode(path, { gathering: [invalid], hangouts, abilities }), "zh-CN", path),
+    ).toThrow();
   }
 });
 
 test("采集视图按组检查单次抽取概率之和，允许浮点误差", () => {
-  const { gathering, images } = fixture();
-  const path = "handbook/gathering";
+  const { gathering, images, hangouts, abilities } = fixture();
+  const path = "handbook/activities";
   const encode = createViewEncoder(images, "zh-CN");
   const group = gathering[0];
   const decode = (chances: (number | null)[]) =>
     decodeView(
-      encode(path, [
-        {
-          ...group,
-          rewards: chances.map((probability, index) => ({ ...group.rewards[index], probability })),
-        },
-      ]),
+      encode(path, {
+        hangouts,
+        abilities,
+        gathering: [
+          {
+            ...group,
+            rewards: chances.map((probability, index) => ({
+              ...group.rewards[index],
+              probability,
+            })),
+          },
+        ],
+      }),
       "zh-CN",
       path,
     );
@@ -222,10 +302,10 @@ test("按土包名称或任务名定位，区分等级解锁和结束聚会后�
 test("跨玩法搜索同一奖励时各保留一次，同一土包物品的不同数量和规则均可定位", () => {
   const data = fixture();
   expect(findActivities(data, "铁矿石")).toMatchObject([
-    { activity: "mining", name: "铁矿石", anchor: "drop-2" },
+    { activity: "mining", name: "铁矿石", drop: 2 },
     { activity: "hangouts", name: "铁矿石", anchor: "hangout-fish-win-2" },
   ]);
-  expect(findActivities(data, "银杏树")).toMatchObject([{ activity: "felling", tree: 6 }]);
+  expect(findActivities(data, "银杏树")).toMatchObject([{ activity: "felling", anchor: "tree-6" }]);
   expect(findActivities(data, "木桌").map((result) => result.activity)).toEqual([
     "felling",
     "digging",
@@ -235,7 +315,6 @@ test("跨玩法搜索同一奖励时各保留一次，同一土包物品的不�
   expect(selectGathering(data.gathering, results[0]).options.map((group) => group.id)).toEqual([
     19, 22,
   ]);
-  expect(selectGathering(data.gathering, { activity: "felling", tree: 999 }).selected?.id).toBe(6);
 });
 
 test("从掉落物定位时保留同玩法的所有来源，重名树种与材料可区分", () => {
@@ -250,11 +329,11 @@ test("从掉落物定位时保留同玩法的所有来源，重名树种与材�
   };
   data.gathering.push(bamboo);
   const [source, reward] = findActivities(data, "竹子");
-  expect(source).toMatchObject({ activity: "felling", tree: 20 });
-  expect(reward).toMatchObject({ activity: "felling", anchor: "drop-21" });
+  expect(source).toMatchObject({ activity: "felling", anchor: "tree-20" });
+  expect(reward).toMatchObject({ activity: "felling", drop: 21 });
   expect(source.caption).not.toBe(reward.caption);
   const result = selectGathering(data.gathering, reward);
-  expect(result.selected).toBe(bamboo);
+  expect(result.visible).toEqual([bamboo]);
   expect(result.options).toEqual([tree, bamboo]);
   const [ore] = findActivities(data, "流金石");
   expect(selectGathering(data.gathering, ore).options.map(({ id }) => id)).toEqual([1, 9]);

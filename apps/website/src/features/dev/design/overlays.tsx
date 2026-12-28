@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { TicketIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RewardLink } from "@/features/entry-relations/reward-item";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { activityLocation } from "@/features/handbook/location";
 import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
@@ -66,7 +66,7 @@ export function LinkExamples() {
       )}
       <div className="flex items-center gap-1.5">
         <h3 className="type-name">{m.handbook_hangouts()}</h3>
-        <HandbookPopover
+        <GuideDialog
           subject={m.handbook_hangouts()}
           pages={[guidePages.encounters, guidePages.voyage]}
         />

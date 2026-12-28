@@ -8,6 +8,7 @@ function setup(href: string) {
   return { history, location: () => router.parseLocation(history.location) };
 }
 test.each([
+  "shops",
   "omnidex",
   "furniture",
   "clothing",
@@ -34,11 +35,11 @@ test.each([
 });
 
 test.each([
-  ["/handbook?activity=felling&tree=50270", { activity: "felling", tree: 50270 }],
+  ["/handbook?activity=felling&drop=30104", { activity: "felling", drop: 30104 }],
   ["/flowers?series=95100&target=56202", { series: 95100, target: 56202 }],
   ["/hair-dyeing?view=flower&flowers=[50199,50197]", { view: "flower", flowers: [50199, 50197] }],
   ["/fertilizer?level=0&ingredients=[[30031,12]]", { level: 0, ingredients: [[30031, 12]] }],
-] as const)("从工具 %s 连续查看详情后，面包屑保留工具输入和原浏览记录", (href, search) => {
+] as const)("从 %s 连续查看详情后，面包屑保留查询参数和原浏览记录", (href, search) => {
   const { history, location } = setup(href);
   const tool = location();
   history.push("/omnidex/1", { listOrigin: listOrigin(tool) });

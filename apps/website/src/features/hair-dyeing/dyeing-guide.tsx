@@ -4,7 +4,8 @@ import { m } from "@/paraglide/messages.js";
 import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
-import { PageInstructions } from "@/features/wiki-pages/page-instructions";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
+import { guidePages } from "@/features/handbook/guide-pages";
 import type { HairDyeingData } from "./model";
 import { GroupName, MatchColor, RecipeColors, ShadeSamples } from "./palette";
 import type { DyeSelection } from "./selection";
@@ -19,7 +20,12 @@ export function DyeingGuide({
   const { first, second, recipe } = selection;
   const flowers = second ? [first, second] : [first];
   return (
-    <PageInstructions title={m.dye_guide()}>
+    <GuideDialog
+      header
+      title={m.dye_guide()}
+      localLabel={m.recipe_instructions()}
+      pages={[guidePages.hairDye]}
+    >
       <div className="grid min-w-0 gap-4 type-body wrap-anywhere">
         <section className="grid gap-1.5">
           <h3 className="type-title">{m.dye_match_title()}</h3>
@@ -62,6 +68,6 @@ export function DyeingGuide({
           </ul>
         </section>
       </div>
-    </PageInstructions>
+    </GuideDialog>
   );
 }

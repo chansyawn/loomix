@@ -5,10 +5,10 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
-import { activityLocation, relatedLocation } from "./location";
+import { activityLocation } from "./location";
 import { guideLocation } from "./life-guide/location";
-import { dropLocation, mineLocation, treeLocation } from "./activities/gathering/location";
-import { hangoutRewardLocation, treasureLocation } from "./activities/hangouts/location";
+import { dropLocation, treeLocation } from "./activities/gathering/location";
+import { hangoutRewardLocation } from "./activities/hangouts/location";
 import { handbookSearchMiddleware, handbookSearchSchema } from "./search";
 import { relatedActivities } from "./activities/model";
 
@@ -31,14 +31,14 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
     router.buildLocation({ to: "/handbook", search: handbookSearchSchema.parse({}) }).href,
   ).toBe("/handbook");
   expect(router.buildLocation(activityLocation("mining")).href).toBe("/handbook?activity=mining");
-  expect(router.buildLocation(mineLocation(39005)).href).toBe(
-    "/handbook?activity=mining#mine-39005",
+  expect(router.buildLocation(dropLocation("mining", 30128)).href).toBe(
+    "/handbook?activity=mining&drop=30128",
   );
   expect(router.buildLocation(treeLocation(50270)).href).toBe(
-    "/handbook?activity=felling&tree=50270",
+    "/handbook?activity=felling#tree-50270",
   );
-  expect(router.buildLocation(dropLocation("digging", 123)).href).toBe(
-    "/handbook?activity=digging#drop-123",
+  expect(router.buildLocation(dropLocation("felling", 30104)).href).toBe(
+    "/handbook?activity=felling&drop=30104",
   );
   const loss = hangoutRewardLocation(
     { outcome: "lose", activities: ["fish", "insect", "beach"], quantity: 5, probability: 1 / 12 },
@@ -52,7 +52,7 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
     activity: "mining",
     source: 39001,
     item: 30130,
-    tree: 50270,
+    drop: 30104,
     page: 15,
     category: 1,
     input: "touch",
@@ -61,14 +61,15 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
   expect(handbookSearchSchema.parse(search)).toEqual({
     ...handbookSearchSchema.parse({}),
     activity: "mining",
+    drop: 30104,
     q: "镐斧",
   });
-  expect(handbookSearchSchema.parse({ ...search, activity: "felling" }).tree).toBe(50270);
-  expect(handbookSearchSchema.parse({ ...search, activity: "felling", tree: -1 }).tree).toBeNull();
+  expect(handbookSearchSchema.parse({ ...search, activity: "felling" }).drop).toBe(30104);
+  expect(handbookSearchSchema.parse({ ...search, activity: "felling", drop: -1 }).drop).toBeNull();
   expect(handbookSearchSchema.parse({ ...search, view: "guide" })).toMatchObject({
     page: 15,
     activity: null,
-    tree: null,
+    drop: null,
     input: "touch",
     q: "镐斧",
   });
@@ -77,18 +78,12 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
   ).toEqual(handbookSearchSchema.parse({}));
 });
 
-test("手册关联链接仅沿用搜索词，操作方式属于生活指南", () => {
-  const guide = handbookSearchSchema.parse({ view: "guide", page: 15, input: "touch", q: "镐斧" });
-  const mining = relatedLocation(activityLocation("mining")).search(guide);
-  expect(mining).toEqual({ activity: "mining", q: "镐斧" });
-  expect(relatedLocation(guideLocation(15)).search(mining)).toEqual({
-    view: "guide",
-    page: 15,
-    q: "镐斧",
-  });
-  const treasure = relatedLocation(treasureLocation());
-  expect(treasure.search(guide)).toEqual({ activity: "hangouts", q: "镐斧" });
-  expect(treasure.hash).toBe("treasure");
+test("掉落筛选只属于砍树和敲矿，指南支持完整的正文编号", () => {
+  for (const activity of ["hangouts", "digging", "abilities", null])
+    expect(handbookSearchSchema.parse({ activity, drop: 30104 }).drop).toBeNull();
+  expect(
+    handbookSearchSchema.parse({ view: "guide", page: 4030056752, drop: 30104 }),
+  ).toMatchObject({ page: 4030056752, drop: null });
 });
 
 test("镐斧指南的砍树和敲矿分页分别关联，避免同名篇目误跳", () => {

@@ -4,31 +4,58 @@ import { projectTagFacet } from "../../../src/features/omnidex/data/tag-facets.t
 import { indexCultivation } from "../../../src/features/plants/cultivation.ts";
 import { captureGuides } from "../../../src/features/creatures/guides.ts";
 import { guidePages, matchesGuidePage } from "../../../src/features/handbook/guide-pages.ts";
+import {
+  introductionPages,
+  introductionTopics,
+} from "../../../src/features/handbook/introduction-pages.ts";
 import { personalGuides } from "../../../src/features/neighbors/guides.ts";
 import { jellyItemId } from "../../../src/features/shops/guides.ts";
 import { activityIds } from "../../../src/features/handbook/location.ts";
 import type { ReleaseCheck, ReleaseCheckIssue } from "../types.ts";
 
-function checkGuidePages({ catalog, lifeGuide }: Dataset, issues: ReleaseCheckIssue[]) {
-  const pages = new Map(lifeGuide.pages.map((page) => [page.id, page]));
+function checkGuidePages(
+  { catalog, lifeGuide, introductions, neighbors }: Dataset,
+  issues: ReleaseCheckIssue[],
+) {
+  const additions = introductionPages(lifeGuide.pages, introductions);
+  const topics = introductionTopics.flatMap(({ dialogs }) => dialogs);
+  const ids = new Set(introductions.map(({ id }) => id));
+  for (const id of topics)
+    if (!ids.has(id)) issues.push({ path: `introductions/${id}`, message: "缺少已关联的功能说明" });
+  const categories = new Set(lifeGuide.categories.map(({ id }) => id));
+  const pages = new Map([...lifeGuide.pages, ...additions].map((page) => [page.id, page]));
+  const positions = new Set(
+    lifeGuide.pages.map((page) => [page.categoryId, page.groupId, page.page].join("/")),
+  );
+  for (const page of additions) {
+    const position = [page.categoryId, page.groupId, page.page].join("/");
+    if (!categories.has(page.categoryId) || positions.has(position))
+      issues.push({ path: position, message: "功能说明所属分类缺失或与其他分页重叠" });
+    positions.add(position);
+  }
+  for (const { id, sections } of introductions)
+    if (!topics.includes(id) || sections.some((section) => !pages.has(section.id)))
+      issues.push({ path: `introductions/${id}`, message: "功能说明未编入游戏指南" });
   for (const activity of activityIds) {
     const available =
-      activity === "hangouts"
-        ? catalog.hangoutGames.length > 0
-        : catalog.gathering.some((group) => group.activity === activity);
-    if (!available) issues.push({ path: activity, message: "手册玩法缺少奖励资料" });
+      activity === "abilities"
+        ? neighbors.neighbors.some(({ abilities }) => abilities.length)
+        : activity === "hangouts"
+          ? catalog.hangoutGames.length > 0
+          : catalog.gathering.some((group) => group.activity === activity);
+    if (!available) issues.push({ path: activity, message: "手册玩法缺少资料" });
   }
   for (const [name, target] of Object.entries(guidePages)) {
     const path = `${name}/${target.id}`;
     const page = pages.get(target.id);
     if (!page || !matchesGuidePage(target, page)) {
-      issues.push({ path, message: "关联的生活指南分页已移除或归属、页码已变更，请复核链接" });
+      issues.push({ path, message: "关联的游戏指南分页已移除或归属、页码已变更，请复核链接" });
       continue;
     }
     for (const input of ["keyboard", "touch"] as const) {
       const content = page[input] ?? page.keyboard;
       if (!content.title.trim() || !content.body.some((span) => span.text.trim()))
-        issues.push({ path: `${path}/${input}`, message: "关联的生活指南缺少标题或正文" });
+        issues.push({ path: `${path}/${input}`, message: "关联的游戏指南缺少标题或正文" });
     }
   }
 }

@@ -8,7 +8,7 @@ import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary"
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { CardSize, GridLayout } from "@/features/wiki-pages/list-page/grid-layout";
 import type { GuideTarget } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls, type ListSort } from "@/features/wiki-pages/list-page/sort";
@@ -75,7 +75,7 @@ export function OmnidexList<
         void onSearchChange({ ...results.emptyQuery(), themeSeasons, view: next, layout })
       }
     >
-      {guides && <HandbookPopover header pages={guides} />}
+      {guides && <GuideDialog header pages={guides} />}
       <OmnidexResults
         {...results}
         presentation={presentation}

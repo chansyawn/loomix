@@ -6,6 +6,7 @@ import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corn
 import { DetailSectionLink } from "@/features/wiki-pages/detail-page/use-detail-toc";
 import { m } from "@/paraglide/messages.js";
 import type { NeighborDetail } from "./data";
+import { NeighborAbility } from "./ability";
 import { exclusiveAnchor, ExclusiveLink } from "./exclusive-link";
 import type { NeighborRewards } from "./reward-data";
 
@@ -44,6 +45,7 @@ function BondTitle({ titles }: Pick<Exclusive, "titles">) {
 }
 
 export function renderBondRewards(
+  neighborId: number,
   { level, unlocks }: NeighborDetail["bondLevels"][number],
   exclusive: NeighborRewards["exclusive"],
 ) {
@@ -56,10 +58,8 @@ export function renderBondRewards(
   return (
     <ul className="grid min-w-0 gap-1.5">
       {abilities.map((ability, index) => (
-        <li key={index} className="grid gap-0.5">
-          <span className="type-name">{ability.name ?? m.unnamed_ability()}</span>
-          {ability.description && <p className="text-muted-foreground">{ability.description}</p>}
-          {ability.additionalRequirement && <p>{ability.additionalRequirement.description}</p>}
+        <li key={index}>
+          <NeighborAbility neighborId={neighborId} ability={ability} />
         </li>
       ))}
       {cards && (

@@ -1,4 +1,4 @@
-import type { GatheringSources } from "@loomix/schema/website-resources";
+import type { GatheringSource } from "@loomix/schema/website-resources";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import { indexItemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
@@ -20,7 +20,7 @@ export type CardDetail = {
   purchase: ShopPurchaseQuotes[] | undefined;
   sell: ShopSellQuote[];
   trees: CardSourceTree[];
-  gatheringSources?: GatheringSources;
+  gatheringSources?: GatheringSource[];
   sourceGiftBoxes?: GiftBoxRelation[];
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;

@@ -1,6 +1,6 @@
 import { restoreIngredientBrowse } from "./ingredients/model";
 import { guidePages } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { IngredientsBrowser } from "./ingredients/browser";
 import type { DishesTab } from "./data";
@@ -26,7 +26,7 @@ export function DishesPage({
       view={data.view}
       onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view, layout: search.layout })}
     >
-      <HandbookPopover
+      <GuideDialog
         header
         pages={
           data.view === "ingredients"

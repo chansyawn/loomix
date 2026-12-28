@@ -1,4 +1,4 @@
-import type { GatheringGroup, HangoutRewards } from "@loomix/schema/website-resources";
+import type { ActivitiesView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { matchHeadings, treasureHeading } from "./hangouts/labels";
@@ -7,17 +7,20 @@ import { gatheringTitle } from "./gathering/labels";
 import { dropAnchor, gatheringAnchor } from "./gathering/location";
 import { activityGuidePages, activityIds, type Activity } from "../location";
 
-export type ActivitiesData = { gathering: GatheringGroup[]; hangouts: HangoutRewards };
+export function abilityAnchor(id: number) {
+  return `neighbor-${id}`;
+}
 
 export const activityLabels = {
   mining: m.handbook_mining,
   felling: m.handbook_felling,
   digging: m.handbook_digging,
   hangouts: m.handbook_hangouts,
+  abilities: m.handbook_abilities,
 };
 
 export function activityTool(activity: Activity) {
-  if (activity === "hangouts") return null;
+  if (activity === "hangouts" || activity === "abilities") return null;
   return activity === "digging" ? m.handbook_shovel() : m.handbook_mattock();
 }
 
@@ -37,13 +40,13 @@ export function relatedActivities(page: number) {
 
 export type ActivitySelection = {
   activity: Activity;
-  tree?: number;
+  drop?: number;
   anchor?: string;
 };
 
 export type ActivityResult = ActivitySelection & { name: string; caption?: string };
 
-export function findActivities({ gathering, hangouts }: ActivitiesData, query: string) {
+export function findActivities({ gathering, hangouts, abilities }: ActivitiesView, query: string) {
   const matches = createNameMatcher(query);
   const results: ActivityResult[] = [];
   for (const activity of activityIds) {
@@ -65,11 +68,22 @@ export function findActivities({ gathering, hangouts }: ActivitiesData, query: s
           activity,
           name: reward.name,
           caption: activity === "felling" ? m.tree_drops() : name,
-          anchor,
+          ...(activity === "mining" || activity === "felling" ? { drop: reward.id } : { anchor }),
         });
       }
     }
-    if (activity === "hangouts") {
+    if (activity === "abilities") {
+      for (const neighbor of abilities) {
+        const ability = neighbor.abilities.find(({ name }) => name && matches(name));
+        if (matches(neighbor) || ability)
+          results.push({
+            activity,
+            name: neighbor.name,
+            caption: ability?.name ?? name,
+            anchor: abilityAnchor(neighbor.id),
+          });
+      }
+    } else if (activity === "hangouts") {
       const games = hangouts.matches.map((match) => ({
         match,
         titles: matchHeadings(match.activities),
@@ -91,10 +105,12 @@ export function findActivities({ gathering, hangouts }: ActivitiesData, query: s
         const title = gatheringTitle(group);
         const party = group.activity === "digging" && group.trigger.kind === "meteorShowerPartyEnd";
         if (matches(title) || (party && matches(m.handbook_meteor_party_quest()))) {
-          if (group.activity === "felling")
-            results.push({ activity, name: title, caption: m.source_tree(), tree: group.id });
-          else
-            results.push({ activity, name: title, caption: name, anchor: gatheringAnchor(group) });
+          results.push({
+            activity,
+            name: title,
+            caption: group.activity === "felling" ? m.source_tree() : name,
+            anchor: gatheringAnchor(group),
+          });
         }
         for (const reward of group.rewards) matchItem(reward, dropAnchor(reward.id));
       }

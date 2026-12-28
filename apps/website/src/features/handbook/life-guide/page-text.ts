@@ -1,5 +1,6 @@
 import type { GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
+import { guidePages } from "../guide-pages";
 
 export function keyLabel(key: string) {
   switch (key) {
@@ -19,6 +20,11 @@ export function keyLabel(key: string) {
 }
 
 type GuideContent = GuideView["pages"][number]["keyboard"];
+
+// 奇季说明的第一节只写了纪念礼兑换，目录和搜索还需包含所属玩法。
+export function guideHeading(id: number, title: string) {
+  return id === guidePages.season.id ? `${m.nav_seasons()} · ${title}` : title;
+}
 
 export function guideText({ body }: GuideContent) {
   return body.map((part) => (part.key ? keyLabel(part.text) : part.text)).join("");

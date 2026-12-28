@@ -1,7 +1,7 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import type { GuideTarget } from "@/features/handbook/guide-pages";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { HintTooltip } from "@/ui/components/tooltip";
@@ -20,7 +20,6 @@ export type DetailHeading = {
   id: string;
   title: string;
   guides?: readonly GuideTarget[];
-  handbook?: ReactNode;
   link?: ChapterLink;
 };
 
@@ -49,7 +48,6 @@ export function DetailChapter({
   id,
   title,
   guides,
-  handbook,
   count,
   link,
   hint,
@@ -98,9 +96,7 @@ export function DetailChapter({
                   </span>
                 )}
               </h2>
-              <HandbookPopover subject={title} pages={guides}>
-                {handbook}
-              </HandbookPopover>
+              <GuideDialog subject={title} pages={guides} />
             </div>
             {link && (
               <EntryLink {...link.destination} className="ms-auto chapter-link">

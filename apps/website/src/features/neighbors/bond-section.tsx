@@ -43,9 +43,10 @@ function UpgradeConditions({ level, conditions }: Pick<BondLevel, "level" | "con
 }
 
 export function NeighborBondSection({
+  neighborId,
   levels,
   exclusive,
-}: { levels: BondLevel[] } & Pick<NeighborRewards, "exclusive">) {
+}: { neighborId: number; levels: BondLevel[] } & Pick<NeighborRewards, "exclusive">) {
   return (
     <div id="personal-gifts" tabIndex={-1} data-anchor-highlight="" className={styles.levels}>
       <DetailComparison
@@ -67,7 +68,7 @@ export function NeighborBondSection({
           {
             label: m.bond_exclusives(),
             shortLabel: null,
-            render: (row) => renderBondRewards(row, exclusive),
+            render: (row) => renderBondRewards(neighborId, row, exclusive),
           },
         ]}
       />

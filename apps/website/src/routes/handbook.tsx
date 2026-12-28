@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { GatheringGroup, GuideView, HangoutRewards } from "@loomix/schema/website-resources";
+import type { ActivitiesView, GuideView } from "@loomix/schema/website-resources";
 import { HandbookPage, HandbookLoading } from "@/features/handbook/page";
 import { handbookSearchMiddleware, handbookSearchSchema } from "@/features/handbook/search";
 import { loadPageView, usePageView } from "@/features/resources/page-view";
@@ -13,8 +13,7 @@ export const Route = createFileRoute("/handbook")({
   head: ({ match }) => staticPageHead(match.fullPath),
   loader: () =>
     Promise.all([
-      loadPageView<GatheringGroup[]>("handbook/gathering"),
-      loadPageView<HangoutRewards>("handbook/hangouts"),
+      loadPageView<ActivitiesView>("handbook/activities"),
       loadPageView<GuideView>("handbook/guide"),
     ]),
   pendingComponent: HandbookLoading,
@@ -24,11 +23,10 @@ export const Route = createFileRoute("/handbook")({
 
 function HandbookRoute() {
   const navigate = Route.useNavigate();
-  const [gathering, hangouts, guide] = Route.useLoaderData();
+  const [activities, guide] = Route.useLoaderData();
   return (
     <HandbookPage
-      gathering={usePageView(gathering)}
-      hangouts={usePageView(hangouts)}
+      activities={usePageView(activities)}
       guide={usePageView(guide)}
       search={Route.useSearch()}
       onChange={(search, options) =>

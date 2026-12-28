@@ -1,5 +1,6 @@
 import type { RewardAmount } from "@/features/entry-relations/reward-data";
 import type { RewardRelations } from "@/features/entry-relations/reward-index";
+import { remainingSourceHints } from "@/features/handbook/activities/gathering/labels";
 import { m } from "@/paraglide/messages.js";
 import type { OmnidexDetailDocument } from "./document";
 
@@ -44,7 +45,7 @@ export function acquisitionHints(
   }: Pick<OmnidexDetailDocument, "entry" | "model" | "rewards" | "itemRelations">,
   collectionCount: number,
 ) {
-  const hints = new Set(entry.acquisitionHints);
+  const hints = remainingSourceHints(entry.acquisitionHints, itemRelations?.gatheringSources);
   if (itemRelations?.giftBox && entry.description) {
     const description = entry.description.replace(/\p{P}+$/u, "");
     for (const hint of hints) if (hint.replace(/\p{P}+$/u, "") === description) hints.delete(hint);

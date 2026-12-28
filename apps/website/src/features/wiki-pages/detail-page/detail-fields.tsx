@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { HandbookPopover } from "@/features/handbook/handbook-popover";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { DetailFieldList } from "./detail-field-list";
 import type { DetailFieldGroup } from "./field-model";
 export type { DetailField, DetailFieldGroup } from "./field-model";
@@ -38,14 +38,10 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
         aria-label={group.title}
         className="grid min-w-0 gap-1 not-first-of-type:border-t not-first-of-type:border-dashed not-first-of-type:pt-3"
       >
-        {(!!group.guides?.length || !!group.handbook) && (
-          <div className="flex min-w-0 items-center gap-1.5">
-            <h2 className="min-w-0 type-name wrap-anywhere">{group.title}</h2>
-            <HandbookPopover subject={group.title} pages={group.guides}>
-              {group.handbook}
-            </HandbookPopover>
-          </div>
-        )}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <h2 className="min-w-0 type-name wrap-anywhere">{group.title}</h2>
+          <GuideDialog subject={group.title} pages={group.guides} />
+        </div>
         <DetailFieldList fields={fields} />
       </section>
     );

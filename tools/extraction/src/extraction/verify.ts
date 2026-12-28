@@ -21,7 +21,7 @@ import { verifyClientIconSources } from "../verify/client-icons.ts";
 import { verifyCollectionFields } from "../verify/collection-fields.ts";
 import { verifyProofSources } from "../verify/collection.ts";
 import { verifyPlantings } from "../verify/plants.ts";
-import { verifyLifeGuide } from "../verify/life-guide.ts";
+import { verifyIntroductions, verifyLifeGuide } from "../verify/life-guide.ts";
 import { verifyVideoManifest } from "./videos/export.ts";
 import { verifyImages } from "../verify/images.ts";
 import { verifyEvidence } from "../verify/evidence.ts";
@@ -238,6 +238,11 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyClientIconSources(observations.clientIcons, dataset.catalog, tables);
   verifyCraftingRelations(dataset.catalog, tables, observations.diagnostics.crafting);
   verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide, bundle.videos);
+  verifyIntroductions(
+    tables,
+    readFixedConfig(source, index, "introductions").data,
+    dataset.introductions,
+  );
   verifyVideoManifest(directory, observations.lifeGuide.videos, bundle.videos);
   verifyImages(directory, tables, observations, originals, imageBindings);
   verifyEvidence(directory, dataset, fieldProvenance, tables);

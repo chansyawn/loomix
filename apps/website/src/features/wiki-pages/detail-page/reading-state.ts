@@ -9,6 +9,7 @@ type ReadingState = {
   keyword: string;
   ingredientFilter: "" | FertilizerEffect;
   stories: number[];
+  expandedRows: Record<string, boolean>;
   paymentNeighbors: number[];
   allCandidates: boolean;
   breedingTarget: number | undefined;
