@@ -12,30 +12,34 @@
     @apply max-w-4xl;
   }
 
-  &:not([data-side]) .directory > h2 {
-    @apply pe-0;
+  &.multiple:not([data-side]) {
+    @apply gap-4 p-3;
+
+    .directory {
+      @apply px-0 py-3;
+    }
+
+    .directory > h2 {
+      @apply pe-0;
+    }
+
+    .reader {
+      @apply card-surface px-4 py-3;
+    }
+
+    & > [data-slot="dialog-close"] {
+      @apply top-6 end-6;
+    }
   }
 }
 
 .directory {
-  @apply flex min-w-0 shrink-0 flex-col gap-2 border-e border-dashed bg-card px-3 py-4;
-  width: clamp(15.375rem, 29%, 16rem);
-}
-
-.item {
-  @apply control-row flex min-h-11 w-full cursor-pointer items-center gap-1.5 rounded-xl p-2 text-start;
-
-  &[aria-pressed="false"] > svg {
-    @apply invisible text-muted-foreground;
-  }
-
-  &:focus-visible {
-    @apply control-focus-inset;
-  }
+  @apply flex min-w-0 shrink-0 flex-col gap-2 px-3 py-4;
+  width: clamp(14rem, 29%, 16rem);
 }
 
 .reader {
-  @apply @container/guide flex min-w-0 flex-1 flex-col gap-3 px-5 py-4;
+  @apply @container/reader flex min-w-0 flex-1 flex-col gap-3 px-5 py-4;
   /* 在插图下留出几行正文，矮屏仍保留可辨认的画面。 */
   --guide-image-height: max(7rem, 70cqh);
 }
@@ -48,19 +52,6 @@
   }
 
   .directory {
-    @apply w-full border-0 bg-transparent;
-  }
-
-  .item {
-    @apply min-h-14 gap-2.5 py-3;
-
-    &[aria-pressed="false"] > svg {
-      @apply visible;
-    }
-
-    &[aria-pressed="false"] + &[aria-pressed="false"]::after {
-      @apply absolute inset-x-2 top-0 border-t border-dashed border-border;
-      content: "";
-    }
+    @apply w-full;
   }
 }

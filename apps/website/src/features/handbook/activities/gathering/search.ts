@@ -7,6 +7,12 @@ export const gatheringSearchSchema = z.object({ drop: filterId });
 
 export type GatheringReward = GatheringGroup["rewards"][number];
 
+export function findAppleTree(groups: GatheringGroup[]) {
+  for (const group of groups) {
+    if (group.activity === "felling" && group.id === 50193) return group;
+  }
+}
+
 export function gatheringRewards(group: GatheringGroup, selectedId?: number) {
   const rewards = [...group.rewards].sort(
     (a, b) =>

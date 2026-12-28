@@ -1,6 +1,6 @@
 import type { GuideInput } from "@loomix/schema/life-guide";
-import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowLeftIcon } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { useResource } from "@/features/resources/use-resource";
 import { m } from "@/paraglide/messages.js";
@@ -9,6 +9,7 @@ import { DialogPopup, DialogTitle } from "@/ui/components/dialog";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { useMediaQuery } from "@/ui/hooks/use-media-query";
 import { cn } from "@/ui/lib/utils";
+import { DirectoryItem, DirectoryItems } from "./directory-items";
 import type { LocalGuide } from "./guide-content";
 import { instructionTopics, type GuideTarget } from "./guide-pages";
 import { GuideTopicReader, type GuideTopic, type TopicPositions } from "./guide-topic-reader";
@@ -18,21 +19,6 @@ import { useGuideInput } from "./life-guide/use-guide-input";
 import styles from "./guide-topics.module.css";
 
 type Topic = GuideTopic & { excerpt?: string; preview?: string | null };
-
-function moveTopicFocus(event: KeyboardEvent<HTMLButtonElement>) {
-  const item = event.currentTarget;
-  const targets: Record<string, Element | null | undefined> = {
-    ArrowUp: item.previousElementSibling,
-    ArrowDown: item.nextElementSibling,
-    Home: item.parentElement?.firstElementChild,
-    End: item.parentElement?.lastElementChild,
-  };
-  const next = targets[event.key];
-  if (next instanceof HTMLButtonElement) {
-    event.preventDefault();
-    next.focus();
-  }
-}
 
 function TopicDirectory({
   heading,
@@ -62,45 +48,25 @@ function TopicDirectory({
     <div className={styles.directory} hidden={hidden}>
       <DialogTitle className="mx-2 shrink-0">
         {icon && (
-          <ResourceImage image={icon} alt="" variant="sticker" className="me-2 size-7 shrink-0" />
+          <ResourceImage image={icon} alt="" variant="sticker" className="me-2 size-6 shrink-0" />
         )}
         {heading}
       </DialogTitle>
       <ScrollableMenu label={m.guide_topic()} activeValue={selected} className="overscroll-contain">
-        <div className="flex flex-col">
-          {topics.map((topic) => {
-            const current = selected === topic.id;
-            return (
-              <button
-                key={topic.id}
-                ref={current ? active : null}
-                type="button"
-                aria-pressed={current}
-                className={styles.item}
-                onClick={() => onSelect(topic.id)}
-                onKeyDown={moveTopicFocus}
-              >
-                <span className="grid min-w-0 flex-1 gap-0.5 wrap-anywhere">
-                  {topic.title}
-                  {topic.excerpt && (
-                    <span className="line-clamp-2 type-caption text-muted-foreground">
-                      {topic.excerpt}
-                    </span>
-                  )}
-                </span>
-                {compact && topic.preview && (
-                  <ResourceImage
-                    image={topic.preview}
-                    alt=""
-                    variant="thumbnail"
-                    className="aspect-video w-16 shrink-0 rounded-lg"
-                  />
-                )}
-                <ChevronRightIcon className="size-4 shrink-0" aria-hidden />
-              </button>
-            );
-          })}
-        </div>
+        <DirectoryItems>
+          {topics.map((topic) => (
+            <DirectoryItem
+              key={topic.id}
+              ref={selected === topic.id ? active : null}
+              title={topic.title}
+              caption={topic.excerpt}
+              preview={topic.preview}
+              compact={compact}
+              selected={selected === topic.id}
+              onSelect={() => onSelect(topic.id)}
+            />
+          ))}
+        </DirectoryItems>
         {children}
       </ScrollableMenu>
     </div>

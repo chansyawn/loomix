@@ -1,66 +1,59 @@
-import {
-  AxeIcon,
-  UsersIcon,
-  ChevronRightIcon,
-  Gamepad2Icon,
-  PickaxeIcon,
-  ShovelIcon,
-} from "lucide-react";
+import type { ActivitiesView, GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
+import { DirectoryGroup, DirectoryItem, DirectoryItems } from "../directory-items";
+import { guidePages } from "../guide-pages";
+import { findAppleTree } from "./gathering/search";
 import { activityLabels, type ActivityResult, type ActivitySelection } from "./model";
 
-const icons = {
-  mining: PickaxeIcon,
-  felling: AxeIcon,
-  digging: ShovelIcon,
-  hangouts: Gamepad2Icon,
-  abilities: UsersIcon,
-};
-const sections = [
-  { label: m.handbook_gathering, activities: ["mining", "felling", "digging"] },
-  { label: m.handbook_interactions, activities: ["hangouts", "abilities"] },
-] as const;
-
 export function ActivityDirectory({
+  activities,
+  categories,
   results,
   selected,
+  compact,
   onSelect,
 }: {
+  activities: ActivitiesView;
+  categories: GuideView["categories"];
   results: ActivityResult[] | null;
   selected?: ActivitySelection;
-  onSelect: (result: ActivityResult) => void;
+  compact: boolean;
+  onSelect: (result: ActivitySelection) => void;
 }) {
   function row(entry: ActivityResult) {
     const { activity, name, caption, drop, anchor } = entry;
-    const Icon = icons[activity];
     const current =
       selected?.activity === activity &&
       (!results || (selected.drop === drop && selected.anchor === anchor));
     return (
-      <button
-        type="button"
+      <DirectoryItem
         key={`${activity}-${drop ?? anchor ?? ""}`}
-        className="control-row flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-start focus-visible:control-focus-inset"
-        aria-pressed={current}
-        onClick={() => onSelect(entry)}
-      >
-        <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-        <span className="grid min-w-0 flex-1 gap-0.5 wrap-anywhere">
-          <span className="type-body">{name}</span>
-          {caption && <span className="type-caption text-muted-foreground">{caption}</span>}
-        </span>
-        {current && <ChevronRightIcon aria-hidden className="size-4 shrink-0" />}
-      </button>
+        title={name}
+        caption={caption}
+        compact={compact}
+        selected={current}
+        onSelect={() => onSelect(current && !results ? selected : entry)}
+      />
     );
   }
-  if (results) return results.map(row);
-  return sections.map(({ label, activities }) => (
-    <section
-      key={activities[0]}
-      className="grid gap-1 pb-3 not-first:border-t not-first:border-dashed not-first:pt-3"
-    >
-      <h2 className="px-3 py-1 type-caption text-muted-foreground">{label()}</h2>
-      {activities.map((activity) => row({ activity, name: activityLabels[activity]() }))}
-    </section>
-  ));
+
+  if (results) return <DirectoryItems>{results.map(row)}</DirectoryItems>;
+  const neighbors = categories.find(({ id }) => id === guidePages.neighborProfile.categoryId);
+  const groups = [
+    {
+      title: m.handbook_gathering(),
+      icon: findAppleTree(activities.gathering)?.image,
+      entries: ["mining", "felling", "digging"],
+    },
+    { title: m.handbook_interactions(), icon: neighbors?.icon, entries: ["hangouts", "abilities"] },
+  ] as const;
+  return (
+    <div className="divide-y divide-dashed">
+      {groups.map(({ title, icon, entries }) => (
+        <DirectoryGroup key={entries[0]} title={title} icon={icon}>
+          {entries.map((activity) => row({ activity, name: activityLabels[activity]() }))}
+        </DirectoryGroup>
+      ))}
+    </div>
+  );
 }

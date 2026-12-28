@@ -115,7 +115,8 @@ export function resolveGuide(
   const visible: GuideResult[] =
     results ?? groups.find((group) => group.category === category)?.results ?? [];
   const preview =
-    visible.find(({ target }) => target.id === bookmark) ?? (compact ? undefined : visible[0]);
+    visible.find(({ article }) => article.pages.some(({ id }) => id === bookmark)) ??
+    (compact ? undefined : visible[0]);
   return {
     groups,
     category,

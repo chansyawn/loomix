@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/ui/lib/utils";
 import styles from "@/features/wiki-pages/anchor.module.css";
 
@@ -26,30 +26,24 @@ export function GuideBlock({
   body,
   example,
   media,
-  ref,
   highlighted,
   children,
-  inHandbook,
+  page,
 }: GuideBlockContent & {
   media?: ReactNode;
-  ref?: Ref<HTMLElement>;
   highlighted?: boolean;
   children?: ReactNode;
-  inHandbook?: boolean;
+  page?: number;
 }) {
-  const Heading = inHandbook ? "h2" : "h3";
   return (
     <section
-      ref={ref}
-      data-guide-section=""
+      data-guide-section={page ?? ""}
       className={cn(
         "flex min-w-0 flex-col gap-2 py-4 first:pt-0 last:pb-0",
         highlighted && styles.anchorHighlight,
       )}
     >
-      {heading && (
-        <Heading className={inHandbook ? "type-section" : "type-title"}>{heading}</Heading>
-      )}
+      {heading && <h3 className="type-title">{heading}</h3>}
       {media}
       <div className="type-reading">{body}</div>
       {example && <div className="min-w-0 card-surface p-3 type-body">{example}</div>}

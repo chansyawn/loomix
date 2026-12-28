@@ -1,0 +1,105 @@
+@reference "../../app/styles.css";
+
+.workspace {
+  --page-height: calc(100dvh - 4rem);
+  --directory-height: calc(var(--page-height) - 6rem);
+  /* 预留 PageFrame 底部的间距，文末的搜索框仍留在视口内。 */
+  --available-height: calc(var(--directory-height) - 2rem);
+  --reader-heading: 3.5rem;
+  display: block;
+  overflow-anchor: none;
+}
+
+.directory {
+  @apply flex min-w-0 flex-col gap-2 py-1;
+  max-height: var(--available-height);
+
+  & > [data-slot="input-group"] {
+    flex-shrink: 0;
+  }
+}
+
+.reader {
+  @apply @container/reader min-w-0 pb-4 wrap-anywhere hyphens-auto focus:outline-none;
+  --reader-surface: var(--background);
+  --guide-image-height: max(7rem, calc(var(--page-height) - var(--reader-heading) - 4rem));
+  --guide-video-height: var(--guide-image-height);
+
+  & :is([data-guide-section], [data-activity-anchor], a, button, input) {
+    scroll-margin-top: calc(var(--reader-heading) + 0.5rem);
+  }
+
+  & table [data-activity-anchor] {
+    scroll-margin-top: calc(var(--reader-heading) + var(--page-height) / 3);
+  }
+
+  & [data-slot="table-container"] {
+    overflow: visible;
+  }
+}
+
+.heading {
+  @apply sticky top-0 z-10 py-3;
+  background-color: var(--reader-surface);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+@container page (width < 48rem) {
+  .workspace[data-reading="true"] .directory,
+  .workspace[data-reading="false"] .reader {
+    display: none;
+  }
+}
+
+@container page (width >= 48rem) {
+  .workspace {
+    display: grid;
+    grid-template-columns: clamp(16rem, 29%, 19rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    min-height: var(--available-height);
+  }
+
+  .directory {
+    @apply sticky top-0 self-start py-3;
+  }
+
+  .reader {
+    @apply card-surface px-5 pb-5;
+    --reader-surface: var(--card);
+  }
+
+  .heading {
+    @apply -mx-5 min-h-15 px-5;
+    align-content: center;
+  }
+}
+
+@container table (width >= 36rem) {
+  .reader thead {
+    position: sticky;
+    top: var(--reader-heading);
+    z-index: 1;
+    background: var(--reader-surface);
+  }
+
+  .reader table :is(a, button) {
+    scroll-margin-top: calc(var(--reader-heading) + 4.5rem);
+  }
+}
+
+@media (height < 32rem) {
+  .directory {
+    @apply gap-1 py-1;
+  }
+
+  .heading {
+    @apply min-h-11 py-1.5;
+  }
+}
+
+@media (height < 26rem) {
+  .directory [data-directory-heading] {
+    position: static;
+  }
+}

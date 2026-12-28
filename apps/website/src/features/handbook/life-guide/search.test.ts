@@ -121,6 +121,13 @@ test("窄屏默认收起目录，分类链接只展开指定组，返回目录�
     bookmark: 37,
   });
   expect(results).toMatchObject({ category: { id: 2 }, page: 37, reading: false });
+  const article = resolveGuide(data, search, "touch", { compact: true, bookmark: 37 });
+  expect(article).toMatchObject({ category: { id: 2 }, page: 36, reading: false });
+  const matches = resolveGuide(data, { ...search, q: "收竿" }, "touch", {
+    compact: true,
+    bookmark: 36,
+  });
+  expect(matches).toMatchObject({ page: 37, reading: false });
 });
 
 test("窄屏目录搜索时保留直达分页，即使搜索没有命中当前篇目", () => {
