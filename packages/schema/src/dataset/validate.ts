@@ -25,15 +25,6 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
     ...validateLifeGuide(dataset.lifeGuide),
   );
   const { catalog, neighbors } = dataset;
-  unique(dataset.introductions, (entry) => entry.id, ["introductions"]);
-  const guideIds = new Set(dataset.lifeGuide.pages.map((page) => page.id));
-  dataset.introductions.forEach(({ sections }, index) => {
-    sections.forEach(({ id }, section) => {
-      if (guideIds.has(id))
-        issue(["introductions", index, "sections", section], `Duplicate guide section ${id}`);
-      guideIds.add(id);
-    });
-  });
   const tags = new Set(dataset.gameplayTags.tags.map((tag) => tag.id));
   const items = new Map(catalog.items.map((item) => [item.id, item]));
   const { decalGroups, decals } = dataset.construction;

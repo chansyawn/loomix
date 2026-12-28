@@ -5,7 +5,6 @@ import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-i
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
 import { GuideDialog } from "@/features/handbook/guide-dialog";
-import { guidePages } from "@/features/handbook/guide-pages";
 import type { HairDyeingData } from "./model";
 import { GroupName, MatchColor, RecipeColors, ShadeSamples } from "./palette";
 import type { DyeSelection } from "./selection";
@@ -20,12 +19,7 @@ export function DyeingGuide({
   const { first, second, recipe } = selection;
   const flowers = second ? [first, second] : [first];
   return (
-    <GuideDialog
-      header
-      title={m.dye_guide()}
-      localLabel={m.recipe_instructions()}
-      pages={[guidePages.hairDye]}
-    >
+    <GuideDialog header title={m.dye_guide()}>
       <div className="grid min-w-0 gap-4 type-body wrap-anywhere">
         <section className="grid gap-1.5">
           <h3 className="type-title">{m.dye_match_title()}</h3>

@@ -6,7 +6,7 @@ const cropGuides = [guidePages.sowing, guidePages.watering, guidePages.transplan
 
 export const plantingGuides = [
   ...cropGuides,
-  guidePages.fieldSign,
+  guidePages.scarecrow,
   guidePages.largeCrops,
   guidePages.unusualCrops,
 ];

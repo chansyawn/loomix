@@ -53,7 +53,6 @@ Match records by ID across languages within a release. Names can repeat. Verify 
 ### Guides and vignettes
 
 - Group consecutive `lifeGuide.pages` by `categoryId` and `groupId`. Read `body` in order and localize key names marked with `key`.
-- Read each `introductions` entry in section order. The entry ID identifies the client dialog configuration. Each section has a stable text ID within the release. Use `touch` when present for touch controls and `body` otherwise.
 - Match `video` to `assetId` in the release’s `video-inventory.json`. Use the entry’s `sha256` to find `/videos/<sha256>.mp4` on the resource host.
 - Use each vignette requirement’s `quantity` for the number to place. Examples illustrate possible arrangements.
 

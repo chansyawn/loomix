@@ -33,7 +33,6 @@ export interface ExportedConfigAsset {
 
 // 已定位的单个配置对象按原字节封存，共用导出、定位和复验入口。
 const fixedConfigs = {
-  introductions: { name: profile.lifeGuide.introductions, file: "prepared/introductions.json" },
   glennsShopUi: { name: profile.purchases.glennsShopUi, file: "prepared/glenns-shop-ui.json" },
   meteorShowerParty: {
     name: profile.gathering.meteorShowerParty,

@@ -1,7 +1,6 @@
 import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView } from "@loomix/schema/website-resources";
-import { gameGuidePages } from "@/features/handbook/introduction-pages";
-import { duplicateTitleExcerpts, guideHeading } from "@/features/handbook/life-guide/page-text";
+import { duplicateTitleExcerpts } from "@/features/handbook/life-guide/page-text";
 import { createNameMatcher } from "@/features/name-search/matcher";
 
 export type GuidePageTarget = {
@@ -13,7 +12,7 @@ export type GuidePageTarget = {
 };
 
 export function guideTargets(
-  guide: GuideView,
+  { pages }: GuideView,
   input: GuideInput,
   keyword: string,
 ): GuidePageTarget[] {
@@ -21,7 +20,7 @@ export function guideTargets(
   const alternate = input === "touch" ? "keyboard" : "touch";
   const titles = new Set<string>();
   const entries = [];
-  for (const page of gameGuidePages(guide)) {
+  for (const page of pages) {
     // 同一篇的同名分页共用入口，篇内不同标题仍直达各自的分页。
     if (page.page === 1) titles.clear();
     const preferred = page[input] ?? page.keyboard;
@@ -31,12 +30,7 @@ export function guideTargets(
     const content = switchInput ? other : preferred;
     if (titles.has(content.title)) continue;
     titles.add(content.title);
-    entries.push({
-      id: page.id,
-      input: switchInput ? alternate : input,
-      ...content,
-      title: guideHeading(page.id, content.title),
-    });
+    entries.push({ id: page.id, input: switchInput ? alternate : input, ...content });
   }
   const excerpts = duplicateTitleExcerpts(entries);
   return entries.map(({ id, input, title }) => ({

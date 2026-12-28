@@ -45,7 +45,6 @@ test("同篇同名分页只显示一次，其他篇目用摘要区分，设备�
   }
   const base = { categoryId: 1, groupId: 2, page: 1, touch: null };
   const guide = {
-    introductions: [],
     categories: [],
     pages: [
       { ...base, id: 13, keyboard: content("如何用镐斧？", "砍树") },

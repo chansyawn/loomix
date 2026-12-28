@@ -43,7 +43,6 @@ vp run --no-cache resources verify --local
 ### 字段来源
 
 - **候选和排除项**　查 `client-read-records.json`。追溯[随机池](../../GLOSSARY.md#随机池与奖励)时，在 `randomPools` 下按物品 ID 查 `pools[].entries`，再用池号查 `references`。生态刷新另按 `selectionId` 查 `ecology.mappings`，按 `ruleId` 查 `ecology.rules`。
-- **功能说明**　按配置键查 `introductions.reviews`，逐组和逐节查看 `excluded` 与 `excerpt` 的原因。按原顺序对照 `source/prepared/introductions.json` 的 `subIntroductionInfos`，用 `bodyKey` 查各语言原文。摘录变化时对照[游戏机制与业务依据](../../docs/game-mechanics.md#常驻功能说明)逐语言复核保留和省略的内容，再更新[校验摘要](src/verify/introductions.ts)。
 - **最终字段**　在 `field-provenance.json` 中按 `entity.collection`、`entity.id` 和 `fieldPath` 定位。用 `ruleId` 找提取逻辑，沿 `sources` 查表号、行偏移、列或人工文件的指针与摘要。解析失败时用 `rawUint` 查原值。[字段来源结构](src/extraction/evidence/domain-schema.ts)
 
 `confirmed` 表示字段可追溯，`absent` 表示来源明确缺省，`unresolved` 表示解析失败，后两者附 `reasonCode`。判断掉落权重能否用于计算概率等业务问题，查[游戏机制与业务依据](../../docs/game-mechanics.md#资源采集)。

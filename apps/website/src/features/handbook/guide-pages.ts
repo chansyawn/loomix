@@ -1,8 +1,6 @@
 import type { GuideView } from "@loomix/schema/website-resources";
 import type { GuideInput } from "@loomix/schema/life-guide";
 
-import { gameGuidePages } from "./introduction-pages.ts";
-
 // 编号定位分页。分类、分组和篇内页码用于识别客户端更新导致的错连。
 function guidePage(id: number, categoryId: number, groupId: number, page = 1) {
   return { id, categoryId, groupId, page };
@@ -95,14 +93,7 @@ export const guidePages = {
   expedition: guideArticle(919, 4, 919),
   weeding: guideArticle(923, 4, 923),
   garden: guideArticle(275, 4, 16),
-  fieldSign: guideArticle(241, 6, 7),
-  season: guideArticle(1471373033, 3, 1471373033),
-  vitality: guideArticle(419029708, 3, 419029708),
-  shopping: guidePage(1311773843, 5, 1311773843),
-  wishlist: guidePage(3012755044, 3, 3012755044),
-  hairDye: guideArticle(1329233380, 3, 1329233380),
-  vignette: guideArticle(443862490, 7, 443862490),
-  decoration: guideArticle(4030056751, 7, 4030056751),
+  scarecrow: guideArticle(241, 6, 7),
 };
 
 export function matchesGuidePage(target: GuideTarget, candidate: GuideTarget) {
@@ -124,10 +115,9 @@ export function resolveGuideLinks(
 
 export function instructionTopics(
   targets: readonly GuideTarget[],
-  guide: GuideView,
+  { pages }: GuideView,
   input: GuideInput,
 ) {
-  const pages = gameGuidePages(guide);
   const seen = new Set<number>();
   return targets.flatMap((target) => {
     const page = pages.find((part) => matchesGuidePage(target, part));

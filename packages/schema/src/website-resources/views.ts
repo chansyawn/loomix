@@ -22,7 +22,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 95;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 96;
 export const seasonGroupKinds = [
   "creature",
   "furniture",

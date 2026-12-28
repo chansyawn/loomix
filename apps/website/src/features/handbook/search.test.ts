@@ -78,12 +78,13 @@ test("手册地址省略默认页签，切换页签时清理另一页的定位�
   ).toEqual(handbookSearchSchema.parse({}));
 });
 
-test("掉落筛选只属于砍树和敲矿，指南支持完整的正文编号", () => {
+test("掉落筛选只属于砍树和敲矿，切到指南时只保留分页", () => {
   for (const activity of ["hangouts", "digging", "abilities", null])
     expect(handbookSearchSchema.parse({ activity, drop: 30104 }).drop).toBeNull();
-  expect(
-    handbookSearchSchema.parse({ view: "guide", page: 4030056752, drop: 30104 }),
-  ).toMatchObject({ page: 4030056752, drop: null });
+  expect(handbookSearchSchema.parse({ view: "guide", page: 6004, drop: 30104 })).toMatchObject({
+    page: 6004,
+    drop: null,
+  });
 });
 
 test("镐斧指南的砍树和敲矿分页分别关联，避免同名篇目误跳", () => {

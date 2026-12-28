@@ -88,10 +88,7 @@ export function StarseaListPage({
   );
   return (
     <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
-      <GuideDialog
-        header
-        pages={[guidePages.voyage, guidePages.anchor, guidePages.vitality, guidePages.encounters]}
-      />
+      <GuideDialog header pages={[guidePages.voyage, guidePages.anchor, guidePages.encounters]} />
       <ListToolbar
         summary={{ total: rows.length + regional.length, chips, onClear: clearFilters }}
         {...toolbar}

@@ -9,21 +9,6 @@ const span = z.strictObject({
   italic: z.literal(true).optional(),
 });
 
-export const IntroductionSchema = z.strictObject({
-  id: IdSchema.clone(),
-  title: z.string().min(1),
-  sections: z
-    .strictObject({
-      id: IdSchema.clone(),
-      title: z.string().min(1),
-      body: span.array().min(1),
-      touch: span.array().min(1).nullable(),
-    })
-    .array()
-    .min(1),
-});
-export type Introduction = z.infer<typeof IntroductionSchema>;
-
 const content = z.strictObject({
   title: z.string().min(1),
   body: span.array().min(1),

@@ -15,7 +15,6 @@ import { serverTimeLabel } from "@/features/game-server/servers";
 import { initialGameServerScript } from "@/features/game-server/use-game-server";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { GuideDialog } from "@/features/handbook/guide-dialog";
-import { guidePages } from "@/features/handbook/guide-pages";
 import { seasonsByDate, seasonStatus, type ServerSeason } from "./calendar";
 import styles from "./season.module.css";
 
@@ -120,12 +119,7 @@ function Instructions({ season }: { season: ServerSeason }) {
   const { period, announcements, entryQuest, postSeasonInvitation } = season;
   if (!period || !announcements) return null;
   return (
-    <GuideDialog
-      header
-      title={m.season_guide()}
-      localLabel={m.season_instructions()}
-      pages={[guidePages.season]}
-    >
+    <GuideDialog header title={m.season_guide()}>
       <dl className="grid min-w-0 gap-y-1 type-body wrap-anywhere hyphens-auto [&>dt]:type-name [&>dt:not(:first-child)]:mt-2">
         <dt>{m.event_period()}</dt>
         <dd>

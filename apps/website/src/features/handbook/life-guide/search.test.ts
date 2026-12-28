@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import type { GuideView } from "@loomix/schema/website-resources";
-import { resolveGuideLinks, instructionTopics, guidePages } from "../guide-pages";
+import { resolveGuideLinks, instructionTopics } from "../guide-pages";
 import { duplicateTitleExcerpts } from "./page-text";
 import { guideSearchSchema, resolveGuide, type GuideSection } from "./search";
 
@@ -22,7 +22,6 @@ const touchVideo = {
   poster: `assets/${"e".repeat(64)}.webp`,
 };
 const data: GuideView = {
-  introductions: [],
   categories: [
     { id: 1, name: "基础功能", icon },
     { id: 2, name: "生态玩法", icon },
@@ -203,83 +202,13 @@ test("无效参数与已移除分页安全回退，空查询恢复目录", () =>
   expect(resolveGuide(data, { ...search, q: "无匹配" }, "touch").article).toBeUndefined();
 });
 
-test("发型染色和兑换按同一主题阅读，独立指南与就地说明共享正文和设备选择", () => {
-  const guide: GuideView = {
-    ...data,
-    categories: [...data.categories, { id: 3, name: "生活玩法", icon }],
-    introductions: [
-      {
-        id: 31,
-        title: "发型染色",
-        sections: [
-          {
-            id: 1329233380,
-            title: "如何进行发型染色？",
-            body: [{ text: "按下染色键" }],
-            touch: [{ text: "点按染色按钮" }],
-          },
-        ],
-      },
-      {
-        id: 55,
-        title: "发型染色",
-        sections: [
-          {
-            id: 2551529165,
-            title: "如何兑换魔发泡泡？",
-            body: [{ text: "兑换道具" }],
-            touch: null,
-          },
-        ],
-      },
-    ],
-  };
-  const model = resolveGuide(guide, guideSearchSchema.parse({ q: "兑换魔发泡泡" }), "touch");
-  expect(model.page).toBe(2551529165);
-  expect(model.article?.pages.map(({ id }) => id)).toEqual([1329233380, 2551529165]);
-  const topics = instructionTopics([guidePages.hairDye, guidePages.hairDye], guide, "touch");
-  expect(topics).toHaveLength(1);
-  expect(topics[0]?.pages).toEqual(model.article?.pages);
-  expect(topics[0]?.pages[0]?.body).toEqual([{ text: "点按染色按钮" }]);
-});
-
 test("整篇说明保留同名后续步骤，指定分页只读相应操作", () => {
   const [, start, next] = data.pages;
   const single = instructionTopics([next], data, "keyboard");
   expect(single[0]?.pages.map(({ id }) => id)).toEqual([37]);
   const whole = instructionTopics([{ ...start, article: true }, next], data, "keyboard");
   expect(whole.map((topic) => topic.pages.map(({ id }) => id))).toEqual([[36, 37]]);
-});
-
-test("同一弹窗按主题分篇，搜索星蓝图容量时定位原教学，小栖地就地说明只读布景步骤", () => {
-  const guide: GuideView = {
-    categories: [{ id: 7, name: "装修建设", icon }],
-    pages: [
-      {
-        id: 97,
-        categoryId: 7,
-        groupId: 111,
-        page: 1,
-        keyboard: content("什么是星蓝图？", "快捷装饰星球"),
-        touch: null,
-      },
-    ],
-    introductions: [
-      {
-        id: 42,
-        title: "功能说明",
-        sections: [
-          { id: 443862490, title: "发现小栖地", body: [{ text: "发现" }], touch: null },
-          { id: 443862491, title: "布景小栖地", body: [{ text: "布景" }], touch: null },
-          { id: 443862498, title: "开启更多星蓝图", body: [{ text: "存储容量" }], touch: null },
-        ],
-      },
-    ],
-  };
-  const result = resolveGuide(guide, guideSearchSchema.parse({ q: "容量" }), "keyboard");
-  expect(result.results).toHaveLength(1);
-  expect(result.page).toBe(443862498);
-  expect(result.article?.pages.map(({ id }) => id)).toEqual([97, 443862498]);
-  const [topic] = instructionTopics([guidePages.vignette], guide, "keyboard");
-  expect(topic?.pages.map(({ id }) => id)).toEqual([443862490, 443862491]);
+  const touch = instructionTopics([{ ...start, article: true }], data, "touch");
+  const guide = resolveGuide(data, guideSearchSchema.parse({ page: start.id }), "touch");
+  expect(touch[0]?.pages).toEqual(guide.article?.pages);
 });

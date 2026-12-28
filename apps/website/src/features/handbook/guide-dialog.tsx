@@ -105,9 +105,10 @@ export function GuideDialog({
   children,
 }: GuideDialogProps) {
   const portal = useContext(HeaderActionsContext);
-  if (!pages?.length || (header && !portal)) return null;
+  if (header && !portal) return null;
+  const rules = pages?.length ? <GameRules pages={pages} /> : null;
+  if (!rules && !children) return null;
   const label = title ?? (subject ? `${subject} · ${m.game_guide()}` : m.game_guide());
-  const rules = <GameRules pages={pages} />;
   const viewport = "-mx-3 min-h-0 min-w-0 overflow-y-auto overscroll-contain";
   const dialog = (
     <Dialog>
@@ -134,7 +135,7 @@ export function GuideDialog({
         <DialogHeader>
           <DialogTitle>{subject ?? label}</DialogTitle>
         </DialogHeader>
-        {children && localLabel ? (
+        {children && localLabel && rules ? (
           <Tabs defaultValue="local" className="min-h-0 min-w-0">
             <TabsList aria-label={label} className="mb-2">
               <TabsTrigger value="local">{localLabel}</TabsTrigger>
@@ -154,7 +155,7 @@ export function GuideDialog({
             tabIndex={0}
             className={`${viewport} px-3 focus-visible:control-focus-inset`}
           >
-            {rules}
+            {children ?? rules}
           </div>
         )}
       </DialogContent>

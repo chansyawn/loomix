@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { MultilingualResources } from "./load.ts";
 import {
   decodeView,
-  projectGameGuide,
+  projectLifeGuide,
   findOmnidexShard,
   isViewPath,
   OMNIDEX_SHARD_BYTES,
@@ -121,7 +121,11 @@ export function createViewVerifier(
     const view = verifyViewDocument(locale, file, bytes, shards.get(file.path));
     if (file.path === viewFile(locale, "handbook/guide")) {
       const source = resources.byLocale?.get(locale) ?? resources;
-      const expected = projectGameGuide(source.dataset, imageIndex, source.videoInventory);
+      const expected = projectLifeGuide(
+        source.dataset.lifeGuide,
+        imageIndex,
+        source.videoInventory,
+      );
       if (!("data" in view) || !isDeepStrictEqual(view.data, expected))
         throw new Error(`生活指南页面与资料集不一致 ${locale}`);
     }

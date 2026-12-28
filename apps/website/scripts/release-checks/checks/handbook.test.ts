@@ -4,20 +4,9 @@ import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
 import { personalGuides } from "../../../src/features/neighbors/guides.ts";
 import { guidePages } from "../../../src/features/handbook/guide-pages.ts";
-import { introductionTopics } from "../../../src/features/handbook/introduction-pages.ts";
 import { handbookCheck } from "./handbook.ts";
 
 function resources() {
-  const firstSections = new Map([
-    [1, 2237125164],
-    [2, 1471373033],
-    [12, 419029708],
-    [18, 1311773843],
-    [19, 3012755044],
-    [31, 1329233380],
-    [41, 4030056751],
-  ]);
-  const dialogs = new Set(introductionTopics.flatMap((topic) => topic.dialogs));
   return {
     dataset: {
       neighbors: {
@@ -35,44 +24,17 @@ function resources() {
         gathering: [{ activity: "mining" }, { activity: "felling" }, { activity: "digging" }],
         hangoutGames: [{ activity: "fish" }, { activity: "treasure" }],
       },
-      introductions: [...dialogs].map((id) => ({
-        id,
-        title: "功能说明",
-        sections: (id === 42
-          ? [443862490, 443862491, 443862498]
-          : [firstSections.get(id) ?? id + 100000]
-        ).map((sectionId) => ({
-          id: sectionId,
-          title: "功能说明",
-          body: [{ text: "说明正文" }],
+      lifeGuide: {
+        pages: Object.values(guidePages).map((target) => ({
+          ...target,
+          keyboard: {
+            title: "如何用镐斧？",
+            body: [{ text: "使用镐斧" }],
+            image: null,
+            video: null,
+          },
           touch: null,
         })),
-      })),
-      lifeGuide: {
-        categories: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id })),
-        pages: [
-          ...Object.values(guidePages),
-          { id: 97, categoryId: 7, groupId: 111, page: 1 },
-          { id: 101, categoryId: 3, groupId: 20, page: 1 },
-          { id: 257, categoryId: 5, groupId: 12, page: 2 },
-          { id: 279, categoryId: 5, groupId: 14, page: 2 },
-          { id: 281, categoryId: 5, groupId: 13, page: 2 },
-          { id: 289, categoryId: 5, groupId: 29, page: 4 },
-          { id: 922, categoryId: 4, groupId: 919, page: 4 },
-          { id: 1110, categoryId: 5, groupId: 40, page: 1 },
-          { id: 1111, categoryId: 5, groupId: 41, page: 1 },
-        ]
-          .filter(({ id }) => id < 100000)
-          .map((target) => ({
-            ...target,
-            keyboard: {
-              title: "如何用镐斧？",
-              body: [{ text: "使用镐斧" }],
-              image: null,
-              video: null,
-            },
-            touch: null,
-          })),
       },
     },
   } as WebsiteResources;
@@ -126,13 +88,4 @@ test("校验当前设备实际读取的标题和正文，触屏缺页沿用键�
     "felling/13/touch",
     "mining/15/touch",
   ]);
-});
-
-test("新增说明必须有归属，原篇目追加分页时提示复核合并位置", async () => {
-  const input = resources();
-  input.dataset.introductions.push({ ...input.dataset.introductions[0]!, id: 99 });
-  const pages = input.dataset.lifeGuide.pages;
-  pages.push({ ...pages.find(({ id }) => id === 241)!, id: 242, page: 2 });
-  const result = await handbookCheck.run(input);
-  expect(result.issues.map(({ path }) => path)).toEqual(["6/7/2", "introductions/99"]);
 });

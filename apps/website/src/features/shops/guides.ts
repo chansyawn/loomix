@@ -6,7 +6,6 @@ export const jellyGuides = [guidePages.bazaar, guidePages.magicWheel];
 
 export function shopGuides(shop: ShopId, category: string) {
   if (shop === "neighborWardrobe") return [guidePages.wardrobe];
-  if (shop === "loomixMart") return [guidePages.shopping, guidePages.wishlist];
   if (shop !== "glennsGoods") return [];
   if (category === "dishes") return [guidePages.selling, guidePages.proficiency];
   if (category && category !== "plants") return [guidePages.selling];

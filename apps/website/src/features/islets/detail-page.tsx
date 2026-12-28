@@ -98,7 +98,7 @@ export function IsletDetailPage({
           title: m.basic_info(),
           guides: [
             ...(islet.explorationRegions.length
-              ? [guidePages.companions, guidePages.abilities, guidePages.vitality]
+              ? [guidePages.companions, guidePages.abilities]
               : []),
             ...(hasEncounters ? [guidePages.encounters] : []),
           ],

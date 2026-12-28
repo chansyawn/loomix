@@ -5,8 +5,6 @@ import {
 } from "../../extraction/source/decode/bindata.ts";
 import type { BinDataAsset } from "../../extraction/types.ts";
 import { guideTranslation } from "./life-guide.ts";
-import { introductionBody } from "../../extraction/source/life-guide/introductions.ts";
-import { guideLabel } from "../../extraction/source/life-guide/text.ts";
 import { catalogTranslation } from "./catalog.ts";
 import { FIELD_PROVENANCE_FILE } from "../../extraction/files.ts";
 import {
@@ -81,28 +79,6 @@ export function createDatasetProjection(
     }
     function field(collection: string, id: number | string, name: string, original: string) {
       return translations.translate(collection, id, name, original, locale);
-    }
-    for (const dialog of result.introductions) {
-      const title = (path: string, original: string) =>
-        guideLabel(
-          required(
-            field("introductions", dialog.id, path, original),
-            `introductions/${dialog.id}/${path}`,
-          ),
-        );
-      dialog.title = title("title", dialog.title);
-      dialog.sections = dialog.sections.map((section, index) => {
-        const { id } = section;
-        const raw = required(
-          translations.localized(tables.textmap[id], locale),
-          `introductions/${dialog.id}/${id}`,
-        );
-        return {
-          id,
-          title: title(`sections.${index}.title`, section.title),
-          ...introductionBody(raw, id, locale),
-        };
-      });
     }
     function name(collection: string, record: { id: number | string; name: string }) {
       record.name = required(

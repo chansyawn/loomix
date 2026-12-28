@@ -39,7 +39,7 @@ export function guideBody(raw: string, id: number, locale: string, input: GuideI
   const styles = new Set<string>();
   for (const token of text.split(/(<[^>]+>|\[key_display:[^\]]+\])/gu)) {
     if (!token) continue;
-    const tag = /^<(\/?)(color|style|i)(?:=#be6106|=Highlight(?:_Teaching)?)?>$/u.exec(token);
+    const tag = /^<(\/?)(color|style|i)(?:=#be6106|=Highlight)?>$/u.exec(token);
     if (tag) {
       const [, closing, name] = tag;
       if (closing ? !styles.delete(name) : styles.has(name))

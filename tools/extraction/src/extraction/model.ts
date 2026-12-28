@@ -51,9 +51,6 @@ export interface SourceProof extends Omit<FieldProvenance, "entity" | "fieldPath
 }
 
 export interface ClientReadRecords {
-  introductions: ReturnType<
-    typeof import("./source/life-guide/introductions.ts").readIntroductions
-  >;
   lifeGuide: ReturnType<typeof import("./source/life-guide/read.ts").readLifeGuide>;
   randomPools: RandomPoolRecords;
   construction: { data: WithImageUses<Dataset["construction"]>; proofs: FieldProvenance[] };

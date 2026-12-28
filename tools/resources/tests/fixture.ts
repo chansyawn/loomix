@@ -7,7 +7,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
-  projectGameGuide,
+  projectLifeGuide,
   omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
@@ -128,7 +128,7 @@ export async function writeDocuments(
       abilities: [],
     },
     "vignettes/index": [],
-    "handbook/guide": projectGameGuide(dataset, imageIndex, videoInventory),
+    "handbook/guide": projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory),
     "flowers/index": [],
     "hair-dyeing/index": {
       colors: [],

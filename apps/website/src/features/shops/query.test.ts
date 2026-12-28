@@ -40,7 +40,7 @@ test("格连教程按当前品类收窄，避免向无关店铺推荐菜市和�
   expect(pages("glennsGoods", "dishes")).toEqual([33, 49]);
   expect(pages("glennsGoods", "furniture")).toEqual([33]);
   expect(shopGuides("neighborWardrobe", "")).toMatchObject([{ id: 348, article: true }]);
-  expect(pages("loomixMart", "")).toEqual([1311773843, 3012755044]);
+  expect(pages("loomixMart", "")).toEqual([]);
   expect(pages("giftarium", "")).toEqual([]);
 });
 

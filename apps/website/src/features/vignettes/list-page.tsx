@@ -41,15 +41,7 @@ export function VignetteListPage({
 
   return (
     <ListPage layout={search.layout} title={toolbar.title}>
-      <GuideDialog
-        header
-        pages={[
-          guidePages.vignette,
-          guidePages.site,
-          guidePages.placingItems,
-          guidePages.decoration,
-        ]}
-      />
+      <GuideDialog header pages={[guidePages.site, guidePages.placingItems]} />
       <ListToolbar
         summary={{ total: visible.length, chips, onClear: clearFilters }}
         {...toolbar}
