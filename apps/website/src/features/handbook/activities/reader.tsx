@@ -28,7 +28,7 @@ export function ActivityReader({
 }) {
   const { activity } = selected;
   return (
-    <div className="@container mx-auto grid max-w-184 gap-4">
+    <div className="@container grid gap-4">
       {activity === "abilities" ? (
         <AbilityComparison neighbors={abilities} />
       ) : activity === "hangouts" ? (

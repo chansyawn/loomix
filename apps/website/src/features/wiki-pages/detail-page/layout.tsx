@@ -26,7 +26,7 @@ export function DetailFrame({
     <article
       aria-label={loadingLabel}
       aria-busy={loadingLabel ? true : undefined}
-      className="@container/detail-page"
+      className="@container/page"
     >
       <div className={cn(styles.frame, imageAspect === "aspect-square" && styles.square)}>
         <div className={styles.rail}>
@@ -97,11 +97,11 @@ export function DetailPageLoading({
         className={cn(styles.overview, imageAspect === null && styles.pendingOverview)}
       >
         <div className={styles.title}>
-          <Skeleton className="h-7.5 w-2/3 @min-[30rem]/detail-fields:h-9.5" />
+          <Skeleton className="h-7.5 w-2/3 @lg/detail-fields:h-9.5" />
           <Skeleton className="h-5 w-2/5" />
         </div>
         <div className="grid gap-1">
-          <div className="grid gap-x-5 gap-y-2 @min-[30rem]/detail-fields:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-2 @lg/detail-fields:grid-cols-2">
             {Array.from({ length: 4 }, (_, index) => (
               <div key={index} className="flex min-h-8 items-center gap-2.5">
                 <Skeleton className="h-4 w-12" />

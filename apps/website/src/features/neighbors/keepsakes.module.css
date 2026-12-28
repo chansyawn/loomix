@@ -24,7 +24,7 @@
   @apply inline-flex items-center gap-1 type-caption text-muted-foreground;
 }
 
-@container keepsakes (width < 36rem) {
+@variant @max-xl/keepsakes {
   .table,
   .table tbody {
     display: block;

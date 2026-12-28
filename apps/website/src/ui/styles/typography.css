@@ -1,7 +1,7 @@
 @utility type-page {
   @apply font-heading text-2xl/tight font-bold;
 
-  @container (width >= 30rem) {
+  @variant @lg {
     @apply text-3xl/tight;
   }
 }

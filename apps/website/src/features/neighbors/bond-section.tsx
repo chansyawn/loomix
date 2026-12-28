@@ -9,7 +9,7 @@ type BondLevel = NeighborDetail["bondLevels"][number];
 
 function LevelHeading({ level, unlocks }: BondLevel) {
   return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 @min-[36rem]/table:flex-col @min-[36rem]/table:items-start">
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 @xl/table:flex-col @xl/table:items-start">
       <span className="tabular-nums">{m.number_level({ level })}</span>
       {unlocks
         .filter((unlock) => !unlock.personal)

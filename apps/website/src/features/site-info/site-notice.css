@@ -21,7 +21,7 @@
       text-align: center;
     }
 
-    @container (width < 32rem) {
+    @variant @max-lg {
       &:first-child,
       &:has(time) {
         flex-basis: 100%;

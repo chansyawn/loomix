@@ -7,7 +7,7 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { DialogPopup, DialogTitle } from "@/ui/components/dialog";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
-import { useMediaQuery } from "@/ui/hooks/use-media-query";
+import { belowMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { cn } from "@/ui/lib/utils";
 import { DirectoryItem, DirectoryItems } from "./directory-items";
 import type { LocalGuide } from "./guide-content";
@@ -82,7 +82,7 @@ export function GuideTopics({
   local?: LocalGuide;
   pages: readonly GuideTarget[];
 }) {
-  const compact = useMediaQuery("(width < 48rem)");
+  const compact = useMediaQuery(belowMd);
   const guide = useResource(pages.length ? loadGuide : undefined);
   const [preferred, setPreferred] = useState<GuideInput>();
   const input = useGuideInput(preferred);

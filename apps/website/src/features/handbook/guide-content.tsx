@@ -14,11 +14,7 @@ export type LocalGuide = {
 };
 
 export function GuideContent({ children }: { children: ReactNode }) {
-  return (
-    <div className="mx-auto max-w-184 divide-y divide-dashed pb-1 wrap-anywhere hyphens-auto">
-      {children}
-    </div>
-  );
+  return <div className="divide-y divide-dashed pb-1 wrap-anywhere hyphens-auto">{children}</div>;
 }
 
 export function GuideBlock({

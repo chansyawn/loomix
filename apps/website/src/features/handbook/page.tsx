@@ -40,7 +40,10 @@ export function HandbookLoading() {
     <PageFrame title={m.nav_handbook()} loading>
       <PageTabs label={m.nav_handbook()} tabs={handbookTabs()} loading view={search.view}>
         <TabsContent value={search.view}>
-          <div className={styles.workspace} data-reading={!!(search.activity || search.page)}>
+          <div
+            className={styles.workspace}
+            data-handbook-reading={!!(search.activity || search.page)}
+          >
             <div className={styles.directory}>
               <Skeleton className="h-8 w-full shrink-0" />
               <div className="grid gap-2 overflow-hidden">
@@ -51,7 +54,7 @@ export function HandbookLoading() {
             </div>
             <div className={styles.reader}>
               <div className={styles.heading}>
-                <Skeleton className="h-6 w-2/5" />
+                <Skeleton className="h-8 w-2/5" />
               </div>
               <Skeleton className="aspect-video w-full" />
             </div>
@@ -99,7 +102,7 @@ function ReaderHeading({ children }: { children: ReactNode }) {
   }, []);
   return (
     <header ref={heading} className={styles.heading}>
-      <div className="mx-auto flex max-w-184 flex-wrap items-center gap-2">{children}</div>
+      {children}
     </header>
   );
 }
@@ -206,7 +209,7 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
         }}
       >
         <TabsContent value={search.view}>
-          <div ref={workspace} className={styles.workspace} data-reading={reading}>
+          <div ref={workspace} className={styles.workspace} data-handbook-reading={reading}>
             {(!compact || !reading) && (
               <HandbookDirectory
                 search={search}
@@ -228,18 +231,19 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
               <article ref={reader} className={styles.reader} aria-label={title} tabIndex={-1}>
                 <ReaderHeading>
                   <Button
-                    size="sm"
-                    className="-ms-2 @3xl/page:hidden"
+                    className="-ms-2 @4xl/page:hidden"
                     aria-label={m.back_to_directory()}
                     onClick={backToDirectory}
                   >
                     <ArrowLeftIcon aria-hidden />
-                    <span className="@max-sm/reader:sr-only">{m.table_of_contents()}</span>
+                    <span className="@max-lg/reader:sr-only">{m.table_of_contents()}</span>
                   </Button>
-                  <h2 className="min-w-[min(8rem,100%)] flex-1 type-section">{title}</h2>
+                  <h2 className="min-h-8 min-w-[min(8rem,100%)] flex-1 content-center type-section">
+                    {title}
+                  </h2>
                   {tool && (
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="type-caption text-muted-foreground @max-sm/reader:sr-only">
+                      <span className="type-caption text-muted-foreground @max-lg/reader:sr-only">
                         {m.handbook_tool()}
                       </span>
                       <span className="type-name">{tool}</span>

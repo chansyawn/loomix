@@ -100,7 +100,7 @@ function Prize({
 }) {
   if (!entry)
     return (
-      <TableCell className="@max-[36rem]/keepsakes:hidden">
+      <TableCell className="@max-xl/keepsakes:hidden">
         <span className="text-muted-foreground">—</span>
       </TableCell>
     );
@@ -116,7 +116,7 @@ function Prize({
         {hasPass && (
           <span
             aria-hidden="true"
-            className="w-[min(19cqi,4.5rem)] shrink-0 type-caption text-muted-foreground @min-[36rem]/keepsakes:hidden"
+            className="w-[min(19cqi,4.5rem)] shrink-0 type-caption text-muted-foreground @xl/keepsakes:hidden"
           >
             {requiresPass ? m.keepsake_pass_short() : m.keepsake_standard_short()}
           </span>
@@ -174,7 +174,7 @@ function TierRow({
   return (
     <TableRow data-anchor-context="">
       <TableHead scope="row">
-        <div className="flex flex-wrap items-center gap-1.5 @min-[36rem]/keepsakes:w-max">
+        <div className="flex flex-wrap items-center gap-1.5 @xl/keepsakes:w-max">
           {payment ? (
             <EntryLink
               {...keepsakeLocation(payment.neighborId, (standard ?? pass)!.id)}
@@ -205,13 +205,13 @@ function TierRow({
         </>
       ) : (
         <TableCell
-          className={cn(styles.repeat, !standard?.repeatCost && "@max-[36rem]/keepsakes:hidden")}
+          className={cn(styles.repeat, !standard?.repeatCost && "@max-xl/keepsakes:hidden")}
         >
           {standard?.repeatCost ? (
             <span className="inline-flex flex-wrap items-center justify-end gap-x-1">
               <span
                 aria-hidden="true"
-                className="type-caption text-muted-foreground @min-[36rem]/keepsakes:hidden"
+                className="type-caption text-muted-foreground @xl/keepsakes:hidden"
               >
                 {m.repeat_short()}
               </span>
@@ -236,12 +236,12 @@ export function Keepsakes({ entries, name, payment, toolbar }: KeepsakeGroup) {
             <div
               className={cn(
                 "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5",
-                (index > 0 || !toolbar) && "@min-[36rem]/keepsakes:hidden",
+                (index > 0 || !toolbar) && "@xl/keepsakes:hidden",
               )}
             >
               {index === 0 && toolbar}
               {hasPass && (
-                <div className="ms-auto type-body text-muted-foreground @min-[36rem]/keepsakes:hidden">
+                <div className="ms-auto type-body text-muted-foreground @xl/keepsakes:hidden">
                   <KeepsakePassHint label={m.pass_guide()} />
                 </div>
               )}
@@ -251,7 +251,7 @@ export function Keepsakes({ entries, name, payment, toolbar }: KeepsakeGroup) {
             aria-label={`${name} · ${m.neighbor_keepsakes()} · ${currency.name}`}
             className={cn(styles.table, !hasPass && "table-fixed")}
           >
-            <TableHeader className="@max-[36rem]/keepsakes:sr-only">
+            <TableHeader className="@max-xl/keepsakes:sr-only">
               <TableRow>
                 <TableHead scope="col" className="w-[16%]">
                   {m.tier_label()}
@@ -263,8 +263,8 @@ export function Keepsakes({ entries, name, payment, toolbar }: KeepsakeGroup) {
                     </TableHead>
                     <TableHead scope="col">{m.standard_keepsakes()}</TableHead>
                     <TableHead scope="col">
-                      <span className="@min-[36rem]/keepsakes:hidden">{m.pass_keepsakes()}</span>
-                      <span className="@max-[36rem]/keepsakes:hidden">
+                      <span className="@xl/keepsakes:hidden">{m.pass_keepsakes()}</span>
+                      <span className="@max-xl/keepsakes:hidden">
                         <KeepsakePassHint label={m.pass_keepsakes()} />
                       </span>
                     </TableHead>

@@ -5,7 +5,7 @@
   align-items: baseline;
 }
 
-@container table (width >= 36rem) {
+@variant @xl/table {
   .levels [data-slot="table-value"] {
     align-content: start;
   }

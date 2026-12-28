@@ -19,8 +19,9 @@ export function RewardItems({
       className={cn(
         "-mx-2.5 grid min-w-0",
         items.length > 1 && "gap-x-1 @2xs:grid-cols-2",
-        items.length !== 4 && items.length > 2 && "@min-[29rem]:grid-cols-3",
-        items.length === 4 && "@min-[43rem]:grid-cols-4",
+        items.length !== 4 && items.length > 2 && "@lg:grid-cols-3",
+        // 目录出现会挤占正文宽度，等双栏和四项奖励都放得下时再排成一行。
+        items.length === 4 && "@4xl/page:@2xl:grid-cols-4",
       )}
     >
       {items.map((reward) => (

@@ -136,7 +136,7 @@
   }
 }
 
-@container page (width >= 36rem) {
+@variant @xl/page {
   .chapter {
     grid-template-columns: min(30%, 15rem) minmax(0, 1fr);
     gap: 0.375rem 1rem;
@@ -156,7 +156,7 @@
   }
 }
 
-@container page (width < 32rem) {
+@variant @max-lg/page {
   .header {
     gap: 0.375rem 0.5rem;
     padding-block: 0 0.5rem;
@@ -172,7 +172,7 @@
   }
 }
 
-@container page (width < 22rem) {
+@variant @max-sm/page {
   .starsea {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 0.625rem;
@@ -187,7 +187,7 @@
   }
 }
 
-@container page (width >= 32rem) {
+@variant @lg/page {
   .groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -197,7 +197,7 @@
   }
 }
 
-@container page (width >= 40rem) {
+@variant @3xl/page {
   .featured:has(> :nth-child(2)) {
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   }
@@ -232,7 +232,7 @@
   }
 }
 
-@container page (width >= 58rem) {
+@variant @4xl/page {
   .groups {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }

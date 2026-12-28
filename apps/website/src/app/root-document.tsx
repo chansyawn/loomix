@@ -5,6 +5,7 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
 import { appBackgroundColor, appManifestPath } from "@/features/install-app/manifest";
 import { dataGuide, site } from "@/features/site-info/site";
+import { belowMd, fromMd } from "@/ui/hooks/use-media-query";
 import { ImageFilters } from "./image-filters";
 import stylesheet from "./styles.css?url";
 
@@ -52,14 +53,14 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
         <meta
           name="theme-color"
-          media="(width < 48rem)"
+          media={belowMd}
           content={appBackgroundColor}
           data-theme-color="--background"
           suppressHydrationWarning
         />
         <meta
           name="theme-color"
-          media="(width >= 48rem)"
+          media={fromMd}
           content="#443f39"
           data-theme-color="--cover"
           suppressHydrationWarning

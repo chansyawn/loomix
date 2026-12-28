@@ -7,6 +7,13 @@
   background-size: 1.1875rem 1.1875rem;
 }
 
+/* 吸顶和遮挡区域与主纸面共用点阵原点，滚动时纹理保持衔接。 */
+@utility journal-paper-fixed {
+  @apply bg-background journal-paper;
+  background-attachment: fixed;
+  background-position: env(safe-area-inset-left) var(--paper-margin, 0px);
+}
+
 @utility journal-marker {
   box-decoration-break: clone;
   background: linear-gradient(

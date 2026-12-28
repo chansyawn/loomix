@@ -107,13 +107,13 @@ function Passes({ season }: { season: ServerSeason }) {
       </Button>
       <div id="pass-panel" hidden={!open} className="grid min-w-0 gap-4 card-panel type-body">
         <p>{passDescription}</p>
-        <div className="grid min-w-0 gap-4 @2xl/page:grid-cols-[1fr_1.3fr]">
+        <div className="grid min-w-0 gap-4 @3xl/page:grid-cols-[1fr_1.3fr]">
           <section className="min-w-0 space-y-2">
             <h3 className="type-title">{m.travel_pass()}</h3>
             <p className="text-muted-foreground">{m.pass_daily()}</p>
             <Rewards entries={dailyPassRewards} />
           </section>
-          <section className="min-w-0 space-y-2 border-dashed @max-2xl/page:border-t @max-2xl/page:pt-3 @2xl/page:border-s @2xl/page:ps-4">
+          <section className="min-w-0 space-y-2 border-dashed @max-3xl/page:border-t @max-3xl/page:pt-3 @3xl/page:border-s @3xl/page:ps-4">
             <h3 className="type-title">{m.wonder_pass()}</h3>
             <p className="text-muted-foreground">{m.pass_upgrade({ pass: m.travel_pass() })}</p>
             <Rewards entries={wonderPassRewards} hideSingleQuantity />

@@ -19,7 +19,6 @@ export function GuideInputSwitch({
 }) {
   return (
     <ToggleGroup
-      size="sm"
       className="max-w-full shrink-0 flex-wrap"
       aria-label={m.life_guide_input()}
       value={[input]}
@@ -31,11 +30,13 @@ export function GuideInputSwitch({
     >
       <ToggleGroupItem value="keyboard" title={m.life_guide_keyboard()}>
         <KeyboardIcon aria-hidden />
-        <span className="@max-lg/reader:sr-only">{m.life_guide_keyboard()}</span>
+        <span className="@max-4xl/page:sr-only @max-lg/reader:sr-only">
+          {m.life_guide_keyboard()}
+        </span>
       </ToggleGroupItem>
       <ToggleGroupItem value="touch" title={m.life_guide_touch()}>
         <SmartphoneIcon aria-hidden />
-        <span className="@max-lg/reader:sr-only">{m.life_guide_touch()}</span>
+        <span className="@max-4xl/page:sr-only @max-lg/reader:sr-only">{m.life_guide_touch()}</span>
       </ToggleGroupItem>
     </ToggleGroup>
   );

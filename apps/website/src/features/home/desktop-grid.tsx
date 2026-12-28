@@ -17,8 +17,8 @@ function AppAnchor({ item, className, ...props }: ComponentProps<"a"> & { item: 
     <a
       {...props}
       className={cn(
-        "group flex min-w-0 flex-col items-center gap-1 rounded-2xl text-center type-name text-balance wrap-anywhere hyphens-auto focus-visible:control-focus @max-[30rem]/apps:text-xs @min-[30rem]/apps:gap-1.5",
-        external && "rounded-md @max-[20rem]/apps:-mx-1",
+        "group flex min-w-0 flex-col items-center gap-1 rounded-2xl text-center type-name text-balance wrap-anywhere hyphens-auto focus-visible:control-focus @max-lg/apps:text-xs @lg/apps:gap-1.5",
+        external && "rounded-md @max-xs/apps:-mx-1",
         className,
       )}
     >
@@ -26,7 +26,7 @@ function AppAnchor({ item, className, ...props }: ComponentProps<"a"> & { item: 
         {item.artwork ? (
           <AppIcon
             artwork={item.artwork}
-            className="size-[clamp(3rem,16cqi,4.5rem)] border-2 shadow-paper group-pressed:shadow-none motion-safe:transition-shadow @min-[46rem]/home:size-[clamp(3.75rem,11.75cqi,4.5rem)]"
+            className="size-[clamp(3rem,16cqi,4.5rem)] border-2 shadow-paper group-pressed:shadow-none motion-safe:transition-shadow @3xl/home:size-[clamp(3.75rem,11.75cqi,4.5rem)]"
           />
         ) : (
           <item.icon aria-hidden="true" />
@@ -52,10 +52,10 @@ export function DesktopGrid({ server }: { server: GameServer }) {
     <nav aria-label={m.navigation()} className={`${styles.desktop} @container/apps`}>
       {desktopSections(server).map(({ id, title, apps }) => (
         <section key={id} aria-labelledby={`home-${id}`}>
-          <div className="mb-2 flex items-center gap-2 px-0.5 @min-[30rem]/apps:mb-3 @min-[30rem]/apps:gap-3">
+          <div className="mb-2 flex items-center gap-2 px-0.5 @lg/apps:mb-3 @lg/apps:gap-3">
             <h2
               id={`home-${id}`}
-              className="type-title wrap-anywhere hyphens-auto @max-[20rem]/apps:type-name"
+              className="type-title wrap-anywhere hyphens-auto @max-xs/apps:type-name"
             >
               <span className="journal-marker">{title}</span>
             </h2>

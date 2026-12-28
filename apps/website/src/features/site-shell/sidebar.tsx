@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/ui/components/sheet";
+import { belowMd, below2xl, useMediaQuery } from "@/ui/hooks/use-media-query";
 
 type SidebarState = {
   isMobile: boolean;
@@ -19,28 +20,15 @@ export function useSidebar() {
 }
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
-  const [viewport, setViewport] = useState<"mobile" | "compact" | "wide">("wide");
+  const isMobile = useMediaQuery(belowMd);
+  const autoCollapse = useMediaQuery(below2xl);
   const [mode, setMode] = useState<"auto" | "collapsed" | "expanded">("auto");
   const [openMobile, setOpenMobile] = useState(false);
-  const isMobile = viewport === "mobile";
-  const collapsed =
-    !isMobile && (mode === "collapsed" || (mode === "auto" && viewport === "compact"));
+  const collapsed = !isMobile && (mode === "collapsed" || (mode === "auto" && autoCollapse));
 
   useEffect(() => {
-    const desktop = window.matchMedia("(width >= 48rem)");
-    const wide = window.matchMedia("(width >= 72rem)");
-    function updateViewport() {
-      setViewport(!desktop.matches ? "mobile" : wide.matches ? "wide" : "compact");
-      if (desktop.matches) setOpenMobile(false);
-    }
-    updateViewport();
-    desktop.addEventListener("change", updateViewport);
-    wide.addEventListener("change", updateViewport);
-    return () => {
-      desktop.removeEventListener("change", updateViewport);
-      wide.removeEventListener("change", updateViewport);
-    };
-  }, []);
+    if (!isMobile) setOpenMobile(false);
+  }, [isMobile]);
 
   function toggleSidebar() {
     if (isMobile) setOpenMobile((open) => !open);

@@ -1,5 +1,7 @@
+@reference "../../app/styles.css";
+
 /* 窄屏仍将三个档位并排，方便逐行比较同一生物的权重。 */
-@container table (width < 36rem) {
+@variant @max-xl/table {
   .shares [data-slot="table-body"] [data-slot="table-row"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 

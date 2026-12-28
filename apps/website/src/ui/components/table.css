@@ -80,7 +80,7 @@
     display: none;
   }
 
-  @container table (width < 36rem) {
+  @variant @max-xl/table {
     display: block;
 
     & colgroup {

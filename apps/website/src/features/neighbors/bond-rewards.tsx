@@ -64,10 +64,7 @@ export function renderBondRewards(
       ))}
       {cards && (
         <li>
-          <DetailSectionLink
-            section="companion-gifts"
-            className="chapter-link @min-[36rem]/table:min-h-6"
-          >
+          <DetailSectionLink section="companion-gifts" className="chapter-link @xl/table:min-h-6">
             {m.companion_gifts()}
             <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
           </DetailSectionLink>
