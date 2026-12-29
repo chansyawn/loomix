@@ -1,8 +1,7 @@
 import { OmnidexList } from "@/features/omnidex/list";
-import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
 import { plantingGuides } from "./guides";
-import { PlantsCard, PlantSeriesCard } from "./card";
+import { harvestSubtitle, PlantsCard, PlantSeriesCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
 import { useResource } from "@/features/resources/use-resource";
@@ -36,23 +35,22 @@ export function PlantsPage({
       hasEntries={data.rows.length > 0}
       result={queryPlants(data, search)}
       columns={plantsTableColumns(search.view, data)}
-      renderCard={(row) => {
+      renderCard={(row, sort) => {
         if ("productIds" in row)
           return (
             <ItemDisplayCard
               item={row}
               subtitle={
-                areaLoadSubtitle(row.areaLoad, search.sort) ??
-                (row.harvestCount !== null
-                  ? m.harvest_times({ count: row.harvestCount })
-                  : data.view === "seeds"
-                    ? data.products.find((product) => row.productIds.includes(product.id))?.name
-                    : null)
+                areaLoadSubtitle(row.areaLoad, sort) ??
+                harvestSubtitle(row.harvestCount, sort) ??
+                (data.view === "seeds"
+                  ? data.products.find((product) => row.productIds.includes(product.id))?.name
+                  : null)
               }
             />
           );
         if ("stockCategory" in row || "classificationTags" in row)
-          return <PlantsCard item={row} sort={search.sort} />;
+          return <PlantsCard item={row} sort={sort} />;
         const images = previews?.status === "ready" ? previews.value.get(row.id) : undefined;
         return <PlantSeriesCard series={row} images={images} />;
       }}

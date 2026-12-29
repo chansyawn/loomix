@@ -9,6 +9,11 @@ import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corn
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
 
+export function harvestSubtitle(count: number | null, sort: Sort) {
+  if (count !== null) return m.harvest_times({ count });
+  return sort.startsWith("harvestCount-") ? m.missing() : null;
+}
+
 export function PlantsCard({
   item,
   sort,
@@ -19,10 +24,8 @@ export function PlantsCard({
   const load = areaLoadSubtitle(item.areaLoad, sort);
   if ("classificationTags" in item) {
     const category = item.group?.label ?? item.classificationTags.at(-1)?.label;
-    const harvest =
-      item.harvestCount === null ? null : m.harvest_times({ count: item.harvestCount });
-    const origin = displayValues(item.originGalaxy);
-    const detail = sort.startsWith("harvestCount-") ? (harvest ?? origin) : (origin ?? harvest);
+    const origin = sort.startsWith("harvestCount-") ? null : displayValues(item.originGalaxy);
+    const detail = origin ?? harvestSubtitle(item.harvestCount, sort);
     const rarity = item.rarity === null ? null : rarityNames[item.rarity]();
     return (
       <ItemDisplayCard

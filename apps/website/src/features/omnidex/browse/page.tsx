@@ -58,14 +58,14 @@ export function OmnidexPage({
             </ToggleGroup>
           )
         }
-        renderCard={(record) => (
+        renderCard={(record, sort) => (
           <ItemDisplayCard
             item={record}
             imageSize={
               record.kind === "roadUnlock" || record.kind === "utilityItem" ? "compact" : "default"
             }
             subtitle={cardSubtitle(
-              [itemKindLabels[record.kind](), areaLoadSubtitle(record.areaLoad, query.sort)],
+              [itemKindLabels[record.kind](), areaLoadSubtitle(record.areaLoad, sort)],
               "second",
             )}
           />

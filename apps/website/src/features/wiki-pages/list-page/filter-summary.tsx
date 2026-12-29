@@ -1,5 +1,6 @@
 import { FunnelXIcon, XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { cn } from "@/ui/lib/utils";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
@@ -17,6 +18,7 @@ export interface FilterChip {
 export type FilterSummaryProps =
   | {
       total: number;
+      note?: string;
       formatTotal?: (input: { count: string }) => string;
       chips: FilterChip[];
       onClear: () => void;
@@ -59,8 +61,11 @@ function focusTotal(element: HTMLElement) {
 export function FilterSummary(summary: FilterSummaryProps) {
   const loading = summary.total === null;
   const selectedCount = loading ? summary.selectedCount : summary.chips.length;
+  const note = !loading && summary.note;
   return (
-    <div className="my-2 flex h-7 min-w-0 items-center gap-2">
+    <div
+      className={cn("my-2 flex min-h-7 min-w-0 items-center gap-x-2 gap-y-1", note && "flex-wrap")}
+    >
       {loading ? (
         <Skeleton className="h-4 w-16 shrink-0" />
       ) : (
@@ -84,7 +89,7 @@ export function FilterSummary(summary: FilterSummaryProps) {
             <ScrollStrip
               label={m.current_filters()}
               tabIndex={0}
-              className="@container -m-1 flex-1"
+              className="@container -m-1 flex-1 basis-28"
             >
               <div className="items-center gap-2">
                 {summary.chips.map((chip) => (
@@ -108,6 +113,11 @@ export function FilterSummary(summary: FilterSummaryProps) {
             <span className="@max-sm/toolbar:hidden">{m.clear()}</span>
           </Button>
         </>
+      )}
+      {note && (
+        <span role="status" className="type-caption wrap-anywhere text-muted-foreground">
+          {note}
+        </span>
       )}
     </div>
   );
