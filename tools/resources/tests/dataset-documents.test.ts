@@ -42,6 +42,12 @@ test("用资料来源和下载地址独立生成英文指南、索引和完整�
   expect(guide).toContain(`[English](${entry.url})`);
   expect(guide).toContain(`[JSON Schema](${schemaUrl})`);
   expect(guide).toContain("player reports");
+  expect(guide).toContain("[Gamerch](");
+  expect(guide).toContain("[ぷちぷら図鑑](");
+  expect(guide).toContain("displayNameSupplemented");
+  expect(guide).toContain("strictly below");
+  expect(guide).toContain(`[Website](${origin}/)`);
+  expect(guide).toContain(`[Sitemap](${origin}/sitemap.xml)`);
   expect(guide).not.toContain("loomix.fun");
 });
 

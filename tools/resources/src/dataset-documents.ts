@@ -1,12 +1,18 @@
 import { readFileSync } from "node:fs";
+import { flowerBreedingReferences } from "@loomix/schema/catalog";
 import { DATASET_FORMAT_VERSION, type Source } from "@loomix/schema/common";
 import { datasetJsonSchema, datasetSections } from "@loomix/schema/dataset/json-schema";
 
 const name = "Loomix";
 const description = "Multilingual game data for Petit Planet.";
 
-export function publicDatasetSchema(schemaUrl: string) {
-  return { ...datasetJsonSchema(), $id: schemaUrl, title: `${name} Dataset`, description };
+export function publicDatasetSchema(schemaUrl?: string) {
+  return {
+    ...datasetJsonSchema(),
+    ...(schemaUrl && { $id: schemaUrl }),
+    title: `${name} Dataset`,
+    description,
+  };
 }
 
 type DatasetDownload = {
@@ -20,7 +26,7 @@ type DatasetDownload = {
 
 type DatasetPublication = {
   source: Source;
-  origin: string;
+  origin?: string;
   indexUrl: string;
   schemaUrl: string;
   guideUrl: string;
@@ -62,12 +68,20 @@ export function buildDatasetDocuments({
     guideUrl,
     datasets: downloads.map(({ languageName: _name, ...entry }) => entry),
   };
-  const schema = publicDatasetSchema(schemaUrl);
+  // 离线导出只在索引中使用相对地址。Schema 自身不声明依赖部署位置的标识。
+  const schema = publicDatasetSchema(origin ? schemaUrl : undefined);
   const guide = renderGuide(
     readFileSync(new URL("./templates/README.md", import.meta.url), "utf8"),
     {
       name: index.name,
-      origin,
+      siteLinks: origin ? `[Website](${origin}/) · [Sitemap](${origin}/sitemap.xml) · ` : "",
+      credit: origin ? `[${name}](${origin}/)` : name,
+      breedingReferences: flowerBreedingReferences
+        .map(({ name, url }) => `[${name}](${url})`)
+        .join(" and "),
+      downloadNote: origin
+        ? "Download links follow the current release and may redirect."
+        : "Paths in the index are relative to its directory. Images and videos are distributed separately.",
       indexUrl,
       schemaUrl: index.schemaUrl,
       gameVersion,

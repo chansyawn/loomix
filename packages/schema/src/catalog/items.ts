@@ -221,6 +221,12 @@ export const CollectionMemberKindSchema = z.enum([
   "plant",
   "dish",
 ]);
+// 配方整体的玩家资料入口。单个组合可能来自投稿，不能据此推断独立实测次数。
+export const flowerBreedingReferences = [
+  { name: "Gamerch", url: "https://gamerch.com/petitplanet/1038775" },
+  { name: "ぷちぷら図鑑", url: "https://ram1x7.github.io/petitplalist/guide/flower-breeding/" },
+] as const;
+
 export const FlowerBreedingRecipeSchema = z.strictObject({
   parentItemIds: z
     .tuple([IdSchema, IdSchema])

@@ -19,6 +19,7 @@ const usage = `客户端提取
   init [--snapshot ID]
   extract --environment ID|NAME [--jobs 1-32]
   messages --extraction ID|NAME [--write]
+  datasets --extraction ID|NAME --output PATH
   package --extraction ID|NAME
   refresh [--snapshot ID] [--jobs 1-32] [--install]
   verify --resource-package ID|NAME [--jobs 1-32]
@@ -30,12 +31,13 @@ LOOMIX_DATA_ROOT 必须指向共享数据目录。refresh --install 与 install-
 const commands = {
   client: null,
   "client check": null,
-  "client resolve": "output",
+  "client resolve": null,
   "client download": "lock",
   "client import": "source",
   init: "snapshot",
   extract: "environment",
   messages: "extraction",
+  datasets: "extraction",
   package: "extraction",
   refresh: "snapshot",
   verify: "resource-package",
@@ -63,6 +65,7 @@ async function main(): Promise<void> {
   if (exportsAssets || command === "client download") options.jobs = { type: "string" };
   if (command === "refresh") options.install = { type: "boolean" };
   if (command === "messages") options.write = { type: "boolean" };
+  if (command === "datasets" || command === "client resolve") options.output = { type: "string" };
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -80,7 +83,7 @@ async function main(): Promise<void> {
     console.log(usage);
     return;
   }
-  const pathOption = option === "source" || option === "output" || option === "lock";
+  const pathOption = option === "source" || option === "lock";
   if (pathOption && argument === "") throw new Error(`Empty --${option} path`);
   if (option && option !== "snapshot" && option !== "lock" && argument === undefined)
     throw new Error(`Missing --${option} ${pathOption ? "path" : "ID"}; use --help`);
@@ -92,7 +95,7 @@ async function main(): Promise<void> {
       console.log(JSON.stringify(checkClientRelease()));
       break;
     case "client resolve": {
-      const output = path.resolve(repoRoot, requireArgument(argument));
+      const output = outputPath(values.output);
       atomicJson(output, await resolveClientRelease());
       console.log(`client-release: ${output}`);
       break;
@@ -126,6 +129,13 @@ async function main(): Promise<void> {
       const { directory, id } = resolveStage("extraction", requireArgument(argument));
       await readManifest(directory, "extraction", id);
       syncClientMessages(directory, Boolean(values.write));
+      break;
+    }
+    case "datasets": {
+      const output = outputPath(values.output);
+      const { exportDatasets } = await import("./dataset-export.ts");
+      await exportDatasets(requireArgument(argument), output);
+      console.log(`dataset-directory: ${output}`);
       break;
     }
     case "package": {
@@ -178,6 +188,12 @@ function printStage(label: string, { id, directory }: StageLocation): void {
 function requireArgument(value: unknown): string {
   if (typeof value !== "string") throw new Error("Missing command argument; use --help");
   return value;
+}
+
+function outputPath(value: unknown): string {
+  if (typeof value !== "string") throw new Error("Missing --output path; use --help");
+  if (!value) throw new Error("Empty --output path");
+  return path.resolve(repoRoot, value);
 }
 
 main().catch((error: Error) => {

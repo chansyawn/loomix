@@ -6,13 +6,13 @@ Use the data for tools, guides, research or AI analysis. Each download contains 
 
 ## Using the data
 
-1. Choose a language below or look up its `locale` in the [dataset index]({{indexUrl}}). Download links follow the current release and may redirect.
+1. Choose a language below or look up its `locale` in the [dataset index]({{indexUrl}}). {{downloadNote}}
 2. Save a local copy and import the fields you need as static data. For example, `jq '.hairDyeing' dataset.json` extracts hair colors and formulas.
-3. Check the [JSON Schema]({{schemaUrl}}) and test your import before updating. For reproducible results, archive the index and schema together, download the entry’s `versionUrl` and verify its `sha256`.
+3. Check the [JSON Schema]({{schemaUrl}}) and test your import before updating. For reproducible results, keep the index, guide and schema with the file at `versionUrl` and verify its `sha256`.
 
 ## Resources
 
-[Website]({{origin}}/) · [Sitemap]({{origin}}/sitemap.xml) · [Dataset index]({{indexUrl}}) · [JSON Schema]({{schemaUrl}})
+{{siteLinks}}[Dataset index]({{indexUrl}}) · [JSON Schema]({{schemaUrl}})
 
 ## Downloads
 
@@ -31,7 +31,9 @@ Use the data for tools, guides, research or AI analysis. Each download contains 
 
 Match records by ID across languages within a release. Names can repeat. Verify availability separately for items marked `reference`. Distinguish missing fields, unknown values and empty lists. Check ID uniqueness and resolve references separately from schema validation.
 
-The files include reviewed corrections and contributions from outside the client. Check field descriptions for estimates, player reports and limits on interpretation. A missing flower pairing, for example, tells you nothing about its success rate.
+The files include reviewed corrections and contributions from outside the client. Check field descriptions for estimates, player reports and limits on interpretation. In `gameplayTags.tags`, `displayNameSupplemented` marks names supplied by Loomix for the current language. Always follow `parentId` for the hierarchy.
+
+Flower breeding pairs come from player reports. See {{breedingReferences}} for examples. Success rates are unknown, and an unlisted pairing may still be possible.
 
 ### Acquisition hints
 
@@ -42,6 +44,16 @@ Read `acquisitionHints` on listed items and on furniture and clothing collection
 - `themeSeasons` tracks events independently of creature activity seasons. Each entry in `calendar.periods` uses the server’s fixed UTC offset. End times are inclusive. A missing calendar or server means the schedule is unconfirmed.
 - Only titles in `limitedTitleIds` require reaching their collection milestone before the season ends. Look up reward IDs in `catalog.items` or `catalog.rewardDisplays`.
 - For neighbor keepsakes, `cost.quantity` of zero marks a pass reward included with the regular reward at that rank. A null `repeatCost` means there is no repeat offer.
+- To find a season’s neighbor keepsakes, follow its `neighborIds` and match each keepsake’s `cost.itemId` to the season’s `currencyItemId`. Check `wonderKeepsakes` and `milestones` separately.
+
+### Fertilizer preview
+
+These steps reproduce Loomix’s preview. The actual product mix and the game’s behavior at an exact score threshold have yet to be verified.
+
+1. Select the `fertilizerBlend.levels` entry for the player’s `displayLevel`. Use its one-based `level` when checking `unlockLevels`.
+2. Use at most `maxIngredients` units. Sum their scores and each effect separately, counting repeated units. For each effect, divide the sum by its `effectLimits` value and cap the percentage at 100%.
+3. Read `output` in descending order. Use the first range whose `scorebar` is **strictly below** the total score. If none qualifies, leave output and duration unknown.
+4. Use `minutes` from the first `time` entry whose `max` covers the output range’s upper bound. Leave the duration unknown if no entry covers it.
 
 ### Prices and drops
 
@@ -52,7 +64,8 @@ Read `acquisitionHints` on listed items and on furniture and clothing collection
 
 ### Starsea
 
-- Link items to islets using `displayedCreatureIds` and `displayedSpecialtyIds`. Use `creatureSpawns` for regional searches. For relative shares, divide each weight by the full group total for its tier. The mapping from scene time to group and landing level to tier is inferred.
+- Use `displayedCreatureIds` and `displayedSpecialtyIds` to link items to individual islets. A regional `creatureSpawns` entry alone cannot locate a creature on a particular islet.
+- Loomix infers the `night` group for `lockedHour` 0 and `regular` for 12. It selects groups containing a listed creature, maps landing levels 1–3 to the corresponding tiers and reuses tier 3 for level 4. Divide each weight by the full group total for its tier, including creatures with vignette requirements. These shares do not establish actual spawn rates.
 - Infer flower colors from `starsea.flowerSpawns` only when the islet lists all three colors of a single species and has three or four landing levels. The fourth level repeats the third color.
 - Mining rewards are in `catalog.gathering`. The deposit pool for each islet is unknown.
 
@@ -68,6 +81,6 @@ Read `acquisitionHints` on listed items and on furniture and clothing collection
 
 ## Rights
 
-Loomix dedicates its copyright and related rights in original site content, data and compilations to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). You may adapt, share and use this material commercially or for model training. Credit to [Loomix]({{origin}}/) is appreciated but never required.
+Loomix dedicates its copyright and related rights in original site content, data and compilations to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). You may adapt, share and use this material commercially or for model training. Credit to {{credit}} is appreciated but never required.
 
 Game text, images and other third-party materials remain subject to their owners’ rights, even when included in a dataset. CC0 does not affect trademark rights.

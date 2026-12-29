@@ -35,6 +35,16 @@ vp run --no-cache resources verify --local
 - `vp run @loomix/extraction#verify -- --resource-package ID` 从客户端重新导出配置，验收整条产物链。
 - `vp run @loomix/extraction#install-resources -- --resource-package ID` 安装已有资源包。
 
+## 单独导出多语言资料
+
+有已封存的提取结果时，在仓库根目录执行以下命令。`ID` 填提取结果的完整标识或目录名，输出路径相对于仓库根目录，也可用绝对路径。请选择尚不存在的目录，避开快照、封存产物和已安装资源。
+
+```sh
+vp run @loomix/extraction#datasets -- --extraction ID --output var/datasets
+```
+
+[独立导出](src/dataset-export.ts)与网站打包使用同一份多语言资料。导出目录包含各语言的 `dataset.json`、[英文指南](../resources/src/templates/README.md)、`datasets/schema.json` 和 `datasets.json`。索引用资料语言代码和相对路径定位文件，记录字节数与 SHA-256。归档时保留整个目录。此命令无需网站源码或资源绑定，不生成图片、视频和页面视图。
+
 ## 输入、缓存与产物
 
 - **共享目录**　同机 worktree 共用 `LOOMIX_DATA_ROOT`。在 `clients/` 查只读快照，`cache/` 查工具、批次缓存和日志，`artifacts/` 查封存的提取环境、提取结果与资源包。产物路径见各阶段清单的 `outputs`，客户端路径相对于快照根目录。
@@ -54,7 +64,7 @@ vp run --no-cache resources verify --local
 
 ## 多语言资料
 
-[打包阶段](src/resource-package/datasets.ts)完成简中标签补译和各语言取词，按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)校验并写出每种语言的 `dataset.json`。[网站视图生成器](../../apps/website/scripts/generate-resource-views.ts)只读这些文件，清单摘要取自文件原始字节。封包验收时再对照冻结来源和各语言投影。
+[多语言资料生成器](src/resource-package/datasets.ts)完成简中标签补译和各语言取词，按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)校验并写出每种语言的 `dataset.json`。[网站视图生成器](../../apps/website/scripts/generate-resource-views.ts)只读这些文件，清单摘要取自文件原始字节。封包验收时再对照冻结来源和各语言投影。
 
 客户端更新时，用「语言」「种星人默认头像」等文本核对 [TextMap 列映射](src/extraction/source/decode/textmap.ts)。语言范围以文本列为准。增删语言须同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)和 [Paraglide 配置](../../apps/website/project.inlang/settings.json)，更新网站资源格式并按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)切换。
 

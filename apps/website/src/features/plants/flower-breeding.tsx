@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { flowerBreedingReferences } from "@loomix/schema/catalog";
 import { flowerBreedingLocation } from "@/features/flowers/search";
 import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
@@ -71,22 +72,11 @@ export function FlowerBreedingChart({
             <>
               {m.breeding_source_hint()}
               <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                <a
-                  className="inline-link"
-                  href="https://gamerch.com/petitplanet/1038775"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Gamerch
-                </a>
-                <a
-                  className="inline-link"
-                  href="https://ram1x7.github.io/petitplalist/guide/flower-breeding/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  ぷちぷら図鑑
-                </a>
+                {flowerBreedingReferences.map(({ name, url }) => (
+                  <a key={url} className="inline-link" href={url} target="_blank" rel="noreferrer">
+                    {name}
+                  </a>
+                ))}
               </span>
             </>
           }

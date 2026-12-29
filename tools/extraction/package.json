@@ -6,6 +6,7 @@
     "init": "node src/cli.ts init",
     "extract": "node src/cli.ts extract",
     "messages": "node src/cli.ts messages",
+    "datasets": "node src/cli.ts datasets",
     "package": "node src/cli.ts package",
     "install-resources": "node src/cli.ts install-resources",
     "refresh": "node src/cli.ts refresh",
