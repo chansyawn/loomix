@@ -7,7 +7,7 @@ import {
   recipeFixture,
   recipeSlot,
 } from "./ingredients/fixture";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { buildIngredientsData } from "./ingredients/model";
 import type { IngredientsData } from "./ingredients/model";
 import { createIngredientTagSource } from "./ingredients/tag-source";
@@ -109,7 +109,7 @@ const series: DishSeries[] = [
   },
 ];
 const emptyIngredients = (): IngredientsData => ({
-  tagSource: createIngredientTagSource(createGameplayTagIndex([]), []),
+  tagSource: createIngredientTagSource(createWebsiteTagIndex([]), []),
   itemsById: new Map(),
   ingredientCandidatesByDishId: new Map(),
   dishesByItemId: new Map(),

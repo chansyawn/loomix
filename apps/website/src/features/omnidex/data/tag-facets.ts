@@ -1,12 +1,12 @@
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "./website-tags.ts";
 import type { Choice, FilterOption } from "../filters/filter-types";
 
 type TagOption = Pick<FilterOption, "value" | "label" | "chipLabel">;
 
-export function directOptions(index: GameplayTagIndex, ids: readonly number[]) {
+export function directOptions(index: WebsiteTagIndex, ids: readonly number[]) {
   return ids.flatMap((id) => {
-    const label = index.get(id).displayName;
-    return label && index.isPublic(id) ? [{ value: String(id), label }] : [];
+    const tag = index.get(id);
+    return index.isFilterable(tag) ? [{ value: String(id), label: tag.displayName }] : [];
   });
 }
 
@@ -15,7 +15,7 @@ export function uniqueChoices(values: readonly Choice[]): Choice[] {
 }
 
 export function projectTagFacet(
-  index: GameplayTagIndex,
+  index: WebsiteTagIndex,
   ids: readonly number[],
   branch: string,
 ): TagOption[] {
@@ -28,7 +28,7 @@ export function projectTagFacet(
     if (end < 0) continue;
     const labels: string[] = [];
     for (const tag of path.slice(0, end).reverse()) {
-      if (tag.displayName && index.isPublic(tag.id)) {
+      if (index.isFilterable(tag)) {
         labels.push(tag.displayName);
         options.set(tag.id, {
           depth: labels.length,

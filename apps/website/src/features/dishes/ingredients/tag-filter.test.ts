@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { ingredientsFixture, ingredientFixtureTags } from "./fixture";
 import { createIngredientTagSource } from "./tag-source";
 import {
@@ -31,7 +31,7 @@ function selection(
 
 describe("ingredient tag filtering", () => {
   it("新增分支按编号归入分类，跳过未公开父级，已引用的不宜食用标签参与展示", () => {
-    const index = createGameplayTagIndex([
+    const index = createWebsiteTagIndex([
       ...ingredientFixtureTags,
       { id: 50, internalName: "新分类", parentId: 1, displayName: "新分类" },
       { id: 51, internalName: "中间层", parentId: 50, displayName: null },

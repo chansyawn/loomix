@@ -1,4 +1,5 @@
-import { catalogCardTarget, hasCatalogItemDetail } from "@loomix/schema/catalog";
+import { catalogCardTarget } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 import type { ReleaseCheck } from "../types.ts";
 
 export const searchCheck: ReleaseCheck = {

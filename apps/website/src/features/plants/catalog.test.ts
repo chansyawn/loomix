@@ -1,4 +1,4 @@
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { expect, test } from "vite-plus/test";
 import {
   addFixtureRecords,
@@ -51,7 +51,7 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
   const { plants } = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(plants.seeds[0].growth.stages).toMatchObject([
     { stageItemId: 1001, relatedPlantId: 1, name: "番茄株" },
@@ -107,7 +107,7 @@ test("有种子配置的花卉在花苗、花苞、花株和收获物详情只�
   const { plants } = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   for (const id of [1, 2, 3, 4]) {
     expect(plantsDetail(plants, id === 1 ? "items" : "stocks", id)).toMatchObject({
@@ -136,7 +136,7 @@ test("植株分类可检索同名成长阶段，按物品编号区分并关联�
   const { plants } = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(filterGroups(plants, "stocks")[0].options).toEqual([
     { label: "成长阶段", value: "growthStage" },
@@ -172,7 +172,7 @@ test("植物视图保留种子和单品关联，共享食材使用物品自身�
   const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(view.plants.items.map((item) => item.id)).toEqual([1, 2]);
   expect(view.plants.seeds[0]).toMatchObject({ id: 30, plantIds: [1] });
@@ -204,7 +204,7 @@ test("summarizes structured origins without parsing punctuation in localized lab
   const data = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   ).plants;
   expect(data.series[0].summary.galaxies).toEqual([
     { value: "1001", label: "禾夏，星系" },
@@ -222,7 +222,7 @@ test("derives every seed for a plant from stage references without duplicate pro
   const data = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   ).plants;
   expect(data.items[0].summary.seeds.map((seed) => seed.id)).toEqual([10, 11]);
   expect(data.seedsByPlantId.get(1)?.map((seed) => seed.id)).toEqual([10, 11]);
@@ -256,7 +256,7 @@ test("掉落保留正式果实和来源树种，省略仅供引用物品与空�
   const data = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   ).plants;
   const groups = data.series[0].summary.drops.groups;
   expect(groups.map((group) => group.treeId)).toEqual([1]);
@@ -294,7 +294,7 @@ test("树木掉落的创想卡共用配方卡面并指向产物", () => {
   const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   const [drop] = view.plants.items[0].summary.drops.groups[0].entries;
   expect(drop).toMatchObject({
@@ -342,7 +342,7 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
   const data = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   ).plants;
   expect(data.items[0].summary.seeds.map((seed) => seed.id)).toEqual([20]);
   expect(data.items[1].summary.seeds).toEqual([]);

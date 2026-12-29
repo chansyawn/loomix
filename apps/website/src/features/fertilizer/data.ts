@@ -1,7 +1,8 @@
 import { itemAliases } from "@/features/omnidex/data/listed-items";
 import { loadPageView } from "@/features/resources/page-view";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { hasCatalogItemDetail, type Catalog } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
+import type { Catalog } from "@loomix/schema/catalog";
 import type { FertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import {
   indexConceptImages,

@@ -1,4 +1,4 @@
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it } from "vite-plus/test";
 import { imageIndexFixture, catalogFixture } from "@/features/omnidex/data/fixture.ts";
@@ -108,7 +108,7 @@ describe("miscellaneous details", () => {
     const collection = projectFixtureOmnidex(
       catalog,
       imageIndexFixture(catalog),
-      createGameplayTagIndex(gameplayTags.tags),
+      createWebsiteTagIndex(gameplayTags.tags),
     );
     const detail = buildMiscellaneousDetail(collection, item.id);
     expect(detail.sourceTrees.map((tree) => [tree.id, tree.name])).toEqual([
@@ -124,7 +124,7 @@ describe("miscellaneous details", () => {
     const collection = projectFixtureOmnidex(
       catalog,
       imageIndexFixture(catalog),
-      createGameplayTagIndex(gameplayTags.tags),
+      createWebsiteTagIndex(gameplayTags.tags),
     );
     expect(
       collection.furnitureUsesByMaterialId

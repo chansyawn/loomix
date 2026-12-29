@@ -1,5 +1,5 @@
 import type { Dataset } from "@loomix/schema/dataset";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "../../../src/features/omnidex/data/website-tags.ts";
 import { projectTagFacet } from "../../../src/features/omnidex/data/tag-facets.ts";
 import { indexCultivation } from "@loomix/game/cultivation";
 import { captureGuides } from "../../../src/features/creatures/guides.ts";
@@ -59,7 +59,7 @@ function checkInteractions({ catalog, neighbors }: Dataset, issues: ReleaseCheck
 }
 
 function checkClassifications({ catalog, gameplayTags }: Dataset, issues: ReleaseCheckIssue[]) {
-  const index = createGameplayTagIndex(gameplayTags.tags);
+  const index = createWebsiteTagIndex(gameplayTags.tags);
   for (const item of catalog.items) {
     if (item.kind !== "creature") continue;
     const tags = projectTagFacet(index, item.tagIds, "动物");

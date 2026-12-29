@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasCatalogItemDetail } from "./catalog-detail.ts";
 import { VignetteSchema } from "../vignettes/index.ts";
 import { AbilitySchema } from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
@@ -9,7 +10,6 @@ import {
   CookingMasterySchema,
   DiggingTriggerSchema,
   GatheringProbabilityReferenceSchema,
-  hasCatalogItemDetail,
   matchesGatheringActivity,
   PlantCultivationSchema,
   RaritySchema,

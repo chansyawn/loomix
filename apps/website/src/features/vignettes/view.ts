@@ -4,7 +4,7 @@ import type { Catalog, ListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
-import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { neighborAvatar } from "@/features/neighbors/portrait";

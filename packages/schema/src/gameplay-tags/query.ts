@@ -3,10 +3,7 @@ import type { GameplayTag } from "./index.ts";
 import { validateGameplayTags } from "./validate.ts";
 
 // 泛型保留调用方的扩展字段，例如提取侧仍需客户端枚举名。
-export function createGameplayTagIndex<T extends GameplayTag>(
-  tags: readonly T[],
-  publicTagIds?: ReadonlySet<number>,
-) {
+export function createGameplayTagIndex<T extends GameplayTag>(tags: readonly T[]) {
   assertValid(validateGameplayTags(tags));
   const byId = new Map(tags.map((tag) => [tag.id, tag]));
   const byName = new Map(tags.map((tag) => [tag.internalName, tag]));
@@ -33,7 +30,6 @@ export function createGameplayTagIndex<T extends GameplayTag>(
   };
   return {
     tags,
-    isPublic: (id: number) => !!get(id).displayName && (publicTagIds?.has(id) ?? true),
     get,
     findByName: (name: string) => byName.get(name),
     ancestors,

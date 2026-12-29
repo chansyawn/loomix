@@ -6,7 +6,7 @@ import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
-import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { createCardProjector } from "@/features/omnidex/cards/data";
 import { isletResources, regionalCreatures, resourceTagIds } from "./spawns";

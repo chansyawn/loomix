@@ -209,16 +209,6 @@ export type CollectionMemberKind = z.infer<typeof CollectionMemberKindSchema>;
 
 export const isListedItem = (item: Item): item is ListedItem => item.kind !== "reference";
 
-export function hasCatalogItemDetail(item: Item) {
-  return (
-    isListedItem(item) &&
-    item.kind !== "inspoCard" &&
-    item.kind !== "cookingRecipeItem" &&
-    item.kind !== "appearanceUnlockCard" &&
-    item.kind !== "neighborHouseBlueprint"
-  );
-}
-
 export function flowerSeriesRecipes(
   recipes: FlowerBreedingRecipe[] | null,
   flowerIds: ReadonlySet<number>,

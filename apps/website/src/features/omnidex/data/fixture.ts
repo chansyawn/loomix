@@ -2,7 +2,7 @@ import { createOmnidexIndex } from "./omnidex";
 import { createOmnidexDetailData } from "../entry-detail/data";
 import { createOmnidexIndexes } from "./indexes";
 import { createOmnidexProjections } from "./projections";
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "./website-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { deriveWebsiteViews } from "../../../../scripts/resource-views/derive";
 import { encodeViewFiles } from "../../../../scripts/resource-views/files";
@@ -442,7 +442,7 @@ export function addFixtureRecords(
 export function projectFixtureOmnidex(
   catalog: Catalog,
   imageIndex: ImageIndex,
-  tagIndex: GameplayTagIndex,
+  tagIndex: WebsiteTagIndex,
 ) {
   return createOmnidexProjections(createOmnidexIndexes(catalog, imageIndex, tagIndex));
 }

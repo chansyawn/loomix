@@ -1,7 +1,7 @@
 import { directOptions, uniqueChoices, projectTagFacet } from "@/features/omnidex/data/tag-facets";
 import { growthPlantIds, createRecordTagResolver } from "@loomix/schema/catalog";
 import type { Catalog, ItemOf } from "@loomix/schema/catalog";
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
 import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
@@ -71,7 +71,7 @@ export function buildPlantsData(
   catalog: Catalog,
   imageIndex: ImageIndex,
   itemRefs: ReadonlyMap<number, IngredientItem>,
-  tagIndex: GameplayTagIndex,
+  tagIndex: WebsiteTagIndex,
 ): PlantsData {
   const image = createImageResolver(imageIndex);
   const tagsFor = createRecordTagResolver(tagIndex);

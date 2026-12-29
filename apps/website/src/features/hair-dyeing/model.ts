@@ -1,10 +1,10 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
-import type { Catalog } from "@loomix/schema/catalog";
+import { isListedItem, type Catalog } from "@loomix/schema/catalog";
 import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { hexColor } from "@/features/clothing/hair-dyeing";
-import { hasCatalogItemDetail, isListedItem } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 
 export interface DyeGroup {
   id: number;

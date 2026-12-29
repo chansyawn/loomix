@@ -1,4 +1,4 @@
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import type { PurchaseOffer } from "@loomix/schema/catalog";
 import { expect, test } from "vite-plus/test";
 import { emptyDataset } from "@loomix/schema/dataset";
@@ -18,7 +18,7 @@ test("工具皮肤与服饰单品分流，并携带原始获取提示", () => {
   const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(view.clothing.items.map(({ id }) => id)).toEqual([1]);
   expect(view.clothing.toolSkins).toMatchObject([
@@ -70,7 +70,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
   const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(view.clothing.appearances).toMatchObject([
     {
@@ -113,7 +113,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       projectFixtureOmnidex(
         catalog,
         imageIndexFixture(catalog),
-        createGameplayTagIndex(gameplayTags.tags),
+        createWebsiteTagIndex(gameplayTags.tags),
       ).clothing.appearances,
   ).toThrow("外观解锁卡存在多种卡底");
 });
@@ -135,7 +135,7 @@ test("仅供引用物品保留在目录中，关联视图索引只包含正式�
   const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(view.miscellaneous.map((item) => item.id)).toEqual([1]);
   expect(view.ingredientItemsById.has(2)).toBe(false);
@@ -157,7 +157,7 @@ test("external appearance records retain their identity without entering item li
     projectFixtureOmnidex(
       catalog,
       imageIndexFixture(catalog),
-      createGameplayTagIndex(gameplayTags.tags),
+      createWebsiteTagIndex(gameplayTags.tags),
     ).clothing.appearances[0].id,
   ).toBe(8);
 });
@@ -208,7 +208,7 @@ test("有图和缺图的友邻服饰均进入专属列表", () => {
   const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(view.clothing.items).toEqual([]);
   expect(view.clothing.appearances).toEqual([]);
@@ -261,7 +261,7 @@ test("creature details retain scientific names", () => {
     projectFixtureOmnidex(
       catalog,
       imageIndexFixture(catalog),
-      createGameplayTagIndex(gameplayTags.tags),
+      createWebsiteTagIndex(gameplayTags.tags),
     ).creatures.items[0],
   ).toMatchObject({
     scientificName: "Cyprinus carpio",
@@ -324,7 +324,7 @@ test("dish details retain tastes, structured effects and unlock requirements", (
   const { dishes } = projectFixtureOmnidex(
     catalog,
     index,
-    createGameplayTagIndex(gameplayTags.tags),
+    createWebsiteTagIndex(gameplayTags.tags),
   );
   expect(dishes.items[0]).toMatchObject({
     strength: 40,

@@ -21,6 +21,7 @@ import {
   viewFile,
   WebsiteResourceFormatVersionSchema,
 } from "./views.ts";
+export { hasCatalogItemDetail } from "./catalog-detail.ts";
 export * from "./life-guide.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";

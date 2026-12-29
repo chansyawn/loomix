@@ -1,7 +1,7 @@
-import { searchAliases } from "@loomix/schema/website-resources";
+import { hasCatalogItemDetail, searchAliases } from "@loomix/schema/website-resources";
 import { loadPageView } from "@/features/resources/page-view";
 import type { SeasonsData } from "@/features/seasons/data";
-import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
+import type { OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../filters/tags";
 import type { CollectionRewards } from "../rewards/data";
 import type { OmnidexSearch } from "./search";

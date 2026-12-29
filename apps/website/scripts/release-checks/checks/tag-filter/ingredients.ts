@@ -1,5 +1,5 @@
-import { hasCatalogItemDetail } from "@loomix/schema/catalog";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
+import { createWebsiteTagIndex } from "../../../../src/features/omnidex/data/website-tags.ts";
 import { INGREDIENT_TAG_GROUPS } from "../../../../src/features/dishes/ingredients/tag-filter-policy.ts";
 import { createIngredientTagSource } from "../../../../src/features/dishes/ingredients/tag-source.ts";
 import type { ReleaseCheck, ReleaseCheckIssue, ReleaseCheckResult } from "../../types.ts";
@@ -9,7 +9,7 @@ const reviewedCategories = ["食材_荤菜", "食材_素菜", "食材_原料", "
 
 export function checkIngredientTagFilter({ tags, records }: TagFilterInput): ReleaseCheckResult {
   const issues: ReleaseCheckIssue[] = [];
-  const tagIndex = createGameplayTagIndex(tags);
+  const tagIndex = createWebsiteTagIndex(tags);
   const ingredientRoot = tagIndex.findByName("食材");
   if (!ingredientRoot) {
     return { issues: [{ path: "gameplay-tags", message: "食材根不存在" }] };
