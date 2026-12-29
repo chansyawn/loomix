@@ -50,7 +50,7 @@
 
 ## 奇季
 
-**奇季**是主题活动季。季标按活动归属、友邻名单、当季专属道具、星海区域或明确的奖品关系确认。生物和系列各查自身归属。仅在当季区域出现、带有惊喜箱提示或属于友邻日常赠礼，都不足以确认当季归属。[奇季读取](../tools/extraction/src/extraction/source/seasons/read.ts) · [季标关联](../apps/website/src/features/seasons/relations.ts)
+**奇季**是主题活动季。季标按活动归属、友邻名单、当季专属道具、星海区域或明确的奖品关系确认。生物和系列各查自身归属。仅在当季区域出现、带有惊喜箱提示或属于友邻日常赠礼，都不足以确认当季归属。[奇季读取](../tools/extraction/src/extraction/source/seasons/read.ts) · [奖励归属](../packages/game/src/seasons.ts) · [季标展示](../apps/website/src/features/seasons/relations.ts)
 
 ### 排期与限定奖励
 

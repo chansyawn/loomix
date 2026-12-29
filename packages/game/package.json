@@ -8,6 +8,7 @@
     "./dish-prices": "./src/dish-prices.ts",
     "./fertilizer": "./src/fertilizer.ts",
     "./rewards": "./src/rewards.ts",
+    "./seasons": "./src/seasons.ts",
     "./starsea": "./src/starsea.ts"
   },
   "scripts": {
