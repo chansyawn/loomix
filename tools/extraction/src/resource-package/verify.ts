@@ -1,4 +1,4 @@
-import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { translatedLocales } from "@loomix/schema/common";
 import assert from "node:assert/strict";
 import path from "node:path";
 import type { Dataset } from "@loomix/schema/dataset";
@@ -23,7 +23,7 @@ export async function validatePackageWebsite(
   { project, tags }: ReturnType<typeof readProjector>,
 ) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
-  const translations = translatedWebsiteLocales.map((locale) => {
+  const translations = translatedLocales.map((locale) => {
     const expected = project(locale);
     assert.deepEqual(
       content.byLocale.get(locale)?.dataset,

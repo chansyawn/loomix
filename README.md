@@ -42,6 +42,7 @@ jq '.hairDyeing' dataset.json > hair-dyeing.json
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 判断收录范围、处理修正或修改验收逻辑       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源     |
 | [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则                 |
+| [公开资料英文指南模板](tools/resources/src/templates/README.md)    | 调整面向数据使用者的跨字段用法与限制       |
 | [网站应用](apps/website/README.md)                                 | 接入页面、翻译文案、读取资料或检查发布契约 |
 | [网站产品设计](.agents/skills/product-design/SKILL.md)             | 规划或审查玩家操作流程，核对跨页面影响     |
 | [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面           |

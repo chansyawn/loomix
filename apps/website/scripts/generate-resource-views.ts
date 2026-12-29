@@ -8,14 +8,12 @@ import { createServer, type ViteDevServer } from "vite";
 import { compile } from "@inlang/paraglide-js";
 import { paraglideOptions } from "../paraglide.config.ts";
 import { encodeViewFiles } from "./resource-views/files.ts";
-import { z } from "zod";
-import { DatasetSchema, parseDataset } from "@loomix/schema/dataset";
+import { assertDatasetLocale, datasetFile, parseDataset } from "@loomix/schema/dataset";
 import { parseImageIndex } from "@loomix/schema/assets";
 import {
   buildSearchIndex,
-  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
-  translatedWebsiteLocales,
+  websiteViewLocales,
   searchIndexFile,
   type WebsiteViewLocale,
   WEBSITE_IMAGE_INVENTORY_FILE,
@@ -31,17 +29,20 @@ function fileDigest(bytes: Buffer) {
   return { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length };
 }
 
-export async function generateResourceViews(
-  directory: string,
-  source: string,
-  translationDirectory: string,
-) {
-  const [sourceBytes, indexBytes, videoBytes] = await Promise.all([
-    readFile(source),
+export async function generateResourceViews(directory: string) {
+  const [editions, indexBytes, videoBytes] = await Promise.all([
+    Promise.all(
+      websiteViewLocales.map(async (language) => {
+        const bytes = await readFile(path.join(directory, datasetFile(language)));
+        const dataset = parseDataset(JSON.parse(bytes.toString("utf8")));
+        return { language, dataset, digest: fileDigest(bytes) };
+      }),
+    ),
     readFile(path.join(directory, WEBSITE_IMAGE_INDEX_FILE)),
     readFile(path.join(directory, WEBSITE_VIDEO_INVENTORY_FILE)),
   ]);
-  const dataset = parseDataset(JSON.parse(sourceBytes.toString("utf8")));
+  const dataset = editions[0]!.dataset;
+  for (const edition of editions) assertDatasetLocale(edition.dataset, edition.language, dataset);
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
   const videoInventory = WebsiteVideoInventorySchema.parse(JSON.parse(videoBytes.toString("utf8")));
   const { datasetId, locale } = dataset.context;
@@ -67,21 +68,13 @@ export async function generateResourceViews(
     overwriteServerAsyncLocalStorage(scope);
     const files: WebsiteResourceManifest["views"]["files"] = [];
     const createdDirectories = new Set<string>();
-    const translations = await Promise.all(
-      translatedWebsiteLocales.map(async (language) => {
-        const source = await readFile(path.join(translationDirectory, `${language}.json`), "utf8");
-        const input = z.object({ dataset: DatasetSchema }).parse(JSON.parse(source));
-        if (input.dataset.context.locale !== language) throw new Error(`资料语言不符：${language}`);
-        return { language, ...input };
-      }),
-    );
-    const translatedTagIds = translations.map(
-      ({ dataset }) =>
+    const allDatasets = editions.map(({ dataset }) => dataset);
+    const namedTags = allDatasets.map(
+      (data) =>
         new Set(
-          dataset.gameplayTags.tags.filter((tag) => tag.displayName?.trim()).map((tag) => tag.id),
+          data.gameplayTags.tags.filter((tag) => tag.displayName?.trim()).map((tag) => tag.id),
         ),
     );
-    const allDatasets = [dataset, ...translations.map((translation) => translation.dataset)];
     const complete = (kind: "furniture" | "neighborOutfit") => {
       const perLanguage = allDatasets.map(
         (data) =>
@@ -101,9 +94,7 @@ export async function generateResourceViews(
     const publicSlotIds = complete("neighborOutfit");
     const publicTagIds = new Set(
       dataset.gameplayTags.tags
-        .filter(
-          (tag) => tag.displayName?.trim() && translatedTagIds.every((ids) => ids.has(tag.id)),
-        )
+        .filter((tag) => namedTags.every((ids) => ids.has(tag.id)))
         .map((tag) => tag.id),
     );
 
@@ -133,26 +124,19 @@ export async function generateResourceViews(
         files.push({ path: name, ...fileDigest(bytes) });
       }
     }
-    async function writeLanguage(data: typeof dataset, language: WebsiteViewLocale) {
+    async function writeLanguage({ dataset: data, language, digest }: (typeof editions)[number]) {
       const index = buildSearchIndex(data);
-      const datasetBytes = Buffer.from(JSON.stringify(data));
       const searchBytes = Buffer.from(JSON.stringify(index));
       await scope.run({ locale: language === "zh-CN" ? "zh-Hans" : language }, () =>
         writeViews(data, language, index),
       );
-      await Promise.all([
-        writeFile(path.join(directory, datasetFile(language)), datasetBytes),
-        writeFile(path.join(directory, searchIndexFile(language)), searchBytes),
-      ]);
-      return { dataset: fileDigest(datasetBytes), searchIndex: fileDigest(searchBytes) };
+      await writeFile(path.join(directory, searchIndexFile(language)), searchBytes);
+      return { dataset: digest, searchIndex: fileDigest(searchBytes) };
     }
     const languages = WebsiteResourceManifestSchema.shape.languages.parse(
       Object.fromEntries(
         await Promise.all(
-          allDatasets.map(async (data) => [
-            data.context.locale,
-            await writeLanguage(data, data.context.locale),
-          ]),
+          editions.map(async (edition) => [edition.language, await writeLanguage(edition)]),
         ),
       ),
     );
@@ -195,7 +179,7 @@ export async function generateResourceViews(
 }
 
 if (import.meta.main) {
-  const [, , directory, source, translations] = process.argv;
-  if (!directory || !source || !translations) throw new Error("缺少网站资源目录或全量资料文件");
-  await generateResourceViews(directory, source, translations);
+  const [, , directory] = process.argv;
+  if (!directory) throw new Error("缺少网站资源目录");
+  await generateResourceViews(directory);
 }

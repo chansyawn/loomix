@@ -1,3 +1,4 @@
+import { datasetFile } from "@loomix/schema/dataset";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,7 +13,6 @@ import {
 } from "@loomix/schema/assets";
 import sharp from "sharp";
 import {
-  datasetFile,
   WebsiteDatasetSchema,
   WEBSITE_IMAGE_INDEX_FILE,
   decodeView,

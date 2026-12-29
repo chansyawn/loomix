@@ -1,5 +1,5 @@
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
-import { websiteViewLocales as locales } from "@loomix/schema/website-resources";
+import { datasetLocales as locales } from "@loomix/schema/common";
 import type { ClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import { groupBy } from "../../workflow/group-by.ts";
 import type { TagLabel } from "./tag-labels.ts";

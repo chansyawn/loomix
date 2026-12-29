@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./dataset-documents": "./src/dataset-documents.ts",
     "./environment": "./src/environment.ts",
     "./concurrency": "./src/concurrency.ts",
     "./website-resources": "./src/website-resources.ts",

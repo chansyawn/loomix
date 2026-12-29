@@ -1,8 +1,8 @@
-import type { TranslatedWebsiteLocale } from "@loomix/schema/website-resources";
+import type { DatasetLocale } from "@loomix/schema/common";
 
-export type TagLabel = { internalName: string } & Record<"zh-CN" | TranslatedWebsiteLocale, string>;
+export type TagLabel = { internalName: string } & Record<DatasetLocale, string>;
 
-// 键为客户端枚举。站点只补显示文本，分支与物品关系来自快照。
+// 键为客户端枚举。资料集只补显示文本，分支与物品关系来自快照。
 export const tagLabels: Readonly<Record<string, TagLabel>> = {
   LucaEffect: {
     internalName: "露卡效果",

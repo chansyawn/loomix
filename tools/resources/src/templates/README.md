@@ -31,6 +31,12 @@ Use the data for tools, guides, research or AI analysis. Each download contains 
 
 Match records by ID across languages within a release. Names can repeat. Verify availability separately for items marked `reference`. Distinguish missing fields, unknown values and empty lists. Check ID uniqueness and resolve references separately from schema validation.
 
+The files include reviewed corrections and contributions from outside the client. Check field descriptions for estimates, player reports and limits on interpretation. A missing flower pairing, for example, tells you nothing about its success rate.
+
+### Acquisition hints
+
+Read `acquisitionHints` on listed items and on furniture and clothing collections. Each hint belongs to its own entry. Match `sourceId` across languages, keep the given order and allow different IDs to share a label. A null list means no configured hints. A null label leaves the ID available. A card’s hints describe how to obtain the card. Check purchase offers, rewards and recipes separately for the item it unlocks.
+
 ### Seasons and rewards
 
 - `themeSeasons` tracks events independently of creature activity seasons. Each entry in `calendar.periods` uses the server’s fixed UTC offset. End times are inclusive. A missing calendar or server means the schedule is unconfirmed.

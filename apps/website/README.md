@@ -63,7 +63,8 @@
 
 - **资料读取**　列表和工具用 [loadPageView 和 usePageView](src/features/resources/page-view.ts) 读取资料，水合时只传路径，`head` 所需的少量字段可单独传递。详情通过[网站资料读取器](src/features/resources/views.ts)按逻辑路径加载。图片和视频用 [resourceUrl](src/features/resources/reader.ts) 解析路径。
 - **新增投影**　在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记逻辑路径，在[打包投影](scripts/resource-views/derive.ts)生成正文。结构变更按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)处理。
-- **公开数据**　[生成器](scripts/dataset-documents.ts)根据[英文模板](scripts/templates/README.md)和[领域说明](../../packages/schema/src/dataset/json-schema.ts)生成公开的 `/README.md`、`/datasets.json` 和 `/datasets/schema.json`。调整授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)，修改爬虫策略后检查线上 `/robots.txt` 是否被边缘配置覆盖。
+- **获取提示**　按来源 ID 判断当前条目的明细能替代哪些提示，保留其他来源。标题、列表和详情在输出时才按[可见文字去重](src/features/omnidex/acquisition-hints.ts)。名称搜索沿用条目名称与别名。
+- **公开数据**　[网站适配](scripts/dataset-documents.ts)提供语言名称、下载地址和发布信息，挂载[公开资料生成器](../../tools/resources/src/dataset-documents.ts)输出的 `/README.md`、`/datasets.json` 和 `/datasets/schema.json`。字段说明与指南的分工见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。调整授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)，修改爬虫策略后检查线上 `/robots.txt` 是否被边缘配置覆盖。
 - **资源排障**　加载失败时先按[贡献指南](../../CONTRIBUTING.md#环境配置)确认资源来源。[站点索引](scripts/site-index.ts)构建失败时核对发布域名、清单和对应语言文件。视频无法播放或拖动时按[网站资源管理](../../tools/resources/README.md#核对验收结果)核对 Range 响应。
 
 ### 发布契约检查

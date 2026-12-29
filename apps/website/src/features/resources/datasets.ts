@@ -1,4 +1,4 @@
-import { datasetFile } from "@loomix/schema/website-resources";
+import { datasetFile } from "@loomix/schema/dataset";
 import { localePrefix, locales, resourceLocale, type Locale } from "../localization/locales.ts";
 
 export function datasetPath(locale: Locale) {

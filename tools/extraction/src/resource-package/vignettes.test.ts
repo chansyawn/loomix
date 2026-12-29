@@ -9,13 +9,15 @@ import { assemble } from "../extraction/assemble/index.ts";
 import { freezeFlowerFixture } from "../extraction/fixtures/flower-breeding.ts";
 import { readCandidate, writeAssembly } from "../extraction/bundle.ts";
 import { clientReadRecordsFixture } from "../extraction/fixtures/client-read-records.ts";
-import { CLIENT_READ_RECORDS_FILE, DATASET_FILE } from "../extraction/files.ts";
+import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
 import { objectIdentity } from "../extraction/images/model.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
 import { repoRoot } from "../paths.ts";
 import { runProcess } from "../workflow/process.ts";
-import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { datasetLocales, translatedLocales } from "@loomix/schema/common";
+import { datasetFile } from "@loomix/schema/dataset";
+import { writeDatasets } from "./datasets.ts";
 import { renderImages } from "./images.ts";
 import { renderVideos } from "./videos.ts";
 import { validatePackageWebsite } from "./verify.ts";
@@ -73,26 +75,25 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
 
     await renderImages(work, bundle, await renderVideos(work, bundle, null));
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
-    const translations = path.join(root, "translations");
-    fs.mkdirSync(translations);
-    for (const locale of translatedWebsiteLocales)
-      writeJson(path.join(translations, `${locale}.json`), {
-        dataset: { ...bundle.dataset, context: { ...bundle.dataset.context, locale } },
-      });
-    await runProcess(process.execPath, [
-      path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
-      website,
-      path.join(directory, DATASET_FILE),
-      translations,
-    ]);
     const tags = projectTagNames({ tags: [], names: new Map() }, () => null, {});
     const projector = {
       tags,
-      project: (locale: (typeof translatedWebsiteLocales)[number]) => ({
+      project: (locale: (typeof translatedLocales)[number]) => ({
         dataset: { ...bundle.dataset, context: { ...bundle.dataset.context, locale } },
         missingDescriptions: [],
       }),
     };
+    writeDatasets(website, bundle.dataset, projector);
+    // 合法的尾部空白用于识别视图生成是否重新序列化资料或以重编码结果计算摘要。
+    fs.appendFileSync(path.join(website, datasetFile("ja")), "\n");
+    const readDatasets = () =>
+      datasetLocales.map((locale) => fs.readFileSync(path.join(website, datasetFile(locale))));
+    const original = readDatasets();
+    await runProcess(process.execPath, [
+      path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
+      website,
+    ]);
+    expect(readDatasets()).toEqual(original);
     await validatePackageWebsite(work, bundle.dataset, projector);
     await replaceLocalResources(website, output, await inventory(website));
     const resources = await loadWebsiteResources(output);

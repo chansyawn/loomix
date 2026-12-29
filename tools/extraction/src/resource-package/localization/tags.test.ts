@@ -6,7 +6,7 @@ import { tagLabels } from "./tag-labels.ts";
 const label = tagLabels.Ingredients;
 const root = { TagId: 1, TagName: "食材", EnumName: "Ingredients", ParentId: 4294967295 };
 
-test("逐语言优先选用客户端显示名，站点补译仅填补空缺并记录来源", () => {
+test("逐语言优先选用客户端显示名，资料集补译仅填补空缺并记录来源", () => {
   const client = createClientGameplayTags(
     { 1: root, 2: { TagId: 2, TagName: "未知", ParentId: 1 } },
     { 1: { nameInGame: { textId: "ingredients" } } },

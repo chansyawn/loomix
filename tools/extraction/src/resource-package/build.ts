@@ -1,12 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  WEBSITE_RESOURCE_FORMAT_VERSION,
-  translatedWebsiteLocales,
-} from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { resourcePackageRevision } from "./identity.ts";
-import { DATASET_FILE } from "../extraction/files.ts";
+import { writeDatasets } from "./datasets.ts";
 import { cacheRoot, repoRoot } from "../paths.ts";
 import {
   assertStageDestination,
@@ -98,24 +95,12 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
       const posters = await renderVideos(staging, extraction, encoder);
       await renderImages(staging, extraction, posters);
       const projector = readProjector(extractionDirectory, extraction.dataset);
-      const translations = path.join(staging, "translations");
-      fs.mkdirSync(translations);
-      const base = path.join(translations, DATASET_FILE);
-      writeJson(base, {
-        ...extraction.dataset,
-        gameplayTags: projector.tags.byLocale.get("zh-CN")!,
-      });
-      for (const locale of translatedWebsiteLocales)
-        writeJson(path.join(translations, `${locale}.json`), {
-          dataset: projector.project(locale).dataset,
-        });
+      const website = path.join(staging, WEBSITE_RESOURCE_DIRECTORY);
+      writeDatasets(website, extraction.dataset, projector);
       await runProcess(process.execPath, [
         path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
-        path.join(staging, WEBSITE_RESOURCE_DIRECTORY),
-        base,
-        translations,
+        website,
       ]);
-      fs.rmSync(translations, { recursive: true });
 
       const { validation, files, websiteFiles } = await validatePackageWebsite(
         staging,

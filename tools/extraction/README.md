@@ -54,8 +54,11 @@ vp run --no-cache resources verify --local
 
 ## 多语言资料
 
+[打包阶段](src/resource-package/datasets.ts)完成简中标签补译和各语言取词，按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)校验并写出每种语言的 `dataset.json`。[网站视图生成器](../../apps/website/scripts/generate-resource-views.ts)只读这些文件，清单摘要取自文件原始字节。封包验收时再对照冻结来源和各语言投影。
+
 客户端更新时，用「语言」「种星人默认头像」等文本核对 [TextMap 列映射](src/extraction/source/decode/textmap.ts)。语言范围以文本列为准。增删语言须同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)和 [Paraglide 配置](../../apps/website/project.inlang/settings.json)，更新网站资源格式并按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)切换。
 
+- **获取提示**　按[显示行的来源 ID](src/extraction/source/catalog/acquisition-hints.ts)定位提示定义和文本键。跳过零占位，缺名保留 ID 并记录原因。重复显示行的身份或顺序冲突、引用未知、已有原文缺译时停止。更新客户端时[复核跨玩法引用的提示](src/verify/acquisition-hints.ts)。
 - **缺译或冲突**　按语言、条目和字段回查简中原文及来源，对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键、短名与说明。遇到[生物内联描述](src/resource-package/localization/text.ts)名单变化时，先核实表内原文和 TextMap，再调整投影预期。
 - **生活指南原文变化**　按分页和语言核对键鼠、触屏原文，依照[提取要求与规范](docs/extraction-requirements.md#客户端修正)移除或缩小[修正范围](src/extraction/source/life-guide/corrections.ts)。仍需修正时复核匹配片段、正文摘要与测试，再运行 `refresh`。
 

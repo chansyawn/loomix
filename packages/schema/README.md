@@ -6,15 +6,15 @@
 
 - 共享结构和引用约束由所属领域维护，跨领域关系交给[资料集校验](src/dataset/index.ts)。准入依据、候选和解析诊断留在提取记录中。网站特有的假设由[网站应用](../../apps/website/README.md#发布契约检查)验证。
 - 从属资料内嵌在所属实体中，关系只存一个方向，消费方按需反查。玩法标签只存直接引用，祖先由[标签树](src/gameplay-tags/index.ts)推导。
-- `dataset.catalog` 包含仅供引用物品。跨语言关联使用稳定标识。数值保留可计算的形式，单位由展示层处理。按字段语义区分未知、确认缺失和空集合。
+- `dataset.catalog` 包含仅供引用物品。[跨语言校验](src/dataset/localization.ts)按稳定标识核对目录条目及有序关系。获取提示按 `sourceId` 首次出现的顺序保存，同一语言中同一 ID 的文字须一致，不同 ID 可以同文。数值保留可计算的形式，单位由展示层处理。按字段语义区分未知、确认缺失和空集合。
 
 ## 资料集、图片与发布
 
-[网站资源清单](src/website-resources/index.ts)覆盖全部[资源语言](src/website-resources/views.ts)。各语言共用提取结果 ID 和客户端来源，`context.locale` 与目录一致。[搜索索引](src/website-resources/search-index.ts)与页面文档对应同语言的资料集。
+[网站资源清单](src/website-resources/index.ts)覆盖全部[资料语言](src/common/identity.ts)。各语言共用提取结果 ID 和客户端来源，`context.locale` 与目录一致。[搜索索引](src/website-resources/search-index.ts)与页面文档对应同语言的资料集。
 
 - **页面文档**　优先复用已有标识和关联，按独立加载需求权衡计算成本与传输体积。[websiteViewPaths](src/website-resources/views.ts) 定义逻辑路径，清单的 `views.files` 记录实际文件。多份详情文档可共用一个[万象收藏详情分片](src/website-resources/omnidex-shards.ts)及片内图片表。各语言独立分片，按目标语言定位。
 - **图片与视频**　各语言共用[图片索引](src/assets/index.ts)和[视频库存](src/website-resources/life-guide.ts)。图片按身份与用途查找。[生活指南](src/life-guide/index.ts)用原片摘要 `video` 匹配 `video-inventory.json` 的 `assetId`，用库存的 `sha256` 定位 MP4。封面用原片摘要和 `video-poster` 查图片索引。
 
 资料集格式和网站资源格式分别演进。打包、校验与读取只支持当前网站资源格式。结构变更时更新受影响的格式版本、生成器、投影、校验器和读取器，移除旧结构与转换逻辑。按[客户端资源提取](../../tools/extraction/README.md#提取打包与本地安装)重新打包安装，按[贡献指南](../../CONTRIBUTING.md#提交前检查)验收。
 
-[公开 JSON Schema](src/dataset/json-schema.ts) 从各领域字段的 `.describe()` 导出说明。引用目标、单位、空值含义和影响使用的限制写在对应字段上，复用结构的专属说明只加在使用处。用实际生成结果核对引用与说明范围。资料集校验负责检查跨记录引用与唯一性。[英文指南模板](../../apps/website/scripts/templates/README.md#data-conventions)说明跨字段用法、计算方法与适用范围。调整字段或精简指南时，对照[生成器](../../apps/website/scripts/dataset-documents.ts)输出的 `/datasets/schema.json` 和 `/README.md` 核实说明是否完整。
+[公开 JSON Schema](src/dataset/json-schema.ts) 从各领域字段的 `.describe()` 导出说明。引用目标、单位、空值含义和影响使用的限制写在对应字段上，复用结构的专属说明只加在使用处。用实际生成结果核对引用与说明范围。资料集校验负责检查跨记录引用与唯一性。[英文指南模板](../../tools/resources/src/templates/README.md#data-conventions)说明跨字段用法、计算方法与适用范围。调整字段或精简指南时，对照[生成器](../../tools/resources/src/dataset-documents.ts)输出的 `/datasets/schema.json` 和 `/README.md` 核实说明是否完整。
