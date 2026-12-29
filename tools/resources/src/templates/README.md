@@ -66,6 +66,11 @@ These steps reproduce Loomix’s preview. The actual product mix and the game’
 
 Look up each selected flower in `catalog.items` by its `flowerInputs[].itemId`. Match its `rarity` to `hairDyeing.flowerCosts[].rarity` and use that row’s `quantity`. Up to two different flowers can be combined, with a separate quantity for each. The game displays Dye Inspiration per flower as the rarity-zero quantity divided by the selected quantity, rounded down. Use the configured quantities directly when planning supplies.
 
+To reproduce Loomix’s color matching, use only groups with `unlock.flowerMatchEnabled`. For each key, take the first rule ordered by the group’s `unlock.sort` and then by rule ID.
+
+- A flower with one `colorTags` entry uses it directly. For two entries, look up the unordered pair in `pairTags` and take the rule’s `singleTag`, falling back to `outputTag`. Leave the color unknown if neither is available.
+- For one flower, match its resulting color to `singleTag`. For two distinct item IDs, match their colors to `pairTags` in either order. The resulting `groupId` identifies a group of shades. The chance of obtaining a particular shade is unknown.
+
 ### Starsea
 
 - Use `displayedCreatureIds` and `displayedSpecialtyIds` to link items to individual islets. A regional `creatureSpawns` entry alone cannot locate a creature on a particular islet.

@@ -7,6 +7,7 @@
     "./cultivation": "./src/cultivation.ts",
     "./dish-prices": "./src/dish-prices.ts",
     "./fertilizer": "./src/fertilizer.ts",
+    "./hair-dyeing": "./src/hair-dyeing.ts",
     "./rewards": "./src/rewards.ts",
     "./seasons": "./src/seasons.ts",
     "./starsea": "./src/starsea.ts"

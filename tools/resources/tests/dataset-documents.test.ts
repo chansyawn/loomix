@@ -46,6 +46,8 @@ test("用资料来源和下载地址独立生成英文指南、索引和完整�
   expect(guide).toContain("[ぷちぷら図鑑](");
   expect(guide).toContain("displayNameSupplemented");
   expect(guide).toContain("strictly below");
+  expect(guide).toContain("hairDyeing.flowerCosts");
+  expect(guide).toContain("pairTags");
   expect(guide).toContain(`[Website](${origin}/)`);
   expect(guide).toContain(`[Sitemap](${origin}/sitemap.xml)`);
   expect(guide).not.toContain("loomix.fun");

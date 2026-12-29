@@ -37,6 +37,9 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
   }
   if (!sameData(dataset.hairDyeing.flowerCosts, base.hairDyeing.flowerCosts))
     throw new Error(`染发用量不符：${locale}/hairDyeing.flowerCosts`);
+  for (const key of ["flowerInputs", "flowerRules"] as const)
+    if (!sameData(dataset.hairDyeing[key], base.hairDyeing[key]))
+      throw new Error(`染发配色不符：${locale}/hairDyeing.${key}`);
   if (!sameData(dataset.catalog.gathering, base.catalog.gathering))
     throw new Error(`采集组或产物不符：${locale}/catalog.gathering`);
   for (const group of ["items", "collections"] as const) {

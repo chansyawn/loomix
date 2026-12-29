@@ -3,7 +3,6 @@ import { ImageRefSchema } from "../assets/index.ts";
 import { RaritySchema } from "../catalog/items.ts";
 import { ItemAmountSchema } from "../catalog/recipes.ts";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
-export { createFlowerDyeingIndex } from "./flowers.ts";
 
 const tag = z.string().min(1);
 const channel = z.number().int().min(0).max(255);
@@ -41,7 +40,18 @@ export const HairDyeingSchema = z.strictObject({
         .array(),
     })
     .array(),
-  flowerInputs: z.strictObject({ itemId: IdSchema, colorTags: tag.array().min(1).max(2) }).array(),
+  flowerInputs: z
+    .strictObject({
+      itemId: IdSchema,
+      colorTags: tag
+        .array()
+        .min(1)
+        .max(2)
+        .describe(
+          "Stable matching keys across languages. For two tags, resolve their pair before combining this flower with another.",
+        ),
+    })
+    .array(),
   flowerRules: z
     .strictObject({
       id: IdSchema,
@@ -51,7 +61,10 @@ export const HairDyeingSchema = z.strictObject({
       pairTags: z.tuple([tag, tag]).nullable(),
     })
     .refine((rule) => rule.singleTag !== null || rule.pairTags !== null, "Missing flower match key")
-    .array(),
+    .array()
+    .describe(
+      "Match one color to singleTag or an unordered pair to pairTags. The selected groupId identifies a color group, not a specific shade.",
+    ),
   colorGroups: z
     .strictObject({
       id: IdSchema,
