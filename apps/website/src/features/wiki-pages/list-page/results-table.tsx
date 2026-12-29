@@ -1,12 +1,15 @@
-import { useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react";
-import { ScriptOnce } from "@tanstack/react-router";
+import { useEffectEvent, useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react";
+import { ScriptOnce, useElementScrollRestoration } from "@tanstack/react-router";
 import { Table, TableHeader } from "@/ui/components/table";
-import { anchorScrollTop } from "@/features/site-shell/page-scroll";
+import { anchorScrollTop, pageScrollId } from "@/features/site-shell/page-scroll";
+import type { ListSort } from "./sort";
 import { initialTableScript, TableScrollControls } from "./table-scroll";
 import { maxFirstColumnPercent } from "./table-geometry";
 import { listColumnWidths, type ListColumnMetadata } from "./table-columns";
 import { scrollViewport } from "./use-scroll-geometry";
 import styles from "./table.module.css";
+
+const revealCell = { block: "nearest", inline: "nearest" } as const;
 
 function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
   if (
@@ -16,7 +19,7 @@ function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>)
     currentTarget.contains(target)
   ) {
     const cell = target.closest("th:not(:first-child), td:not(:first-child)");
-    (cell ?? target).scrollIntoView({ block: "nearest", inline: "nearest" });
+    (cell ?? target).scrollIntoView(revealCell);
   }
 }
 
@@ -26,6 +29,7 @@ export function ResultsTable({
   regionLabel = label,
   rowCount,
   resultKey,
+  sort,
   header,
   children,
 }: {
@@ -34,11 +38,14 @@ export function ResultsTable({
   regionLabel?: string;
   rowCount?: number;
   resultKey?: string;
+  sort?: ListSort;
   header: ReactNode;
   children: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const previousKey = useRef(resultKey);
+  const restored = useElementScrollRestoration({ id: pageScrollId });
+  const hasSavedPosition = useEffectEvent(() => restored !== undefined);
   const widths = listColumnWidths();
   const sizes = columns.map(({ id, width }) => ({
     id,
@@ -57,6 +64,14 @@ export function ResultsTable({
     }
     previousKey.current = resultKey;
   }, [resultKey]);
+  useLayoutEffect(() => {
+    if (!sort || sort === "original" || hasSavedPosition()) return;
+    const cell = container.current?.querySelector("thead th[aria-sort]:not(:first-child)");
+    if (!cell) return;
+    // 等路由完成滚动重置和列宽测量。筛选和手动翻列不改变排序，保留当前阅读位置。
+    const frame = requestAnimationFrame(() => cell.scrollIntoView(revealCell));
+    return () => cancelAnimationFrame(frame);
+  }, [sort]);
   return (
     <div
       ref={container}

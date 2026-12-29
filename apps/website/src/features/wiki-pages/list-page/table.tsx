@@ -56,6 +56,7 @@ export function ListTable<T extends object>({
   return (
     <ResultsTable
       resultKey={resultKey}
+      sort={sorting?.sort}
       label={label}
       columns={definitions}
       rowCount={rows.length}
