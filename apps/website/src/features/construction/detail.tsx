@@ -10,6 +10,7 @@ import { DetailSticker } from "@/features/wiki-pages/detail-page/artwork";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { Pattern, ConstructionView, LucaFruit } from "./data";
+import { patternImageAspect } from "./image-aspect";
 
 type Decals = Pattern["decals"];
 function DecalPreview({ selected }: { selected: Decals[number] }) {
@@ -144,7 +145,7 @@ export function PatternDetail({ pattern }: { pattern: Pattern }) {
   return (
     <DetailPage
       image={<PatternImage record={pattern} view={pattern.view} />}
-      imageAspect={pattern.view === "roads" ? "aspect-square" : "aspect-2/1"}
+      imageAspect={patternImageAspect(pattern.view)}
       title={pattern.name}
       guides={guides}
       titleMetadata={<span className="type-body text-muted-foreground">{classification}</span>}
