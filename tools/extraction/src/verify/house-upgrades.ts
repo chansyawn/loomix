@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Catalog } from "@loomix/schema/catalog";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { neighborAllowlist } from "../extraction/source/neighbors/allowlist.ts";
 import type { NeighborDatabase } from "../extraction/source/neighbors/schema.ts";
@@ -24,7 +24,7 @@ export function verifyHouseUpgrades(
   tables: Tables,
   records: NeighborDatabase,
   published: Neighbors,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   catalog?: Catalog,
 ) {
   const proofs = new Map(

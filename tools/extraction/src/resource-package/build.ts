@@ -31,6 +31,7 @@ import { installLocalResources } from "./install.ts";
 import { readProjector } from "./localization/project.ts";
 import { syncClientMessages } from "./localization/messages.ts";
 import { renderImages } from "./images.ts";
+import { renderVideos, videoEncoderIdentity } from "./videos.ts";
 import {
   assertPackageFileSet,
   validatePackageWebsite,
@@ -67,12 +68,14 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
   syncClientMessages(extractionDirectory, messages === "write");
   const implementation = await resourcePackageRevision();
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
+  const encoder = extraction.videos.length ? await videoEncoderIdentity() : null;
   const resourcePackageId = digest({
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     extractionId,
     inputs: inputs.sha256,
     implementation,
+    encoder,
     profileHash,
   });
   const destination = stageOutput("resource-package", resourcePackageId, extractionDirectory);
@@ -92,7 +95,8 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
     }
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
-      await renderImages(staging, extraction);
+      const posters = await renderVideos(staging, extraction, encoder);
+      await renderImages(staging, extraction, posters);
       const projector = readProjector(extractionDirectory, extraction.dataset);
       const translations = path.join(staging, "translations");
       fs.mkdirSync(translations);
@@ -130,7 +134,7 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
         inputs,
         implementation,
         profileHash,
-        tools: extraction.manifest.tools,
+        tools: { ...extraction.manifest.tools, ...encoder },
         outputs: [...websiteFiles, ...reports].sort((left, right) =>
           left.path < right.path ? -1 : left.path > right.path ? 1 : 0,
         ),

@@ -1,13 +1,82 @@
 import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
 import { searchLocation } from "./location";
-import { findResults, prepareTargets } from "./search";
+import { guideTargets } from "./guide-targets";
+import { findResults, prepareSearch, prepareTargets } from "./search";
 import { seasonTargets } from "./season-targets";
 
 function from(href: string) {
   const history = createMemoryHistory({ initialEntries: [href] });
   return createRouter({ history, routeTree: createRootRoute() }).parseLocation(history.location);
 }
+
+test("搜索地图、手册和玩法可以从其他阅读位置直接进入对应页面", () => {
+  const origin = from("/handbook?view=guide&page=15&q=镐斧");
+  const rows = prepareSearch([]);
+  for (const term of ["星海", "星海地图"]) {
+    const first = findResults(rows, term, "all")[0]!;
+    expect(first.scope).toBe("starsea");
+    expect(searchLocation(first.target, origin)).toEqual({ to: "/starsea", search: {} });
+  }
+  for (const [term, search] of [
+    ["谷地手册", { view: "activities" }],
+    ["玩法速查", { view: "activities" }],
+    ["生活指南", { view: "guide" }],
+    ["游戏指南", { view: "guide" }],
+    ["专属能力", { activity: "abilities" }],
+    ["敲矿", { activity: "mining" }],
+    ["砍树", { activity: "felling" }],
+    ["土包", { activity: "digging" }],
+    ["铲子", { activity: "digging" }],
+    ["友邻小游戏", { activity: "hangouts" }],
+  ] as const) {
+    const first = findResults(rows, term, "all")[0]!;
+    expect(first.scope).toBe("handbook");
+    expect(searchLocation(first.target, origin)).toEqual({ to: "/handbook", search });
+  }
+  const tools = findResults(rows, "镐斧", "handbook");
+  expect(new Set(tools.map(({ target }) => target.id))).toEqual(new Set(["felling", "mining"]));
+  expect(findResults(rows, "生活指南", "starsea")).toEqual([]);
+});
+
+test("同篇同名分页只显示一次，其他篇目用摘要区分，设备独有的标题直达对应操作说明", () => {
+  function content(title: string, text: string) {
+    return { title, body: [{ text }], image: null, video: null };
+  }
+  const base = { categoryId: 1, groupId: 2, page: 1, touch: null };
+  const guide = {
+    categories: [],
+    pages: [
+      { ...base, id: 13, keyboard: content("如何用镐斧？", "砍树") },
+      { ...base, id: 15, page: 2, keyboard: content("如何用镐斧？", "敲矿") },
+      {
+        ...base,
+        id: 17,
+        page: 3,
+        keyboard: content("键鼠操作", "单击"),
+        touch: content("触屏操作", "点按"),
+      },
+      { ...base, id: 23, groupId: 3, keyboard: content("如何用镐斧？", "保养") },
+    ],
+  };
+  const titles = prepareTargets(guideTargets(guide, "touch", "镐斧"));
+  expect(findResults(titles, "镐斧", "handbook").map(({ target }) => target)).toMatchObject([
+    { id: 13, excerpt: "砍树" },
+    { id: 23, excerpt: "保养" },
+  ]);
+  for (const [device, term, input] of [
+    ["keyboard", "触屏", "touch"],
+    ["touch", "键鼠", "keyboard"],
+    ["touch", "操作", "touch"],
+  ] as const) {
+    const rows = prepareTargets(guideTargets(guide, device, term));
+    const result = findResults(rows, term, "all")[0]!;
+    expect(searchLocation(result.target, from("/"))).toEqual({
+      to: "/handbook",
+      search: { view: "guide", page: 17, input },
+    });
+  }
+});
 
 test("奇季搜索按季和卷区分同名章节，季卡自动定位说明，缺少内容的页签不生成入口", () => {
   const origin = from("/starsea");
@@ -165,4 +234,20 @@ test("房屋图纸跳转友邻房屋并保留图鉴来源", () => {
     hash: "house",
     state: { listOrigin: { href: origin.href, index: 0 } },
   });
+});
+
+test("商店可通过全站搜索直达，已有同名对象时只在手册范围展示指南", () => {
+  const rows = prepareSearch([]);
+  const shops = findResults(rows, "商店", "all")[0]!;
+  expect(shops.label).toBe("探索谷地");
+  expect(searchLocation(shops.target, from("/"))).toEqual({ to: "/shops", search: {} });
+  expect(findResults(rows, "商店", "tools")).toEqual([]);
+  const entries = prepareTargets([
+    { kind: "neighbor", id: 1011, name: "多杰朗" },
+    { kind: "guidePage", id: 901, name: "多杰朗", input: "keyboard" },
+  ]);
+  expect(findResults(entries, "多杰朗", "all").map((row) => row.target.kind)).toEqual(["neighbor"]);
+  expect(findResults(entries, "多杰朗", "handbook").map((row) => row.target.kind)).toEqual([
+    "guidePage",
+  ]);
 });

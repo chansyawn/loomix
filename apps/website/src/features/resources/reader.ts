@@ -1,8 +1,10 @@
-import { sharedImagePath } from "@loomix/schema/assets";
+import { sharedAssetPath } from "@loomix/schema/assets";
 
-const resourceBase = import.meta.env.VITE_RESOURCE_BASE_URL;
 export function resourceUrl(path: string): string {
-  if (path.startsWith("assets/") && !resourceBase.startsWith("/"))
-    return new URL(sharedImagePath(path), resourceBase).href;
+  const resourceBase = import.meta.env.VITE_RESOURCE_BASE_URL;
+  if (path.startsWith("assets/")) {
+    const sharedPath = sharedAssetPath(path);
+    if (!resourceBase.startsWith("/")) return new URL(sharedPath, resourceBase).href;
+  }
   return `${resourceBase}${path}`;
 }

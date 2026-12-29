@@ -23,6 +23,7 @@ export function describePublication(content: ValidatedWebsiteResources, now?: Da
     releaseId: createReleaseId(content.manifest, 1, now),
     manifestSha256: content.manifestSha256,
     imageFileCount: content.imageFiles.length,
+    videoFileCount: content.videoFiles.length,
     documentCount: content.documents.length,
     dryRun: true,
     reserved: false,

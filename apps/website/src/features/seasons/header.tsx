@@ -1,15 +1,8 @@
-import { useId } from "react";
 import { ScriptOnce, useHydrated } from "@tanstack/react-router";
 import type { SeasonPeriod } from "@loomix/schema/seasons";
-import {
-  ArrowUpRightIcon,
-  BookOpenTextIcon,
-  CalendarDaysIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+import { ArrowUpRightIcon, CalendarDaysIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { Button } from "@/ui/components/button";
 import {
   Select,
   SelectContent,
@@ -21,7 +14,8 @@ import { cn } from "@/ui/lib/utils";
 import { serverTimeLabel } from "@/features/game-server/servers";
 import { initialGameServerScript } from "@/features/game-server/use-game-server";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
+import type { GuideBlockContent } from "@/features/handbook/guide-content";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { seasonsByDate, seasonStatus, type ServerSeason } from "./calendar";
 import styles from "./season.module.css";
 
@@ -123,60 +117,35 @@ function SeasonName({ season, seasons, now, onSelect }: HeaderProps) {
 }
 
 function Instructions({ season }: { season: ServerSeason }) {
-  const [expanded, setExpanded] = useReadingState("expanded", false, `instructions-${season.id}`);
-  const id = useId();
   const { period, announcements, entryQuest, postSeasonInvitation } = season;
   if (!period || !announcements) return null;
-  return (
-    <>
-      <Button
-        aria-expanded={expanded}
-        aria-controls={id}
-        className={styles.instructions}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <BookOpenTextIcon aria-hidden="true" className="@max-2xl/page:hidden" />
-        {m.season_instructions()}
-        <ChevronDownIcon
-          aria-hidden="true"
-          className="size-3.5 group-aria-expanded/button:rotate-180"
-        />
-      </Button>
-      <dl
-        id={id}
-        hidden={!expanded}
-        className="col-span-full mt-2 grid min-w-0 gap-x-4 gap-y-1 card-panel type-body wrap-anywhere @lg/page:grid-cols-[fit-content(30%)_minmax(0,1fr)] @lg/page:gap-y-2 [&>dt]:text-muted-foreground @max-lg/page:[&>dt:not(:first-child)]:mt-2"
-      >
-        <dt>{m.event_period()}</dt>
-        <dd>
-          <DateRange period={period} />
-        </dd>
-        {entryQuest && (
-          <>
-            <dt>{m.season_entry_label()}</dt>
-            <dd>{m.season_start({ quest: entryQuest })}</dd>
-          </>
-        )}
-        {postSeasonInvitation && (
-          <>
-            <dt>{m.season_invite_label()}</dt>
-            <dd>{m.season_invitation(postSeasonInvitation)}</dd>
-          </>
-        )}
-        <dt>{m.season_after_label()}</dt>
-        <dd>{m.season_after()}</dd>
-        <dt>{m.season_sources()}</dt>
-        <dd className="flex flex-wrap gap-x-5 gap-y-2">
+  const sections: GuideBlockContent[] = [
+    { heading: m.event_period(), body: <DateRange period={period} /> },
+  ];
+  if (entryQuest)
+    sections.push({ heading: m.season_entry_label(), body: m.season_start({ quest: entryQuest }) });
+  if (postSeasonInvitation)
+    sections.push({
+      heading: m.season_invite_label(),
+      body: m.season_invitation(postSeasonInvitation),
+    });
+  sections.push(
+    { heading: m.season_after_label(), body: m.season_after() },
+    {
+      heading: m.season_sources(),
+      body: (
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           <a className="inline-link" href={announcements.guide} target="_blank" rel="noreferrer">
             {m.season_guide()} <ArrowUpRightIcon aria-hidden="true" className="inline size-3.5" />
           </a>
           <a className="inline-link" href={announcements.pass} target="_blank" rel="noreferrer">
             {m.travel_pass()} <ArrowUpRightIcon aria-hidden="true" className="inline size-3.5" />
           </a>
-        </dd>
-      </dl>
-    </>
+        </div>
+      ),
+    },
   );
+  return <GuideDialog header local={{ title: m.season_guide(), sections }} />;
 }
 
 export function SeasonHeader(props: HeaderProps) {

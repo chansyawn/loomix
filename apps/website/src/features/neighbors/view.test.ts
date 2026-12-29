@@ -4,6 +4,7 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { itemGiftPreferences, toNeighborsView } from "./view";
 import { neighborFixture } from "./fixture";
 import { addFixtureRecords } from "@/features/omnidex/data/fixture";
+import { personalGuide, bondGuides } from "./guides";
 import { neighborProfileFields } from "./overview-fields";
 
 test("具体礼物按物品 ID 和偏好等级反查友邻，忽略同号标签和重复点名", () => {
@@ -121,6 +122,16 @@ test("formats profile fields for display", () => {
     nickname: null,
     birthday: null,
   });
+});
+
+test("专属说明只关联对应的友邻和能力解锁等级", () => {
+  const { view } = fixture();
+  const bondLevels = view.neighbors[0]!.bondLevels;
+  expect(personalGuide(11, 6).map((page) => page.id)).toEqual([903]);
+  expect(personalGuide(1011, 2).map((page) => page.id)).toEqual([901]);
+  expect(personalGuide(1011, 4)).toEqual([]);
+  expect(personalGuide(1015, 6)).toEqual([]);
+  expect(bondGuides(bondLevels).map((page) => page.id)).toEqual([137, 139, 145, 191]);
 });
 
 test("亲密度按升级条件与能力生成等级行，故事独立按章节展示", () => {

@@ -1,7 +1,7 @@
 import { expect, onTestFinished, test } from "vite-plus/test";
 import type { Catalog } from "@loomix/schema/catalog";
 import { validateCatalog } from "@loomix/schema/catalog";
-import type { FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../../evidence/domain-schema.ts";
 import { fieldSource } from "../../evidence/table.ts";
 import { profile } from "../../../profile.ts";
 import { assembleCatalog } from "../../assemble/catalog.ts";
@@ -68,7 +68,7 @@ function setup(duplicate = false) {
   return { tables, read };
 }
 
-test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字段依据", () => {
+test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字段来源", () => {
   const { tables, read } = setup();
   const { items, diagnostics, proofs, images } = read();
   const object = images.objects[0]!;
@@ -87,8 +87,11 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
       items: [...items, appearance, reference(4)],
       collections: [],
       inspoBoxes: [],
+      hangoutGames: [],
+      gathering: [],
       purchaseOffers: [],
       sellPrices: [],
+      cookingMastery: [],
       shops: [],
     },
     { data: [], collections: [], neighbors: [], displays: [], categoryRewards: [], proofs: [] },
@@ -106,7 +109,7 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
     kind: "appearanceUnlockCard",
     front: null,
   });
-  const fields: FieldEvidence[] = proofs.map(({ id, field, ...proof }) => ({
+  const fields: FieldProvenance[] = proofs.map(({ id, field, ...proof }) => ({
     ...proof,
     entity: { collection: "catalog.items", id },
     fieldPath: field,
@@ -148,7 +151,7 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
   fields.find(
     (entry) => entry.entity.id === 1 && entry.fieldPath === "unlocksAppearanceId",
   )!.sources = [fieldSource(tables.byId(116).get(1)!, [0, 3])];
-  expect(() => verify()).toThrow(/field evidence sources/);
+  expect(() => verify()).toThrow(/field provenance sources/);
 });
 
 test("卡底缺失或生效层歧义时保留物品身份和解锁目标", () => {

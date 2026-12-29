@@ -1,5 +1,7 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { HintTooltip } from "@/ui/components/tooltip";
@@ -17,6 +19,8 @@ type RelationGridEntry = {
 export type DetailHeading = {
   id: string;
   title: string;
+  guides?: readonly GuideTarget[];
+  link?: ChapterLink;
 };
 
 type ChapterLink = { label: string; destination: LinkComponentProps<"a"> };
@@ -26,16 +30,16 @@ export type DetailSection = DetailHeading &
     | {
         content: ReactNode;
         count?: number;
-        link?: ChapterLink;
         hint?: string;
         relations?: never;
       }
-    | { renderChapter: (heading: DetailHeading) => ReactNode; count?: never; relations?: never }
+    | { renderChapter: (heading: DetailHeading) => ReactNode; count?: number; relations?: never }
     | {
         content?: never;
         count?: never;
         relations: readonly RelationGridEntry[];
         hint?: string;
+        footer?: ReactNode;
         layout?: "standard" | "members" | "uses" | "wideUses";
       }
   );
@@ -43,6 +47,7 @@ export type DetailSection = DetailHeading &
 export function DetailChapter({
   id,
   title,
+  guides,
   count,
   link,
   hint,
@@ -50,7 +55,6 @@ export function DetailChapter({
   children,
 }: DetailHeading & {
   count?: ReactNode;
-  link?: ChapterLink;
   hint?: string;
   actions?: (scrollToHeading: () => void, contentId: string) => ReactNode;
   children: ReactNode;
@@ -63,29 +67,37 @@ export function DetailChapter({
       <DetailBlock
         contentId={contentId}
         heading={
-          <div className={cn("flex min-w-0 flex-1 items-center gap-x-2", link && "flex-wrap")}>
-            <h2
-              id={headingId}
-              tabIndex={-1}
-              data-anchor-highlight=""
-              className="min-w-0 type-section wrap-anywhere"
-            >
-              {hint ? (
-                <HintTooltip label={title} content={hint}>
-                  <span data-hint-label>{heading}</span>
-                </HintTooltip>
-              ) : (
-                heading
-              )}
-              {count !== undefined && (
-                <span
-                  aria-live="polite"
-                  className="ms-2 inline-block type-body whitespace-nowrap text-muted-foreground tabular-nums"
-                >
-                  {count}
-                </span>
-              )}
-            </h2>
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 items-center gap-x-1.5",
+              link && "flex-wrap gap-y-1",
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h2
+                id={headingId}
+                tabIndex={-1}
+                data-anchor-highlight=""
+                className="min-w-0 type-section wrap-anywhere"
+              >
+                {hint ? (
+                  <HintTooltip label={title} content={hint}>
+                    <span data-hint-label>{heading}</span>
+                  </HintTooltip>
+                ) : (
+                  heading
+                )}
+                {count !== undefined && (
+                  <span
+                    aria-live="polite"
+                    className="ms-2 inline-block type-body whitespace-nowrap text-muted-foreground tabular-nums"
+                  >
+                    {count}
+                  </span>
+                )}
+              </h2>
+              <GuideDialog subject={title} pages={guides} />
+            </div>
             {link && (
               <EntryLink {...link.destination} className="ms-auto chapter-link">
                 {link.label}

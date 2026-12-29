@@ -9,7 +9,7 @@ import {
   freezeAdmissionsFixture,
   freezeFlowerFixture,
 } from "./fixtures/flower-breeding.ts";
-import { CLIENT_READ_RECORDS_FILE, DATASET_FILE, FIELD_EVIDENCE_FILE } from "./files.ts";
+import { CLIENT_READ_RECORDS_FILE, DATASET_FILE, FIELD_PROVENANCE_FILE } from "./files.ts";
 import { assemble } from "./assemble/index.ts";
 import { writeAssembly, readCandidate, readVerifiedExtraction, sealExtraction } from "./bundle.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
@@ -36,6 +36,7 @@ async function build(
   const observations = clientReadRecordsFixture(id);
   writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(staging, "originals.json"), []);
+  writeJson(path.join(staging, "videos.json"), []);
   freezeAdmissionsFixture(staging);
   const flower = freezeFlowerFixture(staging);
   writeAssembly(staging, assemble(observations, [], flower));
@@ -135,12 +136,13 @@ test("封存要求统一的小栖地数据，且旧格式须重新提取", () =>
     const observations = clientReadRecordsFixture();
     writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
     writeJson(path.join(directory, "originals.json"), []);
+    writeJson(path.join(directory, "videos.json"), []);
     const flower = freezeFlowerFixture(directory);
     writeAssembly(directory, assemble(observations, [], flower));
     const bundle = readCandidate(directory);
     expect(bundle.dataset.vignettes).toEqual({ templates: [], fallbackItems: [] });
-    expect(readJson(path.join(directory, FIELD_EVIDENCE_FILE))).toMatchObject({
-      kind: "field-evidence",
+    expect(readJson(path.join(directory, FIELD_PROVENANCE_FILE))).toMatchObject({
+      kind: "field-provenance",
       datasetId: bundle.dataset.context.datasetId,
     });
     const { vignettes: _vignettes, ...incomplete } = bundle.dataset;
@@ -162,6 +164,7 @@ test("读取封存时拒绝被改写的图标索引，并为缺少索引的旧�
   const observations = clientReadRecordsFixture();
   writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(directory, "originals.json"), []);
+  writeJson(path.join(directory, "videos.json"), []);
   const flower = freezeFlowerFixture(directory);
   const assembly = assemble(observations, [], flower);
   writeAssembly(directory, assembly);

@@ -19,7 +19,7 @@ export function verifyTreeDrops(
   const fruit = tables.uint(tree, 1);
   const group = tables.uint(tree, 5);
   const rewards = tables
-    .rows(profile.starsea.dropGroups)
+    .rows(profile.roots.randomPools)
     .filter((row) => group !== null && tables.id(row) === group);
   assert.ok(group === null || rewards.length > 0, `Missing tree reward group ${id}`);
   const mainIds = new Set(tables.rows(profile.roots.items).map((row) => tables.id(row)));
@@ -27,7 +27,7 @@ export function verifyTreeDrops(
     assert.ok(mainIds.has(fruit), `Missing tree fruit ${id}:${fruit}`);
     expected.push({
       itemId: fruit,
-      dropGroupId: null,
+      poolId: null,
       weight: null,
     });
   }
@@ -44,7 +44,7 @@ export function verifyTreeDrops(
     const weight = tables.uint(row, 5)!;
     expected.push({
       itemId,
-      dropGroupId: group,
+      poolId: group,
       weight,
     });
   }
@@ -57,10 +57,10 @@ export function verifyTreeInvestigation(
 ): void {
   const actual = records.filter((record) => record.field === "detail.treeDrops");
   const expected = tables.rows(profile.roots.treeGrowth).map((tree) => {
-    const dropGroupId = tables.uint(tree, 5);
+    const poolId = tables.uint(tree, 5);
     const rows = tables
-      .rows(profile.starsea.dropGroups)
-      .filter((row) => dropGroupId !== null && tables.id(row) === dropGroupId);
+      .rows(profile.roots.randomPools)
+      .filter((row) => poolId !== null && tables.id(row) === poolId);
     const weights = rows.map((row) => tables.uint(row, 5));
     const rules = tables.rows(profile.roots.treeDrops);
     const source = (row: (typeof rows)[number], fields: number[]) => ({
@@ -79,19 +79,13 @@ export function verifyTreeInvestigation(
         fruitId: tables.uint(tree, 1),
         fruitCountCandidate: tables.uint(tree, 2),
         fruitWeights: tables.string(tree, 3),
-        dropGroupId,
-        totalWeight: weights.includes(null)
-          ? null
-          : weights.reduce<number>((sum, weight) => sum + weight!, 0),
-        rewards: rows.map((row) => ({
-          rowOffset: row.rowOffset,
-          mode: tables.uint(row, 1),
-          itemId: tables.uint(row, 2),
-          quantityCandidate: tables.uint(row, 4),
-          weight: tables.uint(row, 5),
-          extraRuleCode: tables.uint(row, 15),
-        })),
-        ruleTable327Candidates: rules.map((row) => ({
+        poolId,
+        poolResolved: poolId === null ? null : rows.length > 0,
+        totalWeight:
+          !weights.length || weights.includes(null)
+            ? null
+            : weights.reduce<number>((sum, weight) => sum + weight!, 0),
+        ruleTable336Candidates: rules.map((row) => ({
           id: tables.id(row),
           fields: [tables.uint(row, 1), tables.uint(row, 2)],
         })),

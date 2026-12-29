@@ -1,3 +1,5 @@
+import { profile } from "../../profile.ts";
+
 export type MessageSource = readonly [
   key: string | number,
   original: string,
@@ -48,6 +50,16 @@ export const messageSources = {
   daily_footprints: [515978961, "每日足迹"],
   nav_starsea: [4039613267, "星海"],
   nav_life_guide: [2929336874, "生活指南"],
+  handbook_mining: [180227265, "敲矿"],
+  handbook_felling: [879599095, "砍树"],
+  logging_source: [180227258, "伐木"],
+  mining_source: [180227265, "敲矿"],
+  shovel_source: [180227228, "铲子挖取获得"],
+  mound_source: [180227289, "推荐：挖掘土包可能获得"],
+  handbook_mattock: [1023450394, "镐斧"],
+  handbook_shovel: [1023450389, "铲子"],
+  handbook_mound: [1022528791, "土包"],
+  handbook_meteor_party_quest: [profile.gathering.meteorShowerTaskName, "观星露营地的流星雨聚会"],
   life_guide_keyboard: [1960265442, "键鼠"],
   nav_vignettes: [3582133855, "小栖地"],
   nav_flowers: [3356279653, "花卉杂交"],
@@ -79,6 +91,9 @@ export const messageSources = {
   label_habitat: ["Codex_Haunt", "出没地"],
   label_active_season: ["Codex_Season", "活跃季节"],
   label_active_time: ["Codex_Time", "出没时间"],
+  starsea_day: ["Codex_Time_Day", "白天"],
+  starsea_night: ["Codex_Time_Night", "夜晚"],
+  starsea_all_day: ["Codex_Time_All", "全天"],
   label_active_weather: ["Codex_Weather", "活跃天气"],
   star_rank: [4211595373, "星级"],
   label_growing_region: [1742160258, "原产星系"],

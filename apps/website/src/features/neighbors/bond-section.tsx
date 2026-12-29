@@ -1,7 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { renderBondRewards } from "./bond-rewards";
-import styles from "./bond-section.module.css";
 import type { NeighborDetail } from "./data";
 import type { NeighborRewards } from "./reward-data";
 
@@ -9,7 +8,7 @@ type BondLevel = NeighborDetail["bondLevels"][number];
 
 function LevelHeading({ level, unlocks }: BondLevel) {
   return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 @min-[36rem]/table:flex-col @min-[36rem]/table:items-start">
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 @xl/table:flex-col @xl/table:items-start">
       <span className="tabular-nums">{m.number_level({ level })}</span>
       {unlocks
         .filter((unlock) => !unlock.personal)
@@ -43,13 +42,15 @@ function UpgradeConditions({ level, conditions }: Pick<BondLevel, "level" | "con
 }
 
 export function NeighborBondSection({
+  neighborId,
   levels,
   exclusive,
-}: { levels: BondLevel[] } & Pick<NeighborRewards, "exclusive">) {
+}: { neighborId: number; levels: BondLevel[] } & Pick<NeighborRewards, "exclusive">) {
   return (
-    <div id="personal-gifts" tabIndex={-1} data-anchor-highlight="" className={styles.levels}>
-      <DetailComparison
+    <div id="personal-gifts" tabIndex={-1} data-anchor-highlight="">
+      <ComparisonTable
         label={m.bond_requirements_hint()}
+        align="baseline"
         rows={levels}
         getKey={(row) => row.level}
         identity={{
@@ -67,7 +68,7 @@ export function NeighborBondSection({
           {
             label: m.bond_exclusives(),
             shortLabel: null,
-            render: (row) => renderBondRewards(row, exclusive),
+            render: (row) => renderBondRewards(neighborId, row, exclusive),
           },
         ]}
       />

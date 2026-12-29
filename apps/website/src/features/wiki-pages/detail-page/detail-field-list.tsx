@@ -39,12 +39,12 @@ export function DetailRow({
       data-anchor-highlight={highlightAnchor ? "" : undefined}
       className={cn(
         "col-span-full grid min-w-0 grid-cols-[min(5rem,26cqi)_minmax(0,1fr)] items-start gap-x-2.5",
-        paired && "@min-[30rem]/detail-fields:col-span-1",
+        paired && "@lg/detail-fields:col-span-1",
       )}
     >
       <dt
         id={anchor && `${anchor}-heading`}
-        className="min-h-8 content-center py-1.5 type-caption wrap-anywhere hyphens-auto text-muted-foreground"
+        className="min-h-8 content-center py-1.5 type-caption text-balance wrap-anywhere hyphens-auto text-muted-foreground"
       >
         {label}
       </dt>

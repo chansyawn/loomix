@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import type { Vignette } from "@loomix/schema/vignettes";
 
+export const stargazingCampId = 1007;
+
 type Requirement = Vignette["requirements"][number];
 type Target = Requirement["target"];
 
@@ -85,39 +87,40 @@ export function readRequirements(
   const configured = requirements(configuredText, target, false);
   const displayed = requirements(displayedText, target, true);
   assert.equal(displayed.length, configured.length, `Vignette requirement count ${id}`);
-  return configured.map(({ quantity, examples: _examples, ...shape }, index) => {
+  let corrected = false;
+  const result = configured.map(({ quantity, examples: _examples, ...shape }, index) => {
     const { quantity: shown, examples, ...displayShape } = displayed[index];
     assert.deepEqual(shape, displayShape, `Vignette requirement shape ${id}:${index}`);
-    return {
-      ...shape,
-      quantity: { configured: quantity, displayed: shown },
-      examples,
-    };
+    // 观星露营地实际需要两件座椅。两份配置任一改变都必须重新判断是否保留修正。
+    if (
+      id === stargazingCampId &&
+      "allTagIds" in shape.target &&
+      shape.target.allTagIds.includes(30008)
+    ) {
+      assert.deepEqual(
+        shape,
+        { target: target("座椅"), support: null, area: null },
+        "复核观星露营地座椅条件",
+      );
+      assert.ok(!corrected, "观星露营地座椅条件重复");
+      if (quantity === 2 && shown === 2) assert.fail("观星露营地座椅数量已一致为 2，请移除修正");
+      assert.ok(
+        quantity === 3 && shown === 2,
+        `观星露营地座椅数量变为 ${quantity}/${shown}，请重新实测`,
+      );
+      assert.equal(
+        examples.reduce((sum, item) => sum + item.quantity, 0),
+        2,
+        "复核观星露营地座椅示例",
+      );
+      corrected = true;
+      return { ...shape, quantity: 2, examples };
+    }
+    assert.equal(quantity, shown, `小栖地数量差异 ${id}:${index}，请独立核对`);
+    return { ...shape, quantity, examples };
   });
-}
-
-export function verifyRequirementDifferences(
-  templates: readonly Pick<Vignette, "id" | "requirements">[],
-  target: ReadTarget,
-) {
-  const differences = templates.flatMap(({ id, requirements }) =>
-    requirements
-      .filter(({ quantity }) => quantity.configured !== quantity.displayed)
-      .map(({ target, support, area, quantity }) => ({ id, target, support, area, quantity })),
-  );
-  assert.deepEqual(
-    differences,
-    [
-      {
-        id: 1007,
-        target: target("座椅"),
-        support: null,
-        area: null,
-        quantity: { configured: 3, displayed: 2 },
-      },
-    ],
-    "请复核小栖地配置与展示的数量差异",
-  );
+  assert.ok(id !== stargazingCampId || corrected, "请复核观星露营地缺失的座椅条件");
+  return result;
 }
 
 export function readPlacementRules(

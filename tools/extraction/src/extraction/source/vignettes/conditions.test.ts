@@ -4,7 +4,6 @@ import {
   readPlacementRules,
   readRequirements,
   targetReader,
-  verifyRequirementDifferences,
 } from "./conditions.ts";
 
 test("生态配置完整对应一个生物，保留零参数", () => {
@@ -40,7 +39,7 @@ test("保留承载、标签交集、面积和组合摆法", () => {
     {
       support: { allTagIds: [30016] },
       target: { allTagIds: [20024, 668592871] },
-      quantity: { configured: 4, displayed: 4 },
+      quantity: 4,
       area: { width: 2, height: 2 },
       examples: [
         { itemId: 120090, quantity: 1 },
@@ -51,14 +50,16 @@ test("保留承载、标签交集、面积和组合摆法", () => {
 });
 
 test("只允许已登记的露营地座椅差异", () => {
-  const template = (id: number, displayed: number) => ({
-    id,
-    requirements: readRequirements(id, "1,座椅,3", `1,座椅,${displayed}:1862,2`, target),
-  });
-  const camp = template(1007, 2);
-  verifyRequirementDifferences([camp, template(1008, 3)], target);
-  for (const changed of [[], [template(1007, 3)], [template(1007, 1)], [camp, template(1008, 2)]])
-    expect(() => verifyRequirementDifferences(changed, target)).toThrow("数量差异");
+  const chairs = (id: number, configured: number, displayed: number) =>
+    readRequirements(id, `1,座椅,${configured}`, `1,座椅,${displayed}:1862,2`, target);
+  expect(chairs(1007, 3, 2)[0].quantity).toBe(2);
+  expect(chairs(1008, 3, 3)[0].quantity).toBe(3);
+  expect(() => chairs(1007, 2, 2)).toThrow("移除修正");
+  expect(() => chairs(1007, 3, 3)).toThrow("重新实测");
+  expect(() => chairs(1007, 3, 1)).toThrow("重新实测");
+  expect(() => chairs(1008, 3, 2)).toThrow("数量差异");
+  expect(() => readRequirements(1007, "1,置物桌,3", "1,置物桌,3", target)).toThrow("缺失");
+  expect(() => readRequirements(1007, "1,座椅,3", "1,座椅,2:1862,3", target)).toThrow("示例");
   expect(() => readRequirements(1007, "1,座椅,3", "1,置物桌,2", target)).toThrow("shape");
   expect(() => readRequirements(1007, "1,座椅,3", "1,座椅,2:1862", target)).toThrow("examples");
   expect(() => target("未知标签")).toThrow("Unknown vignette tag");

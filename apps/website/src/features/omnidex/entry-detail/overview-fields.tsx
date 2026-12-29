@@ -129,9 +129,7 @@ export function overviewFieldGroups(
   fields.push(...(presentation.resultFields ?? []));
   const first = overview.memberships[0];
   if (first) {
-    const labels = collectionLabels[first.kind];
-    const { group, anchor } = labels;
-    const groups = "groups" in labels ? labels.groups : group;
+    const { group, anchor } = collectionLabels[first.kind];
     fields.push({
       kind: overview.memberships.length > 1 ? "inlineEntries" : "entries",
       label: first.playerSet ? m.player_set() : m.belongs_to_group({ group }),
@@ -141,13 +139,13 @@ export function overviewFieldGroups(
         image: group.image ?? undefined,
         thumbnailSize: group.kind === "furniture" ? ("wide" as const) : undefined,
       })),
-      note: overview.hasUnconfirmedMembership ? m.other_memberships({ group: groups }) : undefined,
     });
   }
   const groups: DetailFieldGroup[] = [
     { title: m.basic_info(), fields },
     {
       title: m.acquisition_requirements(),
+      guides: presentation.sourceGuides,
       fields: [
         ...acquisitionFields,
         ...(presentation.sourceFields ?? []),

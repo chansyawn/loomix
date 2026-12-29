@@ -18,7 +18,7 @@ import { Route as FertilizerRouteImport } from './routes/fertilizer'
 import { Route as FlowersRouteImport } from './routes/flowers'
 import { Route as FurnitureRouteImport } from './routes/furniture'
 import { Route as HairDyeingRouteImport } from './routes/hair-dyeing'
-import { Route as LifeGuideRouteImport } from './routes/life-guide'
+import { Route as HandbookRouteImport } from './routes/handbook'
 import { Route as MiscellaneousRouteImport } from './routes/miscellaneous'
 import { Route as NeighborsRouteImport } from './routes/neighbors'
 import { Route as OmnidexRouteImport } from './routes/omnidex'
@@ -79,9 +79,9 @@ const HairDyeingRoute = HairDyeingRouteImport.update({
   path: '/hair-dyeing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LifeGuideRoute = LifeGuideRouteImport.update({
-  id: '/life-guide',
-  path: '/life-guide',
+const HandbookRoute = HandbookRouteImport.update({
+  id: '/handbook',
+  path: '/handbook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MiscellaneousRoute = MiscellaneousRouteImport.update({
@@ -165,7 +165,7 @@ export interface FileRoutesByFullPath {
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
-  '/life-guide': typeof LifeGuideRoute
+  '/handbook': typeof HandbookRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/omnidex': typeof OmnidexRoute
@@ -191,7 +191,7 @@ export interface FileRoutesByTo {
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
-  '/life-guide': typeof LifeGuideRoute
+  '/handbook': typeof HandbookRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/omnidex': typeof OmnidexRoute
@@ -218,7 +218,7 @@ export interface FileRoutesById {
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
-  '/life-guide': typeof LifeGuideRoute
+  '/handbook': typeof HandbookRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/omnidex': typeof OmnidexRoute
@@ -246,7 +246,7 @@ export interface FileRouteTypes {
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
-    | '/life-guide'
+    | '/handbook'
     | '/miscellaneous'
     | '/neighbors'
     | '/omnidex'
@@ -272,7 +272,7 @@ export interface FileRouteTypes {
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
-    | '/life-guide'
+    | '/handbook'
     | '/miscellaneous'
     | '/neighbors'
     | '/omnidex'
@@ -298,7 +298,7 @@ export interface FileRouteTypes {
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
-    | '/life-guide'
+    | '/handbook'
     | '/miscellaneous'
     | '/neighbors'
     | '/omnidex'
@@ -325,7 +325,7 @@ export interface RootRouteChildren {
   FlowersRoute: typeof FlowersRoute
   FurnitureRoute: typeof FurnitureRoute
   HairDyeingRoute: typeof HairDyeingRoute
-  LifeGuideRoute: typeof LifeGuideRoute
+  HandbookRoute: typeof HandbookRoute
   MiscellaneousRoute: typeof MiscellaneousRoute
   NeighborsRoute: typeof NeighborsRoute
   OmnidexRoute: typeof OmnidexRoute
@@ -407,11 +407,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HairDyeingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/life-guide': {
-      id: '/life-guide'
-      path: '/life-guide'
-      fullPath: '/life-guide'
-      preLoaderRoute: typeof LifeGuideRouteImport
+    '/handbook': {
+      id: '/handbook'
+      path: '/handbook'
+      fullPath: '/handbook'
+      preLoaderRoute: typeof HandbookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/miscellaneous': {
@@ -525,7 +525,7 @@ const rootRouteChildren: RootRouteChildren = {
   FlowersRoute: FlowersRoute,
   FurnitureRoute: FurnitureRoute,
   HairDyeingRoute: HairDyeingRoute,
-  LifeGuideRoute: LifeGuideRoute,
+  HandbookRoute: HandbookRoute,
   MiscellaneousRoute: MiscellaneousRoute,
   NeighborsRoute: NeighborsRoute,
   OmnidexRoute: OmnidexRoute,

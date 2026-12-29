@@ -9,7 +9,7 @@ test("友邻详情的地点和小栖地随同一份文档加载", async () => {
   const request = vi.fn(fixtureRequest({ neighbors, catalog, gameplayTags }));
   const detail = await loadNeighborDetail("1", request);
   expect(detail.neighbor.name).toBe("蛮蛮");
-  expect(detail.islets).toEqual({ islets: [], unconfirmedRegions: [] });
+  expect(detail.islets).toEqual([]);
   expect(detail.vignettes).toEqual([]);
   expect(request).toHaveBeenCalledExactlyOnceWith(
     expect.stringMatching(/\/neighbors\/details\/1\.json$/),

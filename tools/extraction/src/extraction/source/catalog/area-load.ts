@@ -7,7 +7,7 @@ import { groupBy } from "../../../workflow/group-by.ts";
 import { fieldSource } from "../../evidence/table.ts";
 import type { SourceProof } from "../../model.ts";
 import type { ContentContext } from "./context.ts";
-import type { readConfigJson } from "../decode/config-assets.ts";
+import type { readFixedConfig } from "../decode/config-assets.ts";
 
 export const entityLoadsSchema = z
   .object({
@@ -20,7 +20,7 @@ export const entityLoadsSchema = z
 
 export function areaLoadReader(
   { tables, main }: Pick<ContentContext, "tables" | "main">,
-  config: ReturnType<typeof readConfigJson>,
+  config: ReturnType<typeof readFixedConfig>,
   proofs: SourceProof[],
 ) {
   const { entityTable, droppedItemType } = profile.areaLoad;
@@ -29,7 +29,7 @@ export function areaLoadReader(
     (row) => `${tables.id(row)}:${tables.uint(row, 1)}`,
   );
   const loads = new Map<string, { index: number; value: number }>();
-  for (const [index, row] of entityLoadsSchema.parse(config.value).entries()) {
+  for (const [index, row] of entityLoadsSchema.parse(config.data).entries()) {
     const key = `${row.id}:${row.type}`;
     assert.ok(entities.has(key), `Missing entity for area load ${key}`);
     assert.ok(!loads.has(key), `Duplicate entity area load ${key}`);

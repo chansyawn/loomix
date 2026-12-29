@@ -6,7 +6,7 @@ import {
 import type { BinDataAsset } from "../../extraction/types.ts";
 import { guideTranslation } from "./life-guide.ts";
 import { catalogTranslation } from "./catalog.ts";
-import { FIELD_EVIDENCE_FILE } from "../../extraction/files.ts";
+import { FIELD_PROVENANCE_FILE } from "../../extraction/files.ts";
 import {
   globalAnnouncements,
   readSeasonCalendar,
@@ -15,13 +15,13 @@ import {
 import { groupBy } from "../../workflow/group-by.ts";
 import { readJson } from "../../workflow/json.ts";
 import { loadClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
-import type { FieldEvidenceReport } from "../../extraction/evidence/domain-schema.ts";
+import type { FieldProvenanceReport } from "../../extraction/evidence/domain-schema.ts";
 import type { Dataset } from "@loomix/schema/dataset";
 import { projectTagNames } from "./tags.ts";
 import { tagLabels } from "./tag-labels.ts";
 import type { ClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import { profile } from "../../profile.ts";
-import type { FieldEvidence } from "../../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../../extraction/evidence/domain-schema.ts";
 import { Tables, hashTextKey } from "../../extraction/source/decode/tables.ts";
 import { plainText } from "../../extraction/source/catalog/model.ts";
 import { clientTranslation, type TranslationLocale } from "./text.ts";
@@ -34,7 +34,7 @@ const expectedInlineDescriptions = new Set([
 export function createDatasetProjection(
   dataset: Dataset,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   client: ClientGameplayTags,
   display: CreatureDisplayMap,
   calendar: SeasonCalendarSource,
@@ -387,7 +387,7 @@ export function readProjector(directory: string, dataset: Dataset) {
   const source = path.join(directory, "source");
   const tables = new Tables(path.join(source, "prepared"));
   const client = loadClientGameplayTags(source, tables);
-  const { fields } = readJson<FieldEvidenceReport>(path.join(directory, FIELD_EVIDENCE_FILE));
+  const { fields } = readJson<FieldProvenanceReport>(path.join(directory, FIELD_PROVENANCE_FILE));
   const assets = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
   const asset = assets.find((entry) => entry.Name === profile.binData.creatureDisplay);
   if (!asset) throw new Error("缺少生物展示配置");

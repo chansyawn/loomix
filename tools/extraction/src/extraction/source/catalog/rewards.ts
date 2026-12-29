@@ -5,7 +5,7 @@ import type {
   RewardCategory,
   RewardDisplay,
 } from "@loomix/schema/catalog";
-import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../evidence/domain-schema.ts";
 import { fieldSource } from "../../evidence/table.ts";
 import type { CatalogObservation, WithImageUses } from "../../model.ts";
 import type { TableRow } from "../../types.ts";
@@ -32,7 +32,7 @@ export function confirmedField(
   fieldPath: string,
   sources: EvidenceSource[],
   ruleId: string,
-): FieldEvidence {
+): FieldProvenance {
   return {
     entity: { collection, id },
     fieldPath,
@@ -48,7 +48,7 @@ export function rewardReader(
   catalog: CatalogObservation,
   images: ReturnType<typeof imageCollector>,
 ) {
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const listed = new Set(
     catalog.items.filter((item) => item.kind !== "reference").map((item) => item.id),
   );

@@ -18,13 +18,16 @@ import { openClientSnapshot } from "./client/snapshot.ts";
 import type { SnapshotCheckpoint } from "./client/snapshot.ts";
 import { profile } from "./profile.ts";
 import { profileHash } from "./workflow/identity.ts";
+import { openSource } from "./extraction/source/decode.ts";
+import { verifyStarseaExport, writeStarseaInputs } from "./extraction/source/starsea/inputs.ts";
 import { verifyDyeingExport } from "./extraction/source/hair-dyeing/inputs.ts";
 import { verifyVignetteDiscoveryExport } from "./extraction/source/vignettes/inputs.ts";
 import { verifyBinDataExport } from "./extraction/source/decode/bin-assets.ts";
+import { verifyVideosExport } from "./extraction/videos/export.ts";
 import {
   readConfigAssets,
+  verifyFixedConfigs,
   withConfigAssets,
-  verifyConfigJsonExport,
 } from "./extraction/source/decode/config-assets.ts";
 import { readJson } from "./workflow/json.ts";
 import type { ConfigSource } from "./environment/config-source.ts";
@@ -98,10 +101,19 @@ export async function verifyResourcePackage(
         readConfigAssets(source, index),
         work,
         snapshot.resolvePath,
-        (exported) => {
+        async (exported) => {
           verifyDyeingExport(source, { cs: active("cs.obb"), ed: active("ed.obb") }, exported);
           verifyVignetteDiscoveryExport(source, exported);
-          verifyConfigJsonExport(source, exported);
+          verifyFixedConfigs(source, exported);
+          await writeStarseaInputs(
+            work,
+            openSource(source),
+            index,
+            exported,
+            snapshot.resolvePath,
+            jobs,
+          );
+          verifyStarseaExport(source, work);
         },
         jobs,
       );
@@ -109,6 +121,12 @@ export async function verifyResourcePackage(
       fs.rmSync(work, { recursive: true, force: true });
     }
     await verifyBinDataExport(source, index, snapshot.resolvePath);
+    const sourceHashes = new Map(snapshot.files.map(({ path, sha256 }) => [path, sha256]));
+    verifyVideosExport(
+      extractionStage.directory,
+      extraction.clientReadRecords.lifeGuide.videos,
+      (source) => sourceHashes.get(source),
+    );
   }
   await verifySealedResourcePackage(resourcePackage.directory, manifest, extraction);
   return manifest;

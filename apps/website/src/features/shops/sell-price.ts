@@ -1,17 +1,18 @@
 import {
   recipeSlotItemIds,
+  type Catalog,
   type Item,
   type SellPrice,
   type SellPriceValue,
 } from "@loomix/schema/catalog";
+import type { DishPriceRange } from "@loomix/schema/website-resources";
 
 type PriceRange = { min: number; max: number };
-type DishPriceEstimate = PriceRange & { slots: PriceRange[] };
 type IngredientPrice = Extract<SellPriceValue, { kind: "ingredients" }>;
 
 export type SellDisplayPrice =
   | Exclude<SellPriceValue, IngredientPrice>
-  | (IngredientPrice & { estimate?: DishPriceEstimate });
+  | (IngredientPrice & { range?: DishPriceRange });
 
 export function baseSellAmount(price: Exclude<SellDisplayPrice, IngredientPrice>): number {
   return price.kind === "base" ? price.amount : price.amounts[0];
@@ -22,11 +23,13 @@ export function sellSortAmount(price: SellDisplayPrice | undefined, bound: keyof
   if (price?.kind === "creatureStars") {
     return bound === "min" ? Math.min(...price.amounts) : Math.max(...price.amounts);
   }
-  return price?.estimate?.[bound];
+  return price?.range?.[bound];
 }
 
-export const cookingMasteryMultipliers = [1, 1.1, 1.15, 1.2] as const;
-const [minCookingMasteryMultiplier, , , maxCookingMasteryMultiplier] = cookingMasteryMultipliers;
+export function cookingMasteryRates(bonuses: DishPriceRange["masteryBonuses"]) {
+  // 配置中首档可留空，计价时按无加成计算。全程使用万分比，到成品总价才取整。
+  return bonuses.map((bonus) => 10_000 + (bonus ?? 0));
+}
 
 function indexIngredientPrices(records: readonly SellPrice[]) {
   const prices = new Map<number, PriceRange>();
@@ -41,18 +44,22 @@ function indexIngredientPrices(records: readonly SellPrice[]) {
   return prices;
 }
 
-export function createSellPricePresenter(records: readonly SellPrice[]) {
+export function createSellPricePresenter({ sellPrices, cookingMastery }: Catalog) {
+  const masteryBonuses = cookingMastery.map((level) => level.saleBonusBasisPoints);
+  const rates = cookingMasteryRates(masteryBonuses);
   let ingredientPrices: ReturnType<typeof indexIngredientPrices> | undefined;
   return (price: SellPriceValue, item: Item | undefined): SellDisplayPrice => {
     if (
       price.kind !== "ingredients" ||
       item?.kind !== "dish" ||
-      !item.cookingRecipe?.slots.length
+      !item.cookingRecipe?.slots.length ||
+      !rates.length
     ) {
       return price;
     }
 
-    ingredientPrices ??= indexIngredientPrices(records);
+    ingredientPrices ??= indexIngredientPrices(sellPrices);
+    let partial = false;
     const slots: PriceRange[] = [];
     let min = 0;
     let max = 0;
@@ -61,7 +68,10 @@ export function createSellPricePresenter(records: readonly SellPrice[]) {
       let slotMax = 0;
       for (const id of recipeSlotItemIds(slot)) {
         const range = ingredientPrices.get(id);
-        if (!range) continue;
+        if (!range) {
+          partial = true;
+          continue;
+        }
         slotMin = Math.min(slotMin, range.min);
         slotMax = Math.max(slotMax, range.max);
       }
@@ -73,9 +83,11 @@ export function createSellPricePresenter(records: readonly SellPrice[]) {
 
     return {
       ...price,
-      estimate: {
-        min: Math.round(min * minCookingMasteryMultiplier),
-        max: Math.round(max * maxCookingMasteryMultiplier),
+      range: {
+        min: Math.round((min * Math.min(...rates)) / 10_000),
+        max: Math.round((max * Math.max(...rates)) / 10_000),
+        partial,
+        masteryBonuses,
         slots,
       },
     };

@@ -7,7 +7,7 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyHairDyeing } from "@loomix/schema/hair-dyeing";
 import { fieldSource } from "../../evidence/table.ts";
 import { bindImages } from "../../images/bind.ts";
-import type { FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../../evidence/domain-schema.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
 import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { verifyCatalogReferences } from "../../../verify/catalog-references.ts";
@@ -101,14 +101,14 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
   expect(() => read([6])).toThrow(/Conflicting item details/);
   const unresolved = fields[2]!;
   unresolved.status = "absent";
-  expect(verify).toThrow(/field evidence status/);
+  expect(verify).toThrow(/field provenance status/);
   unresolved.status = "unresolved";
   const keySource = unresolved.sources.find(
     (source) => source.kind === "table" && source.rawUint === 4108365555,
   );
   expect(keySource?.kind).toBe("table");
   if (keySource?.kind === "table") keySource.rawUint = 12;
-  expect(verify).toThrow(/field evidence sources/);
+  expect(verify).toThrow(/field provenance sources/);
 });
 
 test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名物品不取图", ({ onTestFinished }) => {
@@ -288,8 +288,8 @@ test("道具按身份合并染发和报价证据，保留已准入物品并拒�
     collection: string,
     id: string | number,
     fieldPath: string,
-    source: FieldEvidence["sources"][number],
-  ): FieldEvidence => ({
+    source: FieldProvenance["sources"][number],
+  ): FieldProvenance => ({
     entity: { collection, id },
     fieldPath,
     status: "confirmed",

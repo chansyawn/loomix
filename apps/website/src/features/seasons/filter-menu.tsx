@@ -17,14 +17,14 @@ export function SeasonFilterMenu({
   selected,
   onChange,
   totalSelected,
-  wideAt,
+  additional,
   children,
 }: {
   group?: FilterGroup<"themeSeasons">;
   selected: string[];
   onChange?: (values: string[]) => void;
   totalSelected: number;
-  wideAt: "3xl" | "5xl";
+  additional?: { content: ReactNode; selectedCount: number };
   children: ReactNode;
 }) {
   const seasons = !!group?.options.length && (
@@ -49,37 +49,39 @@ export function SeasonFilterMenu({
       })}
     </DropdownMenuGroup>
   );
+  const menu = (additional || seasons) && (
+    <>
+      {additional?.content}
+      {additional && seasons && <DropdownMenuSeparator />}
+      {seasons}
+    </>
+  );
   return (
     <>
-      {seasons && (
+      {menu && (
         <DropdownMenu>
           <DropdownMenuTrigger
             disabled={!onChange}
             render={
               <ListFilterButton
-                className={wideAt === "3xl" ? "@max-3xl/toolbar:hidden" : "@max-5xl/toolbar:hidden"}
-                label={group.label}
-                count={selected.length}
+                className="@max-5xl/toolbar:hidden"
+                label={additional ? undefined : group?.label}
+                count={selected.length + (additional?.selectedCount ?? 0)}
               />
             }
           />
-          <DropdownMenuContent>{seasons}</DropdownMenuContent>
+          <DropdownMenuContent>{menu}</DropdownMenuContent>
         </DropdownMenu>
       )}
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={!onChange}
-          render={
-            <ListFilterButton
-              className={wideAt === "3xl" ? "@3xl/toolbar:hidden" : "@5xl/toolbar:hidden"}
-              count={totalSelected}
-            />
-          }
+          render={<ListFilterButton className="@5xl/toolbar:hidden" count={totalSelected} />}
         />
         <DropdownMenuContent>
           {children}
-          {seasons && <DropdownMenuSeparator />}
-          {seasons}
+          {menu && <DropdownMenuSeparator />}
+          {menu}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

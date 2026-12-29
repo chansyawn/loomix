@@ -1,0 +1,53 @@
+@reference "../../app/styles.css";
+
+.popup {
+  @apply flex max-w-xl overflow-hidden hyphens-auto;
+
+  &.fixedHeight {
+    @apply max-w-[40rem];
+    height: clamp(22rem, 75dvh, 38rem);
+  }
+
+  &.multiple {
+    @apply max-w-4xl;
+  }
+
+  &.multiple:not([data-side]) {
+    @apply gap-5 p-3;
+
+    .directory {
+      @apply card-surface py-3;
+    }
+
+    .directory > h2 {
+      @apply pe-0;
+    }
+
+    .reader {
+      @apply pt-1 pe-3 pb-3 ps-0;
+    }
+  }
+}
+
+.directory {
+  @apply flex min-w-0 shrink-0 flex-col gap-2 px-3 py-4;
+  width: clamp(14rem, 29%, 16rem);
+}
+
+.reader {
+  @apply @container/reader flex min-w-0 flex-1 flex-col gap-3 px-5 py-4;
+  /* 在插图下留出几行正文，矮屏仍保留可辨认的画面。 */
+  --guide-image-height: max(7rem, 70cqh);
+}
+
+.popup[data-side="bottom"] {
+  @apply max-h-[90dvh] max-w-none;
+
+  &.fixedHeight {
+    height: 90dvh;
+  }
+
+  .directory {
+    @apply w-full;
+  }
+}

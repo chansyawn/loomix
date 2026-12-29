@@ -216,6 +216,7 @@ export function toVignetteDetail(
 
   return {
     ...summarize(template, image),
+    requiresAdjacency: template.placementRules.some((rule) => rule.kind === "adjacent"),
     requirements: template.requirements.map(
       ({ target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);
@@ -226,13 +227,13 @@ export function toVignetteDetail(
         const condition = describeCondition(target, size);
         const item = condition.kind === "item" ? condition.item : null;
         if (item && !shownExamples.some((example) => example.item.id === item.id)) {
-          shownExamples.unshift({ item, quantity: quantity.displayed });
+          shownExamples.unshift({ item, quantity });
         }
         return {
           target: condition,
           support: support ? describeTargetName(support) : null,
           sizeLabel: size?.label ?? null,
-          quantity: quantity.displayed,
+          quantity,
           instructions: [...rowInstructions[index]!],
           examples: shownExamples,
         };

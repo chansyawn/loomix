@@ -327,7 +327,7 @@ export function Components() {
           },
           {
             id: "links",
-            title: "EntryLink · EntryIconLink · HintTooltip",
+            title: "EntryLink · GuideDialog · ReferenceBadge · HintTooltip",
             content: <LinkExamples />,
           },
           {

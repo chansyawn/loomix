@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
+import type { StarseaSceneTimes } from "../extraction/source/starsea/inputs.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
+import { verifyFieldSources } from "./evidence.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
@@ -42,6 +46,8 @@ export function verifyStarseaSources(
   { starsea, neighbors }: Dataset,
   observed: ClientReadRecords["starsea"]["diagnostics"],
   tables: Tables,
+  sceneTimes: StarseaSceneTimes,
+  fields: readonly FieldProvenance[],
 ) {
   const byId = (root: number) =>
     [...tables.rows(root)].sort((first, second) => tables.id(first) - tables.id(second));
@@ -109,7 +115,9 @@ export function verifyStarseaSources(
     };
   });
   assert.deepEqual(
-    starsea.regions.map(({ stationImage: _station, map: _map, ...region }) => region),
+    starsea.regions.map(
+      ({ stationImage: _station, map: _map, creatureSpawns: _spawns, ...region }) => region,
+    ),
     expectedRegions,
     "Independent starsea region and encounter configuration",
   );
@@ -119,6 +127,15 @@ export function verifyStarseaSources(
     isletRows.map((row) => tables.id(row)),
     "Complete islet observations",
   );
+  function lockedHour(row: TableRow) {
+    const scene = sceneTimes.get(tables.uint(row, 16) ?? 0);
+    assert.ok(scene, `星屿 ${tables.id(row)} 缺少场景时间`);
+    verifyFieldSources(fields, "starsea.islets", tables.id(row), "lockedHour", [
+      fieldSource(row, [16]),
+      ...scene.sources,
+    ]);
+    return scene.lockedHour;
+  }
   const readDisplayList = (row: TableRow, field: number) => {
     const raw = tables.string(row, field);
     return raw?.trim() ? Array.from(new Set(raw.split(",").map(Number))) : null;
@@ -131,6 +148,7 @@ export function verifyStarseaSources(
         id: tables.id(row),
         name: text(row, 1),
         iconStyleId: tables.uint(row, 17),
+        lockedHour: lockedHour(row),
         levelWeights: [3, 6, 9, 12]
           .map((field) => tables.uint(row, field) ?? 0)
           .filter((_, index, weights) => weights.slice(index).some(Boolean)),
@@ -145,47 +163,5 @@ export function verifyStarseaSources(
     starsea.iconStyles.map(({ icon: _icon, ...style }) => style),
     byId(roots.iconStyles).map((row) => ({ id: tables.id(row), name: text(row, 1) })),
     "Independent starsea icon styles",
-  );
-  const rawResources = tables.rows(roots.resourceProfiles).map((row) => ({
-    id: tables.id(row),
-    field1: tables.uint(row, 1),
-    field2: tables.uint(row, 2),
-    mappings: tables
-      .string(row, 3)
-      ?.split(",")
-      .map((pair) => {
-        const [label, id] = pair.split(":");
-        return { label, dropGroupId: Number(id) };
-      }),
-  }));
-  assert.deepEqual(
-    observed.resourceProfiles.map(({ source: _source, ...entry }) => entry),
-    rawResources,
-    "Independent starsea resource mappings",
-  );
-  const groupIds = [
-    ...new Set(
-      rawResources.flatMap((row) => row.mappings?.map((entry) => entry.dropGroupId) ?? []),
-    ),
-  ].sort((first, second) => first - second);
-  const items = tables.byId(profile.roots.items, (row) => text(row, 1));
-  assert.deepEqual(
-    observed.resourceGroups.map((group) => ({
-      id: group.id,
-      entries: group.entries.map(({ source: _source, ...entry }) => entry),
-    })),
-    groupIds.map((id) => ({
-      id,
-      entries: tables
-        .rows(roots.dropGroups)
-        .filter((row) => tables.id(row) === id)
-        .map((row) => ({
-          itemId: tables.uint(row, 2),
-          name: tables.text(items.get(tables.uint(row, 2)), 1),
-          field4: tables.uint(row, 4),
-          field5: tables.uint(row, 5),
-        })),
-    })),
-    "Independent starsea drop groups",
   );
 }

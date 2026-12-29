@@ -1,3 +1,4 @@
+import { creatureGuides } from "./guides";
 import { creatureSizeLabel } from "./size";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display/display-values";
@@ -15,6 +16,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): OmnidexDet
       quantityField(m.creature_size_range(), creatureSizeLabel(record.size)),
       textField(m.scientific_name(), record.scientificName),
     ],
+    sourceGuides: creatureGuides(record),
     sourceFields: [
       textField(m.label_region(), displayValues(record.region)),
       textField(m.label_habitat(), displayValues(record.habitat)),

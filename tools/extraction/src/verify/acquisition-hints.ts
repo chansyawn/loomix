@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
 import { acquisitionHintIndex } from "../extraction/assemble/acquisition-hints.ts";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { AcquisitionHints } from "../extraction/source/catalog/acquisition-hints.ts";
 import { readAcquisitionHints } from "../extraction/source/catalog/acquisition-hints.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -69,7 +69,7 @@ export function verifyAcquisitionHints(records: AcquisitionHints, tables: Tables
 
 export function verifyPublishedAcquisitionHints(
   catalog: Catalog,
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
   tables: Tables,
 ): void {
   const displayRows = tables.rows(profile.roots.ui);
@@ -82,7 +82,7 @@ export function verifyPublishedAcquisitionHints(
   }
   const definitions = tables.byId(profile.roots.acquisitionHints);
   const expectedEvidence = acquisitionHintIndex(readAcquisitionHints(tables));
-  const proofs = new Map<string, FieldEvidence>();
+  const proofs = new Map<string, FieldProvenance>();
   for (const field of fields) {
     if (field.fieldPath !== "acquisitionHints") continue;
     const key = `${field.entity.collection}:${field.entity.id}`;

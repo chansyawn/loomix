@@ -22,18 +22,18 @@ export function HomePage() {
       suppressHydrationWarning
     >
       {import.meta.env.SSR && <ScriptOnce>{initialGameServerScript()}</ScriptOnce>}
-      <header className="mb-3 flex items-center gap-2 @min-[46rem]/home:mb-4 @min-[46rem]/home:gap-3">
-        <SiteMark className="size-12 shrink-0 @min-[46rem]/home:size-14" />
+      <header className="mb-3 flex items-center gap-2 @3xl/home:mb-4 @3xl/home:gap-3">
+        <SiteMark className="size-12 shrink-0 @3xl/home:size-14" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3">
             <h1 className="type-page text-balance wrap-anywhere">
               <span className="journal-marker">{m.site_name()}</span>
             </h1>
-            <span className="type-caption tracking-wider text-muted-foreground select-all @max-[30rem]/home:hidden">
+            <span className="type-caption tracking-wider text-muted-foreground select-all @max-lg/home:hidden">
               {site.domain}
             </span>
           </div>
-          <p className="type-body text-balance text-muted-foreground @max-[30rem]/home:text-[0.8125rem]">
+          <p className="type-body text-balance text-muted-foreground @max-lg/home:text-[0.8125rem]">
             {m.home_tagline()}
           </p>
         </div>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { TableRow } from "../extraction/types.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
@@ -47,7 +47,7 @@ export function verifyCookingItems(
 export function verifyCookingRecipes(
   catalog: Catalog,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
 ): void {
   const dishes = catalog.items.flatMap((item) => (item.kind === "dish" ? [item] : []));
   const file = "prepared/ed.obb";

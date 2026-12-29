@@ -29,7 +29,7 @@ test("区域负荷只匹配主实体，区分零值、仅有掉落物和重复�
     pathId: "1",
     sha256: "c".repeat(64),
   };
-  const value = [
+  const loads = [
     { id: 1, type: 72, loadValue: 100 },
     { id: 1, type: 77, loadValue: 375 },
     { id: 1, type: 101, loadValue: 100 },
@@ -37,14 +37,14 @@ test("区域负荷只匹配主实体，区分零值、仅有掉落物和重复�
     { id: 3, type: 9, loadValue: 0 },
   ];
   const proofs: SourceProof[] = [];
-  const read = areaLoadReader(data, { value, source }, proofs);
+  const read = areaLoadReader(data, { data: loads, source }, proofs);
   expect([read(1), read(2), read(3)]).toEqual([375, null, 0]);
   expect(proofs.map((proof) => proof.status)).toEqual(["confirmed", "absent", "confirmed"]);
   expect(proofs[0]?.sources.at(-1)).toEqual({ ...source, pointer: "/1/loadValue" });
-  expect(() => areaLoadReader(data, { value: [...value, value[1]], source }, [])).toThrow(
+  expect(() => areaLoadReader(data, { data: [...loads, loads[1]], source }, [])).toThrow(
     "Duplicate entity area load",
   );
   expect(() =>
-    areaLoadReader(data, { value: [{ id: 3, type: 9, loadValue: -1 }], source }, []),
+    areaLoadReader(data, { data: [{ id: 3, type: 9, loadValue: -1 }], source }, []),
   ).toThrow();
 });

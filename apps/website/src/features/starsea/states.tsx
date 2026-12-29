@@ -8,7 +8,7 @@ import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
-import { starseaSearchSchema } from "./search";
+import { starseaFilterCount, starseaSearchSchema } from "./search";
 import styles from "./workspace.module.css";
 
 export function StarseaListLoading() {
@@ -17,8 +17,7 @@ export function StarseaListLoading() {
   );
   const { layout } = search;
   const { toolbar, grid, card } = starseaListPresentation();
-  const selectedCount =
-    [search.region, search.scope].filter(Boolean).length + search.themeSeasons.length;
+  const selectedCount = starseaFilterCount(search);
   const controls = {
     ...toolbar,
     layoutToggle: <StarseaLayoutToggle layout={layout} />,

@@ -110,6 +110,7 @@ beforeEach(async () => {
   freezeAdmissionsFixture(bundle);
   writeJson(path.join(bundle, CLIENT_READ_RECORDS_FILE), records);
   writeJson(path.join(bundle, "originals.json"), []);
+  writeJson(path.join(bundle, "videos.json"), []);
   writeJson(path.join(bundle, "validation.json"), { passed: true, datasetId: extractionId });
   writeAssembly(bundle, assemble(records, [], flower));
   await publishManifest(bundle, {
@@ -153,6 +154,7 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
         `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/search-index.json`,
       ]),
       `${WEBSITE_RESOURCE_DIRECTORY}/image-index.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/video-inventory.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/hair-dyeing/index.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/ja/hair-dyeing/index.json`,
     ]),

@@ -48,7 +48,7 @@
     }
 
     @media (hover: hover) {
-      &:hover {
+      &:not([data-details]):hover {
         --row-fill: var(--muted);
       }
     }
@@ -76,11 +76,37 @@
     hyphens: auto;
   }
 
+  &[data-align="middle"] tbody :is(th, td) {
+    vertical-align: middle;
+  }
+
+  &[data-align="baseline"] tbody > tr:not([data-details]) {
+    align-items: baseline;
+    --table-field-align: baseline;
+
+    & > :is(th, td) {
+      vertical-align: baseline;
+    }
+
+    /* 图文项以名称首行提供基线，文字在各自的图位高度内居中。 */
+    & [data-slot="relation-name"] {
+      min-height: var(--relation-thumbnail, auto);
+      align-self: baseline;
+      align-content: center;
+    }
+
+    @variant @xl/table {
+      & [data-slot="table-value"] {
+        align-content: start;
+      }
+    }
+  }
+
   & [data-slot="table-label"] {
     display: none;
   }
 
-  @container table (width < 36rem) {
+  @variant @max-xl/table {
     display: block;
 
     & colgroup {
@@ -108,7 +134,8 @@
     }
 
     & tbody td:has(> [data-slot="table-label"]) {
-      @apply grid items-start gap-2.5;
+      @apply grid gap-2.5;
+      align-items: var(--table-field-align, start);
       grid-template-columns: min(5rem, 26cqi) minmax(0, 1fr);
     }
 
@@ -118,6 +145,19 @@
 
     & [data-slot="table-label"] {
       @apply block py-1.5 type-caption text-muted-foreground;
+    }
+
+    & tbody tr:has(> [data-paired]) {
+      @apply grid-cols-2 gap-x-3;
+
+      & > :not([data-paired]) {
+        grid-column: 1 / -1;
+      }
+
+      & > td[data-paired]:has(> [data-slot="table-label"]):not([data-empty]) {
+        @apply flex min-w-0 flex-wrap gap-x-2 gap-y-0;
+        align-items: var(--table-field-align, center);
+      }
     }
   }
 }

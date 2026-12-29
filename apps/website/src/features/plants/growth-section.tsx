@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
 import { EntryLink } from "@/features/entry-relations/links";
 import { relationGrid } from "@/features/entry-relations/grid";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
@@ -154,6 +155,7 @@ function GrowthStages({
 export function growthSections(
   groups: GrowthGroup[],
   currentId: number,
+  guides: readonly GuideTarget[],
   matureAnchor?: string,
 ): DetailSection[] {
   if (!groups.length) return [];
@@ -161,6 +163,7 @@ export function growthSections(
     {
       id: "plant-growth-heading",
       title: m.growth_stage(),
+      guides,
       content: (
         <div className="grid min-w-0 gap-4">
           {groups.map((group) => (

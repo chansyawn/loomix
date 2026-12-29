@@ -108,6 +108,7 @@ function fixture() {
     unlockTip: null,
     stationImage: null,
     explorationIsletIds: [],
+    creatureSpawns: [],
     encounters: [],
   });
   const season: ThemeSeason = {

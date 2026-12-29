@@ -1,5 +1,5 @@
 import type { Dataset } from "@loomix/schema/dataset";
-import type { FieldEvidence } from "../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../evidence/domain-schema.ts";
 
 // 证据只能指向发布数据中实际存在的实体；友邻子数据均通过友邻实体的字段路径定位。
 export const evidenceCollections = {
@@ -11,7 +11,10 @@ export const evidenceCollections = {
   "catalog.categoryRewards": (dataset: Dataset) => dataset.catalog.categoryRewards,
   "catalog.shops": (dataset: Dataset) => dataset.catalog.shops,
   "catalog.purchaseOffers": (dataset: Dataset) => dataset.catalog.purchaseOffers,
+  "catalog.cookingMastery": (dataset: Dataset) => dataset.catalog.cookingMastery,
   "catalog.sellPrices": (dataset: Dataset) => dataset.catalog.sellPrices,
+  "catalog.gathering": (dataset: Dataset) => dataset.catalog.gathering,
+  "catalog.hangoutGames": (dataset: Dataset) => dataset.catalog.hangoutGames,
   "catalog.items": (dataset: Dataset) => dataset.catalog.items,
   "catalog.collections": (dataset: Dataset) => dataset.catalog.collections,
   "catalog.inspoBoxes": (dataset: Dataset) => dataset.catalog.inspoBoxes,
@@ -20,6 +23,7 @@ export const evidenceCollections = {
   "gameplayTags.tags": (dataset: Dataset) => dataset.gameplayTags.tags,
   "starsea.regions": (dataset: Dataset) => dataset.starsea.regions,
   "starsea.islets": (dataset: Dataset) => dataset.starsea.islets,
+  "starsea.flowerSpawns": (dataset: Dataset) => dataset.starsea.flowerSpawns,
   "starsea.iconStyles": (dataset: Dataset) => dataset.starsea.iconStyles,
   "lifeGuide.categories": (dataset: Dataset) => dataset.lifeGuide.categories,
   "lifeGuide.pages": (dataset: Dataset) => dataset.lifeGuide.pages,
@@ -68,13 +72,16 @@ export function evidenceField(
   return { found: true, value };
 }
 
-const sourceKey = (source: FieldEvidence["sources"][number]) => JSON.stringify(source);
-const uniqueSources = (sources: FieldEvidence["sources"]) => [
+const sourceKey = (source: FieldProvenance["sources"][number]) => JSON.stringify(source);
+const uniqueSources = (sources: FieldProvenance["sources"]) => [
   ...new Map(sources.map((source) => [sourceKey(source), source])).values(),
 ];
 
-export function validateDomainEvidence(dataset: Dataset, fields: FieldEvidence[]): FieldEvidence[] {
-  const merged = new Map<string, FieldEvidence>();
+export function validateDomainEvidence(
+  dataset: Dataset,
+  fields: FieldProvenance[],
+): FieldProvenance[] {
+  const merged = new Map<string, FieldProvenance>();
   for (const proof of fields) {
     const { collection, id } = proof.entity;
     const entity = evidenceEntity(dataset, collection, id);

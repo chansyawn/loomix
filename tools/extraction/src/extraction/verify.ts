@@ -4,7 +4,8 @@ import type { readCandidate } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
 import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
-import { readConfigJson } from "./source/decode/config-assets.ts";
+import { readDiggingRules } from "./source/catalog/digging.ts";
+import { readFixedConfig } from "./source/decode/config-assets.ts";
 import { verifyAreaLoads } from "../verify/area-load.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
@@ -22,12 +23,20 @@ import { verifyCollectionFields } from "../verify/collection-fields.ts";
 import { verifyProofSources } from "../verify/collection.ts";
 import { verifyPlantings } from "../verify/plants.ts";
 import { verifyLifeGuide } from "../verify/life-guide.ts";
+import { verifyVideoManifest } from "./videos/export.ts";
 import { verifyImages } from "../verify/images.ts";
 import { verifyEvidence } from "../verify/evidence.ts";
 import { verifyNeighborDetails } from "./source/neighbors/verify-details.ts";
 import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
+import { readStarseaSceneTimes } from "./source/starsea/inputs.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
+import { verifyStarseaSpawns } from "../verify/starsea-spawns.ts";
+import { verifyRandomPools } from "../verify/random-pools.ts";
+import { verifyDiggingRules, verifyGathering } from "../verify/gathering.ts";
+import { verifyHangoutGames } from "../verify/hangouts.ts";
+import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
+import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
 import { verifyRewards } from "../verify/rewards.ts";
@@ -52,7 +61,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     clientReadRecords: observations,
     originals,
     imageBindings,
-    fieldEvidence,
+    fieldProvenance,
   } = bundle;
   const source = path.join(directory, "source");
   const reader = new ObbReader(path.join(source, "prepared/ed.obb"));
@@ -66,18 +75,50 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   const tables = new Tables(path.join(source, "prepared"));
   const index = readJson<IndexedAsset[]>(path.join(source, "prepared/asset-index.json"));
   const discovery = readVignetteDiscovery(source, index);
-  verifyAreaLoads(dataset, fieldEvidence.fields, tables, readConfigJson(source, index, "areaLoad"));
+  verifyAreaLoads(
+    dataset,
+    fieldProvenance.fields,
+    tables,
+    readFixedConfig(source, index, "areaLoad"),
+  );
   verifyPurchaseOffers(
     dataset.catalog,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     tables,
     observations.diagnostics.purchases,
     readGlennsShopUi(source, index, tables),
   );
-  verifySellPrices(dataset.catalog, fieldEvidence.fields, tables);
+  verifySellPrices(dataset.catalog, fieldProvenance.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
-  verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
-  verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
+  verifyPublishedAcquisitionHints(dataset.catalog, fieldProvenance.fields, tables);
+  verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);
+  const party = readFixedConfig(source, index, "meteorShowerParty");
+  const diggingRules = readDiggingRules(tables, party);
+  verifyDiggingRules(diggingRules, tables, party);
+  verifyGathering(
+    dataset.catalog.gathering,
+    observations.randomPools,
+    fieldProvenance.fields,
+    tables,
+    diggingRules,
+  );
+  verifyHangoutGames(
+    dataset.catalog.hangoutGames,
+    observations.randomPools,
+    fieldProvenance.fields,
+  );
+  verifyTreeInvestigation(
+    tables,
+    detailInvestigationSchema.parse(observations.diagnostics.investigation.details).records,
+  );
+  verifyStarseaSources(
+    dataset,
+    observations.starsea.diagnostics,
+    tables,
+    readStarseaSceneTimes(source, index),
+    fieldProvenance.fields,
+  );
+  verifyStarseaSpawns(dataset, observations.randomPools, fieldProvenance.fields);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
   verifyVignettes(
     tables,
@@ -86,12 +127,12 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.vignettes,
     imageBindings,
     originals,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
   );
   const unlockCardIds = verifyAppearanceUnlockCards(
     dataset.catalog,
     tables,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     imageBindings,
     observations.imageObjects,
     observations.diagnostics.appearanceUnlockDiagnostics,
@@ -101,7 +142,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     tables,
     observations.neighbors,
     dataset.neighbors,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     dataset.catalog,
   );
   const dyeing = readDyeingInputs(source, index);
@@ -116,10 +157,10 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     tables,
     source,
     availableGroups,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
     [...unlockCardIds, ...blueprintIds],
   );
-  verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
+  verifyCatalogReferences(dataset.catalog, tables, fieldProvenance.fields);
   const blend = readFertilizerBlend(
     tables,
     loadClientGameplayTags(source, tables).index,
@@ -137,13 +178,13 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     dyeing,
     hairstyleIds,
     observations.hairDyeing.diagnostics,
-    fieldEvidence.fields,
+    fieldProvenance.fields,
   );
   verifyRewards(dataset, tables, bundle.calendar);
-  verifyFlowerBreeding(dataset.catalog, fieldEvidence.fields, bundle.flowerBreeding);
+  verifyFlowerBreeding(dataset.catalog, fieldProvenance.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
-  verifyPlantings(observations.diagnostics.collection, tables, fieldEvidence.fields);
+  verifyPlantings(observations.diagnostics.collection, tables, fieldProvenance.fields);
   for (const seed of observations.diagnostics.collection.seeds) {
     const item = dataset.catalog.items.find((item) => item.id === seed.id);
     assert.ok(item && item.kind === "seed");
@@ -177,7 +218,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     }
   }
   verifyNeighborDetails(observations.neighbors, tables);
-  verifyBond(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
+  verifyBond(dataset, tables, readMemoEntries(source), fieldProvenance.fields);
   verifyNeighborImages(
     observations.neighborImages,
     observations.neighbors,
@@ -185,7 +226,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     index,
     observations.imageObjects,
   );
-  verifyCookingRecipes(dataset.catalog, tables, fieldEvidence.fields);
+  verifyCookingRecipes(dataset.catalog, tables, fieldProvenance.fields);
   const cookingItems = dataset.catalog.items.filter((item) => item.kind === "cookingRecipeItem");
   const exclusions = observations.diagnostics.cookingItemExclusions;
   assert.deepEqual(
@@ -203,9 +244,10 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   );
   verifyClientIconSources(observations.clientIcons, dataset.catalog, tables);
   verifyCraftingRelations(dataset.catalog, tables, observations.diagnostics.crafting);
-  verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide);
+  verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide, bundle.videos);
+  verifyVideoManifest(directory, observations.lifeGuide.videos, bundle.videos);
   verifyImages(directory, tables, observations, originals, imageBindings);
-  verifyEvidence(directory, dataset, fieldEvidence, tables);
+  verifyEvidence(directory, dataset, fieldProvenance, tables);
   // 可重现性与独立来源断言分开；此比较不能代替上面的来源验收。
   assert.deepEqual(
     observations,

@@ -38,7 +38,7 @@ export function verifyOmnidexNavigation(
 
 export function verifyEncounterNavigation(
   neighborId: number,
-  { islets }: ReturnType<typeof neighborEncounterIslets>,
+  islets: ReturnType<typeof neighborEncounterIslets>,
   isletDetails: ReadonlyMap<number, IsletDetail>,
 ) {
   for (const { id, anchor } of islets) {

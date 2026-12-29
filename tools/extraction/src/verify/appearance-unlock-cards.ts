@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource, uintSource } from "../extraction/evidence/table.ts";
 import type { ImageBinding, ImageObject } from "../extraction/images/model.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
@@ -14,7 +14,7 @@ import { groupBy } from "../workflow/group-by.ts";
 export function verifyAppearanceUnlockCards(
   catalog: Catalog,
   tables: Tables,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   bindings: readonly ImageBinding[],
   objects: readonly ImageObject[],
   diagnostics: ClientReadRecords["diagnostics"]["appearanceUnlockDiagnostics"],

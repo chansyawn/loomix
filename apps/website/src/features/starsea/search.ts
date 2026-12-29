@@ -8,6 +8,7 @@ import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
 
+export const isletTimes = ["day", "night"] as const;
 const positionId = z.int().positive().optional().catch(undefined);
 
 export const starseaSearchSchema = z.object({
@@ -19,6 +20,11 @@ export const starseaSearchSchema = z.object({
   sort: nameSort.schema,
   region: filterId,
   themeSeasons: idList,
+  resource: filterId,
+  time: z
+    .enum(["", ...isletTimes])
+    .catch("")
+    .default(""),
   mapRegion: positionId,
   islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
@@ -27,6 +33,10 @@ export const starseaSearchSchema = z.object({
 export type StarseaSearch = z.output<typeof starseaSearchSchema>;
 export const starseaSearchDefaults = starseaSearchSchema.parse({});
 export const starseaSearchMiddleware = stripSearchParams<StarseaSearch>(starseaSearchDefaults);
+
+export function starseaFilterCount({ region, scope, resource, time, themeSeasons }: StarseaSearch) {
+  return [region, scope, resource, time].filter(Boolean).length + themeSeasons.length;
+}
 
 export function isletMapLocation(region: number, islet: number) {
   return { to: "/starsea", search: { region, islet } } as const;
@@ -46,12 +56,25 @@ export function resolveStarseaSearch(
     islets,
   }: {
     regions: readonly ({ id: number } & SeasonTagged)[];
-    islets: readonly { id: number; regions: readonly { id: number }[] }[];
+    islets: readonly {
+      id: number;
+      regions: readonly {
+        id: number;
+        resources?: { categories: readonly { id: number }[] } | null;
+      }[];
+    }[];
   },
   search: StarseaSearch,
 ): StarseaSearch {
   const next = resolveFilterQuery([seasonFilter(regions)], search);
   if (!regions.some(({ id }) => id === next.region)) next.region = null;
+  if (
+    next.resource &&
+    !islets.some(({ regions }) =>
+      regions.some(({ resources }) => resources?.categories.some(({ id }) => id === next.resource)),
+    )
+  )
+    next.resource = null;
   if (next.region || !regions.some(({ id }) => id === next.mapRegion)) delete next.mapRegion;
   if (next.islet !== undefined) {
     const region = next.region ?? next.mapRegion;
@@ -66,7 +89,9 @@ export function updateStarseaSearch(previous: StarseaSearch, patch: Partial<Star
   if (
     next.region !== previous.region ||
     next.q !== previous.q ||
+    next.time !== previous.time ||
     next.scope !== previous.scope ||
+    next.resource !== previous.resource ||
     next.themeSeasons.join() !== previous.themeSeasons.join()
   ) {
     delete next.islet;

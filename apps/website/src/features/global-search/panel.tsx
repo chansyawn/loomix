@@ -1,14 +1,24 @@
 import { m } from "@/paraglide/messages.js";
 import { useState, type RefObject } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { loadGuide } from "@/features/handbook/life-guide/data";
+import { useGuideInput } from "@/features/handbook/life-guide/use-guide-input";
 import { pageLocation } from "@/features/site-shell/page-location";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/ui/components/command";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { SearchThumbnail } from "./thumbnail";
 import { useResource } from "@/features/resources/use-resource";
 import { loadSearchImages, loadSearchRows, loadSeasonRows, searchImage } from "./data";
+import { guideTargets } from "./guide-targets";
 import { searchLocation } from "./location";
-import { findResults, scopes, scopeLabels, type Scope, type SearchTarget } from "./search";
+import {
+  findResults,
+  prepareTargets,
+  scopes,
+  scopeLabels,
+  type Scope,
+  type SearchTarget,
+} from "./search";
 
 const pageSize = 20;
 const preloadRows = 5;
@@ -24,16 +34,26 @@ export function SearchPanel({
 }) {
   const router = useRouter();
   const [scope, setScope] = useState<Scope>("all");
+  const searchAll = scope === "all" && !!keyword.trim();
   const data = useResource(loadSearchRows);
-  const seasons = useResource(loadSeasonRows);
+  const seasons = useResource(searchAll || scope === "seasons" ? loadSeasonRows : undefined);
+  const guide = useResource(searchAll || scope === "handbook" ? loadGuide : undefined);
+  const origin = pageLocation(router.state);
+  const device = useGuideInput(origin.pathname === "/handbook" ? origin.search.input : undefined);
   const images = useResource(loadSearchImages);
   const entries = data?.status === "ready" ? data.value : [];
-  const includeSeasons = scope === "seasons" || (scope === "all" && !!keyword.trim());
-  const candidates =
-    includeSeasons && seasons?.status === "ready" ? [...entries, ...seasons.value] : entries;
-  const rows = findResults(candidates, keyword, scope);
-  const waitingForSeasons = scope === "seasons" || (includeSeasons && !rows.length);
-  const pending = data?.status === "ready" && waitingForSeasons ? seasons : data;
+  const seasonRows = seasons?.status === "ready" ? seasons.value : [];
+  const guides =
+    guide?.status === "ready" ? prepareTargets(guideTargets(guide.value, device, keyword)) : [];
+  const rows = findResults([...entries, ...seasonRows, ...guides], keyword, scope);
+  // 全站已有结果时允许先选；只搜一个范围或暂无命中时，等待对应资料并提供失败重试。
+  const extras = [seasons, guide];
+  const pending =
+    data?.status === "ready" && (!searchAll || !rows.length)
+      ? (extras.find((state) => state?.status === "loading") ??
+        extras.find((state) => state?.status === "error") ??
+        data)
+      : data;
   function select(target: SearchTarget) {
     const location = searchLocation(target, pageLocation(router.state));
     close();
@@ -143,7 +163,14 @@ function Results({
           onSelect={() => select(target)}
         >
           <SearchThumbnail target={target} image={searchImage(images, target)} />
-          <span className="min-w-0 flex-1 type-name wrap-anywhere">{target.name}</span>
+          <span className="min-w-0 flex-1 type-name wrap-anywhere">
+            {target.name}
+            {target.kind === "guidePage" && target.excerpt && (
+              <span className="line-clamp-2 type-caption text-muted-foreground">
+                {target.excerpt}
+              </span>
+            )}
+          </span>
           <span className="max-w-2/5 text-right type-caption wrap-anywhere text-muted-foreground">
             {label}
           </span>

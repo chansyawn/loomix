@@ -16,6 +16,9 @@ test.each([
   ["/zh-hant/dress-up?view=toolSkins", "/zh-hant/clothing?view=toolSkins"],
   ["/en/starsea/islets/42", "/en/islets/42"],
   ["/ja/catalog/", "/ja/omnidex"],
+  ["/life-guide", "/handbook?view=guide"],
+  ["/zh-hans/life-guide?page=15&input=touch", "/zh-hans/handbook?page=15&input=touch&view=guide"],
+  ["/de/life-guide/?category=3&q=Erz&view=activities", "/de/handbook?category=3&q=Erz&view=guide"],
 ])("永久迁移 %s 到 %s", (source, target) => {
   for (const method of ["GET", "HEAD"]) {
     const response = legacyRedirect(method, new URL(source, "https://loomix.fun"));
@@ -29,6 +32,8 @@ test.each([
   "/clothing",
   "/islets/42",
   "/starsea",
+  "/zh-hans/handbook?view=guide",
+  "/life-guide/15",
   "/catalog/42/extra",
   "/dress-up/42",
   "/catalogue",

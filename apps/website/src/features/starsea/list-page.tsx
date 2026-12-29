@@ -11,8 +11,13 @@ import { isletScopes, StarseaFilters } from "./filters";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
 import { IsletCard } from "./islet-card";
+import { timeName } from "./islet-time";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
+import { RegionalResults } from "./regional-results";
+import { mineralTagId } from "./spawns";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 
 export function StarseaListPage({
   data,
@@ -27,7 +32,19 @@ export function StarseaListPage({
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
   onLocate: (region: number, islet?: number) => void;
 }) {
-  const { rows, counts, scopes, seasonCounts } = result;
+  const {
+    rows,
+    regional,
+    counts,
+    scopes,
+    resources: categories,
+    resourceCounts,
+    timeCounts,
+    seasonCounts,
+  } = result;
+  const resources = categories.map((category) =>
+    category.id === mineralTagId ? { ...category, name: m.starsea_deposits() } : category,
+  );
   const group = seasonFilter(data.regions);
   const seasons = {
     ...group,
@@ -46,20 +63,34 @@ export function StarseaListPage({
   );
   const region = data.regions.find(({ id }) => id === search.region);
   const scope = isletScopes().find(({ value }) => value === search.scope);
+  const resource = resources.find(({ id }) => id === search.resource);
   const chips = listFilterChips([seasons], search, (_key, themeSeasons) =>
     onChange({ themeSeasons }),
   );
-  if (scope)
-    chips.push({ key: "scope", label: scope.label, remove: () => onChange({ scope: "" }) });
   if (region)
     chips.push({ key: "region", label: region.name, remove: () => onChange({ region: null }) });
-  const empty = (
+  if (resource)
+    chips.push({
+      key: "resource",
+      label: resource.name,
+      remove: () => onChange({ resource: null }),
+    });
+  if (search.time)
+    chips.push({
+      key: "time",
+      label: timeName(search.time),
+      remove: () => onChange({ time: "" }),
+    });
+  if (scope)
+    chips.push({ key: "scope", label: scope.label, remove: () => onChange({ scope: "" }) });
+  const empty = regional.length ? null : (
     <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
   );
   return (
     <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
+      <GuideDialog header pages={[guidePages.voyage, guidePages.anchor, guidePages.encounters]} />
       <ListToolbar
-        summary={{ total: rows.length, chips, onClear: clearFilters }}
+        summary={{ total: rows.length + regional.length, chips, onClear: clearFilters }}
         {...toolbar}
         layoutToggle={
           <StarseaLayoutToggle layout={layout} onLayoutChange={(layout) => onChange({ layout })} />
@@ -72,6 +103,9 @@ export function StarseaListPage({
             search={search}
             regions={data.regions}
             counts={counts}
+            resources={resources}
+            resourceCounts={resourceCounts}
+            timeCounts={timeCounts}
             scopes={scopes}
             seasons={seasons}
             onChange={onChange}
@@ -103,6 +137,7 @@ export function StarseaListPage({
           label={m.islet_table()}
         />
       )}
+      {regional.length > 0 && <RegionalResults results={regional} search={search} />}
     </ListPage>
   );
 }

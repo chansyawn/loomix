@@ -48,6 +48,7 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
       kind: "seed" as const,
       record: entrySummary(record),
       growth: [seedGrowth(record, data.stocks)],
+      cultivation: data.cultivation.get(id) ?? null,
       harvestCount: plantSeedHarvestCount(record),
       harvests: resolve(harvestIds),
       grownPlants: resolve(grownIds),

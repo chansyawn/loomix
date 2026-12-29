@@ -7,7 +7,7 @@ import { ShopSchema } from "@loomix/schema/catalog";
 import {
   createImageResolver,
   parseImageIndex,
-  sharedImagePath,
+  sharedAssetPath,
   type ImageRef,
 } from "@loomix/schema/assets";
 import sharp from "sharp";
@@ -62,7 +62,7 @@ async function indexSource(resources: ResourceConfig) {
         ? await readFile(path.join(resources.directory, file))
         : await readPublishedDocument(
             resources.resourceBaseUrl,
-            file.startsWith("assets/") ? sharedImagePath(file) : file,
+            file.startsWith("assets/") ? sharedAssetPath(file) : file,
           );
     if (
       bytes.length !== digest.bytes ||

@@ -30,7 +30,7 @@ export const vignette = (id = 1002): Vignette => ({
     {
       target: { itemId: 2 },
       support: null,
-      quantity: { configured: 6, displayed: 6 },
+      quantity: 6,
       area: null,
       examples: [],
     },

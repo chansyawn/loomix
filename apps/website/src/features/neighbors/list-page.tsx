@@ -7,6 +7,8 @@ import {
 } from "@/features/wiki-pages/list-page/choice-filter";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { SeasonFilterMenu } from "@/features/seasons/filter-menu";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -56,6 +58,15 @@ export function NeighborsPage({
   );
   return (
     <ListPage layout={search.layout} title={toolbar.title}>
+      <GuideDialog
+        header
+        pages={[
+          guidePages.neighborProfile,
+          guidePages.encounters,
+          guidePages.bond,
+          guidePages.movingIn,
+        ]}
+      />
       <ListToolbar
         summary={{ total: results.length, chips, onClear: clearFilters }}
         {...toolbar}
@@ -68,7 +79,6 @@ export function NeighborsPage({
           <>
             <ListChoiceToggle {...galaxyFilter} inToolbar />
             <SeasonFilterMenu
-              wideAt="5xl"
               group={seasonGroup}
               selected={themeSeasons}
               totalSelected={chips.length}

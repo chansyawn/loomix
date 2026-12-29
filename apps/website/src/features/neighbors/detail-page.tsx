@@ -7,6 +7,8 @@ import { DetailSticker } from "@/features/wiki-pages/detail-page/artwork";
 import { neighborTone } from "./neighbor-card";
 import { SeasonTags } from "@/features/seasons/marks";
 import { neighborRewardSections } from "./exclusive-rewards";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { bondGuides } from "./guides";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
 import { NeighborBondSection } from "./bond-section";
@@ -23,20 +25,32 @@ export function NeighborDetailPage({
     sections.push({
       id: "preferences",
       title: m.neighbor_preferences(),
+      guides: [guidePages.preferences, guidePages.wrapping],
       content: <NeighborPreferences preferences={neighbor.preferences} />,
     });
   if (neighbor.bondLevels.length)
     sections.push({
       id: "bond",
       title: m.bond(),
+      guides: bondGuides(neighbor.bondLevels),
       count: neighbor.bondLevels.length,
-      content: <NeighborBondSection levels={neighbor.bondLevels} exclusive={rewards.exclusive} />,
+      content: (
+        <NeighborBondSection
+          neighborId={neighbor.id}
+          levels={neighbor.bondLevels}
+          exclusive={rewards.exclusive}
+        />
+      ),
     });
   sections.push(...neighborRewardSections(rewards, neighbor.name));
   if (neighbor.house?.stages.length)
     sections.push({
       id: "house",
       title: m.house(),
+      guides: [
+        guidePages.movingIn,
+        ...(neighbor.house.stages.some((stage) => stage.upgrade) ? [guidePages.houseUpgrade] : []),
+      ],
       count: neighbor.house.stages.length,
       content: <NeighborHouseSection stages={neighbor.house.stages} />,
     });
@@ -82,7 +96,13 @@ export function NeighborDetailPage({
             },
           ],
         },
-        { title: m.related_entries(), fields: neighborPlaceFields(islets, vignettes) },
+        {
+          title: m.related_entries(),
+          guides: islets.length
+            ? [guidePages.encounters, guidePages.companions, guidePages.abilities]
+            : undefined,
+          fields: neighborPlaceFields(islets, vignettes),
+        },
       ]}
       sections={sections}
     />

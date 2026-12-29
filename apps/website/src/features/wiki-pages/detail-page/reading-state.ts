@@ -1,18 +1,23 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
+import type { FertilizerEffect } from "@loomix/schema/fertilizer-blend";
 import type { ListSort } from "../list-page/sort";
 
 type ReadingState = {
   expanded: boolean;
   grid: { expanded: boolean; keyword: string };
   keyword: string;
+  creatureGroup: string;
+  ingredientFilter: "" | FertilizerEffect;
   stories: number[];
+  expandedRows: Record<string, boolean>;
   paymentNeighbors: number[];
   allCandidates: boolean;
   breedingTarget: number | undefined;
   dyeGroups: number[];
   dyeRegion: number | undefined;
   zoom: number;
+  angle: number;
   sort: ListSort;
   accordion: { hash: string; value: string[] };
   searchExpansion: { hash: string; search: string; value?: string[] };

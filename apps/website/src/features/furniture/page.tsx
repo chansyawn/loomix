@@ -1,3 +1,4 @@
+import { guidePages } from "@/features/handbook/guide-pages";
 import { OmnidexList } from "@/features/omnidex/list";
 import { cardSubtitle } from "@/features/omnidex/display/display-values";
 import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
@@ -25,6 +26,12 @@ export function FurniturePage({
   return (
     <OmnidexList
       presentation={listPresentation(search.view)}
+      guides={[
+        guidePages.creatingFurniture,
+        guidePages.trackingMaterials,
+        guidePages.furniturePlacement,
+        guidePages.dyeingFurniture,
+      ]}
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}

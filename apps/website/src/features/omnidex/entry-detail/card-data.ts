@@ -1,3 +1,4 @@
+import type { GatheringSource } from "@loomix/schema/website-resources";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import { indexItemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
@@ -7,6 +8,7 @@ import {
   type IngredientSellQuotes,
 } from "@/features/dishes/ingredient-prices";
 import type { OmnidexDetailData } from "./data";
+import type { GiftBoxRelation } from "./gift-boxes";
 import type { OmnidexEntryDetail } from "./model";
 import { entrySummary, type EntrySummary } from "../data/entry";
 
@@ -18,6 +20,8 @@ export type CardDetail = {
   purchase: ShopPurchaseQuotes[] | undefined;
   sell: ShopSellQuote[];
   trees: CardSourceTree[];
+  gatheringSources?: GatheringSource[];
+  sourceGiftBoxes?: GiftBoxRelation[];
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;
 
@@ -38,10 +42,11 @@ export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryD
   const ids = new Set([...cards.map(({ id }) => id), ...ingredientIds]);
   if (!ids.size) return { cardDetails };
 
-  const { sellPrices, shops, items } = data.index.catalog;
-  const quotes = indexItemSellQuotes(sellPrices, ids, shops, items, data.index.image);
+  const quotes = indexItemSellQuotes(data.index.catalog, ids, data.index.image);
   for (const { id } of cards) {
     cardDetails[id] = {
+      gatheringSources: data.gathering.byReward.get(id),
+      sourceGiftBoxes: data.giftBoxes.byReward.get(id),
       purchase: data.view.purchaseQuotes.get(id),
       sell: quotes.get(id) ?? [],
       trees: sourceTreesForItem(data.view.plants, id).map((tree) => ({

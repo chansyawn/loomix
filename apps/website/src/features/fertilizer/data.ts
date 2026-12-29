@@ -51,7 +51,7 @@ export function projectFertilizerData(
   const index = indexFertilizer(blend);
   const icons = fertilizerIconIndex(indexConceptImages(imageIndex.conceptIcons, image).fertilizer);
   const ids = new Set(index.ingredients.keys());
-  const quotes = indexItemSellQuotes(catalog.sellPrices, ids, catalog.shops, catalog.items, image);
+  const quotes = indexItemSellQuotes(catalog, ids, image);
   const ingredients = catalog.items.flatMap((item) => {
     const ingredient = index.ingredients.get(item.id);
     if (!ingredient) return [];

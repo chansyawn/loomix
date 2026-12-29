@@ -1,46 +1,73 @@
-import { SHARED_IMAGE_PREFIX, SharedImageKeySchema, sharedImageKey } from "@loomix/schema/assets";
-import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
+import {
+  SHARED_IMAGE_PREFIX,
+  SHARED_VIDEO_PREFIX,
+  SharedImageKeySchema,
+  SharedVideoKeySchema,
+  sharedImageKey,
+  sharedVideoKey,
+} from "@loomix/schema/assets";
+import { ReleaseIdSchema, ReleaseMarkerSchema, SHARED_MEDIA_LAYOUT } from "@loomix/schema/release";
 import { z } from "zod";
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
+  WEBSITE_VIDEO_INVENTORY_FILE,
   WebsiteFileDigestSchema,
 } from "@loomix/schema/website-resources";
-import { readImageInventory } from "./views.ts";
+import { readImageInventory, readVideoInventory } from "./views.ts";
 import { sha256 } from "./files.ts";
 import type { MaintenanceStore, StoredObject } from "./store.ts";
 
 const cleanupMinAge = 7 * 86_400_000;
-// 回收只依赖已发布清单中的图片库存描述，页面文档契约可以独立演进。
-const retainedImageManifestSchema = z.object({
-  views: z.object({ imageInventory: WebsiteFileDigestSchema }),
+// 仅回收需要识别历史存储布局，库存校验独立于页面文档格式。
+const legacyImageLayout = "shared-images-v1";
+const retainedMarkerSchema = ReleaseMarkerSchema.extend({
+  storageLayout: z.enum([legacyImageLayout, SHARED_MEDIA_LAYOUT]),
+});
+const retainedManifestSchema = z.object({
+  views: z.object({
+    imageInventory: WebsiteFileDigestSchema,
+    videoInventory: WebsiteFileDigestSchema.optional(),
+  }),
 });
 
 function decode(bytes: Uint8Array): unknown {
   return JSON.parse(Buffer.from(bytes).toString("utf8"));
 }
 
-async function retainedImages(
+async function retainedMedia(
   store: MaintenanceStore,
   release: string,
   completionKey: string,
 ): Promise<string[]> {
-  const marker = ReleaseMarkerSchema.parse(decode(await store.read(completionKey)));
+  const marker = retainedMarkerSchema.parse(decode(await store.read(completionKey)));
   if (marker.release !== release) throw new Error(`完成标记与资源版本不符：${release}`);
   const prefix = `releases/${release}/`;
   const manifestBytes = await store.read(`${prefix}${WEBSITE_RESOURCE_MANIFEST_FILE}`);
   if (sha256(manifestBytes) !== marker.manifestSha256)
     throw new Error(`网站资源清单哈希不符：${release}`);
-  const parsed = retainedImageManifestSchema.safeParse(decode(manifestBytes));
+  const parsed = retainedManifestSchema.safeParse(decode(manifestBytes));
   if (!parsed.success)
-    throw new Error(`保留版本的公开资源清单无法校验，无法回收共享图片：${release}`, {
+    throw new Error(`保留版本的公开资源清单无法校验，无法回收共享媒体：${release}`, {
       cause: parsed.error,
     });
-  const inventory = readImageInventory(
-    parsed.data.views.imageInventory,
+  const { imageInventory, videoInventory } = parsed.data.views;
+  const layout = videoInventory ? SHARED_MEDIA_LAYOUT : legacyImageLayout;
+  if (marker.storageLayout !== layout)
+    throw new Error(`保留版本的视频库存与存储布局不符：${release}`);
+  const images = readImageInventory(
+    imageInventory,
     await store.read(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`),
   );
-  return [...inventory.keys()].map(sharedImageKey);
+  const keys = [...images.keys()].map(sharedImageKey);
+  if (videoInventory) {
+    const videos = readVideoInventory(
+      videoInventory,
+      await store.read(`${prefix}${WEBSITE_VIDEO_INVENTORY_FILE}`),
+    );
+    for (const { sha256 } of videos.values()) keys.push(sharedVideoKey(sha256));
+  }
+  return keys;
 }
 
 async function releasesById(store: MaintenanceStore) {
@@ -84,7 +111,7 @@ export async function planCleanup(
     const complete = files.get("_complete.json");
     const selectedForRemoval = selected.has(release);
     if (complete && !selectedForRemoval) {
-      for (const key of await retainedImages(store, release, complete.key)) marked.add(key);
+      for (const key of await retainedMedia(store, release, complete.key)) marked.add(key);
       continue;
     }
     const upload = files.get("_upload.json");
@@ -100,13 +127,15 @@ export async function planCleanup(
     releaseFiles.push(...content);
   }
 
-  const orphanImages = (await store.list(SHARED_IMAGE_PREFIX)).filter(
-    (object) =>
-      SharedImageKeySchema.safeParse(object.key).success &&
-      !marked.has(object.key) &&
-      oldEnough(object),
-  );
-  const objects = [...completionMarkers, ...releaseFiles, ...orphanImages];
+  async function orphanAssets(prefix: string, keySchema: z.ZodType<string>) {
+    return (await store.list(prefix)).filter(
+      (object) =>
+        keySchema.safeParse(object.key).success && !marked.has(object.key) && oldEnough(object),
+    );
+  }
+  const orphanImages = await orphanAssets(SHARED_IMAGE_PREFIX, SharedImageKeySchema);
+  const orphanVideos = await orphanAssets(SHARED_VIDEO_PREFIX, SharedVideoKeySchema);
+  const objects = [...completionMarkers, ...releaseFiles, ...orphanImages, ...orphanVideos];
   const keys = (files: StoredObject[]) => files.map((file) => file.key).sort();
   return {
     selectedReleases: [...selected].sort(),
@@ -114,6 +143,7 @@ export async function planCleanup(
     completionMarkers: keys(completionMarkers),
     releaseFiles: keys(releaseFiles),
     orphanImages: keys(orphanImages),
+    orphanVideos: keys(orphanVideos),
     objectCount: objects.length,
     bytes: objects.reduce((sum, object) => sum + object.size, 0),
   };
@@ -125,7 +155,7 @@ export async function applyCleanup(
 ): Promise<void> {
   await store.remove(plan.completionMarkers);
   await store.remove(plan.releaseFiles);
-  await store.remove(plan.orphanImages);
+  await store.remove([...plan.orphanImages, ...plan.orphanVideos]);
 }
 
 export interface CleanupOptions {

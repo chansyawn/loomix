@@ -12,7 +12,7 @@ const example = z.strictObject({ itemId: IdSchema, quantity: IdSchema });
 const requirement = z.strictObject({
   target,
   support: target.nullable(),
-  quantity: z.strictObject({ configured: IdSchema, displayed: IdSchema }),
+  quantity: IdSchema,
   area: size.nullable(),
   examples: example.array(),
 });

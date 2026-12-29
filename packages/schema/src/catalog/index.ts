@@ -6,10 +6,14 @@ import type { Collection, Item } from "./items.ts";
 import { validateCatalog } from "./validate.ts";
 import { ShopSchema, PurchaseOfferSchema } from "./purchase.ts";
 import { CategoryRewardSchema, RewardDisplaySchema } from "./rewards.ts";
-import { SellPriceSchema } from "./sell-price.ts";
+import { CookingMasterySchema, SellPriceSchema } from "./sell-price.ts";
+import { GatheringSchema } from "./gathering.ts";
+import { HangoutGameSchema } from "./hangouts.ts";
 
 export * from "./purchase.ts";
 export * from "./sell-price.ts";
+export * from "./hangouts.ts";
+export * from "./gathering.ts";
 export * from "./items.ts";
 export * from "./recipes.ts";
 export * from "./rewards.ts";
@@ -30,6 +34,9 @@ export const CatalogSchema = z.strictObject({
   shops: ShopSchema.array(),
   purchaseOffers: PurchaseOfferSchema.array(),
   sellPrices: SellPriceSchema.array(),
+  cookingMastery: CookingMasterySchema.array(),
+  hangoutGames: HangoutGameSchema.array(),
+  gathering: GatheringSchema.array(),
   items: ItemSchema.array(),
   collections: CollectionSchema.array(),
   inspoBoxes: InspoBoxSchema.array(),

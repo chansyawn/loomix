@@ -16,9 +16,12 @@ const layouts = {
 export function RelationGrid({
   id,
   title,
+  guides,
+  link,
   relations: items,
   layout = "standard",
   hint,
+  footer,
 }: Extract<DetailSection, { relations: readonly unknown[] }>) {
   const [{ expanded, keyword }, setGrid] = useReadingState(
     "grid",
@@ -46,6 +49,8 @@ export function RelationGrid({
     <DetailChapter
       id={id}
       title={title}
+      guides={guides}
+      link={link}
       hint={hint}
       count={search ? `${filtered.length} / ${items.length}` : items.length}
       actions={
@@ -101,6 +106,7 @@ export function RelationGrid({
         {!filtered.length && (
           <p className="type-body text-muted-foreground">{m.list_no_matches({ title })}</p>
         )}
+        {footer}
       </div>
     </DetailChapter>
   );

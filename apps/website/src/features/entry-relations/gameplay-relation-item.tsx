@@ -10,9 +10,9 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 
 const thumbnailSizes = {
-  primary: "size-10",
-  row: "size-8",
-  inline: "size-6",
+  primary: "[--relation-thumbnail:--spacing(10)]",
+  row: "[--relation-thumbnail:--spacing(8)]",
+  inline: "[--relation-thumbnail:--spacing(6)]",
 };
 
 export type RelationLayout = keyof typeof thumbnailSizes;
@@ -47,8 +47,12 @@ export function GameplayRelationItem({
   const content = (
     <RelationContent {...props} layout={layout} lines={lines} linked={!!destination} />
   );
+  const thumbnailLayout =
+    layout === "primary" && props.thumbnailSize === "wide" ? "inline" : layout;
+  const thumbnail = props.media !== undefined && thumbnailSizes[thumbnailLayout];
   const className = cn(
     "min-w-0 items-center rounded-md",
+    thumbnail,
     layout === "inline"
       ? "inline-flex min-h-6 w-fit max-w-full gap-1.5 wrap-anywhere"
       : "flex gap-2.5 @max-lg:gap-1.5",
@@ -58,7 +62,7 @@ export function GameplayRelationItem({
       <Item
         size="xs"
         render={destination && <EntryLink {...destination} />}
-        className={cn("h-full min-w-0 flex-1 flex-nowrap", destination && "group")}
+        className={cn("h-full min-w-0 flex-1 flex-nowrap", thumbnail, destination && "group")}
       >
         {content}
       </Item>
@@ -105,8 +109,7 @@ function RelationThumbnail({
       <span
         aria-hidden="true"
         className={cn(
-          "grid shrink-0 place-items-center",
-          layout === "row" ? "h-8 w-16" : "h-6 w-12",
+          "grid aspect-2/1 h-(--relation-thumbnail) shrink-0 place-items-center",
           linked && "artwork-lift",
         )}
       >
@@ -128,7 +131,7 @@ function RelationThumbnail({
       item={{ id: itemId, image: media, rarity }}
       interactive={linked}
       variant={layout === "row" ? "sticker" : "thumbnail"}
-      className={thumbnailSizes[layout]}
+      className="size-(--relation-thumbnail)"
     />
   );
 }
@@ -151,8 +154,13 @@ function RelationContent({
     note ?? (layout === "primary" && thumbnailSize === "wide" ? rarityName : undefined);
   const description = caption && (
     <span
+      data-slot="relation-note"
       aria-hidden={note === undefined}
-      className={cn("type-caption text-muted-foreground tabular-nums", !inline && "block")}
+      className={cn(
+        "type-caption text-muted-foreground tabular-nums",
+        !inline && "block",
+        inline && lines === "all" && "inline-block max-w-full",
+      )}
     >
       {layout === "primary" && lines !== "all" ? (
         <OverflowText lines={1}>{caption}</OverflowText>

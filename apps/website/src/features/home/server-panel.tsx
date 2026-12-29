@@ -34,7 +34,7 @@ export function ServerPanel({ server, clock }: ServerPanelProps) {
               {m.month_day({ month: today.month, day: today.day })}
             </time>
             <span className="type-caption text-balance text-muted-foreground">
-              <span className="@max-[23.75rem]/clock:sr-only">{m.server_time()} · </span>
+              <span className="@max-sm/clock:sr-only">{m.server_time()} · </span>
               <span className="whitespace-nowrap">{zone}</span>
             </span>
           </div>
@@ -44,7 +44,7 @@ export function ServerPanel({ server, clock }: ServerPanelProps) {
         </div>
         <dl className={`${styles.dailyReset} type-caption text-balance text-muted-foreground`}>
           <dt className="flex items-center gap-1.5">
-            <AlarmClockIcon aria-hidden className="size-4 shrink-0 @min-[37rem]/clock:size-3.5" />
+            <AlarmClockIcon aria-hidden className="size-4 shrink-0 @xl/clock:size-3.5" />
             {m.server_daily_reset({ time: dailyRefreshTime })}
           </dt>
           <dd className="shrink-0">

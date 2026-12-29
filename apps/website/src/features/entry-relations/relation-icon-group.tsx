@@ -95,6 +95,7 @@ export function RelationIconGroup<Item extends RelationIcon>({
           <li key={item.id}>
             <GameplayRelationItem
               lines="all"
+              itemId={item.id}
               name={item.name}
               media={item.image}
               destination={destination(item)}

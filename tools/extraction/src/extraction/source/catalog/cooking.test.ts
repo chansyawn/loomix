@@ -2,7 +2,7 @@ import { expect, onTestFinished, test } from "vite-plus/test";
 import { createFixture, type FixtureRows } from "../neighbors/fixtures/tables.ts";
 import { readCookingRecipes } from "./cooking.ts";
 import { cookingEvidence } from "./cooking-evidence.ts";
-import { FieldEvidenceSchema } from "../../evidence/domain-schema.ts";
+import { FieldProvenanceSchema } from "../../evidence/domain-schema.ts";
 import { buildCookingAudit } from "./recipes.ts";
 import { readCookingChanceSources } from "./cooking-chance.ts";
 import { verifyCookingRecipes } from "../../../verify/cooking.ts";
@@ -114,7 +114,7 @@ test.each([
   const verify = () => verifyCookingRecipes(catalog, fixture.context.tables, fields);
   verify();
   proof.status = status === "absent" ? "unresolved" : "absent";
-  expect(verify).toThrow(/field evidence status/);
+  expect(verify).toThrow(/field provenance status/);
 });
 const invalidSlots: Record<number, string | number>[] = [
   { 23: "食材_竹子", 24: 400 },
@@ -131,7 +131,7 @@ test.each(invalidSlots)("无法确定的正式槽位拒绝发布", (fields) => {
   }
 });
 
-test("盛宴等级逐项验收，并拒绝同时改错的产出和字段依据", ({ onTestFinished }) => {
+test("盛宴等级逐项验收，并拒绝同时改错的产出和字段来源", ({ onTestFinished }) => {
   const levels = Array.from({ length: 10 }, (_, index) => index + 1);
   const fixture = cookingFixture({}, levels);
   onTestFinished(fixture.cleanup);
@@ -153,7 +153,7 @@ test("盛宴等级逐项验收，并拒绝同时改错的产出和字段依据",
     (proof) => proof.fieldPath === "cookingRecipe.chanceSource",
   )!.sources;
   sources.pop();
-  expect(verify).toThrow(/field evidence sources/);
+  expect(verify).toThrow(/field provenance sources/);
   recipes[0]!.chanceSource!.dishCategory = "烧烤";
   expect(verify).toThrow();
   const repeated = cookingFixture({}, [...levels.slice(0, 9), 9]);
@@ -203,7 +203,7 @@ test("无固定槽位记录缺失依据，配方和同号物品保留独立身�
       fieldPath: field,
     }),
   );
-  expect(() => fields.map((field) => FieldEvidenceSchema.parse(field))).not.toThrow();
+  expect(() => fields.map((field) => FieldProvenanceSchema.parse(field))).not.toThrow();
   expect(fields.find((field) => field.fieldPath === "cookingRecipe.slots")).toMatchObject({
     status: "absent",
     reasonCode: "cooking_field_not_configured",

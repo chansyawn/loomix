@@ -3,6 +3,7 @@ import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-pa
 import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { FurnitureDetail } from "./detail";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { FurnitureRecipes } from "./recipes";
 import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
@@ -39,6 +40,9 @@ export function furnitureDetailPresentation(
     sections.push({
       id: furnitureRecipesAnchor,
       title: m.crafting_recipe(),
+      guides: detail.recipes.some((recipe) => recipe.craftingMaterials.length)
+        ? [guidePages.trackingMaterials]
+        : undefined,
       content: <FurnitureRecipes recipes={detail.recipes} />,
       count: detail.recipes.length,
     });

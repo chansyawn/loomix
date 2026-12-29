@@ -25,7 +25,7 @@ export function StoryParagraph({
       className={cn(
         "relative mx-auto w-full rounded-panel bg-muted p-3 has-[img]:journal-stitch has-[img]:journal-cover",
         layout === "portrait-image" ? "aspect-2/3" : "aspect-square",
-        inline ? "max-w-40 @min-[32.5rem]:max-w-48" : "max-w-50 @min-[32.5rem]:max-w-60",
+        inline ? "max-w-40 @lg:max-w-48" : "max-w-50 @lg:max-w-60",
       )}
     />
   );
@@ -34,10 +34,8 @@ export function StoryParagraph({
     <div
       className={cn(
         "grid items-start gap-4",
-        layout === "image-left" &&
-          "@min-[32.5rem]:grid-cols-[clamp(11rem,32cqw,12rem)_minmax(0,1fr)]",
-        layout === "image-right" &&
-          "@min-[32.5rem]:grid-cols-[minmax(0,1fr)_clamp(11rem,32cqw,12rem)]",
+        layout === "image-left" && "@lg:grid-cols-[clamp(11rem,32cqw,12rem)_minmax(0,1fr)]",
+        layout === "image-right" && "@lg:grid-cols-[minmax(0,1fr)_clamp(11rem,32cqw,12rem)]",
       )}
     >
       {layout === "image-left" ? illustration : content}

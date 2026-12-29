@@ -38,7 +38,7 @@ export function DishRecipe({
   return (
     <div className="grid min-w-0 gap-3">
       {fields.length > 0 && <DetailFieldList fields={fields} />}
-      <DishRecipeSlots key={record.id} slots={slots} prices={prices} />
+      {slots.length > 0 && <DishRecipeSlots key={record.id} slots={slots} prices={prices} />}
     </div>
   );
 }

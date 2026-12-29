@@ -6,6 +6,7 @@ import type { AreaLoadDetail } from "@/features/omnidex/entry-detail/document";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { PlantsDetail } from "./detail";
 import { matureFormsCoverHarvests } from "./growth";
+import { growthGuides } from "./guides";
 import { growthSections } from "./growth-section";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 
@@ -35,6 +36,7 @@ export function seedDetailPresentation(
   const sections = growthSections(
     detail.growth,
     detail.record.id,
+    growthGuides(detail.cultivation),
     combined ? "seed-plants" : undefined,
   );
   if (detail.harvests.length > 1) {

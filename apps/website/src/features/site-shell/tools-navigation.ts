@@ -1,7 +1,6 @@
-import { Flower2Icon, LeafIcon, PaletteIcon, ShoppingBasketIcon, StoreIcon } from "lucide-react";
+import { Flower2Icon, LeafIcon, PaletteIcon, ShoppingBasketIcon } from "lucide-react";
 import type { GameServer } from "@/features/game-server/servers";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
-import { shopsPath } from "@/features/shops/location";
 import { m } from "@/paraglide/messages.js";
 
 export const flowersItem = {
@@ -14,20 +13,12 @@ export const flowersItem = {
   to: "/flowers",
   icon: Flower2Icon,
 } as const;
-export const shopsItem = {
-  get title() {
-    return m.nav_shops();
-  },
-  to: shopsPath,
-  icon: StoreIcon,
-} as const;
 
 export const toolsNavigation = {
   get title() {
     return m.nav_tools();
   },
   items: [
-    shopsItem,
     {
       get title() {
         return m.nav_fertilizer();

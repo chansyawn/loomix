@@ -98,7 +98,7 @@ export function MapResults({
   const { map } = region;
   const single = groups.length === 1 && rows.length === 1;
   const matches =
-    search.q || search.scope === "encounter"
+    search.q || search.resource || search.time || search.scope === "encounter"
       ? new Set(rows.filter((row) => row.exploration).map((row) => row.id))
       : null;
 
@@ -134,7 +134,7 @@ export function MapResults({
             selectedId={selected.id}
             matches={matches}
             summary={
-              search.q
+              matches
                 ? m.map_matches({ count: formatCount(rows.length) })
                 : m.islet_count({ count: map.islets.length })
             }

@@ -31,50 +31,55 @@ export interface ExportedConfigAsset {
   file: string;
 }
 
-const frozenConfigs = {
+// 已定位的单个配置对象按原字节封存，共用导出、定位和复验入口。
+const fixedConfigs = {
   glennsShopUi: { name: profile.purchases.glennsShopUi, file: "prepared/glenns-shop-ui.json" },
+  meteorShowerParty: {
+    name: profile.gathering.meteorShowerParty,
+    file: "prepared/meteor-shower-party.json",
+  },
   areaLoad: { name: profile.areaLoad.asset, file: "prepared/area-load.json" },
 };
 
 function exportedFile(assets: readonly ExportedConfigAsset[], name: string) {
   const matches = assets.filter((asset) => asset.name === name);
-  assert.equal(matches.length, 1, `Exact config asset ${name}`);
-  return matches[0]!.file;
+  assert.equal(matches.length, 1, `配置对象 ${name} 的导出文件不唯一或缺失`);
+  return matches[0].file;
 }
 
-export function writeConfigJson(work: string, assets: readonly ExportedConfigAsset[]) {
-  for (const { name, file } of Object.values(frozenConfigs))
+export function writeFixedConfigs(work: string, assets: readonly ExportedConfigAsset[]) {
+  for (const { name, file } of Object.values(fixedConfigs))
     fs.copyFileSync(exportedFile(assets, name), path.join(work, file));
 }
 
-export function verifyConfigJsonExport(work: string, assets: readonly ExportedConfigAsset[]) {
-  for (const { name, file } of Object.values(frozenConfigs)) {
+export function verifyFixedConfigs(work: string, assets: readonly ExportedConfigAsset[]) {
+  for (const { name, file } of Object.values(fixedConfigs))
     assert.ok(
       fs.readFileSync(path.join(work, file)).equals(fs.readFileSync(exportedFile(assets, name))),
-      `Frozen config bytes ${file}`,
+      `封存配置与客户端不一致 ${name}`,
     );
-  }
 }
 
-export function readConfigJson(
+export function readFixedConfig(
   work: string,
-  assets: readonly IndexedAsset[],
-  key: keyof typeof frozenConfigs,
+  index: readonly IndexedAsset[],
+  key: keyof typeof fixedConfigs,
 ) {
-  const { name, file } = frozenConfigs[key];
-  const matches = readConfigAssets(work, assets).filter((asset) => asset.Name === name);
-  assert.equal(matches.length, 1, `Exact config locator ${name}`);
-  const asset = matches[0]!;
+  const { name, file } = fixedConfigs[key];
+  const matches = readConfigAssets(work, index).filter((asset) => asset.Name === name);
+  assert.equal(matches.length, 1, `配置对象 ${name} 的来源不唯一或缺失`);
+  const asset = matches[0];
   const bytes = fs.readFileSync(path.join(work, file));
-  const value: unknown = JSON.parse(bytes.toString());
-  const source = {
-    kind: "assetJson",
-    file,
-    source: asset.Source,
-    pathId: asset.PathID,
-    sha256: digest(bytes),
-  } as const;
-  return { value, source };
+  return {
+    data: JSON.parse(bytes.toString()) as unknown,
+    source: {
+      kind: "assetJson" as const,
+      file,
+      source: asset.Source,
+      pathId: asset.PathID,
+      sha256: digest(bytes),
+    },
+  };
 }
 
 export async function withConfigAssets<T>(

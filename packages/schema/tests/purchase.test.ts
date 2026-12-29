@@ -8,7 +8,10 @@ const catalog: Catalog = {
   inspoBoxes: [],
   rewardDisplays: [],
   categoryRewards: [],
+  hangoutGames: [],
+  gathering: [],
   sellPrices: [],
+  cookingMastery: [],
   shops: [
     {
       id: "neighborWardrobe",

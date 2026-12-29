@@ -144,7 +144,7 @@ export function buildShopData(
     data.purchaseCurrencies.set(currencyItemId, currency);
   }
 
-  const presentSellPrice = createSellPricePresenter(catalog.sellPrices);
+  const presentSellPrice = createSellPricePresenter(catalog);
   for (const { itemId, shopId, currencyItemId, price } of catalog.sellPrices) {
     const data = shops.get(shopId);
     const item = listed.get(itemId);
@@ -153,7 +153,7 @@ export function buildShopData(
     const displayPrice = presentSellPrice(price, item);
     shopRow(data, item).sell = { price: displayPrice, currency: priceCurrency(currency, image) };
     data.hasSell = true;
-    if (displayPrice.kind !== "ingredients" || displayPrice.estimate) {
+    if (displayPrice.kind !== "ingredients" || displayPrice.range) {
       data.sortableSellKinds.add(displayPrice.kind);
     }
   }

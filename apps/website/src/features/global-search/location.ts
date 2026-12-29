@@ -1,4 +1,6 @@
 import { seasonLocation } from "@/features/seasons/search";
+import { activityLocation } from "@/features/handbook/location";
+import { guideLocation } from "@/features/handbook/life-guide/location";
 import { listOrigin } from "@/features/entry-relations/list-origin";
 import { flowerBreedingLocation } from "@/features/flowers/search";
 import type { ParsedLocation } from "@tanstack/react-router";
@@ -60,6 +62,14 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":
       return flowerBreedingLocation(target.id);
+    case "guidePage":
+      return guideLocation(target.id, target.input);
+    case "handbook":
+      if (target.id === "guide" || target.id === "activities")
+        return { to: "/handbook", search: { view: target.id } } as const;
+      return activityLocation(target.id);
+    case "starseaMap":
+    case "shops":
     case "tool":
       return { to: target.id, search: {} } as const;
   }

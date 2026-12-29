@@ -5,7 +5,7 @@ import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { hashTextKey } from "../extraction/source/decode/tables.ts";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { BinDataAsset } from "../extraction/types.ts";
 import { parseCreatureDisplay, parseTagBinData } from "../extraction/source/decode/bindata.ts";
 import { verifyListAttributes } from "./collection-fields.ts";
@@ -16,6 +16,7 @@ import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyFlowerStages } from "./flower-stages.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
+import { verifyGiftBoxes } from "./gift-boxes.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
@@ -40,18 +41,18 @@ export function verifyCatalogSources(
   tables: Tables,
   source: string,
   availableDyeingGroups: ReadonlySet<number>,
-  fieldEvidence: readonly FieldEvidence[] = [],
+  fieldProvenance: readonly FieldProvenance[] = [],
   relatedItemIds: readonly number[] = [],
 ): ReadonlySet<number> {
-  const tags = verifyCatalogTags(dataset, observations, tables, source, fieldEvidence);
-  const base = verifyBaseAdmissions(observations, tables, source, fieldEvidence, tags);
+  const tags = verifyCatalogTags(dataset, observations, tables, source, fieldProvenance);
+  const base = verifyBaseAdmissions(observations, tables, source, fieldProvenance, tags);
   const playerClothingIds = verifyListedEntries(dataset, tables, tags, base);
   const outfits = verifyNeighborOutfits(dataset, tables, source, playerClothingIds);
   const formal = verifyFormalAdmissions(
     dataset,
     observations,
     tables,
-    fieldEvidence,
+    fieldProvenance,
     relatedItemIds,
     tags,
     base.expectedBase,
@@ -71,7 +72,7 @@ function verifyCatalogTags(
   observations: ClientReadRecords,
   tables: Tables,
   source: string,
-  fieldEvidence: readonly FieldEvidence[],
+  fieldProvenance: readonly FieldProvenance[],
 ) {
   const manifest = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
   const asset = (name: string) => {
@@ -157,7 +158,7 @@ function verifyCatalogTags(
       });
     return sources;
   };
-  const tagProofs = fieldEvidence.filter(
+  const tagProofs = fieldProvenance.filter(
     (proof) => proof.entity.collection === "gameplayTags.tags",
   );
   for (const tag of tags)
@@ -169,7 +170,7 @@ function verifyBaseAdmissions(
   observations: ClientReadRecords,
   tables: Tables,
   source: string,
-  fieldEvidence: readonly FieldEvidence[],
+  fieldProvenance: readonly FieldProvenance[],
   { main, byName, ancestors }: CatalogSources,
 ) {
   const manual = readJson<SupplementalAdmissions>(
@@ -178,7 +179,7 @@ function verifyBaseAdmissions(
   const appearance = verifyAppearanceAdmissions(
     tables,
     observations.diagnostics,
-    fieldEvidence,
+    fieldProvenance,
     (row) => ancestors(tokens(tables.string(row, 6)).filter((tag) => byName.has(tag))),
   );
   const mysteryDishes = new Set<number>();
@@ -200,7 +201,7 @@ function verifyBaseAdmissions(
       admission?.admissionSources.filter((source) => source.kind === "mysteryDish"),
       [{ kind: "mysteryDish", rows }],
     );
-    verifyFieldSources(fieldEvidence, "catalog.items", product, "kind", rows);
+    verifyFieldSources(fieldProvenance, "catalog.items", product, "kind", rows);
   }
   const unconfirmedAppearances = new Set(
     observations.diagnostics.investigation.appearances.map(({ id }) => id),
@@ -403,7 +404,7 @@ function verifyFormalAdmissions(
   dataset: Dataset,
   observations: ClientReadRecords,
   tables: Tables,
-  fieldEvidence: readonly FieldEvidence[],
+  fieldProvenance: readonly FieldProvenance[],
   relatedItemIds: readonly number[],
   { main, tagSources }: CatalogSources,
   expectedBase: Set<number>,
@@ -423,7 +424,7 @@ function verifyFormalAdmissions(
     const id = tables.id(row);
     assert.equal(tables.uint(main.get(id), 2), 59, `Luca fruit identity ${id}`);
     assert.equal(tables.text(main.get(id), 1), tables.text(row, 1));
-    verifyFieldSources(fieldEvidence, "catalog.items", id, "kind", [
+    verifyFieldSources(fieldProvenance, "catalog.items", id, "kind", [
       fieldSource(row, [0, 1, 2]),
       fieldSource(main.get(id)!, [0, 1, 2]),
     ]);
@@ -442,7 +443,7 @@ function verifyFormalAdmissions(
       tables,
       dataset.catalog,
       expectedBase,
-      fieldEvidence,
+      fieldProvenance,
       observations.diagnostics.exclusions,
     ),
     ...seedIds,
@@ -456,7 +457,7 @@ function verifyFormalAdmissions(
       growth.stages.map((stage) => stage.stageItemId),
     ),
   );
-  for (const id of verifyFlowerStages(tables, dataset.catalog, fieldEvidence, expectedStages))
+  for (const id of verifyFlowerStages(tables, dataset.catalog, fieldProvenance, expectedStages))
     expectedStages.add(id);
   const extraStages = [...expectedStages].filter((id) => !expectedFormal.has(id));
   assert.deepEqual(
@@ -467,7 +468,15 @@ function verifyFormalAdmissions(
     "Exact additional growth stage admission",
   );
   for (const id of extraStages) expectedFormal.add(id);
-  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal, tagSources))
+  const giftBoxes = verifyGiftBoxes(dataset.catalog, observations, tables, fieldProvenance);
+  for (const id of verifyUtilityItems(
+    dataset,
+    tables,
+    fieldProvenance,
+    expectedFormal,
+    tagSources,
+    giftBoxes,
+  ))
     expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),
@@ -570,12 +579,13 @@ function verifyDropsAndRecipes(
         .find((row) => tables.id(row) === item.id);
       const fruit = tables.uint(treeRow, 1),
         group = tables.uint(treeRow, 5);
+      const products = tables
+        .rows(profile.roots.randomPools)
+        .filter((row) => group !== null && tables.id(row) === group)
+        .map((row) => tables.uint(row, 2));
       const expected = [
         ...(fruit === null ? [] : [{ itemId: fruit, source: "fruit" }]),
-        ...tables
-          .rows(profile.starsea.dropGroups)
-          .filter((row) => group !== null && tables.id(row) === group)
-          .map((row) => ({ itemId: tables.uint(row, 2), source: "felling" })),
+        ...[...new Set(products)].map((itemId) => ({ itemId, source: "felling" })),
       ];
       assert.deepEqual(
         item.drops,
@@ -691,6 +701,9 @@ function verifyReferenceItems(
   directIngredientIds: ReadonlySet<number>,
 ) {
   const references = new Set([
+    ...dataset.catalog.gathering.flatMap((group) =>
+      group.activity === "mining" ? [group.itemId] : [],
+    ),
     ...dataset.catalog.purchaseOffers.flatMap((offer) => [
       offer.deliveredItemId,
       offer.currencyItemId,
@@ -739,6 +752,9 @@ function verifyReferenceItems(
       for (const material of item.craftingRecipe.craftingMaterials ?? [])
         references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "utilityItem" && item.giftBox)
+      for (const source of item.giftBox.sources)
+        if ("itemId" in source) references.add(source.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
   }

@@ -199,6 +199,10 @@ function setup(
       price: { kind: "fixed", amount: 100 },
     },
   );
+  catalog.cookingMastery.push(
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 2000 },
+  );
   catalog.sellPrices.push(
     ...[61, 64].map((itemId) => ({
       id: `glennsGoods:${itemId}`,
@@ -381,7 +385,7 @@ test.each([
   expect(card?.sell.map(({ price }) => price)).toEqual(sell ? [{ kind: "base", amount: 10 }] : []);
   expect(entry?.quotes).toBeUndefined();
   expect(entry?.sell?.map(({ price }) => price)).toMatchObject(
-    id === 63 ? [{ kind: "ingredients", estimate: { min: 4, max: 13 } }] : [],
+    id === 63 ? [{ kind: "ingredients", range: { min: 4, max: 13 } }] : [],
   );
 });
 

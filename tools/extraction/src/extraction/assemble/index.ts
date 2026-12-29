@@ -5,8 +5,8 @@ import { assembleNeighborImages } from "../neighbor-images/model.ts";
 import { conceptImages, imageKey } from "@loomix/schema/assets";
 import { referencedImages } from "@loomix/schema/dataset/images";
 import { parseDataset } from "@loomix/schema/dataset";
-import type { FieldEvidence } from "../evidence/domain-schema.ts";
-import { FieldEvidenceReportSchema } from "../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../evidence/domain-schema.ts";
+import { FieldProvenanceReportSchema } from "../evidence/domain-schema.ts";
 import { bindImages } from "../images/bind.ts";
 import type { OriginalImage } from "../images/model.ts";
 import type { ClientReadRecords } from "../model.ts";
@@ -15,6 +15,7 @@ import { neighborReferencedItemIds } from "../source/neighbors/references.ts";
 import { buildDomainEvidence } from "./evidence.ts";
 import { validateDomainEvidence } from "./validate-evidence.ts";
 import { assembleCatalog } from "./catalog.ts";
+import { assembleStarseaSpawns } from "./starsea-spawns.ts";
 import { plantingDomainEvidence } from "./planting-evidence.ts";
 import { starseaItemIds } from "../source/starsea/read.ts";
 import { assembleFlowerBreeding } from "../external/flower-breeding.ts";
@@ -22,16 +23,25 @@ import type { FrozenFlowerBreeding } from "../external/flower-breeding.ts";
 import { fertilizerBlendItemIds } from "@loomix/schema/fertilizer-blend";
 import { dyeMaterialIds } from "../source/hair-dyeing/read.ts";
 import { acquisitionHintIndex } from "./acquisition-hints.ts";
+import { guideVideoUse, type ExtractedVideo } from "../videos/model.ts";
 
 export function assemble(
   observations: ClientReadRecords,
   originals: readonly OriginalImage[],
   flowerBreeding: FrozenFlowerBreeding,
+  videos: readonly ExtractedVideo[] = [],
 ) {
+  const videoIds = new Map(videos.map(({ reference, sha256 }) => [reference, sha256]));
+  const videoUses = new Map<string, string>();
+  for (const { use, reference } of observations.lifeGuide.videos) {
+    const id = videoIds.get(reference);
+    if (!id || videoUses.has(use)) throw new Error(`生活指南视频来源缺失或用途重复：${use}`);
+    videoUses.set(use, id);
+  }
   const bound = bindImages(observations.imageNeeds, originals);
   const needs = new Map(observations.imageNeeds.map((need) => [need.id, need]));
   const objects = new Map(observations.imageObjects.map((object) => [object.key, object]));
-  const imageProofs: FieldEvidence[] = [];
+  const imageProofs: FieldProvenance[] = [];
   const image = (
     use: string | null,
     collection: string,
@@ -88,7 +98,7 @@ export function assemble(
   const readAcquisitionHint = acquisitionHintIndex(
     observations.diagnostics.investigation.acquisitionHints,
   );
-  const acquisitionProofs: FieldEvidence[] = [];
+  const acquisitionProofs: FieldProvenance[] = [];
   const clientCatalog = assembleCatalog(
     observations.catalog,
     observations.rewards,
@@ -107,6 +117,11 @@ export function assemble(
     },
   );
   const { catalog, fields: flowerProofs } = assembleFlowerBreeding(clientCatalog, flowerBreeding);
+  const spawns = assembleStarseaSpawns(
+    observations.randomPools,
+    catalog,
+    observations.gameplayTags,
+  );
   const neighbors = buildNeighbors(
     observations.neighbors,
     observations.rewards.neighbors,
@@ -182,8 +197,10 @@ export function assemble(
     catalog,
     neighbors,
     starsea: {
+      flowerSpawns: spawns.flowers,
       regions: observations.starsea.data.regions.map((region) => ({
         ...region,
+        creatureSpawns: spawns.creatures.get(region.id) ?? [],
         stationImage: image(
           region.stationImage?.use ?? null,
           "starsea.regions",
@@ -238,8 +255,13 @@ export function assemble(
         function content(input: "keyboard" | "touch") {
           const value = entry[input];
           if (!value) return null;
+          const use = guideVideoUse(entry.id, input);
+          const video = videoUses.get(use);
+          if (value.video !== (video ? use : null))
+            throw new Error(`生活指南视频绑定不完整：${use}`);
           return {
             ...value,
+            video: video ?? null,
             image: value.image
               ? image(value.image.use, "lifeGuide.pages", entry.id, input + ".image")
               : null,
@@ -265,6 +287,7 @@ export function assemble(
     ...acquisitionProofs,
     ...observations.purchaseProofs,
     ...observations.sellProofs,
+    ...observations.activityProofs,
     ...flowerProofs,
     ...buildDomainEvidence(
       dataset,
@@ -275,6 +298,7 @@ export function assemble(
     ...plantingDomainEvidence(observations.plantProofs, dataset),
     ...observations.rewards.proofs,
     ...observations.starsea.proofs,
+    ...spawns.proofs,
     ...observations.lifeGuide.proofs,
     ...observations.construction.proofs,
     ...observations.hairDyeing.proofs,
@@ -297,9 +321,9 @@ export function assemble(
     }),
     ...imageProofs,
   ];
-  const fieldEvidence = FieldEvidenceReportSchema.parse({
+  const fieldProvenance = FieldProvenanceReportSchema.parse({
     ...dataset.context,
-    kind: "field-evidence",
+    kind: "field-provenance",
     fields: validateDomainEvidence(dataset, fields).map((proof) => ({
       ...proof,
       sources: proof.sources.map((source) =>
@@ -319,7 +343,7 @@ export function assemble(
     throw new Error("Image jobs do not cover the dataset reference graph");
   return {
     dataset,
-    fieldEvidence,
+    fieldProvenance,
     imageBindings: bound.bindings,
     imageJobs: jobs,
     neighborImages: assembleNeighborImages(

@@ -41,21 +41,18 @@ export function collectionMembers(
   kind: CollectionMemberKind,
   items: readonly CollectionMember[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
+  if (items === null) return { fields: [], sections: [] };
   const { group, anchor } = collectionLabels[kind];
   const title = m.group_members({ group });
   return {
-    fields: [quantityField(m.label_about_members(), items?.length ?? m.not_confirmed(), anchor)],
+    fields: [quantityField(m.label_about_members(), items.length, anchor)],
     sections: [
-      items?.length
+      items.length
         ? memberSection(anchor, title, items)
         : {
             id: anchor,
             title,
-            content: (
-              <p className="type-body text-muted-foreground">
-                {items === null ? m.unconfirmed_title({ title }) : m.group_empty({ group })}
-              </p>
-            ),
+            content: <p className="type-body text-muted-foreground">{m.group_empty({ group })}</p>,
           },
     ],
   };

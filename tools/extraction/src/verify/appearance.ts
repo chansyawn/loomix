@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { FieldEvidence, TableFieldSource } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance, TableFieldSource } from "../extraction/evidence/domain-schema.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type {
@@ -23,7 +23,7 @@ const cite = (row: TableRow, fields: number[]): TableFieldSource => ({
 export function verifyAppearanceAdmissions(
   tables: Tables,
   observations: ClientReadRecords["diagnostics"],
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   resolveTags: (item: TableRow) => ReadonlySet<string>,
 ) {
   const roots = profile.appearance.tables;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { profile } from "../profile.ts";
 import type { Catalog, ItemOf } from "@loomix/schema/catalog";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
 import type { TableRow } from "../extraction/types.ts";
@@ -12,7 +12,7 @@ export function verifyHarvestablePlants(
   tables: Tables,
   catalog: Catalog,
   baseIds: ReadonlySet<number>,
-  evidence: readonly FieldEvidence[],
+  evidence: readonly FieldProvenance[],
   exclusions: readonly PlantExclusion[],
 ) {
   const products = new Map(

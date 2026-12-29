@@ -2,6 +2,7 @@ import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-rout
 import { expect, test } from "vite-plus/test";
 import {
   resolveStarseaSearch,
+  starseaFilterCount,
   starseaSearchDefaults,
   starseaSearchSchema,
   updateStarseaSearch,
@@ -32,10 +33,22 @@ test("星海的名称查询、区域和排序可通过 URL 还原", () => {
       expect(resolveStarseaSearch({ regions, islets: [] }, parsed)).toEqual({
         ...search,
         themeSeasons: [],
+        resource: null,
+        time: "",
         layout: "map",
       });
     }
   }
+});
+
+test("区域查找链接保留指定昼夜，未知时段回到全天", () => {
+  for (const time of ["day", "night"]) {
+    const query = defaultParseSearch(`?region=1&resource=38&time=${time}`);
+    const resolved = starseaSearchSchema.parse(query);
+    expect(resolved).toMatchObject({ region: 1, resource: 38, time });
+    expect(starseaFilterCount(resolved)).toBe(3);
+  }
+  expect(starseaSearchSchema.parse({ time: "unknown" })).toEqual(starseaSearchDefaults);
 });
 
 test("无效或未知区域回到全部，保留合法关键词和排序", () => {
@@ -56,6 +69,22 @@ test("无效或未知区域回到全部，保留合法关键词和排序", () =>
   });
 });
 
+test("从区域刷新回链恢复资源筛选，无效类别只清除资源筛选", () => {
+  const data = {
+    regions: [{ id: 1 }],
+    islets: [{ id: 28, regions: [{ id: 1, resources: { categories: [{ id: 37 }] } }] }],
+  };
+  const resolve = (resource: string) =>
+    resolveStarseaSearch(
+      data,
+      starseaSearchSchema.parse(defaultParseSearch(`?region=1&resource=${resource}&layout=grid`)),
+    );
+  expect(resolve("37")).toMatchObject({ region: 1, resource: 37, layout: "grid" });
+  for (const invalid of ["-1", "37.5", "38", "river"]) {
+    expect(resolve(invalid)).toMatchObject({ region: 1, resource: null, layout: "grid" });
+  }
+});
+
 test("星屿定位独立于区域筛选，切换视图保留定位，更改筛选时清除", () => {
   const data = { regions: [{ id: 1 }, { id: 2 }], islets: [{ id: 28, regions: [{ id: 2 }] }] };
   const search = starseaSearchSchema.parse(defaultParseSearch("?mapRegion=2&islet=28&q=铁矿石"));
@@ -68,7 +97,13 @@ test("星屿定位独立于区域筛选，切换视图保留定位，更改筛�
     mapRegion: 2,
     islet: 28,
   });
-  for (const patch of [{ q: "" }, { region: 1 }, { scope: "exploration" }] as const) {
+  for (const patch of [
+    { q: "" },
+    { region: 1 },
+    { scope: "exploration" },
+    { resource: 37 },
+    { time: "night" },
+  ] as const) {
     const next = updateStarseaSearch(search, patch);
     expect(next.islet).toBeUndefined();
     expect(next.mapRegion).toBeUndefined();

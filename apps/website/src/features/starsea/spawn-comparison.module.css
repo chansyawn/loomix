@@ -1,0 +1,33 @@
+@reference "../../app/styles.css";
+
+/* 窄屏仍将三个档位并排，方便逐行比较同一生物的权重。 */
+@variant @max-xl/table {
+  .shares [data-slot="table-body"] [data-slot="table-row"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    & > th {
+      grid-column: 1 / -1;
+    }
+
+    & > td {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    & [data-slot="table-label"] {
+      padding-block-end: 0;
+    }
+
+    & > td:nth-child(5) {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.5rem;
+
+      &:has([data-empty-condition]) {
+        display: none;
+      }
+    }
+  }
+}

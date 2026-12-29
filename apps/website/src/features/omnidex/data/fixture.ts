@@ -68,9 +68,12 @@ export function catalogFixture(
     inspoBoxes: [],
     rewardDisplays: [],
     categoryRewards: [],
+    hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
+    cookingMastery: [],
   };
   const gameplayTags = tagsFixture();
   for (const category of view.ingredientCategories ?? [])
@@ -266,7 +269,7 @@ export function fixtureRequest({
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
   neighbors = { commonUnlocks: [], neighbors: [] },
-  starsea = { regions: [], islets: [], iconStyles: [] },
+  starsea = { regions: [], islets: [], iconStyles: [], flowerSpawns: [] },
   imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {
   catalog: Catalog;
@@ -292,7 +295,7 @@ export function fixtureRequest({
   return async (input) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (!prepared && !url.endsWith("/search-index.json")) {
-      const views = deriveWebsiteViews({ dataset, imageIndex, searchIndex });
+      const views = deriveWebsiteViews({ dataset, imageIndex, searchIndex, videoInventory: [] });
       for (const [file, text] of encodeViewFiles(dataset, imageIndex, fixtureContext.locale, views))
         responses.set(file, text);
       prepared = true;

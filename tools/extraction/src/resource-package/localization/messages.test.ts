@@ -24,6 +24,18 @@ test("越南语礼物偏好区分喜爱和好感，客户端修正后提示复�
   expect(() => project("Thích")).toThrow("原文已变化");
 });
 
+test("土耳其语敲矿目录采用玩法名，客户端调整来源句时重新核对", () => {
+  const project = (text: string) =>
+    projectMessages((_, locale) => (locale === "tr" ? text : "敲矿"), {
+      handbook_mining: [1, "敲矿"],
+      mining_source: [1, "敲矿"],
+    });
+  expect(
+    project("Maden yatağından elde edilir").find(({ locale }) => locale === "tr")?.messages,
+  ).toEqual({ handbook_mining: "Madencilik", mining_source: "Maden yatağından elde edilir" });
+  expect(() => project("Madencilik")).toThrow("原文已变化");
+});
+
 test("客户端界面标签的排版换行转为空格，保留单词边界", () => {
   const catalogs = projectMessages(
     (_, locale) => (locale === "zh-Hans" ? "种植能力" : "Năng Lực\\nTrồng Trọt"),

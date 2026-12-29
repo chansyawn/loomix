@@ -39,6 +39,52 @@ const group: CreatureSeries = {
 const data = { items: [first, second], series: [group, { ...group, id: 4, creatureIds: [1] }] };
 
 describe("creatures details", () => {
+  it.each([
+    ["20", 35],
+    ["21", 41],
+    ["22", 39],
+  ] as const)("按捕获标签 %s 选择教程，受季节、昼夜或天气限制时补充出没条件", (value, id) => {
+    const item = {
+      ...first,
+      classificationTags: [{ value, label: "类型" }],
+      activeSeasons: [{ value: "AllSeason", label: "全年" }],
+      activeTimes: [{ value: "Codex_Time_All", label: "全天" }],
+      activeWeather: [{ value: "WeatherMode_All", label: "任意天气" }],
+    };
+    const guides = (record: CreatureItem) =>
+      creaturesDetailPresentation({ kind: "item", record }).sourceGuides?.map(
+        (target) => target.id,
+      );
+    expect(guides(item)).toEqual([id, 25]);
+    expect(
+      guides({ ...item, activeTimes: [{ value: "Codex_Time_Night", label: "夜晚" }] }),
+    ).toEqual([id, 25, 62]);
+    expect(
+      guides({ ...item, activeWeather: [{ value: "WeatherMode_Rain", label: "雨天" }] }),
+    ).toEqual([id, 25, 62]);
+    expect(guides({ ...item, activeSeasons: [{ value: "Spring", label: "春" }] })).toEqual([
+      id,
+      25,
+      62,
+    ]);
+  });
+
+  it("系列与捕获方式不明确的生物不猜测捕获教程", () => {
+    expect(
+      creaturesDetailPresentation(creaturesDetail(data, "series", 3)).sourceGuides,
+    ).toBeUndefined();
+    const tags = [
+      { value: "20", label: "甲" },
+      { value: "22", label: "乙" },
+    ];
+    for (const classificationTags of [[], tags]) {
+      const presentation = creaturesDetailPresentation({
+        kind: "item",
+        record: { ...first, classificationTags },
+      });
+      expect(presentation.sourceGuides?.map((target) => target.id)).toEqual([25]);
+    }
+  });
   it("获取与出没按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
     const fish = {
       ...first,

@@ -30,20 +30,18 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
         size: item.size && formatFurnitureSize(item.size),
         inspoCards: item.inspoCards,
       },
-      recipes: item.inspoCards.map((recipe) => {
-        const craftingMaterials =
-          recipe.craftingMaterials?.flatMap(({ itemId, quantity }) => {
-            const item = data.ingredientItemsById.get(itemId);
-            return item ? [{ itemId, quantity, item }] : [];
-          }) ?? null;
-        return {
-          id: recipe.id,
-          name: recipe.name,
-          craftingMaterials,
-          craftingMaterialsIncomplete:
-            craftingMaterials !== null &&
-            craftingMaterials.length !== recipe.craftingMaterials?.length,
-        };
+      recipes: item.inspoCards.flatMap((recipe) => {
+        if (recipe.craftingMaterials === null) return [];
+        const craftingMaterials = recipe.craftingMaterials.flatMap(({ itemId, quantity }) => {
+          const item = data.ingredientItemsById.get(itemId);
+          return item ? [{ itemId, quantity, item }] : [];
+        });
+        const craftingMaterialsIncomplete =
+          craftingMaterials.length !== recipe.craftingMaterials.length;
+        if (craftingMaterialsIncomplete && !craftingMaterials.length) return [];
+        return [
+          { id: recipe.id, name: recipe.name, craftingMaterials, craftingMaterialsIncomplete },
+        ];
       }),
     };
   }

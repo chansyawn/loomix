@@ -10,6 +10,7 @@ import {
 import { indexSeasons } from "@/features/seasons/relations";
 import { indexRewards } from "@/features/entry-relations/reward-index";
 import { projectBirthdays } from "@/features/neighbors/birthdays";
+import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/features/starsea/view";
 import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/vignettes/view";
@@ -33,11 +34,12 @@ export { overwriteServerAsyncLocalStorage } from "@/paraglide/runtime.js";
 export function* deriveWebsiteViews({
   dataset,
   imageIndex,
+  videoInventory,
   searchIndex,
   publicFurnitureTypeIds,
   publicSlotIds,
   publicTagIds,
-}: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex"> & {
+}: Pick<WebsiteResources, "dataset" | "imageIndex" | "videoInventory" | "searchIndex"> & {
   publicTagIds?: ReadonlySet<number>;
   publicFurnitureTypeIds?: ReadonlySet<number>;
   publicSlotIds?: ReadonlySet<number>;
@@ -65,7 +67,14 @@ export function* deriveWebsiteViews({
     publicTagIds,
     seasons.neighbors,
   );
-  const isletView = toStarseaList(starsea, imageIndex, catalog, neighbors, seasons.regions);
+  const isletView = toStarseaList(
+    starsea,
+    imageIndex,
+    catalog,
+    neighbors,
+    index.tagIndex,
+    seasons.regions,
+  );
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
   const houses = new Map(
@@ -90,6 +99,20 @@ export function* deriveWebsiteViews({
   yield ["miscellaneous/index", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["neighbors/index", projectNeighborList(neighborView)];
   yield ["starsea/index", isletView];
+  yield [
+    "handbook/activities",
+    {
+      gathering: detail.gathering.groups,
+      hangouts: detail.hangouts.rewards,
+      abilities: neighbors.neighbors
+        .filter(({ abilities }) => abilities.length)
+        .map((neighbor) => ({
+          ...neighborAvatar(neighbor, image),
+          ...neighborAliases(neighbor),
+          abilities: neighbor.abilities,
+        })),
+    },
+  ];
   yield ["vignettes/index", vignetteView];
   for (const key of ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const)
     yield [clothingViewPaths[key], projectClothingView(view.clothing, key, publicSlotIds)];
@@ -168,6 +191,6 @@ export function* deriveWebsiteViews({
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
   ];
-  yield ["life-guide/index", projectLifeGuide(dataset.lifeGuide, imageIndex)];
+  yield ["handbook/guide", projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory)];
   yield ["fertilizer/index", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

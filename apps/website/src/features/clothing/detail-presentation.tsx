@@ -2,6 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
+import { guidePages } from "@/features/handbook/guide-pages";
 import type { ClothingPageDetail } from "./detail";
 import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
 import type { HairDyeingRegion } from "./hair-dyeing";
@@ -35,6 +36,10 @@ export function clothingDetailPresentation(
     });
   return {
     classification: detail.kind === "appearance" ? m.appearance() : undefined,
+    guides:
+      detail.kind === "neighborOutfit"
+        ? [guidePages.neighborClothing, ...(detail.modelSizes ? [guidePages.sizes] : [])]
+        : undefined,
     fields,
     sections,
   };

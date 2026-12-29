@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ImageRefSchema } from "../assets/index.ts";
-import { createIssueCollector, IdSchema } from "../common/identity.ts";
+import { createIssueCollector, HashSchema, IdSchema } from "../common/identity.ts";
 
 const span = z.strictObject({
   text: z.string().min(1),
@@ -13,6 +13,7 @@ const content = z.strictObject({
   title: z.string().min(1),
   body: span.array().min(1),
   image: ImageRefSchema.nullable(),
+  video: HashSchema.nullable(),
 });
 
 export const LifeGuideSchema = z.strictObject({

@@ -3,7 +3,7 @@ import type { ClientIconRecords } from "./client-icons/model.ts";
 import type { NeighborImageRecords } from "./neighbor-images/model.ts";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageRef } from "@loomix/schema/assets";
-import type { FieldEvidence } from "./evidence/domain-schema.ts";
+import type { FieldProvenance } from "./evidence/domain-schema.ts";
 import type { ImageNeed, ImageObject } from "./images/model.ts";
 import type { NeighborDatabase } from "./source/neighbors/schema.ts";
 import type { EvidenceRecord } from "./types.ts";
@@ -13,6 +13,7 @@ import type { NeighborEvidence } from "./source/neighbors/types.ts";
 import type { CollectionObservations } from "./schema.ts";
 import type { readSeasonRewards } from "./source/seasons/read.ts";
 import type { readStarsea } from "./source/starsea/read.ts";
+import type { RandomPoolRecords } from "./source/random-pools/model.ts";
 import type { readVignettes } from "./source/vignettes/read.ts";
 import type { FertilizerBlendObservation } from "./source/fertilizer-blend/read.ts";
 import type { DyeingObservation } from "./source/hair-dyeing/read.ts";
@@ -43,7 +44,7 @@ export type CatalogObservation = WithImageUses<
   }
 > & { items: ObservedItem[] };
 
-export interface SourceProof extends Omit<FieldEvidence, "entity" | "fieldPath"> {
+export interface SourceProof extends Omit<FieldProvenance, "entity" | "fieldPath"> {
   owner: "item" | "collection" | "inspoBox" | "tag";
   id: number;
   field: string;
@@ -51,7 +52,8 @@ export interface SourceProof extends Omit<FieldEvidence, "entity" | "fieldPath">
 
 export interface ClientReadRecords {
   lifeGuide: ReturnType<typeof import("./source/life-guide/read.ts").readLifeGuide>;
-  construction: { data: WithImageUses<Dataset["construction"]>; proofs: FieldEvidence[] };
+  randomPools: RandomPoolRecords;
+  construction: { data: WithImageUses<Dataset["construction"]>; proofs: FieldProvenance[] };
   clientIcons: ClientIconRecords;
   neighborImages: NeighborImageRecords;
   vignettes: ReturnType<typeof readVignettes>;
@@ -69,8 +71,9 @@ export interface ClientReadRecords {
   imageNeeds: ImageNeed[];
   imageObjects: ImageObject[];
   proofs: SourceProof[];
-  purchaseProofs: FieldEvidence[];
-  sellProofs: FieldEvidence[];
+  purchaseProofs: FieldProvenance[];
+  sellProofs: FieldProvenance[];
+  activityProofs: FieldProvenance[];
   recordProofs: EvidenceRecord[];
   detailProofs: CollectionEvidence[];
   plantProofs: CollectionEvidence[];

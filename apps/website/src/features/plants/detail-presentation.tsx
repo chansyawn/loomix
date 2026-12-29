@@ -8,6 +8,11 @@ import {
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { flowerGuides, growthGuides } from "./guides";
+import type { GatheringGroup } from "@loomix/schema/website-resources";
+import { GatheringRewards } from "@/features/handbook/activities/gathering/rewards";
+import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
@@ -21,24 +26,51 @@ import type { AreaLoadDetail } from "@/features/omnidex/entry-detail/document";
 export function plantsDetailPresentation(
   detail: PlantsDetail,
   origins: readonly OverviewTag[],
+  felling?: GatheringGroup,
   areaLoad?: AreaLoadDetail,
 ): OmnidexDetailPresentation {
   if (detail.kind === "seed") return seedDetailPresentation(detail, areaLoad);
 
   const sourceFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
-  const sections = detail.kind === "series" ? [] : growthSections(detail.growth, detail.record.id);
+  const sections =
+    detail.kind === "series"
+      ? []
+      : growthSections(
+          detail.growth,
+          detail.record.id,
+          growthGuides(detail.cultivation, detail.kind === "item" && detail.breeding.length > 0),
+        );
   if (detail.kind === "item") {
     addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
     if (detail.stocks.length) sourceFields.push(...areaLoadFields(areaLoad, m.stock_load()));
     addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
     const { drops } = detail.record.summary;
-    if (drops.groups.length > 0)
+    if (drops.groups.length || felling) {
       sections.push({
         id: plantDropsAnchor,
         title: m.produce_and_drops(),
-        content: <PlantDropsInfo drops={drops} />,
+        guides: [
+          ...(detail.cultivation === "fruitTree" ? [guidePages.shakingTrees] : []),
+          ...(felling ? [guidePages.felling] : []),
+        ],
+        link: felling && {
+          label: m.handbook_tree_comparison(),
+          destination: treeLocation(detail.record.id),
+        },
+        content: (
+          <div className="@container grid min-w-0 gap-3">
+            {!!drops.groups.length && <PlantDropsInfo drops={drops} />}
+            {felling && (
+              <div className="grid min-w-0 gap-1.5 not-first:border-t not-first:border-dashed not-first:pt-3">
+                <h3 className="type-name">{m.tree_drops()}</h3>
+                <GatheringRewards group={felling} />
+              </div>
+            )}
+          </div>
+        ),
       });
+    }
   }
   if (detail.kind !== "series")
     addRelationField(sourceFields, m.source_seed(), "plant-seeds", detail.seeds);
@@ -75,6 +107,7 @@ export function plantsDetailPresentation(
     sections.push({
       id: multiple ? `flower-breeding-${group.id}` : "flower-breeding",
       title: multiple ? m.flower_tree({ name: group.name }) : m.breeding_recipe(),
+      guides: flowerGuides,
       renderChapter: (heading) => (
         <FlowerBreedingChapter
           heading={heading}

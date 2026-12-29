@@ -22,6 +22,7 @@ test("底图内容和手测坐标均与封存来源核对", () => {
   const data = {
     islets: [],
     iconStyles: [],
+    flowerSpawns: [],
     regions: maps.regions.map(({ id }) => ({
       id,
       name: "区域",
@@ -30,6 +31,7 @@ test("底图内容和手测坐标均与封存来源核对", () => {
       stationImage: null,
       encounters: [],
       explorationIsletIds: [12],
+      creatureSpawns: [],
       map: {
         ...regionPositions(maps, id).positions,
         background: { assetId: "base", variant: "illustration" as const },

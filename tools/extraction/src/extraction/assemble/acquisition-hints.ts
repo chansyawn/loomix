@@ -1,4 +1,4 @@
-import type { FieldEvidence, TableFieldSource } from "../evidence/domain-schema.ts";
+import type { FieldProvenance, TableFieldSource } from "../evidence/domain-schema.ts";
 import type { AcquisitionHints } from "../source/catalog/acquisition-hints.ts";
 import type { CollectionSource } from "../source/catalog/collection/evidence.ts";
 import { profile } from "../../profile.ts";
@@ -15,10 +15,10 @@ export function acquisitionHintIndex({ displayRows, hintRows }: AcquisitionHints
     displays.set(row.id, rows);
   }
   const definitions = new Map(hintRows.map((hint) => [hint.sourceId, hint]));
-  return (entity: FieldEvidence["entity"]) => {
+  return (entity: FieldProvenance["entity"]) => {
     const id = Number(entity.id);
     const rows = displays.get(id) ?? [];
-    const sources: FieldEvidence["sources"] = [];
+    const sources: FieldProvenance["sources"] = [];
     const usedDefinitions = new Set<number>();
     let expected: string[] | undefined;
     for (const row of rows) {
@@ -54,7 +54,7 @@ export function acquisitionHintIndex({ displayRows, hintRows }: AcquisitionHints
         : rows.some(({ sourceIds }) => sourceIds?.includes(0))
           ? "only_zero_acquisition_hint"
           : "configuration_missing";
-    const proof: FieldEvidence = {
+    const proof: FieldProvenance = {
       entity,
       fieldPath: "acquisitionHints",
       status: value ? "confirmed" : usedDefinitions.size ? "unresolved" : "absent",

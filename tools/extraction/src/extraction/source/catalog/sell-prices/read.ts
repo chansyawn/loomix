@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { Item, SellPrice, SellPriceValue } from "@loomix/schema/catalog";
 import { profile } from "../../../../profile.ts";
 import { fieldSource, textSource } from "../../../evidence/table.ts";
-import type { EvidenceSource, FieldEvidence } from "../../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../../../evidence/domain-schema.ts";
 import type { TableRow } from "../../../types.ts";
 import type { Tables } from "../../decode/tables.ts";
 import { groupBy } from "../../../../workflow/group-by.ts";
@@ -47,17 +47,27 @@ export function readSellPrices(tables: Tables, items: readonly SellableItemIdent
     multipliers: [tables.float(row, 2), tables.float(row, 3), tables.float(row, 4)] as const,
     source: fieldSource(row, [0, 1, 2, 3, 4]),
   }));
-  const mastery = tables.rows(config.cookingMastery).map((row) => ({
-    grade: tables.id(row),
-    saleBonusBasisPoints: tables.uint(row, 6),
-    source: fieldSource(row, [0, 6]),
-  }));
   const masterItems = tables.byId(profile.roots.items);
   const stores = tables.byId(profile.purchases.stores);
   const outfits = tables.byId(profile.roots.clothing);
   const recipes = groupBy(tables.rows(profile.roots.recipes), (row) => tables.uint(row, 4));
   const cookingText = textSource(tables, config.text.cooking, "售卖价格");
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
+  const cookingMastery = tables
+    .rows(config.cookingMastery)
+    .map((row) => {
+      const id = tables.id(row);
+      proofs.push({
+        entity: { collection: "catalog.cookingMastery", id },
+        fieldPath: "$",
+        status: "confirmed",
+        sources: [fieldSource(row, [0, 6])],
+        ruleId: "client.catalog.cookingMastery",
+        reasonCode: null,
+      });
+      return { id, saleBonusBasisPoints: tables.uint(row, 6) };
+    })
+    .sort((a, b) => a.id - b.id);
   const prices: SellPrice[] = [];
   const channels = {
     glennsGoods: {
@@ -169,6 +179,7 @@ export function readSellPrices(tables: Tables, items: readonly SellableItemIdent
       (left, right) => left.itemId - right.itemId || left.shopId.localeCompare(right.shopId, "en"),
     ),
     proofs,
+    cookingMastery,
     diagnostics: {
       amountRows: [...rows].flatMap(([itemId, { glennsGoodsAmount, wardrobeAmount, rows }]) =>
         glennsGoodsAmount === null && wardrobeAmount === null
@@ -190,7 +201,6 @@ export function readSellPrices(tables: Tables, items: readonly SellableItemIdent
             ],
       ),
       starRules,
-      mastery,
     },
   };
 }

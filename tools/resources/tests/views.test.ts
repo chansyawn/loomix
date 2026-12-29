@@ -47,7 +47,7 @@ function detail(id: number, name = "材料") {
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [], hasUnconfirmedMembership: false },
+      overview: { memberships: [] },
     },
   };
 }
@@ -73,20 +73,20 @@ test("家具列表的区域负荷允许零值和空值，拒绝负数、非整�
   for (const value of [-1, 0.5, undefined]) expect(() => decode(value)).toThrow("areaLoad");
 });
 
-test("详情有区域负荷时必须提供基础值，上限和指南页码可省略但须为正整数", () => {
+test("详情有区域负荷时必须提供基础值，默认上限可省略且须为正整数", () => {
   const record = detail(1);
   const decode = (areaLoad: unknown) => {
     const entries = [{ ...record, data: { ...record.data, areaLoad } }];
     return parseOmnidexShard({ ...viewHeader, entries }, "zh-CN", 1).decode(1);
   };
   expect(() => decode({ value: 0 })).not.toThrow();
-  expect(() => decode({ value: 225, defaultLimit: 10000, guidePageId: 122 })).not.toThrow();
+  expect(() => decode({ value: 225, defaultLimit: 10000 })).not.toThrow();
   for (const load of [
     {},
     { value: null },
     { value: -1 },
     { value: 225, defaultLimit: 0 },
-    { value: 225, guidePageId: 1.5 },
+    { value: 225, defaultLimit: 1.5 },
   ]) {
     expect(() => decode(load)).toThrow("areaLoad");
   }
@@ -109,10 +109,12 @@ function fixture(detail: Buffer) {
   const views: WebsiteResources["manifest"]["views"] = {
     files,
     imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
+    videoInventory: { bytes: inventory.length, sha256: sha256(inventory) },
   };
   const resources: WebsiteResources = {
     dataset,
     imageIndex,
+    videoInventory: [],
     searchIndex: [],
     manifest: {
       ...dataset.context,
@@ -184,6 +186,47 @@ test("校验非首条详情的正文与图片引用", () => {
   expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).toThrow(
     "网站资料的图片引用无效",
   );
+});
+
+test("礼盒奖励、物品来源和创想卡来源都需要大于 0 且不超过 1 的概率", () => {
+  const entry = detail(1);
+  const box = { id: 2, name: "礼盒" };
+  const reward = { id: 3, name: "木材", quantity: 2 };
+  for (const fields of [
+    { itemRelations: { giftBox: { rewards: [reward], sources: [] } } },
+    { itemRelations: { sourceGiftBoxes: [{ ...box, probability: 25 }] } },
+    { cardDetails: { 4: { sourceGiftBoxes: [{ ...box, probability: 0 }] } } },
+  ]) {
+    const bytes = shard([{ ...entry, data: { ...entry.data, ...fields } }]);
+    const { resources, file } = fixture(bytes);
+    expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).toThrow(
+      "probability",
+    );
+  }
+});
+
+test("只累加同一礼盒的直接奖励概率，反向来源分盒计算", () => {
+  const entry = detail(1);
+  const sourceGiftBoxes = [
+    { id: 2, name: "甲", probability: 0.75 },
+    { id: 3, name: "乙", probability: 0.5 },
+  ];
+  const verify = (chance: number) => {
+    const rewards = [{ id: 4, name: "木材", quantity: 1, probability: chance }];
+    const bytes = shard([
+      {
+        ...entry,
+        data: {
+          ...entry.data,
+          itemRelations: { giftBox: { rewards, sources: [] }, sourceGiftBoxes },
+        },
+      },
+    ]);
+    const { resources, file } = fixture(bytes);
+    createViewVerifier(resources, inventory).verify(file, bytes);
+  };
+  expect(() => verify(1)).not.toThrow();
+  expect(() => verify(0.5)).toThrow("直接奖励概率之和");
 });
 
 test("只允许单条详情独占超出目标大小的分片", () => {

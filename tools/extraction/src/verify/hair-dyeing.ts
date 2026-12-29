@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
 import { dyeFlowerQuantities, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { Row, TableRow } from "../extraction/types.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { DyeingInputs, FrozenDyeingJson } from "../extraction/source/hair-dyeing/inputs.ts";
@@ -64,7 +64,7 @@ type VerifyProof = (
   id: number,
   field: string,
   sources: EvidenceSource[],
-  status?: FieldEvidence["status"],
+  status?: FieldProvenance["status"],
   reason?: string,
 ) => void;
 
@@ -192,7 +192,7 @@ export function verifyHairDyeing(
   inputs: DyeingInputs,
   hairstyleIds: ReadonlySet<number>,
   diagnostics: DyeingObservation["diagnostics"],
-  fieldEvidence: readonly FieldEvidence[],
+  fieldProvenance: readonly FieldProvenance[],
 ): void {
   const { hairDyeing, catalog } = dataset;
   const { ruleTable, unlockTable, flowerCostTable } = profile.hairDyeing;
@@ -209,7 +209,7 @@ export function verifyHairDyeing(
   const ruleRows = tables.rows(ruleTable);
   const prove: VerifyProof = (collection, id, field, sources, status, reason) =>
     verifyFieldSources(
-      fieldEvidence,
+      fieldProvenance,
       `hairDyeing.${collection}`,
       id,
       field,

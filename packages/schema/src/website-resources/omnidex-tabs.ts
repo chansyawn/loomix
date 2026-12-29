@@ -13,6 +13,14 @@ const seasonMark = named.extend({
   exchange: z.strictObject({ neighborId: IdSchema, keepsakeId: IdSchema }).optional(),
 });
 export type SeasonMark = z.infer<typeof seasonMark>;
+export const cardReferenceSchema = z.strictObject({
+  kind: z.enum(["inspoCard", "cookingRecipeItem", "appearanceUnlockCard"]),
+  targetId: IdSchema,
+  face: z.strictObject({
+    background: z.strictObject({ file: label, width: IdSchema, height: IdSchema }).nullable(),
+    foreground: image,
+  }),
+});
 const cardRow = named.extend({ image, rarity: RaritySchema.nullable() });
 const describedRow = cardRow.extend({ description: label.nullable() });
 const choice = z.strictObject({ value: label, label });
@@ -100,18 +108,7 @@ export const omnidexTabSchemas = {
     products: cardRow
       .extend({
         browsable: z.boolean().optional(),
-        card: z
-          .strictObject({
-            kind: z.enum(["inspoCard", "cookingRecipeItem", "appearanceUnlockCard"]),
-            targetId: IdSchema,
-            face: z.strictObject({
-              background: z
-                .strictObject({ file: label, width: IdSchema, height: IdSchema })
-                .nullable(),
-              foreground: image,
-            }),
-          })
-          .optional(),
+        card: cardReferenceSchema.optional(),
       })
       .array(),
   }),

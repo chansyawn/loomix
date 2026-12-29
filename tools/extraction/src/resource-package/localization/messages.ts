@@ -37,6 +37,12 @@ export function projectMessages(
         (_, index: string) => `{${parameters[Number(index)]}}`,
       );
     }
+    // 土耳其语客户端在此处用的是来源句「从矿床获得」，目录标题需要动作名称。
+    if (locale === "tr" && messages.handbook_mining) {
+      if (messages.handbook_mining !== "Maden yatağından elde edilir")
+        throw new Error("土耳其语敲矿原文已变化，请复核目录标题");
+      messages.handbook_mining = "Madencilik";
+    }
     if (locale === "vi" && messages.gift_love && messages.gift_favor) {
       if (messages.gift_love !== "Yêu Thích" || messages.gift_favor !== "Yêu Thích")
         throw new Error("越南语喜爱与好感原文已变化，请复核并移除不再需要的同名修正");

@@ -1,0 +1,102 @@
+@reference "../../app/styles.css";
+
+.workspace {
+  --page-height: calc(100dvh - 4rem);
+  --directory-height: calc(var(--page-height) - 6rem);
+  /* 预留 PageFrame 底部的间距，文末的搜索框仍留在视口内。 */
+  --available-height: calc(var(--directory-height) - 2rem);
+  --bar-padding: --spacing(1.5);
+  --reader-heading: calc(--spacing(8) + 2 * var(--bar-padding));
+  display: block;
+  overflow-anchor: none;
+}
+
+.directory {
+  @apply flex min-w-0 flex-col;
+  padding-block: var(--bar-padding);
+  gap: var(--bar-padding);
+  max-height: var(--available-height);
+
+  & > [data-slot="input-group"] {
+    flex-shrink: 0;
+  }
+}
+
+.reader {
+  @apply @container/reader min-w-0 pb-4 wrap-anywhere hyphens-auto focus:outline-none;
+  --guide-image-height: max(7rem, calc(var(--page-height) - var(--reader-heading) - 4rem));
+  --guide-video-height: var(--guide-image-height);
+
+  & :is([data-guide-section], [data-activity-anchor], a, button, input) {
+    scroll-margin-top: calc(var(--reader-heading) + 0.5rem);
+  }
+
+  & table [data-activity-anchor] {
+    scroll-margin-top: calc(var(--reader-heading) + var(--page-height) / 3);
+  }
+
+  & [data-slot="table-container"] {
+    overflow: visible;
+  }
+}
+
+.heading {
+  @apply sticky top-0 z-10 flex flex-wrap items-center gap-2;
+  padding-block: var(--bar-padding);
+}
+
+.heading,
+.reader thead {
+  @apply journal-paper-fixed;
+}
+
+@variant @max-4xl/page {
+  .workspace[data-handbook-reading="true"] .directory,
+  .workspace[data-handbook-reading="false"] .reader {
+    display: none;
+  }
+
+  .directory [data-directory-heading] {
+    @apply journal-paper-fixed;
+  }
+}
+
+@variant @4xl/page {
+  .workspace {
+    display: grid;
+    /* 刚进入双栏时，扣除目录和间距后仍能显示完整比较表。 */
+    grid-template-columns: clamp(16rem, 26%, 20rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    min-height: var(--available-height);
+  }
+
+  .directory {
+    @apply sticky top-0 self-start card-surface px-3;
+
+    @media (height >= 32rem) {
+      --bar-padding: --spacing(3);
+    }
+  }
+
+  .directory [data-directory-heading] {
+    @apply bg-card;
+  }
+}
+
+@variant @xl/table {
+  .reader thead {
+    position: sticky;
+    top: var(--reader-heading);
+    z-index: 1;
+  }
+
+  .reader table :is(a, button) {
+    scroll-margin-top: calc(var(--reader-heading) + 4.5rem);
+  }
+}
+
+@media (height < 26rem) {
+  .directory [data-directory-heading] {
+    position: static;
+  }
+}

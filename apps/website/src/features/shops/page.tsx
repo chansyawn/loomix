@@ -12,6 +12,8 @@ import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { type ShopView } from "./data";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
+import { shopGuides } from "./guides";
 import { ShopFilters } from "./filters";
 import {
   queryShopPrices,
@@ -87,6 +89,7 @@ export function ShopPage({
       onViewChange={onShopChange}
     >
       {data.shop.id === "glennsGoods" && <ShopMarketAction />}
+      <GuideDialog header pages={shopGuides(data.shop.id, selection.category)} />
       <ListToolbar
         summary={{ total: rows.length, chips, onClear: clearFilters }}
         title={m.nav_shops()}

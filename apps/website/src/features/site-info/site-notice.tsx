@@ -130,7 +130,7 @@ export function SiteNoticeFooter() {
   return (
     <footer
       aria-label={m.site_notice()}
-      className="mt-5 grid gap-6 border-t border-dashed pt-5 wrap-anywhere text-muted-foreground @min-[46rem]/home:mt-7 @min-[46rem]/home:grid-flow-col @min-[46rem]/home:grid-cols-2 @min-[46rem]/home:grid-rows-[auto_auto] @min-[46rem]/home:gap-x-[4cqi] @min-[46rem]/home:pt-6"
+      className="mt-5 grid gap-6 border-t border-dashed pt-5 wrap-anywhere text-muted-foreground @3xl/home:mt-7 @3xl/home:grid-flow-col @3xl/home:grid-cols-2 @3xl/home:grid-rows-[auto_auto] @3xl/home:gap-x-[4cqi] @3xl/home:pt-6"
     >
       <ClientData publication={publication} />
       <OpenData />

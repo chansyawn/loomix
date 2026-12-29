@@ -112,7 +112,7 @@ export function ItemSellPrices({
     <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
       {quotes.map(({ shop, price, currency }) => (
         <ShopQuote key={shop.id} shop={shop} name={name}>
-          <SellValue price={price} currency={currency} />
+          <SellValue price={price} currency={currency} detail />
         </ShopQuote>
       ))}
     </div>

@@ -31,7 +31,7 @@
   }
 }
 
-@container page (width < 36rem) {
+@variant @max-xl/page {
   .table thead th {
     height: 0;
     padding: 0;

@@ -1,3 +1,5 @@
+@reference "../../../app/styles.css";
+
 .frame {
   position: relative;
   display: grid;
@@ -29,7 +31,7 @@
   overflow-wrap: anywhere;
 }
 
-@container detail-page (width < 48rem) {
+@variant @max-4xl/page {
   .square {
     --portrait: clamp(5rem, 24cqi, 7rem);
   }
@@ -51,7 +53,7 @@
   }
 }
 
-@container detail-page (width >= 48rem) {
+@variant @4xl/page {
   .frame {
     grid-template-columns: clamp(12rem, 22%, 14rem) minmax(0, 1fr);
     gap: 1.5rem;
@@ -77,33 +79,6 @@
   scroll-margin-top: var(--detail-anchor-offset, 0px);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .anchorHighlight {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .anchorHighlight::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    box-shadow: 0 0 0 0.25rem var(--marker);
-    pointer-events: none;
-    border-radius: var(--radius);
-    background: var(--marker);
-    opacity: 0;
-    animation: anchor-fade 1.2s ease-in-out;
-  }
-}
-
-@keyframes anchor-fade {
-  0%,
-  15% {
-    opacity: 0.65;
-  }
-}
-
 .sticky > .heading {
   top: 0;
   z-index: 10;
@@ -126,7 +101,7 @@
   }
 }
 
-@container detail-content (width >= 36rem) {
+@variant @xl/detail-content {
   .aside {
     grid-template-columns: 11rem minmax(0, 1fr);
     gap: 1rem;

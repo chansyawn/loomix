@@ -118,5 +118,7 @@ export function plantGrowth(data: PlantsData, id: number, stocks: readonly Plant
       stages: [...flower.stages, { ...flower.stock, harvest: flower.flower }],
     });
   }
-  return { seeds: seeds.map(entrySummary), growth };
+  const cultivation =
+    data.cultivation.get(id) ?? (growth.some((group) => group.kind === "forms") ? "flower" : null);
+  return { seeds: seeds.map(entrySummary), growth, cultivation };
 }

@@ -5,6 +5,7 @@ import { useZoomViewport } from "@/features/wiki-pages/use-zoom-viewport";
 import { ZoomControls } from "@/ui/components/zoom-controls";
 import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
 import { cn } from "@/ui/lib/utils";
+import styles from "./flower-breeding.module.css";
 import type { BreedingLayout } from "./flower-breeding-layout";
 
 export function FlowerBreedingViewport({
@@ -53,8 +54,7 @@ export function FlowerBreedingViewport({
     <>
       <ZoomControls
         label={m.breeding_graph_controls()}
-        className="ms-2"
-        autoHide={zoom === 1}
+        className={styles.zoom}
         {...controls}
         fit={{
           label: m.fit_width(),

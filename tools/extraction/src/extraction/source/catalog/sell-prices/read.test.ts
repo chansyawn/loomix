@@ -82,6 +82,7 @@ function fixture() {
   add(651, { 0: 7, 2: Math.fround(1), 3: Math.fround(1.1), 4: Math.fround(1.3) });
   add(651, { 0: 7, 1: 1, 2: Math.fround(1), 3: Math.fround(1.1), 4: Math.fround(1.3) });
   add(126, { 0: 2, 6: 1000 });
+  add(126, { 0: 1 });
   const numeric = (row: Row | undefined, field: number, fallback: number | null = null) =>
     row?.cells[field] ?? fallback;
   const tables = Object.assign(Object.create(Tables.prototype) as Tables, {
@@ -105,14 +106,17 @@ function fixture() {
     inspoBoxes: [],
     rewardDisplays: [],
     categoryRewards: [],
+    hangoutGames: [],
+    gathering: [],
     sellPrices: [],
+    cookingMastery: [],
   } satisfies Catalog;
   return { catalog, tables, add };
 }
 
 test("按物品与渠道提取出售价格，菜肴仅记录计价方式", () => {
   const { catalog, tables } = fixture();
-  const { prices, proofs, diagnostics } = readSellPrices(tables, catalog.items);
+  const { prices, proofs, diagnostics, cookingMastery } = readSellPrices(tables, catalog.items);
   expect(prices.map(({ id, price }) => [id, price])).toEqual([
     ["glennsGoods:101", { kind: "base", amount: 52 }],
     ["glennsGoods:102", { kind: "base", amount: 42 }],
@@ -122,8 +126,29 @@ test("按物品与渠道提取出售价格，菜肴仅记录计价方式", () =>
     ["glennsGoods:105", { kind: "ingredients" }],
   ]);
   expect(diagnostics.amountRows.find(({ itemId }) => itemId === 106)?.listed).toBe(false);
-  expect(diagnostics.mastery[0]?.saleBonusBasisPoints).toBe(1000);
-  const parsed = parseCatalog({ ...catalog, sellPrices: prices });
+  expect(cookingMastery).toEqual([
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 1000 },
+  ]);
+  const parsed = parseCatalog({ ...catalog, sellPrices: prices, cookingMastery });
+  expect(() => parseCatalog({ ...parsed, cookingMastery: [] })).toThrow(
+    "requires cooking mastery levels",
+  );
+  expect(() => parseCatalog({ ...parsed, cookingMastery: cookingMastery.slice(1) })).toThrow(
+    "consecutive",
+  );
+  expect(() =>
+    parseCatalog({
+      ...parsed,
+      cookingMastery: [
+        { id: 1, saleBonusBasisPoints: null },
+        { id: 2, saleBonusBasisPoints: null },
+      ],
+    }),
+  ).toThrow("Missing cooking mastery bonus");
+  expect(() =>
+    verifySellPrices({ ...parsed, cookingMastery: cookingMastery.slice(0, 1) }, proofs, tables),
+  ).toThrow("Published cooking mastery");
   verifySellPrices(parsed, proofs, tables);
   const first = prices[0]!;
   expect(() => parseCatalog({ ...parsed, sellPrices: [first, first] })).toThrow();

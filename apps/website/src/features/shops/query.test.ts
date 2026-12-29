@@ -1,4 +1,5 @@
 import { itemLocation } from "@/features/omnidex/entry-location";
+import { shopGuides } from "./guides";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type {
   CookingRecipe,
@@ -32,6 +33,17 @@ import {
 const tags = createGameplayTagIndex([
   { id: 850176971, internalName: "发型", displayName: "发型", parentId: null },
 ]);
+test("格连教程按当前品类收窄，避免向无关店铺推荐菜市和菜价", () => {
+  const pages = (...args: Parameters<typeof shopGuides>) =>
+    shopGuides(...args).map((page) => page.id);
+  expect(pages("glennsGoods", "plants")).toEqual([33, 311, 313, 315, 28]);
+  expect(pages("glennsGoods", "dishes")).toEqual([33, 49]);
+  expect(pages("glennsGoods", "furniture")).toEqual([33]);
+  expect(shopGuides("neighborWardrobe", "")).toMatchObject([{ id: 348, article: true }]);
+  expect(pages("loomixMart", "")).toEqual([]);
+  expect(pages("giftarium", "")).toEqual([]);
+});
+
 function glennsSell(itemId: number, price: SellPriceValue): SellPrice {
   return {
     id: `glennsGoods:${itemId}`,
@@ -81,6 +93,10 @@ function fixture() {
     },
     { id: "neighborWardrobe", name: "友邻衣橱" },
     { id: "galacticBazaar", name: "星空街市" },
+  );
+  catalog.cookingMastery.push(
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 2000 },
   );
   catalog.sellPrices.push(
     glennsSell(1, { kind: "base", amount: 24 }),
@@ -192,11 +208,10 @@ test("合并店内购买与出售，同时保留同一物品在其他店的价�
   const wardrobe = selectShop(data, "neighborWardrobe")!;
   expect(wardrobe.hasPurchase).toBe(false);
   expect(wardrobe.rowsByItemId.get(2)?.sell?.currency.name).toBe("友邻服饰币");
-  expect(
-    itemSellQuotes(catalog.sellPrices, 2, catalog.shops, catalog.items, () => null).map(
-      ({ shop }) => shop.id,
-    ),
-  ).toEqual(["glennsGoods", "neighborWardrobe"]);
+  expect(itemSellQuotes(catalog, 2, () => null).map(({ shop }) => shop.id)).toEqual([
+    "glennsGoods",
+    "neighborWardrobe",
+  ]);
 });
 
 test.each([
@@ -204,9 +219,27 @@ test.each([
     candidates: [3, 4, 7, 9],
     expected: {
       kind: "ingredients",
-      estimate: {
+      range: {
         min: 32,
         max: 46,
+        partial: true,
+        masteryBonuses: [null, 2000],
+        slots: [
+          { min: 17, max: 17 },
+          { min: 15, max: 21 },
+        ],
+      },
+    },
+  },
+  {
+    candidates: [3, 4],
+    expected: {
+      kind: "ingredients",
+      range: {
+        min: 32,
+        max: 46,
+        partial: false,
+        masteryBonuses: [null, 2000],
         slots: [
           { min: 17, max: 17 },
           { min: 15, max: 21 },
@@ -246,8 +279,23 @@ test.each([
 
   const data = buildShopData(catalog, imageIndexFixture(catalog), tags);
   expect(selectShop(data, defaultShopId)?.rowsByItemId.get(5)?.sell?.price).toEqual(expected);
-  const quotes = itemSellQuotes(catalog.sellPrices, 5, catalog.shops, catalog.items, () => null);
+  const quotes = itemSellQuotes(catalog, 5, () => null);
   expect(quotes).toMatchObject([{ price: expected }]);
+});
+
+test("菜价按实际熟练度配置计算并在求和后四舍五入", () => {
+  const { catalog } = fixture();
+  const dish = catalog.items.find(({ id }) => id === 5);
+  if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
+  dish.cookingRecipe = cookingFixture([{ kind: "item", position: 1, itemId: 4 }]);
+  catalog.cookingMastery = [
+    { id: 1, saleBonusBasisPoints: null },
+    { id: 2, saleBonusBasisPoints: 1250 },
+  ];
+  expect(itemSellQuotes(catalog, 5, () => null)[0]?.price).toMatchObject({
+    kind: "ingredients",
+    range: { min: 15, max: 23, masteryBonuses: [null, 1250], partial: false },
+  });
 });
 
 test("衣橱按页签、部位与外观标签区分同名分类，并与穿戴对象取交集", () => {

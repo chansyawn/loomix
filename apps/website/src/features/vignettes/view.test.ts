@@ -11,6 +11,7 @@ import {
   vignette,
 } from "../../../../../packages/schema/tests/fixture";
 import { findVignetteUses } from "./requirement-matching";
+import { vignetteGuides } from "./guides";
 import { creatureVignettes, neighborVignettes, toVignetteDetail, toVignetteList } from "./view";
 import { neighborFixture } from "@/features/neighbors/fixture";
 
@@ -87,7 +88,7 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
   template.requirements[0] = {
     target: { allTagIds: [20, 30] },
     support: { allTagIds: [40] },
-    quantity: { displayed: 2, configured: 3 },
+    quantity: 2,
     area: null,
     examples: [
       { itemId: 2, quantity: 1 },
@@ -161,6 +162,7 @@ test("尺寸标签约束摆放家具，详情与反查使用相同条件", () =>
   ];
 
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
+  expect(vignetteGuides(detail!).map((page) => page.id)).toEqual([96, 103, 104]);
   expect(detail?.requirements).toMatchObject([
     {
       sizeLabel: "1 × 1",
@@ -210,7 +212,7 @@ test("指定物品补入示例，已有的同物品示例沿用客户端数量",
   const requirement = template.requirements[0]!;
   const support = { itemId: 2 };
   template.requirements = [
-    { ...requirement, quantity: { configured: 2, displayed: 1 } },
+    { ...requirement, quantity: 1 },
     { ...requirement, target: { itemId: 3 }, support, examples: [{ itemId: 3, quantity: 2 }] },
     { ...requirement, target: { itemId: 4 }, examples: [{ itemId: 3, quantity: 2 }] },
   ];
@@ -219,7 +221,11 @@ test("指定物品补入示例，已有的同物品示例沿用客户端数量",
 
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
   expect(detail?.requirements).toMatchObject([
-    { support: null, examples: [{ item: { id: 2 }, quantity: 1 }] },
+    {
+      support: null,
+      quantity: 1,
+      examples: [{ item: { id: 2 }, quantity: 1 }],
+    },
     { support: "展台", examples: [{ item: { id: 3 }, quantity: 2 }] },
     { examples: [{ item: { id: 4 } }, { item: { id: 3 }, quantity: 2 }] },
   ]);
@@ -273,6 +279,12 @@ test("物品相邻和靠水规则进入对应行", () => {
   ];
 
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
+  expect(vignetteGuides({ ...detail!, site: "water-edge" }).map((page) => page.id)).toEqual([
+    98, 103, 106,
+  ]);
+  expect(vignetteGuides({ ...detail!, site: "beach" }).map((page) => page.id)).toEqual([
+    102, 103, 106,
+  ]);
   expect(detail?.requirements.map(({ instructions }) => instructions)).toEqual([
     ["与花植 且 灌木相邻摆放"],
     ["与长椅相邻摆放", "靠近水域"],

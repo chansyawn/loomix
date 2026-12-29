@@ -1,3 +1,4 @@
+import type { GuideTarget } from "@/features/handbook/guide-pages";
 import type { OmnidexDetailDocument } from "./document";
 import { clothingDetailPresentation } from "@/features/clothing/detail-presentation";
 import { creaturesDetailPresentation } from "@/features/creatures/detail-presentation";
@@ -8,10 +9,11 @@ import { constructionPresentation, fruitPresentation } from "@/features/construc
 import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
 import type { DetailField, DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 
-export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections"> & {
+export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections" | "guides"> & {
   classification?: string | null;
   fields?: readonly DetailField[];
   sourceFields?: readonly DetailField[];
+  sourceGuides?: readonly GuideTarget[];
   resultFields?: readonly DetailField[];
   relatedFields?: readonly DetailField[];
 };
@@ -24,6 +26,7 @@ export function omnidexDetailPresentation({
   cardDetails,
   rewards,
   ingredientPrices,
+  itemRelations,
 }: OmnidexDetailDocument): OmnidexDetailPresentation {
   const tags = overview.detailTags;
   switch (model.category) {
@@ -43,7 +46,7 @@ export function omnidexDetailPresentation({
     case "creatures":
       return creaturesDetailPresentation(model.detail);
     case "plants":
-      return plantsDetailPresentation(model.detail, tags.origin, areaLoad);
+      return plantsDetailPresentation(model.detail, tags.origin, itemRelations?.felling, areaLoad);
     case "dishes":
       return dishesDetailPresentation(
         model.detail,

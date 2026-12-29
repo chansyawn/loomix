@@ -1,5 +1,6 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
 import type { CardFaceData } from "@/features/resources/card-face-image";
 
 type Destination = LinkComponentProps<"a">;
@@ -35,6 +36,7 @@ export type DetailField = {
 
 export type DetailFieldGroup = {
   title: string;
+  guides?: readonly GuideTarget[];
   anchor?: string;
   fields: readonly DetailField[];
 };

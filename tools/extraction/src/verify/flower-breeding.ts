@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { flowerBreedingFile } from "../extraction/external/flower-breeding.ts";
 import type { FrozenFlowerBreeding } from "../extraction/external/flower-breeding.ts";
 
 export function verifyFlowerBreeding(
   catalog: Catalog,
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
   input: FrozenFlowerBreeding,
 ): void {
   const recipeKey = (seriesId: number, parentItemIds: [number, number], productItemId: number) =>

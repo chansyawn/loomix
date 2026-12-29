@@ -11,7 +11,6 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
       filterTags: [],
       memberships: [],
       ingredientTags: [],
-      hasUnconfirmedMembership: false,
     };
   const memberships = data.memberships(record).map((group) => ({
     id: group.id,
@@ -27,7 +26,6 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
   return {
     ...overviewTags(data.index, record),
     memberships,
-    hasUnconfirmedMembership: data.unconfirmedMemberKinds.has(record.kind),
     ingredientTags: ingredientUsage(data.ingredients, record.id)?.tags ?? [],
   };
 }

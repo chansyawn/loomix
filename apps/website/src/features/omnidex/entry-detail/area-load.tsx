@@ -1,5 +1,5 @@
-import { BookOpenIcon } from "lucide-react";
-import { EntryIconLink } from "@/features/entry-relations/links";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
+import { guidePages } from "@/features/handbook/guide-pages";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import { m } from "@/paraglide/messages.js";
@@ -11,7 +11,7 @@ export function areaLoadFields(
   label = m.area_load(),
 ): DetailField[] {
   if (!load) return [];
-  const { value, defaultLimit, guidePageId } = load;
+  const { value, defaultLimit } = load;
   const hint =
     defaultLimit === undefined
       ? undefined
@@ -30,15 +30,7 @@ export function areaLoadFields(
       value: (
         <div className="flex min-h-8 items-center gap-1 tabular-nums">
           {formatCount(value)}
-          {guidePageId !== undefined && (
-            <EntryIconLink
-              label={m.nav_life_guide()}
-              className="size-7 text-muted-foreground hover:text-link"
-              destination={{ to: "/life-guide", search: { page: guidePageId } }}
-            >
-              <BookOpenIcon aria-hidden="true" className="size-4" />
-            </EntryIconLink>
-          )}
+          <GuideDialog subject={label} pages={[guidePages.capacity]} />
         </div>
       ),
     },

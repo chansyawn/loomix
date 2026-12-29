@@ -1,19 +1,29 @@
 import { z } from "zod";
+import { VignetteSchema } from "../vignettes/index.ts";
+import { AbilitySchema } from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
   AreaLoadSchema,
+  CatchActivitySchema,
+  CatchOutcomeSchema,
+  CookingMasterySchema,
+  DiggingTriggerSchema,
+  GatheringProbabilityReferenceSchema,
   hasCatalogItemDetail,
+  matchesGatheringActivity,
+  RaritySchema,
   SellPriceSchema,
   ShopIdSchema,
 } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
+import { LockedHourSchema, SpawnVariantSchema } from "../starsea/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
-import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
+import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 91;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 98;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -30,6 +40,7 @@ export type WebsiteViewLocale = (typeof websiteViewLocales)[number];
 export const WebsiteViewLocaleSchema = ContextSchema.shape.locale;
 export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
+export const WEBSITE_VIDEO_INVENTORY_FILE = "video-inventory.json";
 export const detailKinds = ["omnidex", "neighbors", "islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
 export const clothingViewPaths = {
@@ -59,7 +70,8 @@ export const staticViewPaths = [
   "neighbors/index",
   "starsea/index",
   "vignettes/index",
-  "life-guide/index",
+  "handbook/activities",
+  "handbook/guide",
   ...Object.values(clothingViewPaths),
   ...omnidexTabPaths,
   ...Object.values(shopSlugs).map((slug) => `shops/${slug}` as const),
@@ -117,10 +129,189 @@ const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
-const priceRange = z.strictObject({
-  min: z.number().int().nonnegative(),
-  max: z.number().int().nonnegative(),
+const probability = z.number().positive().max(1);
+// 只校验同一组完整候选。反向来源中的占比可能来自多个不同的池。
+function isCompleteDistribution(values: number[]) {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return Math.abs(total - 1) <= values.length * Number.EPSILON;
+}
+
+function completeRewardChances(rewards: { probability: number | null }[]) {
+  return isCompleteDistribution(rewards.map((reward) => reward.probability ?? 0));
+}
+
+const spawnSummary = z.object({
+  categories: namedRecord.array().min(1),
 });
+const spawnShares = z.object({
+  shares: z.tuple([probability, probability, probability]),
+  vignette: namedRecord.nullable(),
+});
+const regionalCreature = namedRecord.extend({
+  image: z.string().nullable(),
+  category: namedRecord,
+  variant: SpawnVariantSchema.nullable(),
+});
+const creatureSpawnSource = z.object({
+  region: namedRecord,
+  category: namedRecord,
+  categoryIsletCount: z.number().int().nonnegative(),
+  weights: spawnShares.extend({ variant: SpawnVariantSchema.nullable() }).array().min(1).max(2),
+});
+const isletItem = namedRecord.extend({
+  group: z.object({ id: IdSchema, label: z.string().min(1) }),
+});
+const isletCreature = isletItem
+  .extend({
+    listed: z.boolean(),
+    sources: z
+      .object({ regionId: IdSchema, shares: spawnShares.shape.shares })
+      .array()
+      .refine(
+        (sources) => new Set(sources.map(({ regionId }) => regionId)).size === sources.length,
+        "同一生物在每个探索区域只能有一份刷新概率",
+      ),
+  })
+  .refine(({ listed, sources }) => listed || sources.length > 0, "区域生物缺少刷新来源");
+
+function completeIsletSpawns(creatures: z.infer<typeof isletCreature>[]) {
+  const groups = new Map<string, number[][]>();
+  for (const { sources, group } of creatures) {
+    for (const { regionId, shares } of sources) {
+      const key = `${regionId}:${group.id}`;
+      const rows = groups.get(key) ?? [];
+      rows.push(shares);
+      groups.set(key, rows);
+    }
+  }
+  for (const rows of groups.values()) {
+    if (!rows[0]!.every((_, tier) => isCompleteDistribution(rows.map((row) => row[tier]!))))
+      return false;
+  }
+  return true;
+}
+
+const giftBoxRelation = namedRecord.extend({ probability });
+const sourceGiftBoxes = giftBoxRelation.array().min(1).optional();
+const giftBox = z.object({
+  rewards: giftBoxRelation
+    .extend({ quantity: IdSchema })
+    .array()
+    .min(1)
+    .refine(completeRewardChances, "同一礼盒的直接奖励概率之和应为 1"),
+  sources: list,
+});
+const activities = CatchActivitySchema.array().min(1);
+const hangoutReward = namedRecord.extend({
+  image: z.string().nullable(),
+  rarity: RaritySchema.nullable(),
+  quantity: IdSchema,
+  probability,
+});
+const gatheringReward = hangoutReward.extend({
+  probability: probability.nullable(),
+  aliases: z.string().array().optional(),
+  card: cardReferenceSchema.optional(),
+});
+const gatheringBase = z.strictObject({
+  id: IdSchema,
+  probabilityReference: GatheringProbabilityReferenceSchema,
+});
+const gatheringTarget = gatheringBase.extend({
+  activity: z.enum(["mining", "felling"]),
+  name: z.string().min(1),
+  image: z.string().nullable(),
+  gatherCount: IdSchema,
+});
+const diggingRule = gatheringBase.extend({
+  activity: z.literal("digging"),
+  trigger: DiggingTriggerSchema,
+});
+const rewardList = { rewards: gatheringReward.array().min(1) };
+const gatheringGroup = z
+  .discriminatedUnion("activity", [
+    gatheringTarget.extend(rewardList),
+    diggingRule.extend(rewardList),
+  ])
+  .refine(matchesGatheringActivity)
+  .refine(
+    ({ rewards, probabilityReference }) =>
+      (!probabilityReference && rewards.every(({ probability }) => probability === null)) ||
+      (rewards.every(({ probability }) => probability !== null) && completeRewardChances(rewards)),
+    "采集概率应整组留空或合计为 1，有参考说明时必须提供概率",
+  );
+const outcome = { quantity: IdSchema, probability: probability.nullable() };
+const gatheringSource = z
+  .discriminatedUnion("activity", [gatheringTarget.extend(outcome), diggingRule.extend(outcome)])
+  .refine(matchesGatheringActivity)
+  .refine((source) => !source.probabilityReference || source.probability !== null);
+const gatheringSources = gatheringSource.array().min(1).optional();
+export type GatheringGroup = z.infer<typeof gatheringGroup>;
+export type GatheringSource = z.infer<typeof gatheringSource>;
+const matchRewards = hangoutReward
+  .array()
+  .min(1)
+  .refine(completeRewardChances, "同一比赛结果的奖励概率之和应为 1");
+const hangoutRewards = z.strictObject({
+  matches: z
+    .strictObject({
+      activities,
+      win: matchRewards,
+      draw: matchRewards,
+      lose: matchRewards,
+      uniformMaterialChance: probability.nullable(),
+    })
+    .refine(
+      ({ lose, uniformMaterialChance }) =>
+        uniformMaterialChance === null ||
+        (lose.length > 1 && lose.every((reward) => reward.probability === uniformMaterialChance)),
+      "合并的材料概率与奖励不符",
+    )
+    .array(),
+  treasure: hangoutReward
+    .refine((reward) => reward.probability === 1, "挖宝直接给予礼盒")
+    .nullable(),
+});
+const hangoutSource = z.discriminatedUnion("outcome", [
+  z.strictObject({ outcome: CatchOutcomeSchema, activities, quantity: IdSchema, probability }),
+  z.strictObject({ outcome: z.literal("participate"), quantity: IdSchema }),
+]);
+export type HangoutRewards = z.infer<typeof hangoutRewards>;
+export type HangoutSource = z.infer<typeof hangoutSource>;
+const activitiesView = z.strictObject({
+  gathering: gatheringGroup.array(),
+  hangouts: hangoutRewards,
+  abilities: z
+    .strictObject({
+      id: IdSchema,
+      name: z.string().min(1),
+      aliases: z.string().array().optional(),
+      avatar: z.string().nullable(),
+      abilities: AbilitySchema.array().min(1),
+    })
+    .array(),
+});
+export type ActivitiesView = z.infer<typeof activitiesView>;
+const priceRange = z.strictObject({ min: IdSchema, max: IdSchema });
+const dishPriceRange = priceRange
+  .extend({
+    slots: priceRange.array().min(1),
+    masteryBonuses: CookingMasterySchema.shape.saleBonusBasisPoints.array().min(1),
+    partial: z.boolean(),
+  })
+  .refine(
+    ({ min, max, slots, masteryBonuses }) =>
+      min <= max &&
+      slots.every((slot) => slot.min <= slot.max) &&
+      masteryBonuses.slice(1).every((bonus) => bonus !== null),
+    "菜肴售价范围或熟练度加成无效",
+  );
+export type DishPriceRange = z.infer<typeof dishPriceRange>;
+const sellDisplayPrice = z.union([
+  SellPriceSchema.shape.price,
+  z.strictObject({ kind: z.literal("ingredients"), range: dishPriceRange }),
+]);
+const sellQuote = z.object({ price: sellDisplayPrice });
 const ingredientPrices = z
   .strictObject({
     shop: z.strictObject({ id: ShopIdSchema, name: z.string() }),
@@ -129,13 +320,7 @@ const ingredientPrices = z
       z.string().refine((id) => detailId(id) !== null),
       z.strictObject({
         currencyIndex: z.number().int().nonnegative(),
-        price: z.union([
-          SellPriceSchema.shape.price,
-          z.strictObject({
-            kind: z.literal("ingredients"),
-            estimate: priceRange.extend({ slots: priceRange.array() }),
-          }),
-        ]),
+        price: sellDisplayPrice,
       }),
     ),
   })
@@ -144,6 +329,19 @@ const ingredientPrices = z
       Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
     "食材出售报价引用了未知货币",
   );
+const plantCultivation = z.enum([
+  "tree",
+  "fruitTree",
+  "shrub",
+  "flower",
+  "crop",
+  "largeCrop",
+  "unusualCrop",
+  "kingCrop",
+  "colorfulKingCrop",
+]);
+export type PlantCultivation = z.infer<typeof plantCultivation>;
+
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
@@ -151,21 +349,41 @@ const detailSchemas = {
       .strictObject({
         value: AreaLoadSchema.unwrap(),
         defaultLimit: z.number().int().positive().optional(),
-        guidePageId: IdSchema.optional(),
       })
       .optional(),
-    model: z.object({
-      category: z.string(),
-      detail: z.object({}),
-      memberRelations: z.object({
-        groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
-        counterparts: list,
-        sourceSeeds: list,
-      }),
-    }),
-    overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
+    model: z
+      .object({
+        category: z.string(),
+        detail: z.object({
+          kind: z.string().optional(),
+          cultivation: plantCultivation.nullable().optional(),
+        }),
+        memberRelations: z.object({
+          groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
+          counterparts: list,
+          sourceSeeds: list,
+        }),
+      })
+      .refine(
+        ({ category, detail }) =>
+          category !== "plants" || detail.kind === "series" || detail.cultivation !== undefined,
+        "单品植物详情缺少种植类型",
+      ),
+    overview: z.object({ memberships: list }),
     uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
-    itemRelations: z.object({ vignettes: list.optional() }).optional(),
+    itemRelations: z
+      .object({
+        vignettes: list.optional(),
+        creatureSpawns: creatureSpawnSource.array().min(1).optional(),
+        giftBox: giftBox.optional(),
+        sourceGiftBoxes,
+        felling: gatheringGroup.refine((group) => group.activity === "felling").optional(),
+        gatheringSources,
+        hangoutSources: hangoutSource.array().min(1).optional(),
+      })
+      .optional(),
+    cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes, gatheringSources })).optional(),
+    sell: sellQuote.array().optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
@@ -174,16 +392,41 @@ const detailSchemas = {
       keepsakes: list,
       exclusive: z.object({ clothing: list, titles: list }).nullable(),
     }),
-    islets: z.object({ islets: list, unconfirmedRegions: list }),
+    islets: list,
     vignettes: list,
   }),
-  islets: namedRecord.extend({
-    illustrated: z.boolean(),
-    regions: list,
-    creatures: list.nullable(),
-    specialties: list.nullable(),
+  islets: namedRecord
+    .extend({
+      illustrated: z.boolean(),
+      lockedHour: LockedHourSchema,
+      levelWeights: z.array(z.number().int().nonnegative()).max(4),
+      levelFlowerIds: IdSchema.array().min(3).max(4).nullable(),
+      regions: namedRecord.array(),
+      explorationRegions: IdSchema.array(),
+      creatures: isletCreature
+        .array()
+        .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, "星屿生物重复")
+        .refine(completeIsletSpawns, "同一区域同类生物每档刷新概率之和应为 1"),
+      mining: z.boolean(),
+      specialties: isletItem
+        .extend({ explorationCount: z.number().int().nonnegative() })
+        .array()
+        .nullable(),
+    })
+    .refine(
+      ({ creatures, explorationRegions, regions }) =>
+        explorationRegions.every((id) => regions.some((region) => region.id === id)) &&
+        creatures.every(({ sources }) =>
+          sources.every(({ regionId }) => explorationRegions.includes(regionId)),
+        ),
+      "星屿生物的刷新来源必须属于该岛的探索区域",
+    ),
+  vignettes: namedRecord.extend({
+    site: VignetteSchema.shape.site,
+    requiresAdjacency: z.boolean(),
+    requirements: z.object({ quantity: IdSchema, sizeLabel: z.string().nullable() }).array(),
+    unassignedItemRules: list,
   }),
-  vignettes: namedRecord.extend({ requirements: list, unassignedItemRules: list }),
 };
 const clothing = z.object({
   items: list,
@@ -194,7 +437,12 @@ const clothing = z.object({
   viewCounts: counts,
 });
 const shop = z.object({
-  currentShop: z.object({ rowsByItemId: map, purchaseCurrencies: map }).nullable(),
+  currentShop: z
+    .object({
+      rowsByItemId: z.map(IdSchema, z.object({ sell: sellQuote.optional() })),
+      purchaseCurrencies: map,
+    })
+    .nullable(),
   visibleShops: list,
 });
 const rewardCollections = namedRecord.extend({ rewards: list, members: list }).array();
@@ -259,9 +507,18 @@ const staticViewSchemas = {
       .strictObject({ value: z.string().regex(/^[1-9]\d*$/), label: z.string().min(1) })
       .array(),
   }),
-  "starsea/index": z.object({ regions: list, islets: list }),
+  "starsea/index": z.object({
+    regions: namedRecord.extend({ regionalCreatures: regionalCreature.array() }).array(),
+    islets: namedRecord
+      .extend({
+        lockedHour: LockedHourSchema,
+        regions: namedRecord.extend({ resources: spawnSummary.nullable() }).array(),
+      })
+      .array(),
+  }),
+  "handbook/activities": activitiesView,
   "vignettes/index": list,
-  "life-guide/index": GuideViewSchema,
+  "handbook/guide": GuideViewSchema,
   [clothingViewPaths.items]: clothing,
   [clothingViewPaths.outfits]: clothing,
   [clothingViewPaths.appearances]: clothing,

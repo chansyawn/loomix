@@ -4,7 +4,7 @@ import { IdSchema } from "@loomix/schema/common";
 import { z } from "zod";
 import type { EvidenceSource } from "../../../evidence/domain-schema.ts";
 import type { IndexedAsset } from "../../../types.ts";
-import { readConfigJson } from "../../decode/config-assets.ts";
+import { readFixedConfig } from "../../decode/config-assets.ts";
 import { hashTextKey, type Tables } from "../../decode/tables.ts";
 import { textSource } from "./channels.ts";
 
@@ -41,9 +41,9 @@ export function readGlennsShopUi(
   assets: readonly IndexedAsset[],
   tables: Tables,
 ): GlennsShopUi {
-  const config = readConfigJson(work, assets, "glennsShopUi");
-  const { packetTabInfos } = storeTabsSchema.parse(config.value)["1"];
-  const source = { ...config.source, pointer: "/1/packetTabInfos" };
+  const asset = readFixedConfig(work, assets, "glennsShopUi");
+  const { packetTabInfos } = storeTabsSchema.parse(asset.data)["1"];
+  const source = { ...asset.source, pointer: "/1/packetTabInfos" };
   const tabs: ShopTab[] = [];
   const tabIdsByGroup = new Map<number, number[]>();
   const tabEvidence: EvidenceSource[] = [source];

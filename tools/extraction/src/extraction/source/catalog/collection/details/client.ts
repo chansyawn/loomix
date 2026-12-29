@@ -89,7 +89,7 @@ export function recordDetail<T>(
       result.sources,
       "Explicit client configuration ID/reference join; no name-based association",
       field === "detail.treeDrops"
-        ? "保留客户端条目；模式 2 的概率按条目权重除以整组总权重计算；不推断果实概率、数量和运行限制"
+        ? "果实取自树木配置，伐木产物按随机池原始行保留物品与权重"
         : "Preserve client values; do not infer units, runtime probabilities, or missing defaults",
       result.reason,
     );

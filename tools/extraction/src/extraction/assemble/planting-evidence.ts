@@ -1,20 +1,20 @@
 import type { Dataset } from "@loomix/schema/dataset";
-import type { FieldEvidence } from "../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../evidence/domain-schema.ts";
 import type { CollectionEvidence } from "../source/catalog/collection/evidence.ts";
 import { evidenceField } from "./validate-evidence.ts";
 
 export function plantingDomainEvidence(
   proofs: CollectionEvidence[],
   dataset: Dataset,
-): FieldEvidence[] {
+): FieldProvenance[] {
   const items = new Map(dataset.catalog.items.map((item) => [item.id, item]));
-  return proofs.flatMap((proof): FieldEvidence[] => {
+  return proofs.flatMap((proof): FieldProvenance[] => {
     // 生长配置已内嵌到同 ID 的种子，配置字段映射到 growth 下。
     if (proof.field === "image" || proof.field.endsWith(".image")) return [];
     let fieldPath = proof.owner === "seed" ? proof.field : `growth.${proof.field}`;
     const seed = items.get(proof.id);
     if (seed?.kind !== "seed") throw new Error(`Missing growth owner ${proof.id}`);
-    const sources: FieldEvidence["sources"] = proof.sources.map(
+    const sources: FieldProvenance["sources"] = proof.sources.map(
       ({ file, table, rowOffset, fields }) => ({
         kind: "table",
         file,
@@ -23,7 +23,7 @@ export function plantingDomainEvidence(
         fields,
       }),
     );
-    const admissions: FieldEvidence[] = [];
+    const admissions: FieldProvenance[] = [];
     if (proof.owner === "growth" && proof.field.startsWith("stages.")) {
       const [, stageId, field] = proof.field.split(".");
       const index = seed.growth.stages.findIndex((stage) => stage.stageItemId === Number(stageId));

@@ -10,12 +10,17 @@ export function SearchThumbnail({ target, image }: { target: SearchTarget; image
     target.kind === "islet" ||
     target.kind === "vignette" ||
     (target.kind === "seasonSection" && target.search.chapter !== undefined);
-  const tool = target.kind === "tool" ? appArtwork(target.id) : undefined;
+  const artwork =
+    target.kind === "handbook" || target.kind === "guidePage"
+      ? appArtwork("/handbook")
+      : target.kind === "shops" || target.kind === "tool" || target.kind === "starseaMap"
+        ? appArtwork(target.id)
+        : undefined;
   const src = photo && image ? (image.startsWith("/") ? image : resourceUrl(image)) : undefined;
   return (
     <span aria-hidden className="grid size-10 shrink-0 place-items-center">
-      {tool ? (
-        <AppIcon artwork={tool} className="size-8 border" />
+      {artwork ? (
+        <AppIcon artwork={artwork} className="size-8 border" />
       ) : src ? (
         <img
           key={src}

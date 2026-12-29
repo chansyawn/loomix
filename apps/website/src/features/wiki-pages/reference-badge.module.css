@@ -1,0 +1,10 @@
+.reference {
+  --muted: light-dark(#d8efe8, #21483f);
+  --foreground: light-dark(#15594f, #a6eada);
+  --control-hover: light-dark(#c6e7dc, #275349);
+  --control-pressed: light-dark(#b3dfd1, #2b5b51);
+
+  &[data-popup-open] {
+    --fill: var(--control-pressed);
+  }
+}

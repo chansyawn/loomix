@@ -1,5 +1,7 @@
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
@@ -39,6 +41,7 @@ export function VignetteListPage({
 
   return (
     <ListPage layout={search.layout} title={toolbar.title}>
+      <GuideDialog header pages={[guidePages.site, guidePages.placingItems]} />
       <ListToolbar
         summary={{ total: visible.length, chips, onClear: clearFilters }}
         {...toolbar}

@@ -36,6 +36,17 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
   );
 }
 
+function RequirementQuantity({ target, quantity }: Pick<Requirement, "target" | "quantity">) {
+  if (target.kind === "item" && target.item)
+    return <PlacementItem item={target.item} quantity={quantity} />;
+  return (
+    <>
+      <AccordionTitle>{target.kind === "tags" ? target.name : m.unknown_item()}</AccordionTitle>
+      <RelationQuantity value={quantity} />
+    </>
+  );
+}
+
 function PlacementNotes({ requirement, position }: { requirement: Requirement; position: number }) {
   const { target, quantity, examples, sizeLabel, support, instructions } = requirement;
   const duplicate =
@@ -109,17 +120,8 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
               className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 type-body"
             >
               <div className="contents @xl:flex @xl:min-w-0 @xl:items-center @xl:gap-x-4">
-                <div className="flex min-w-0 items-center gap-2 wrap-anywhere @xl:min-w-24">
-                  {target.kind === "item" && target.item ? (
-                    <PlacementItem item={target.item} quantity={quantity} />
-                  ) : (
-                    <>
-                      <AccordionTitle>
-                        {target.kind === "tags" ? target.name : m.unknown_item()}
-                      </AccordionTitle>
-                      <RelationQuantity value={quantity} />
-                    </>
-                  )}
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere @xl:min-w-24">
+                  <RequirementQuantity target={target} quantity={quantity} />
                 </div>
                 <PlacementNotes requirement={requirement} position={position} />
               </div>

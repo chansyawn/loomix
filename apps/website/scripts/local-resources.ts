@@ -31,6 +31,12 @@ export function localResources(
     configureServer(server) {
       server.middlewares.use(localResourceMiddleware(resourceRoot));
     },
+    configurePreviewServer(server) {
+      // 预览的静态文件服务会忽略视频 Range。复用分段读取，并只提供本次构建的资源副本。
+      const { root, environments } = server.config;
+      const resources = path.resolve(root, environments.client.build.outDir, "resources");
+      server.middlewares.use(localResourceMiddleware(resources));
+    },
     writeBundle: {
       sequential: true,
       async handler(options) {

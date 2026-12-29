@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
-import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import { entityLoadsSchema } from "../extraction/source/catalog/area-load.ts";
-import type { readConfigJson } from "../extraction/source/decode/config-assets.ts";
+import type { readFixedConfig } from "../extraction/source/decode/config-assets.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { profile } from "../profile.ts";
 import { groupBy } from "../workflow/group-by.ts";
@@ -11,9 +11,9 @@ import { verifyFieldSources } from "./evidence.ts";
 
 export function verifyAreaLoads(
   dataset: Dataset,
-  fields: readonly FieldEvidence[],
+  fields: readonly FieldProvenance[],
   tables: Tables,
-  config: ReturnType<typeof readConfigJson>,
+  config: ReturnType<typeof readFixedConfig>,
 ) {
   const { playerTable, limitKey, entityTable, expected } = profile.areaLoad;
   const limits = tables.rows(playerTable).filter((row) => tables.id(row) === limitKey);
@@ -25,7 +25,7 @@ export function verifyAreaLoads(
 
   const main = tables.byId(profile.roots.items);
   const entities = groupBy(tables.rows(entityTable), (row) => tables.id(row));
-  const rows = entityLoadsSchema.parse(config.value);
+  const rows = entityLoadsSchema.parse(config.data);
   const byItem = groupBy(rows.entries(), ([, row]) => row.id);
   const proofs = fields.filter((field) => field.fieldPath === "areaLoad");
   const items = new Map(dataset.catalog.items.map((item) => [item.id, item]));

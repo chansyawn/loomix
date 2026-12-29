@@ -64,8 +64,8 @@ export function SeasonRewards({ season }: { season: Season }) {
   return (
     <div
       className={cn(
-        "grid min-w-0 items-start gap-6 @2xl/page:gap-[clamp(1.5rem,4cqi,3rem)]",
-        milestones.length > 0 && collections.length > 0 && "@2xl/page:grid-cols-2",
+        "grid min-w-0 items-start gap-6 @3xl/page:gap-[clamp(1.5rem,4cqi,3rem)]",
+        milestones.length > 0 && collections.length > 0 && "@3xl/page:grid-cols-2",
       )}
     >
       {!!milestones.length && (

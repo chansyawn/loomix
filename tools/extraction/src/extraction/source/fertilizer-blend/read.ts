@@ -8,7 +8,7 @@ import {
 } from "@loomix/schema/fertilizer-blend";
 import { profile } from "../../../profile.ts";
 import { fieldSource, textSource } from "../../evidence/table.ts";
-import type { FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { FieldProvenance } from "../../evidence/domain-schema.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import { splitTags } from "../catalog/model.ts";
@@ -35,7 +35,7 @@ const products = {
 
 export interface FertilizerBlendObservation {
   data: FertilizerBlend;
-  proofs: FieldEvidence[];
+  proofs: FieldProvenance[];
   unverifiedItemIds: number[];
 }
 
@@ -53,7 +53,7 @@ export function readFertilizerBlend(
   tags: ClientGameplayTagIndex,
   availableItemIds: ReadonlySet<number>,
 ): FertilizerBlendObservation {
-  const proofs: FieldEvidence[] = [];
+  const proofs: FieldProvenance[] = [];
   const list = (root: number, fields: number[]) =>
     tables.rows(root).map((row) => fieldSource(row, fields));
   const itemTagFields = Object.values(TAG_SOURCE_FIELDS);

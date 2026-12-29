@@ -8,6 +8,10 @@ import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexRelationEntry } from "../entry-detail/relation-fields";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
+import { remainingSourceHints } from "@/features/handbook/activities/gathering/labels";
+import { sourceGiftBoxFields } from "../entry-detail/gift-box-fields";
 import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
 import { omnidexCardChapters, omnidexEntryLocation, plantDropsAnchor } from "../entry-location";
@@ -24,6 +28,7 @@ export function omnidexCardsSection(
   return {
     ...omnidexCardChapters[kind],
     count: cards.length,
+    guides: kind === "inspoCard" ? [guidePages.creatingFurniture] : undefined,
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
@@ -49,16 +54,23 @@ function CardInformation({
   exclusive?: RewardRelations["exclusive"];
 }) {
   const fields: DetailField[] = [];
-  const source = exclusiveSourceField(exclusive, card, m.acquisition());
+  const hints = [...remainingSourceHints(card.acquisitionHints, detail?.gatheringSources)];
+  const source = exclusiveSourceField(
+    exclusive,
+    { id: card.id, acquisitionHints: hints },
+    m.acquisition(),
+  );
   if (source) fields.push(source);
-  else if (card.acquisitionHints?.length) {
+  else if (hints.length) {
     fields.push({
       kind: "textList",
       label: m.acquisition(),
-      value: card.acquisitionHints,
+      value: hints,
       separator: " ·",
     });
   }
+  fields.push(...gatheringSourceFields(card.id, detail?.gatheringSources));
+  fields.push(...sourceGiftBoxFields(detail?.sourceGiftBoxes));
   if (detail?.trees.length) {
     fields.push({
       kind: "entries",

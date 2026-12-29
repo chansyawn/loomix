@@ -17,10 +17,10 @@ vp run dev
 
 本地仅从当前 worktree 根目录的 `.env` 读取项目配置，修改后重启开发服务器。CI 单独注入变量。`LOOMIX_DEV_RESOURCES` 选择开发服务器的资源来源。
 
-- `published`（默认）通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料和图片。
+- `published`（默认）通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料、图片和视频。
 - `local` 读取当前工作区的 `resources/website/`。按[客户端资源提取](tools/extraction/README.md#首次配置)准备快照并安装资源包。
 
-生产构建使用仓库提交的资源绑定。[网站资源管理](tools/resources/README.md#校验与发布)中的 `publish` 始终发布本地活动包。
+默认生产构建读取工作区的 [resource-address.json](apps/website/resource-address.json)，独立于开发服务器的资源选择。
 
 ### T3 Worktree
 
@@ -32,9 +32,21 @@ vp run dev
 
 提交信息和 PR 标题采用 Conventional Commits 和中文描述，如 `feat: 添加家具筛选`。通常省略 scope，必要时可用 `fix(website): 修复图片加载`。允许的类型见 [PR 标题检查](.github/workflows/pr-title.yml)。
 
+## 提交前检查
+
+按当前分支使用的资源选择检查。两个 [ready 任务](package.json) 都会运行静态检查、多语言检查和全仓测试。
+
+| 场景                         | 在仓库根目录依次运行                                 |
+| ---------------------------- | ---------------------------------------------------- |
+| 普通改动，沿用已发布资源     | `vp run ready`                                       |
+| 更新资源，发布前验收本地包   | `vp run ready:local`                                 |
+| 发布或复用资源后，提交 PR 前 | `vp run --no-cache resources verify`、`vp run ready` |
+
+游戏资料、资源格式或派生资料结构变化时，先[重新打包并安装](tools/extraction/README.md#提取打包与本地安装)。旧绑定与新格式可能不兼容，发布前用本地包验证[网站发布契约](apps/website/README.md#发布契约检查)和构建，通过后可在本地提交。按[资源更新流程](DEPLOYMENT.md#资源更新流程)发布或复用资源后，核对绑定，验证公网资源和生产构建。
+
 ## 提交 PR
 
 1. 从最新 `master` 创建同仓库分支，每个 PR 聚焦一项变更。
-2. 提交前运行 `vp run ready` 完成静态检查、全仓测试和构建。网站资源格式或派生资料结构有变时，先按[共享数据契约](packages/schema/README.md#资料集图片与发布)重新打包并安装本地资源，发布前再运行 `vp run ready:local` 验证本地构建和[发布契约](apps/website/README.md#发布契约检查)。
+2. 完成对应的[提交前检查](#提交前检查)。
 3. 向 `master` 提交 PR，说明目的、实现要点、影响范围和验证结果。页面改动附人工验收结果。
 4. 按 [GitHub ruleset](https://github.com/chansyawn/loomix/rules/27083719) 确认必需检查通过，按 [CI/CD 与部署](DEPLOYMENT.md#pr-检查与预览)验收预览。使用 **Squash and merge**，PR 标题省略编号，合并提交使用 `PR 标题 (#编号)`，正文沿用 PR 描述。

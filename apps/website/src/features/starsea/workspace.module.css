@@ -1,3 +1,5 @@
+@reference "../../app/styles.css";
+
 .workspace {
   --map-height: clamp(21rem, 50svh, 28rem);
   display: grid;
@@ -20,7 +22,7 @@
   padding-block-end: 0.75rem;
 }
 
-@container page (width < 42rem) {
+@variant @max-3xl/page {
   .switchableHeading {
     display: none;
   }
@@ -30,7 +32,7 @@
   }
 }
 
-@container page (width >= 42rem) {
+@variant @3xl/page {
   .workspace {
     --map-height: clamp(32rem, 100svh - 15rem, 44rem);
     grid-template-columns: minmax(0, 1fr) 19rem;

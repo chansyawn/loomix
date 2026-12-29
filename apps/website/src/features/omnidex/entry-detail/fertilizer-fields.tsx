@@ -1,5 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
+import { guidePages } from "@/features/handbook/guide-pages";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "../display/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
@@ -30,7 +31,10 @@ export function fertilizerDetailFields(data?: ReturnType<typeof projectFertilize
       anchor: "fertilizer",
       value: <IngredientUses ingredient={ingredient} icons={icons} />,
     });
-  return { effects, uses };
+  const guides = product
+    ? [guidePages.fertilizerEffects, guidePages.applyingFertilizer]
+    : undefined;
+  return { effects, uses, guides };
 }
 
 function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: FertilizerIcons }) {

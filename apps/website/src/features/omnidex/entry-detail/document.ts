@@ -68,7 +68,6 @@ export type OmnidexDetailDocument = {
 export type AreaLoadDetail = {
   value: number;
   defaultLimit?: number;
-  guidePageId?: number;
 };
 
 export function buildOmnidexDetailDocument(
@@ -99,7 +98,6 @@ function omnidexItemDetails(
 ) {
   const { id } = record;
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
-  const { sellPrices, shops, items } = data.index.catalog;
   const load =
     model.category === "plants" && model.detail.kind === "item" && model.detail.stocks.length
       ? model.detail.sourceStockLoad
@@ -112,9 +110,6 @@ function omnidexItemDetails(
         ? {
             value: load,
             defaultLimit: dataset.construction.areaLoad?.defaultLimit,
-            guidePageId: dataset.lifeGuide.pages.find(
-              (page) => page.categoryId === 7 && page.groupId === 16 && page.page === 1,
-            )?.id,
           }
         : undefined,
     defaultReturnLocation:
@@ -124,7 +119,7 @@ function omnidexItemDetails(
           ? ({ to: "/clothing", search: { view: "toolSkins" } } as const)
           : undefined,
     quotes: data.view.purchaseQuotes.get(id),
-    sell: itemSellQuotes(sellPrices, id, shops, items, data.index.image),
+    sell: itemSellQuotes(data.index.catalog, id, data.index.image),
     ...omnidexCardDetails(data, model),
     uses: {
       ...omnidexGameplayUses(data, id),

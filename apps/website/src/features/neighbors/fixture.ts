@@ -157,9 +157,12 @@ export function neighborFixture() {
     inspoBoxes: [],
     rewardDisplays: [],
     categoryRewards: [],
+    hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],
+    cookingMastery: [],
   };
   const gameplayTags: GameplayTags = {
     tags: [

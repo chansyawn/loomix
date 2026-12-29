@@ -1,4 +1,6 @@
 import { m } from "@/paraglide/messages.js";
+import { GuideDialog } from "@/features/handbook/guide-dialog";
+import { flowerGuides } from "@/features/plants/guides";
 import { FlowerBreedingChart } from "@/features/plants/flower-breeding";
 import type { FlowerBreedingSeries } from "@/features/plants/model";
 import { flowersItem } from "@/features/site-shell/tools-navigation";
@@ -21,6 +23,7 @@ export function FlowersPage({
   const selected = selectedFlowerSeries(series, selectedId);
   return (
     <PageFrame title={flowersItem.title} mode="fill">
+      <GuideDialog header pages={flowerGuides} />
       {selected ? (
         <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-4 pb-4 @3xl/page:grid-cols-[17rem_minmax(0,1fr)] @3xl/page:grid-rows-1 @3xl/page:gap-6">
           <SpeciesPicker series={series} selected={selected} onChange={(id) => onSelect(id)} />

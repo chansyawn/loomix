@@ -124,7 +124,7 @@ test("同一源对象跨用途共享原图，组装同时投影图片引用和�
     image: { assetId: object.key, variant: "banner" },
   });
   expect(result.imageJobs).toHaveLength(2);
-  expect(result.fieldEvidence.fields).toEqual(
+  expect(result.fieldProvenance.fields).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         entity: { collection: "catalog.items", id: 1 },
@@ -205,7 +205,7 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
     acquisitionHints: ["完成相关备忘事项", "采集"],
   });
   expect(result.dataset.catalog.collections[0]?.acquisitionHints).toEqual(["格连商店购买"]);
-  expect(result.fieldEvidence.fields).toContainEqual(
+  expect(result.fieldProvenance.fields).toContainEqual(
     expect.objectContaining({
       entity: { collection: "catalog.items", id: 1 },
       fieldPath: "acquisitionHints",
@@ -225,7 +225,7 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
   const missing = build();
   expect(missing.dataset.catalog.items[0]).toMatchObject({ acquisitionHints: null });
   expect(missing.dataset.catalog.collections[0]?.acquisitionHints).toBeNull();
-  expect(missing.fieldEvidence.fields).toEqual(
+  expect(missing.fieldProvenance.fields).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         entity: { collection: "catalog.items", id: 1 },
@@ -281,7 +281,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
       { use: stage.id, object: null, reason: stage.reason },
     ]),
   );
-  expect(result.fieldEvidence.fields).toContainEqual(
+  expect(result.fieldProvenance.fields).toContainEqual(
     expect.objectContaining({
       entity: { collection: "catalog.items", id: 3 },
       fieldPath: "image",
@@ -306,7 +306,7 @@ test("同图不同 owner 不得借用对方用途，防止图片正确但来源�
   const result = assemble(observations, [original], emptyFlowerBreeding());
   expect(result.imageJobs).toHaveLength(1);
   expect(
-    result.fieldEvidence.fields
+    result.fieldProvenance.fields
       .filter((proof) => proof.fieldPath === "image")
       .map((proof) => proof.entity.id),
   ).toEqual([1, 2]);

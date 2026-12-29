@@ -36,14 +36,14 @@ function cookingOption(id: number | null | undefined, label: string | null | und
 }
 export function projectDishes({
   catalog,
-  listed,
+  detailItems,
   icons,
   cards,
   base,
   tagsFor,
 }: OmnidexIndexes): DishProjection {
   return {
-    items: listed
+    items: detailItems
       .filter((item) => item.kind === "dish")
       .map((item) => ({
         ...base(item),
