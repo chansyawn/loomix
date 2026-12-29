@@ -1,7 +1,7 @@
 import { CatchOutcomeSchema, type HangoutGame, type ItemAmount } from "@loomix/schema/catalog";
 import type { HangoutRewards, HangoutSource } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { rewardProbabilities } from "@/features/omnidex/data/reward-probabilities";
+import { rewardProbabilities } from "@loomix/game/rewards";
 
 type Match = Exclude<HangoutGame, { activity: "treasure" }>;
 type MatchRewards = HangoutRewards["matches"][number];

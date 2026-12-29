@@ -8,7 +8,8 @@ import { BlendPanel, BlendSummary, blendPreview } from "./blend-panel";
 import { FarmingLevel } from "./farming-level";
 import { fertilizerGuide } from "./guide";
 import { IngredientPicker } from "./ingredient-picker";
-import { setIngredientCount, type IngredientSelection } from "./model";
+import type { IngredientSelection } from "@loomix/game/fertilizer";
+import { setIngredientCount } from "./model";
 import { fertilizerSearchFor, resolveFertilizerSearch, type FertilizerSearch } from "./search";
 
 export function FertilizerPage({

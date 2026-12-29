@@ -1,7 +1,8 @@
 import { stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import type { FertilizerData } from "./data";
-import { selectableLevels, type IngredientSelection } from "./model";
+import type { IngredientSelection } from "@loomix/game/fertilizer";
+import { selectableLevels } from "./model";
 
 const ingredient = z.tuple([z.int().positive(), z.int().positive()]);
 export const fertilizerSearchSchema = z.object({

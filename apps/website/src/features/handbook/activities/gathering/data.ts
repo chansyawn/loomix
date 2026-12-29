@@ -1,6 +1,6 @@
 import type { GatheringGroup, GatheringSource } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { rewardProbabilities } from "@/features/omnidex/data/reward-probabilities";
+import { rewardProbabilities } from "@loomix/game/rewards";
 import { entrySummary } from "@/features/omnidex/data/entry";
 
 export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexIndexes) {

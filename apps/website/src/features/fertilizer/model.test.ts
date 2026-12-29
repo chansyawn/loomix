@@ -1,17 +1,14 @@
 import type { ListSort } from "@/features/wiki-pages/list-page/sort";
-import { emptyFertilizerBlend, parseFertilizerBlend } from "@loomix/schema/fertilizer-blend";
+import { emptyFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import { datasetFixture, material } from "../../../../../packages/schema/tests/fixture";
 import { withFertilizerDescriptions } from "./data";
 import { fertilizerSearchFor, fertilizerSearchSchema, resolveFertilizerSearch } from "./search";
+import { calculateFertilizer, indexFertilizer } from "@loomix/game/fertilizer";
+import { fertilizerFixture } from "../../../../../packages/schema/tests/fertilizer-fixture";
 import {
-  calculateFertilizer,
-  effectUnlockLevel,
   fertilizerEffectLabels,
-  indexFertilizer,
-  levelOutputCap,
-  levelUnlockedEffects,
   listIngredients,
   selectableLevels,
   setIngredientCount,
@@ -51,66 +48,15 @@ test.each([
   }
 });
 
-const data = emptyFertilizerBlend();
-data.ingredients = [
-  {
-    itemId: 30128,
-    rarity: 0,
-    score: 1,
-    effects: { yield: 0, vigor: 0.5, maturity: 0 },
-  },
-  {
-    itemId: 120121,
-    rarity: 0,
-    score: 3,
-    effects: { yield: 5, vigor: 5, maturity: 5 },
-  },
-];
-data.levels = [
-  {
-    level: 3,
-    displayLevel: 2,
-    output: [
-      { scorebar: 15, min: 15, max: 15 },
-      { scorebar: 7, min: 10, max: 10 },
-      { scorebar: 0, min: 2, max: 2 },
-    ],
-    time: [
-      { max: 7, minutes: 160 },
-      { max: 15, minutes: 240 },
-    ],
-  },
-];
+const data = fertilizerFixture();
 const index = indexFertilizer(data);
 const stone = (count: number) => ({ itemId: 30128, count });
 
-test("按严格门槛和种植等级计算预计份数与耗时", () => {
-  expect(calculateFertilizer(data, index, 2, [])?.output).toBeUndefined();
-  for (const [count, bags] of [
-    [7, 2],
-    [8, 10],
-    [15, 10],
-    [16, 15],
-  ] as const)
-    expect(calculateFertilizer(data, index, 2, [stone(count)])?.output?.max).toBe(bags);
-  expect(calculateFertilizer(data, index, 2, [stone(13)])).toMatchObject({
-    output: { min: 10, max: 10 },
-    minutes: 240,
-  });
-});
-
-test("效果位保留小数，累加后显示封顶，限制整桶原料件数", () => {
-  expect(calculateFertilizer(data, index, 2, [stone(1)])?.effects.vigor).toBe(0.5);
-  expect(calculateFertilizer(data, index, 2, [{ itemId: 120121, count: 21 }])?.effects).toEqual({
-    yield: 100,
-    vigor: 100,
-    maturity: 100,
-  });
+test("增加原料时只使用整桶剩余额度", () => {
   expect(setIngredientCount([stone(40)], { itemId: 120121, count: 11 }, 50)).toEqual([
     stone(40),
     { itemId: 120121, count: 10 },
   ]);
-  expect(calculateFertilizer(data, index, 2, [stone(51)])).toBeNull();
 });
 
 test("配肥从详情带入一份原料，分享时保留用量、选择顺序和零级", () => {
@@ -173,53 +119,12 @@ test("原料列表按效果筛选，按点数或出售价排序且缺少出售�
   expect(list("", "original", "zzz")).toEqual([]);
 });
 
-test("配肥显示等级和解锁等级从零开始，4 级产出上限为 35 份", () => {
-  const blend = parseFertilizerBlend({
-    ...data,
-    levels: [
-      ...[1, 2, 3, 4, 13].map((level) => ({
-        ...data.levels[0]!,
-        level,
-        displayLevel: level - 1,
-      })),
-      {
-        level: 5,
-        displayLevel: 4,
-        output: [{ scorebar: 35, min: 35, max: 35 }, ...data.levels[0]!.output],
-        time: [...data.levels[0]!.time, { max: 35, minutes: 560 }],
-      },
-    ],
-  });
-  expect(selectableLevels(blend)).toEqual([0, 1, 2, 3, 4, 12]);
+test("等级选择按显示级别升序排列，保留零级，空档位没有默认值", () => {
+  const levels = [4, 1, 13, 5, 3, 2].map((level) => ({
+    ...data.levels[0]!,
+    level,
+    displayLevel: level - 1,
+  }));
+  expect(selectableLevels({ ...data, levels })).toEqual([0, 1, 2, 3, 4, 12]);
   expect(selectableLevels(emptyFertilizerBlend()).at(-1)).toBeUndefined();
-  expect(effectUnlockLevel(blend, "yield")).toBe(2);
-  expect(levelUnlockedEffects(blend, 1)).toEqual([]);
-  expect(levelUnlockedEffects(blend, 2)).toEqual(["yield"]);
-  expect(levelUnlockedEffects(blend, 3)).toEqual(["vigor"]);
-  expect(levelUnlockedEffects(blend, 5)).toEqual(["maturity"]);
-  expect(levelOutputCap(blend, 4)).toBe(35);
-  expect(levelOutputCap(blend, 99)).toBeUndefined();
-  expect(calculateFertilizer(blend, index, 4, [stone(36)])).toMatchObject({
-    output: { min: 35, max: 35 },
-    minutes: 560,
-  });
-});
-
-test("资源拒绝与客户端档位不一致的显示等级", () => {
-  const tier = data.levels[0]!;
-  expect(() =>
-    parseFertilizerBlend({ ...data, levels: [{ ...tier, displayLevel: tier.level }] }),
-  ).toThrow(/displayLevel/);
-});
-
-test("资源拒绝乱序和缺失的产出或耗时档位", () => {
-  const tier = data.levels[0]!;
-  for (const invalid of [
-    { ...tier, output: [...tier.output].reverse() },
-    { ...tier, time: [...tier.time].reverse() },
-    { ...tier, output: [] },
-    { ...tier, time: [] },
-  ]) {
-    expect(() => parseFertilizerBlend({ ...data, levels: [invalid] })).toThrow();
-  }
 });

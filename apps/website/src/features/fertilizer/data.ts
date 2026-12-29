@@ -11,7 +11,8 @@ import {
 import { defaultShopId } from "@/features/shops/location";
 import { indexItemSellQuotes } from "@/features/shops/quotes";
 import { baseSellAmount } from "@/features/shops/sell-price";
-import { fertilizerEffectDescriptions, indexFertilizer } from "./model";
+import { indexFertilizer } from "@loomix/game/fertilizer";
+import { fertilizerEffectDescriptions } from "./model";
 
 export function withFertilizerDescriptions(catalog: Catalog, blend: FertilizerBlend): Catalog {
   const descriptions = new Map(
