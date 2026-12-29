@@ -7,6 +7,18 @@ import { tagLabels } from "./tag-labels.ts";
 const label = tagLabels.Ingredients;
 const root = { TagId: 1, TagName: "食材", EnumName: "Ingredients", ParentId: 4294967295 };
 
+test("改用专用客户端键的标签在每种语言中都要有原文，不能误记为补译", () => {
+  const client = createClientGameplayTags({ 1: root }, {}, { key: () => null });
+  client.tags[0]!.displayName = "食材";
+  client.names.set(1, { source: "corrected", originalTextId: "old", textId: "ingredients" });
+  const data = projectTagNames(client, (id) => (id === "ingredients" ? "Ingredients" : null), {});
+  expect(data.byLocale.get("en")!.tags[0]).toMatchObject({ displayName: "Ingredients" });
+  expect(data.byLocale.get("en")!.tags[0]).not.toHaveProperty("displayNameSupplemented");
+  expect(() => projectTagNames(client, () => null, { Ingredients: label })).toThrow(
+    "修正后的玩法标签缺少译文",
+  );
+});
+
 test("逐语言优先选用客户端显示名，资料集补译仅填补空缺并记录来源", () => {
   const client = createClientGameplayTags(
     { 1: root, 2: { TagId: 2, TagName: "未知", ParentId: 1 } },

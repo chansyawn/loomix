@@ -26,10 +26,12 @@ export function projectTagNames(
     const supplemented: number[] = [];
     const missing: number[] = [];
     const tags = client.tags.map(({ id, internalName, parentId, displayName }) => {
-      const { textId } = client.names.get(id)!;
+      const { source, textId } = client.names.get(id)!;
       if (locale !== "zh-CN") displayName = textId && translate(textId, locale);
       const tag = { id, internalName, parentId };
       if (displayName?.trim()) return { ...tag, displayName };
+      if (source === "corrected")
+        throw new Error(`修正后的玩法标签缺少译文：${locale}/${id}/${textId}`);
       const translation = supplements.get(id)?.[locale];
       if (translation) {
         supplemented.push(id);

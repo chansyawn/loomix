@@ -899,7 +899,7 @@ export const tagLabels: Readonly<Record<string, TagLabel>> = {
     es: "Ingredientes",
     pt: "Ingredientes",
     ru: "Ингредиенты",
-    vi: "Nguyên Liệu",
+    vi: "Nguyên liệu thực phẩm",
     id: "Bahan",
     tr: "Malzemeler",
     it: "Ingredienti",

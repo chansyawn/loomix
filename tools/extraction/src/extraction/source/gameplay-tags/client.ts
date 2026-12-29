@@ -10,7 +10,7 @@ import type { Tables } from "../decode/tables.ts";
 import { readJson } from "../../../workflow/json.ts";
 import { profile } from "../../../profile.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
-import { resolveTagNames } from "./names.ts";
+import { handOrnamentsId, resolveTagNames } from "./names.ts";
 
 // 提取侧额外保留客户端枚举名，用于解析生态展示键；发布契约不包含该字段。
 export const ClientGameplayTagSchema = GameplayTagSchema.extend({
@@ -50,6 +50,7 @@ export function loadClientGameplayTags(work: string, tables: Tables) {
   const treeAsset = asset(profile.binData.tags);
   const displayAsset = asset(profile.binData.tagDisplay);
   const { tree, tagDisplay } = parseTagBinData(treeAsset.value, displayAsset.value);
+  if (!tree[handOrnamentsId]) throw new Error("手部饰品节点缺失，请复核修正");
   const catalog = createClientGameplayTags(tree, tagDisplay, tables);
   const sources = (id: number): EvidenceSource[] => {
     catalog.index.get(id);

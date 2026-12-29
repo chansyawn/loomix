@@ -92,6 +92,13 @@ function verifyCatalogTags(
     const explicit = tagDisplay[tag.TagId]?.nameInGame?.textId;
     const name = tag.EnumName;
     const inferred = name === "FurnitureSize" ? name : `TagDisplayName_${name}`;
+    if (tag.TagId === 1730872725) {
+      assert.equal(name, "HandOrnaments", "手部饰品枚举变化，请复核修正");
+      assert.equal(explicit, "TagDisplayName_HandHeld", "手部饰品原始绑定变化，请复核修正");
+      assert.equal(tables.key(inferred), tag.TagName, "手部饰品枚举文本与内部名不符");
+      textKeys.set(tag.TagId, inferred);
+      continue;
+    }
     const candidates = [explicit, explicit?.trim()];
     if (
       name &&
