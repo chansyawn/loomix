@@ -12,7 +12,13 @@ test("工具皮肤与服饰单品分流，并携带原始获取提示", () => {
     catalog,
     gameplayTags,
     { kind: "clothing", id: 1, name: "围巾", category: "围巾" },
-    { kind: "clothing", id: 2, name: "贝壳水壶", category: "工具", acquisitionHints: ["活动奖励"] },
+    {
+      kind: "clothing",
+      id: 2,
+      name: "贝壳水壶",
+      category: "工具",
+      acquisitionHints: [{ sourceId: 888, label: "活动奖励" }],
+    },
     { kind: "clothing", id: 3, name: "星光鱼竿", category: "工具" },
   );
   const view = projectFixtureOmnidex(
@@ -22,7 +28,7 @@ test("工具皮肤与服饰单品分流，并携带原始获取提示", () => {
   );
   expect(view.clothing.items.map(({ id }) => id)).toEqual([1]);
   expect(view.clothing.toolSkins).toMatchObject([
-    { id: 2, acquisitionHints: ["活动奖励"] },
+    { id: 2, acquisitionHints: [{ sourceId: 888, label: "活动奖励" }] },
     { id: 3, acquisitionHints: null },
   ]);
 });
@@ -49,7 +55,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     tagIds: [],
     front,
     unlocksAppearanceId: 20,
-    acquisitionHints: ["络米电视购"],
+    acquisitionHints: [{ sourceId: 141, label: "络米电视购" }],
   };
   catalog.items.push(
     { ...appearance, id: 20 },
@@ -80,7 +86,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
         {
           id: 1,
           face: { background: { file: "底纹" }, foreground: "发型图标" },
-          acquisitionHints: ["络米电视购"],
+          acquisitionHints: [{ sourceId: 141, label: "络米电视购" }],
         },
         { id: 2, face: { background: { file: "底纹" }, foreground: "发型图标" } },
         { id: 3, face: { background: { file: "底纹" }, foreground: "发型图标" } },

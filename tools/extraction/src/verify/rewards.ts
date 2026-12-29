@@ -245,11 +245,13 @@ function verifyLaunchRewards({ catalog, themeSeasons, neighbors: { neighbors } }
   assert.equal(products.size, 80);
   assert.equal(cards.length, 80);
   assert.equal(
-    cards.filter((card) => card.acquisitionHints?.some((hint) => hint.includes("友邻事件"))).length,
+    cards.filter((card) => card.acquisitionHints?.some(({ label }) => label?.includes("友邻事件")))
+      .length,
     69,
   );
   assert.equal(
-    cards.filter((card) => card.acquisitionHints?.some((hint) => hint.includes("装修备忘"))).length,
+    cards.filter((card) => card.acquisitionHints?.some(({ label }) => label?.includes("装修备忘")))
+      .length,
     10,
   );
   assert.deepEqual(

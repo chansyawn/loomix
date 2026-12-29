@@ -2,7 +2,7 @@ import { emptyConceptIcons, videoPoster } from "@loomix/schema/assets";
 import { context, material, source } from "../../../packages/schema/tests/fixture.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { emptyDataset } from "@loomix/schema/dataset";
+import { datasetFile, emptyDataset } from "@loomix/schema/dataset";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
@@ -11,7 +11,6 @@ import {
   omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
-  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   searchIndexFile,
   staticViewPaths,

@@ -8,26 +8,15 @@ import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corn
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { ResourcePhoto } from "@/features/resources/resource-image";
 import { exclusiveAnchor, ExclusiveLink } from "./exclusive-link";
-import type { NeighborRewards } from "./reward-data";
+import { hintLabels } from "@/features/omnidex/acquisition-hints";
+import { commonHintId, type NeighborRewards } from "./reward-data";
 import { Keepsakes } from "./keepsakes";
 
 type Furniture = NonNullable<NonNullable<NeighborRewards["exclusive"]>["furniture"]>;
 
-// 只合并同一组内过半条目共有的原文。缺提示和并列的来源都不用于推断获取条件。
-function commonHint(entries: { hints: string[] | null }[]) {
-  const counts = new Map<string, number>();
-  for (const { hints } of entries) {
-    for (const hint of new Set(hints)) {
-      const count = (counts.get(hint) ?? 0) + 1;
-      if (count > entries.length / 2 && count > 1) return hint;
-      counts.set(hint, count);
-    }
-  }
-}
-
 function CompanionGifts({ furniture: { set, members } }: { furniture: Furniture }) {
-  const giftHint = commonHint(members.map(({ item }) => item));
-  const cardHint = commonHint(members.flatMap(({ cards }) => cards));
+  const giftHint = commonHintId(members.map(({ item }) => item));
+  const cardHint = commonHintId(members.flatMap(({ cards }) => cards));
   return (
     <div className="grid min-w-0 gap-3">
       <EntryLink
@@ -73,22 +62,20 @@ function CompanionGifts({ furniture: { set, members } }: { furniture: Furniture 
                 ))}
               </div>
             )}
-            {item.hints
-              ?.filter((hint) => hint !== giftHint)
-              .map((hint) => (
-                <p key={hint} className="mt-1 type-caption wrap-anywhere text-muted-foreground">
-                  {m.nav_furniture()} · {hint}
-                </p>
-              ))}
-            {cards.map((card) =>
-              card.hints
-                ?.filter((hint) => hint !== cardHint)
-                .map((hint) => (
-                  <p key={hint} className="mt-1 type-caption wrap-anywhere text-muted-foreground">
-                    {m.inspo_card()} · {hint}
-                  </p>
-                )),
-            )}
+            {hintLabels(item.hints?.filter(({ sourceId }) => sourceId !== giftHint)).map((hint) => (
+              <p key={hint} className="mt-1 type-caption wrap-anywhere text-muted-foreground">
+                {m.nav_furniture()} · {hint}
+              </p>
+            ))}
+            {hintLabels(
+              cards.flatMap(
+                (card) => card.hints?.filter(({ sourceId }) => sourceId !== cardHint) ?? [],
+              ),
+            ).map((hint) => (
+              <p key={hint} className="mt-1 type-caption wrap-anywhere text-muted-foreground">
+                {m.inspo_card()} · {hint}
+              </p>
+            ))}
           </li>
         ))}
       </ul>

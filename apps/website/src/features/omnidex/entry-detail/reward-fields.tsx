@@ -1,3 +1,4 @@
+import { hintLabels } from "../acquisition-hints";
 import type { ReactNode } from "react";
 import {
   GameplayRelationItem,
@@ -249,14 +250,19 @@ export function rewardPresentation(document: OmnidexDetailDocument) {
   const { id, name, memberKind } = entry;
   const collections = collectionSources(rewards, id);
   const keepsakes = groupKeepsakeSources(rewards.keepsakes ?? []);
-  const hints = acquisitionHints(document, collections.total);
+  const sources = acquisitionHints(document, collections.total);
+  const hints = hintLabels(sources);
   const label = memberKind
     ? memberKind === "furniture"
       ? m.set_hint()
       : m.outfit_hint()
     : m.acquisition();
   const fields: DetailField[] = [];
-  const exclusive = exclusiveSourceField(rewards.exclusive, { id, acquisitionHints: hints }, label);
+  const exclusive = exclusiveSourceField(
+    rewards.exclusive,
+    { id, acquisitionHints: sources },
+    label,
+  );
   const collection = singleCollectionField(rewards, collections);
   if (exclusive) fields.push(exclusive);
   if (collection) fields.push(collection);

@@ -14,6 +14,7 @@ import { ContextSchema, SourceSchema, assertValid } from "../common/identity.ts"
 import { validateDataset } from "./validate.ts";
 
 export { validateDataset } from "./validate.ts";
+export { assertDatasetLocale, datasetFile } from "./localization.ts";
 const pattern = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),

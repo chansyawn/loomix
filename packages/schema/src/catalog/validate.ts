@@ -9,6 +9,20 @@ import { matchesGatheringActivity } from "./gathering.ts";
 export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const { issues, issue, unique } = createIssueCollector("invalid_reference", ["catalog"]);
   unique([...catalog.items, ...catalog.collections], (entry) => entry.id, ["entries"]);
+  const labels = new Map<number, string | null>();
+  for (const group of ["items", "collections"] as const) {
+    catalog[group].forEach((entry, index) => {
+      if (!("acquisitionHints" in entry)) return;
+      entry.acquisitionHints?.forEach(({ sourceId, label }, position) => {
+        if (labels.has(sourceId) && labels.get(sourceId) !== label)
+          issue(
+            [group, index, "acquisitionHints", position],
+            `Conflicting acquisition hint ${sourceId}`,
+          );
+        labels.set(sourceId, label);
+      });
+    });
+  }
   unique(catalog.inspoBoxes, (entry) => entry.id, ["inspoBoxes"]);
   const inspoBoxs = new Set(catalog.inspoBoxes.map((entry) => entry.id));
   const usedInspoBoxs = new Set<number>();

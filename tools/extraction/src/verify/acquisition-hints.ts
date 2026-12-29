@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { Catalog } from "@loomix/schema/catalog";
+import { acquisitionHintIds, type Catalog } from "@loomix/schema/catalog";
 import { acquisitionHintIndex } from "../extraction/assemble/acquisition-hints.ts";
 import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { AcquisitionHints } from "../extraction/source/catalog/acquisition-hints.ts";
@@ -67,6 +67,20 @@ export function verifyAcquisitionHints(records: AcquisitionHints, tables: Tables
   }
 }
 
+// 不同定义可能同文。跨玩法使用的 ID 和原始文本键应一起复核。
+const knownHints = {
+  shovel: [180227228, "铲子挖取获得"],
+  lucaTree: [180227234, "露卡树养成"],
+  felling: [180227258, "伐木"],
+  mining: [180227265, "敲矿"],
+  mound: [180227289, "推荐：挖掘土包可能获得"],
+  collectionReward: [180227354, "万象收藏奖励"],
+  neighborEvent: [180227390, "完成友邻事件"],
+  bondTasks: [180227414, "完成友邻亲密度事项"],
+  neighborKeepsake: [180227446, "友邻纪念礼获得"],
+  wonderKeepsake: [180227449, "星铃兑换奇遇纪念礼获得"],
+} satisfies Record<keyof typeof acquisitionHintIds, [number, string]>;
+
 export function verifyPublishedAcquisitionHints(
   catalog: Catalog,
   fields: readonly FieldProvenance[],
@@ -81,6 +95,15 @@ export function verifyPublishedAcquisitionHints(
     displays.set(id, rows);
   }
   const definitions = tables.byId(profile.roots.acquisitionHints);
+  for (const name of Object.keys(acquisitionHintIds) as (keyof typeof acquisitionHintIds)[]) {
+    const sourceId = acquisitionHintIds[name];
+    const row = definitions.get(sourceId);
+    assert.deepEqual(
+      [tables.uint(row, 1), tables.text(row, 1)],
+      knownHints[name],
+      `请复核获取提示 ${sourceId} / ${name}`,
+    );
+  }
   const expectedEvidence = acquisitionHintIndex(readAcquisitionHints(tables));
   const proofs = new Map<string, FieldProvenance>();
   for (const field of fields) {
@@ -108,14 +131,14 @@ export function verifyPublishedAcquisitionHints(
       const displaysForEntry = displays.get(entry.id) ?? [];
       if (!displaysForEntry.length) assert.equal(hints, null, key);
       for (const row of displaysForEntry) {
-        const labels = (tables.vector(row, 2) ?? []).flatMap((sourceId) => {
+        const expected = [...new Set(tables.vector(row, 2))].flatMap((sourceId) => {
           if (sourceId === 0) return [];
           const definition = definitions.get(sourceId);
           assert.ok(definition, `Unknown acquisition hint ${sourceId} for ${key}`);
           const text = tables.text(definition, 1);
-          return text?.trim() ? [text] : [];
+          return [{ sourceId, label: text?.trim() ? text : null }];
         });
-        assert.deepEqual(hints, labels.length ? [...new Set(labels)] : null, key);
+        assert.deepEqual(hints, expected.length ? expected : null, key);
       }
       const { proof } = expectedEvidence({ collection, id: entry.id });
       const found = proofs.get(key);

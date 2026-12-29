@@ -1,3 +1,4 @@
+import { hintLabels } from "../acquisition-hints";
 import { m } from "@/paraglide/messages.js";
 import type { RewardRelations } from "@/features/entry-relations/reward-index";
 import { exclusiveSourceField } from "../entry-detail/exclusive-source";
@@ -54,18 +55,19 @@ function CardInformation({
   exclusive?: RewardRelations["exclusive"];
 }) {
   const fields: DetailField[] = [];
-  const hints = [...remainingSourceHints(card.acquisitionHints, detail?.gatheringSources)];
+  const hints = remainingSourceHints(card.acquisitionHints, detail?.gatheringSources);
+  const labels = hintLabels(hints);
   const source = exclusiveSourceField(
     exclusive,
     { id: card.id, acquisitionHints: hints },
     m.acquisition(),
   );
   if (source) fields.push(source);
-  else if (hints.length) {
+  else if (labels.length) {
     fields.push({
       kind: "textList",
       label: m.acquisition(),
-      value: hints,
+      value: labels,
       separator: " ·",
     });
   }

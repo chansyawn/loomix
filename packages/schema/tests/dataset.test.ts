@@ -188,15 +188,32 @@ test("施肥道具须有肥料分支的用途标签及说明", () => {
   expect(messages(dataset)).toContain(unsupported);
 });
 
-test("获取提示要求范围内字段，保留文本原序并拒绝空列表或重复", () => {
+test("获取提示按来源区分，保留同文和缺名，拒绝重复身份、空列表和错误范围", () => {
   const dataset = datasetFixture();
-  const entry = { ...material(1), acquisitionHints: ["完成相关备忘事项", "采集"] };
+  const entry = {
+    ...material(1),
+    acquisitionHints: [
+      { sourceId: 178, label: "完成友邻事件" },
+      { sourceId: 153, label: "完成友邻事件" },
+      { sourceId: 100, label: null },
+    ],
+  };
   dataset.catalog.items = [entry];
   dataset.catalog.collections = [collection(2, "furniture", null)];
   expect(parseDataset(dataset).catalog.items[0]).toMatchObject({
     acquisitionHints: entry.acquisitionHints,
   });
-  for (const acquisitionHints of [[], [" "], ["采集", "采集"], undefined])
+  for (const acquisitionHints of [
+    [],
+    ["采集"],
+    [{ sourceId: 0, label: "采集" }],
+    [{ sourceId: 1, label: " " }],
+    [
+      { sourceId: 1, label: "采集" },
+      { sourceId: 1, label: "别名" },
+    ],
+    undefined,
+  ])
     expect(
       CatalogSchema.safeParse({
         ...dataset.catalog,
@@ -204,6 +221,15 @@ test("获取提示要求范围内字段，保留文本原序并拒绝空列表�
       }).success,
     ).toBe(false);
   const { acquisitionHints: _hints, ...group } = dataset.catalog.collections[0]!;
+  expect(() =>
+    parseDataset({
+      ...dataset,
+      catalog: {
+        ...dataset.catalog,
+        collections: [{ ...group, acquisitionHints: [{ sourceId: 178, label: "其他来源" }] }],
+      },
+    }),
+  ).toThrow("178");
   expect(() =>
     parseDataset({ ...dataset, catalog: { ...dataset.catalog, collections: [group] } }),
   ).toThrow(/acquisitionHints/);

@@ -7,7 +7,7 @@ import {
   WEBSITE_RESOURCE_FORMAT_VERSION,
 } from "@loomix/schema/website-resources";
 import { loadWebsiteResources, validateWebsiteResources } from "../src/website-resources.ts";
-import { writeFixture } from "./fixture.ts";
+import { writeDocuments, writeFixture } from "./fixture.ts";
 import { readWebsiteDocuments } from "../src/load.ts";
 import { sha256 } from "../src/files.ts";
 
@@ -88,4 +88,53 @@ test("缺少清单声明的文档时提示重新安装", async () => {
   await expect(loadWebsiteResources(value)).rejects.toThrow(
     "本地网站资源缺少文档：zh-CN/dataset.json",
   );
+});
+
+test("即使摘要和搜索都正确，跨语言交换、删减或换掉同文来源 ID 也会被拒绝", async () => {
+  const value = await createFixture();
+  const { dataset, imageIndex } = await writeFixture(value);
+  const item = dataset.catalog.items[0]!;
+  if (item.kind === "reference") throw new Error("测试需使用正式物品");
+  item.acquisitionHints = [
+    { sourceId: 105, label: "赶海" },
+    { sourceId: 113, label: "海岸区域捕获" },
+  ];
+  const manifest = await writeDocuments(value, dataset, imageIndex);
+  const label = "Ricerca sulla spiaggia";
+  function read(ids: number[], missing?: number) {
+    const bytes = Buffer.from(
+      JSON.stringify({
+        ...dataset,
+        context: { ...dataset.context, locale: "it" },
+        catalog: {
+          ...dataset.catalog,
+          items: [
+            {
+              ...item,
+              acquisitionHints: ids.map((sourceId) => ({
+                sourceId,
+                label: missing === sourceId ? null : label,
+              })),
+            },
+          ],
+        },
+      }),
+    );
+    manifest.languages.it.dataset = { bytes: bytes.length, sha256: sha256(bytes) };
+    return readWebsiteDocuments(manifest, async (file) =>
+      file === "it/dataset.json" ? bytes : readFile(path.join(value, file)),
+    );
+  }
+  await expect(read([105, 113], 113)).rejects.toThrow(
+    "获取提示缺少译文：it/catalog.items/1/acquisitionHints/113",
+  );
+  const { resources } = await read([105, 113]);
+  expect(resources.byLocale.get("it")!.dataset.catalog.items[0]).toMatchObject({
+    acquisitionHints: [
+      { sourceId: 105, label },
+      { sourceId: 113, label },
+    ],
+  });
+  for (const ids of [[113, 105], [105], [105, 114]])
+    await expect(read(ids)).rejects.toThrow("获取提示身份或顺序不符：it/catalog.items/1");
 });

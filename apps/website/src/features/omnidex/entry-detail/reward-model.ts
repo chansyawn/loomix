@@ -1,3 +1,6 @@
+import { acquisitionHintIds } from "@loomix/schema/catalog";
+import { neighborRewardLevels } from "@loomix/schema/neighbors";
+import { hintLabels, type DisplayHint } from "../acquisition-hints";
 import type { RewardAmount } from "@/features/entry-relations/reward-data";
 import type { RewardRelations } from "@/features/entry-relations/reward-index";
 import { remainingSourceHints } from "@/features/handbook/activities/gathering/labels";
@@ -45,26 +48,54 @@ export function acquisitionHints(
   }: Pick<OmnidexDetailDocument, "entry" | "model" | "rewards" | "itemRelations">,
   collectionCount: number,
 ) {
-  const hints = remainingSourceHints(entry.acquisitionHints, itemRelations?.gatheringSources);
-  if (itemRelations?.giftBox && entry.description) {
-    const description = entry.description.replace(/\p{P}+$/u, "");
-    for (const hint of hints) if (hint.replace(/\p{P}+$/u, "") === description) hints.delete(hint);
-  }
-  // 只替换客户端同一条获取提示，保留花箱的制作方式等并行来源。
-  if (collectionCount === 1) hints.delete(m.omnidex_reward());
-  if (collectionCount > 1) hints.add(m.omnidex_reward());
-  if (rewards?.keepsakes?.length) hints.delete(m.neighbor_keepsake_source());
-  if (rewards?.wonder?.length) hints.delete(m.wonder_keepsake_source());
+  const { collectionReward, neighborKeepsake, wonderKeepsake, lucaTree } = acquisitionHintIds;
+  const covered = new Set<number>();
+  if (collectionCount === 1) covered.add(collectionReward);
+  if (rewards?.keepsakes?.length) covered.add(neighborKeepsake);
+  if (rewards?.wonder?.length) covered.add(wonderKeepsake);
 
+  const labels: DisplayHint[] = [];
   if (model.category === "construction" && model.detail.view === "lucaFruits") {
     const { source, sourceHint } = model.detail.record;
-    if (source === "galaxy") return [sourceHint, ...hints];
-    const detailed =
-      (source === "neighbor" && rewards?.keepsakes?.length) ||
-      (source === "wonder" && rewards?.wonder?.length);
-    if (!detailed) return [sourceHint];
+    const related = {
+      neighbor: neighborKeepsake,
+      wonder: wonderKeepsake,
+      tree: lucaTree,
+      galaxy: undefined,
+    }[source];
+    if (!related || !covered.has(related)) labels.push({ label: sourceHint });
+    if (related) covered.add(related);
   }
-  return entry.initiallyAvailable ? [m.initially_available(), ...hints] : [...hints];
+  if (entry.initiallyAvailable) labels.push({ label: m.initially_available() });
+  const hints = remainingSourceHints(entry.acquisitionHints, itemRelations?.gatheringSources);
+  for (const hint of hints) if (!covered.has(hint.sourceId)) labels.push(hint);
+  if (collectionCount > 1 && !hints.some(({ sourceId }) => sourceId === collectionReward))
+    labels.push({ label: m.omnidex_reward() });
+
+  if (itemRelations?.giftBox && entry.description) {
+    const description = entry.description.replace(/\p{P}+$/u, "");
+    return labels.filter(({ label }) => label?.replace(/\p{P}+$/u, "") !== description);
+  }
+  return labels;
+}
+
+export function exclusiveHintLabels(
+  hints: readonly DisplayHint[],
+  kind: NonNullable<RewardRelations["exclusive"]>[number]["kind"],
+  neighborName: string,
+) {
+  return hintLabels(
+    hints.map((hint) => {
+      const { sourceId, label } = hint;
+      if (sourceId === acquisitionHintIds.neighborEvent && label)
+        return { label: `${neighborName} · ${label}` };
+      if (kind === "clothing" && sourceId === acquisitionHintIds.bondTasks)
+        return {
+          label: `${neighborName} · ${m.bond_task_level({ level: neighborRewardLevels.clothing })}`,
+        };
+      return hint;
+    }),
+  );
 }
 
 function rewardRange(quantities: number[]) {

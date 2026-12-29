@@ -1,3 +1,4 @@
+import type { AcquisitionHint } from "@loomix/schema/catalog";
 import type { FieldProvenance, TableFieldSource } from "../evidence/domain-schema.ts";
 import type { AcquisitionHints } from "../source/catalog/acquisition-hints.ts";
 import type { CollectionSource } from "../source/catalog/collection/evidence.ts";
@@ -14,17 +15,22 @@ export function acquisitionHintIndex({ displayRows, hintRows }: AcquisitionHints
     rows.push(row);
     displays.set(row.id, rows);
   }
-  const definitions = new Map(hintRows.map((hint) => [hint.sourceId, hint]));
+  const definitions = new Map<number, AcquisitionHints["hintRows"][number]>();
+  for (const hint of hintRows) {
+    if (definitions.has(hint.sourceId))
+      throw new Error(`Duplicate acquisition hint ${hint.sourceId}`);
+    definitions.set(hint.sourceId, hint);
+  }
   return (entity: FieldProvenance["entity"]) => {
     const id = Number(entity.id);
     const rows = displays.get(id) ?? [];
     const sources: FieldProvenance["sources"] = [];
     const usedDefinitions = new Set<number>();
-    let expected: string[] | undefined;
+    let expected: AcquisitionHint[] | undefined;
     for (const row of rows) {
       sources.push(tableSource(row.source));
-      const labels = new Set<string>();
-      for (const sourceId of row.sourceIds ?? []) {
+      const sequence: AcquisitionHint[] = [];
+      for (const sourceId of new Set(row.sourceIds)) {
         if (sourceId === 0) continue;
         const hint = definitions.get(sourceId);
         if (!hint)
@@ -35,10 +41,13 @@ export function acquisitionHintIndex({ displayRows, hintRows }: AcquisitionHints
           usedDefinitions.add(sourceId);
           sources.push(...hint.sources.map(tableSource));
         }
-        if (hint.label?.trim()) labels.add(hint.label);
+        sequence.push({ sourceId, label: hint.label?.trim() ? hint.label : null });
       }
-      const sequence = [...labels];
-      if (expected && JSON.stringify(expected) !== JSON.stringify(sequence))
+      if (
+        expected &&
+        (expected.length !== sequence.length ||
+          expected.some(({ sourceId }, index) => sequence[index]?.sourceId !== sourceId))
+      )
         throw new Error(
           `Conflicting acquisition hints for ${id} at ${rows.map(({ source }) => source.rowOffset).join(", ")}`,
         );
@@ -47,17 +56,18 @@ export function acquisitionHintIndex({ displayRows, hintRows }: AcquisitionHints
     if (!rows.length)
       sources.push({ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui });
     const value = expected?.length ? expected : null;
-    const reasonCode = value
-      ? null
-      : usedDefinitions.size
-        ? "localized_text_missing"
+    const missingText = value?.some(({ label }) => label === null);
+    const reasonCode = missingText
+      ? "localized_text_missing"
+      : value
+        ? null
         : rows.some(({ sourceIds }) => sourceIds?.includes(0))
           ? "only_zero_acquisition_hint"
           : "configuration_missing";
     const proof: FieldProvenance = {
       entity,
       fieldPath: "acquisitionHints",
-      status: value ? "confirmed" : usedDefinitions.size ? "unresolved" : "absent",
+      status: missingText ? "unresolved" : value ? "confirmed" : "absent",
       sources,
       ruleId: "client.catalog.acquisition_hints",
       reasonCode,

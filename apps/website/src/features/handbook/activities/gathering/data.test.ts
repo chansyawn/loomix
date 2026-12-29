@@ -177,23 +177,30 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
 
 test("只合并已有采集记录的通用提示，保留并行来源和带条件的原文", () => {
   const { detail } = fixture();
-  const hints = ["伐木", "敲矿", "铲子挖取获得", "开启礼盒", "推荐：铁矿敲矿可能获得"];
-  expect([...remainingSourceHints(hints, detail(7).itemRelations?.gatheringSources)]).toEqual([
-    "伐木",
-    "铲子挖取获得",
-    "开启礼盒",
-    "推荐：铁矿敲矿可能获得",
+  const felling = { sourceId: 130, label: "伐木" };
+  const mining = { sourceId: 137, label: "敲矿" };
+  const digging = { sourceId: 121, label: "铲子挖取获得" };
+  const box = { sourceId: 190, label: "开启礼盒" };
+  const condition = { sourceId: 138, label: "推荐：铁矿敲矿可能获得" };
+  const hints = [felling, mining, digging, box, condition];
+  const mine = detail(7).itemRelations?.gatheringSources;
+  expect(remainingSourceHints(hints, mine)).toEqual([felling, digging, box, condition]);
+  expect(remainingSourceHints(hints, detail(5).cardDetails?.[4]?.gatheringSources)).toEqual([
+    mining,
+    box,
+    condition,
   ]);
-  expect([...remainingSourceHints(hints, detail(5).cardDetails?.[4]?.gatheringSources)]).toEqual([
-    "敲矿",
-    "开启礼盒",
-    "推荐：铁矿敲矿可能获得",
-  ]);
-  const mound = ["推荐：挖掘土包可能获得", "完成相关备忘事项"];
-  expect([...remainingSourceHints(mound, detail(3).itemRelations?.gatheringSources)]).toEqual([
-    "完成相关备忘事项",
-  ]);
-  expect([...remainingSourceHints(hints)]).toEqual(hints);
+  const memo = { sourceId: 101, label: "完成相关备忘事项" };
+  expect(
+    remainingSourceHints(
+      [{ sourceId: 140, label: "推荐：挖掘土包可能获得" }, memo],
+      detail(3).itemRelations?.gatheringSources,
+    ),
+  ).toEqual([memo]);
+  expect(remainingSourceHints(hints)).toEqual(hints);
+  const sameLabel = { ...condition, label: mining.label };
+  expect(remainingSourceHints([mining, sameLabel], mine)).toEqual([sameLabel]);
+  expect(remainingSourceHints([{ ...mining, label: "Mining" }], mine)).toEqual([]);
 });
 
 test("采集次数按每棵树和每个矿点说明，只有树木标注每日次数", () => {

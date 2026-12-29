@@ -12,13 +12,39 @@ const displays = z
   .array()
   .min(1)
   .nullable();
-const acquisitionHints = z
-  .string()
-  .refine((text) => text.trim().length > 0)
+// 只命名需要与其他玩法关联的客户端提示。提取时核对原文与文本键。
+export const acquisitionHintIds = {
+  shovel: 121,
+  lucaTree: 127,
+  felling: 130,
+  mining: 137,
+  mound: 140,
+  collectionReward: 163,
+  neighborEvent: 178,
+  bondTasks: 181,
+  neighborKeepsake: 192,
+  wonderKeepsake: 195,
+} as const;
+
+const acquisitionHint = z.strictObject({
+  sourceId: IdSchema.describe(
+    "Acquisition hint ID shared across languages in this release. Different IDs may have the same label.",
+  ),
+  label: z
+    .string()
+    .regex(/\S/)
+    .nullable()
+    .describe("Localized hint or null when the source has no text."),
+});
+export type AcquisitionHint = z.infer<typeof acquisitionHint>;
+const acquisitionHints = acquisitionHint
   .array()
   .min(1)
-  .refine((hints) => new Set(hints).size === hints.length)
-  .nullable();
+  .refine((hints) => new Set(hints.map(({ sourceId }) => sourceId)).size === hints.length)
+  .nullable()
+  .describe(
+    "Hints for this entry only, in first occurrence order by sourceId. Null means no configured hint. Present on listed items and on furniture and clothing collections only. Hints alone do not establish availability or reward conditions.",
+  );
 
 export const RaritySchema = z.number().int().min(0).max(4);
 export const AreaLoadSchema = z

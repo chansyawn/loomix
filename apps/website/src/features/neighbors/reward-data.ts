@@ -1,3 +1,4 @@
+import type { AcquisitionHint } from "@loomix/schema/catalog";
 import type { Neighbor } from "@loomix/schema/neighbors";
 import type { RewardProjector } from "@/features/entry-relations/reward-data";
 
@@ -43,3 +44,12 @@ export function projectNeighborRewards(neighbor: Neighbor, project: RewardProjec
 }
 export type NeighborRewards = ReturnType<typeof projectNeighborRewards>;
 export type KeepsakeRow = NeighborRewards["keepsakes"][number];
+
+// 过半且唯一的共同来源由分组说明概括。同文的不同来源不能合并计数。
+export function commonHintId(entries: readonly { hints: readonly AcquisitionHint[] | null }[]) {
+  const counts = new Map<number, number>();
+  for (const { hints } of entries)
+    for (const { sourceId } of hints ?? []) counts.set(sourceId, (counts.get(sourceId) ?? 0) + 1);
+  const majority = [...counts].filter(([, count]) => count > entries.length / 2 && count > 1);
+  return majority.length === 1 ? majority[0]![0] : undefined;
+}

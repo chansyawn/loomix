@@ -1,3 +1,4 @@
+import { hintLabels } from "@/features/omnidex/acquisition-hints";
 import { OmnidexList } from "@/features/omnidex/list";
 import { loadClothing, type ClothingData } from "./data";
 import { indexCollectionMembers } from "@/features/omnidex/data/membership";
@@ -46,7 +47,7 @@ export function ClothingPage({
             item={row}
             subtitle={
               "acquisitionHints" in row
-                ? displayValues(row.acquisitionHints)
+                ? displayValues(hintLabels(row.acquisitionHints))
                 : "slotName" in row
                   ? row.slotName
                   : "classificationTags" in row

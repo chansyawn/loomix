@@ -1,23 +1,21 @@
+import { acquisitionHintIds, type AcquisitionHint } from "@loomix/schema/catalog";
 import type { GatheringGroup, GatheringSource } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
-const sourceLabels = {
-  felling: [m.logging_source],
-  mining: [m.mining_source],
-  digging: [m.shovel_source, m.mound_source],
+const sourceIds = {
+  felling: [acquisitionHintIds.felling],
+  mining: [acquisitionHintIds.mining],
+  digging: [acquisitionHintIds.shovel, acquisitionHintIds.mound],
 };
 
 // 只去掉有明细对应的通用提示，保留客户端给出的地点、条件和其他获取方式。
 export function remainingSourceHints(
-  hints?: readonly string[] | null,
+  hints?: readonly AcquisitionHint[] | null,
   sources?: GatheringSource[],
 ) {
-  const remaining = new Set(hints);
-  for (const activity of new Set(sources?.map((source) => source.activity))) {
-    for (const label of sourceLabels[activity]) remaining.delete(label());
-  }
-  return remaining;
+  const covered = new Set<number>(sources?.flatMap(({ activity }) => sourceIds[activity]));
+  return hints?.filter(({ sourceId }) => !covered.has(sourceId)) ?? [];
 }
 
 export function gatheringTitle(group: GatheringGroup | GatheringSource) {

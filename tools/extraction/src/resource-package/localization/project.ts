@@ -24,7 +24,7 @@ import { profile } from "../../profile.ts";
 import type { FieldProvenance } from "../../extraction/evidence/domain-schema.ts";
 import { Tables, hashTextKey } from "../../extraction/source/decode/tables.ts";
 import { plainText } from "../../extraction/source/catalog/model.ts";
-import { clientTranslation, type TranslationLocale } from "./text.ts";
+import { acquisitionHintTranslation, clientTranslation, type TranslationLocale } from "./text.ts";
 import { vignetteFields, vignetteTables } from "../../extraction/source/vignettes/profile.ts";
 
 const expectedInlineDescriptions = new Set([
@@ -40,6 +40,7 @@ export function createDatasetProjection(
   calendar: SeasonCalendarSource,
 ) {
   const translations = clientTranslation(tables, evidence);
+  const localizedHints = acquisitionHintTranslation(tables, translations.localized);
   const inlineDescriptions = translations.inlineCreatureDescriptions(
     dataset.catalog.items.filter((item) => item.kind === "creature"),
     expectedInlineDescriptions,
@@ -90,18 +91,6 @@ export function createDatasetProjection(
       if (record.description)
         record.description = field(collection, record.id, "description", record.description);
     }
-    function localizedHints(collection: string, id: number, hints: string[] | null) {
-      if (!hints) return null;
-      const values = new Set(
-        hints.map((original) =>
-          required(
-            field(collection, id, "acquisitionHints", original),
-            `${collection}/${id}/acquisitionHints/${original}`,
-          ),
-        ),
-      );
-      return values.size ? [...values] : null;
-    }
     for (const item of result.catalog.items) {
       name("catalog.items", item);
       if (item.kind === "lucaFruit") {
@@ -112,7 +101,11 @@ export function createDatasetProjection(
           );
       }
       if ("acquisitionHints" in item)
-        item.acquisitionHints = localizedHints("catalog.items", item.id, item.acquisitionHints);
+        item.acquisitionHints = localizedHints(
+          item.acquisitionHints,
+          locale,
+          `catalog.items/${item.id}`,
+        );
       if (item.kind === "neighborOutfit" && item.description) {
         const source = translations
           .sources("catalog.items", item.id, "description")
@@ -197,9 +190,9 @@ export function createDatasetProjection(
       name("catalog.collections", collection);
       if (collection.acquisitionHints !== undefined)
         collection.acquisitionHints = localizedHints(
-          "catalog.collections",
-          collection.id,
           collection.acquisitionHints,
+          locale,
+          `catalog.collections/${collection.id}`,
         );
       if (collection.description)
         collection.description = required(
