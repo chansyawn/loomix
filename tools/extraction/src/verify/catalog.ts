@@ -14,6 +14,7 @@ import type { SupplementalAdmissions } from "../extraction/source/catalog/admiss
 import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyFlowerStages } from "./flower-stages.ts";
+import { verifyConstruction } from "./construction.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
 import { verifyGiftBoxes } from "./gift-boxes.ts";
@@ -491,44 +492,6 @@ function verifyFormalAdmissions(
   ].map((entry) => entry.id);
   assert.deepEqual(sorted(actualFormal), sorted(expectedFormal), "Exact formal admission union");
   return expectedFormal;
-}
-
-function verifyConstruction(dataset: Dataset, tables: Tables) {
-  const ids: number[] = [];
-  const config = profile.construction;
-  for (const key of ["roads", "decalGroups", "decals"] as const) {
-    const rows = tables.rows(config[key].table);
-    const expected = rows.flatMap<{
-      id: number;
-      name: string | null;
-      groupId?: number | null;
-      unlockItemId?: number | null;
-    }>((row) => {
-      const id = tables.id(row);
-      const name = tables.text(row, 1);
-      if (key === "decals") return [{ id, name, groupId: tables.uint(row, 2) }];
-      const unlockItemId = tables.uint(row, key === "roads" ? 5 : 3);
-      if (
-        unlockItemId === null &&
-        id !== (key === "roads" ? config.unlinkedRoad.id : config.unlinkedGroup.id)
-      )
-        return [];
-      if (unlockItemId !== null) {
-        ids.push(unlockItemId);
-        assert.equal(
-          dataset.catalog.items.find((item) => item.id === unlockItemId)?.kind,
-          key === "roads" ? "roadUnlock" : "decalGroupUnlock",
-        );
-      }
-      return [{ id, name, unlockItemId }];
-    });
-    assert.deepEqual(
-      dataset.construction[key].map(({ image: _image, ...entry }) => entry),
-      expected,
-      `Construction ${key}`,
-    );
-  }
-  return ids;
 }
 
 function verifyItemTags(dataset: Dataset, tables: Tables, { main, ui, byName }: CatalogSources) {

@@ -91,6 +91,49 @@ test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅�
   expect(messages(dataset)).toEqual([]);
 });
 
+test("报价说明可以翻译，价格和支付货币的推断标记不能跨语言漂移", () => {
+  const base = datasetFixture();
+  base.catalog.shops = [{ id: "galacticBazaar", name: "星空街市" }];
+  base.catalog.items = [material(3), reference(2)];
+  base.catalog.purchaseOffers.push({
+    id: "galacticBazaar:1",
+    shopId: "galacticBazaar",
+    deliveredItemId: 3,
+    currencyItemId: 2,
+    currencyFromText: true,
+    price: { kind: "fixed", amount: 5 },
+    note: "限时",
+  });
+  const translated = parseDataset(base);
+  translated.context.locale = "en";
+  const offer = translated.catalog.purchaseOffers[0]!;
+  offer.note = "Limited time";
+  const check = () => assertDatasetLocale(translated, "en", base);
+  expect(check).not.toThrow();
+  delete offer.currencyFromText;
+  expect(check).toThrow("货币依据");
+  offer.currencyFromText = true;
+  offer.price = { kind: "fixed", amount: 4 };
+  expect(check).toThrow("购买报价");
+});
+
+test("路面和印花组可以翻译，不能通过改语言改变解锁物品关联", () => {
+  for (const key of ["roads", "decalGroups"] as const) {
+    const base = datasetFixture();
+    base.construction[key].push({ id: 5, name: "图案", image: null, unlockItemId: null });
+    if (key === "decalGroups")
+      base.construction.decals.push({ id: 6, name: "印花", image: null, groupId: 5 });
+    const translated = parseDataset(base);
+    translated.context.locale = "en";
+    const entry = translated.construction[key][0]!;
+    entry.name = "Pattern";
+    const check = () => assertDatasetLocale(translated, "en", base);
+    expect(check).not.toThrow();
+    entry.unlockItemId = 5;
+    expect(check).toThrow("解锁物品");
+  }
+});
+
 test("采集奖励允许同物不同数量，拒绝部分权重、未收录的产物和错误的采集对象", () => {
   const dataset = datasetFixture();
   const { catalog } = dataset;

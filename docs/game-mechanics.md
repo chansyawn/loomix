@@ -36,7 +36,7 @@
 
 ### 购买报价
 
-报价按商店直接交付的物品记录，万礼馆另查专属礼品。**每日次数价**按当天已购次数计算，首次为零次。公测快照中礼帽魔术券的商品和店页都缺少货币，仅对已核对的商品按「魔术券可用街乐果冻」推断。出现直接配置时核对差异并移除推断。[报价读取](../tools/extraction/src/extraction/source/catalog/purchases/read.ts) · [货币依据](../tools/extraction/src/extraction/source/catalog/purchases/channels.ts)
+报价按商店直接交付的物品记录，万礼馆另查专属礼品。**每日次数价**按当天已购次数计算，首次为零次。商品和店铺均缺少货币配置时，格连商店按「用碎钱购买」取碎钱，礼帽魔术券仅对已核对的商品按「魔术券可用街乐果冻」取街乐果冻。此类报价标记 `currencyFromText`，价目仍取自配置。商品直接指定货币时优先采用配置。说明、入口或魔术券交付物变化时复核，直接配置已能覆盖时移除多余推断。[报价读取](../tools/extraction/src/extraction/source/catalog/purchases/read.ts) · [货币依据](../tools/extraction/src/extraction/source/catalog/purchases/channels.ts)
 
 格连按店页核对商店等级，按[版本截止时间](../tools/extraction/src/profile.ts)排除已结束的限时店页。商店页签和店内陈列分别核对。陈列组只确认候选位置，具体格子和当日库存取决于游戏内状态。[格连报价](../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts) · [商店页签](../tools/extraction/src/extraction/source/catalog/purchases/glenns-ui.ts)
 
@@ -220,7 +220,7 @@
 
 露卡果实是正式物品，装扮位置由效果和物品标签相互印证。友邻来源与奇遇纪念礼分别核实。公测快照中星纹草地的预览路径多一位前缀，原图缺失时采用同目录唯一匹配项，路径修复后移除回退。[露卡果实](../tools/extraction/src/extraction/source/catalog/luca-fruits.ts)
 
-滚筒刷的路面和印花组按明确引用关联带「道路解锁」标签的物品，印花按组收录，印花组与物品目录中的集合各有身份。公测截图能确认「叶中四季」组。「耕种土路」仅凭图标吻合暂纳，画面缺少选中名称，同名物品归属、可种植性和默认开放状态均待确认。两者都缺少解锁物品，取得显示选中名称的截图或配置补全时复核例外。[滚筒刷配置](../tools/extraction/src/extraction/source/catalog/construction.ts)
+滚筒刷的路面和印花组按明确引用关联带「道路解锁」标签的物品，印花按组收录，印花组与物品目录中的集合各有身份。公测截图能确认「叶中四季」组。「耕种土路」仅凭图标吻合暂纳，画面缺少选中名称，同名物品归属、可种植性和默认开放状态均待确认。两者都缺少解锁物品。名称、路面图标或解锁配置变化时[复核例外](../tools/extraction/src/verify/construction.ts)。取得显示选中名称的截图后重新判断路面归属。[滚筒刷配置](../tools/extraction/src/extraction/source/catalog/construction.ts)
 
 ### 区域负荷
 

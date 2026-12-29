@@ -172,10 +172,32 @@ test("魔术券有直接货币配置或交付物变化时要求复核文本推�
   expect(
     direct.data.purchaseOffers.find(({ id }) => id === "galacticBazaar:8101")?.currencyItemId,
   ).toBe(200003);
+  expect(
+    direct.data.purchaseOffers.find(({ id }) => id === "galacticBazaar:8101"),
+  ).not.toHaveProperty("currencyFromText");
   expect(direct.verify).toThrow("移除文本推断");
   delete ticket[11];
   ticket[2] = 501;
   expect(extract(fixture).verify).toThrow("交付物变化");
+});
+
+test("仅标记用游戏说明确定货币的报价，商品明示货币时优先采用直接配置", () => {
+  const fixture = purchaseTables();
+  fixture.cells(purchaseTablesByKind.goods, 3)[11] = 200002;
+  const { data, verify, offerProof } = extract(fixture);
+  const offers = data.purchaseOffers.filter(({ deliveredItemId }) => deliveredItemId === 501);
+  const fromText = offers.filter((offer) => offer.currencyFromText);
+  expect(fromText).toHaveLength(1);
+  const offer = fromText[0]!;
+  expect(offer.id).toMatch(/:1$/);
+  expect(offer.currencyItemId).toBe(200002);
+  expect(offers.find(({ id }) => id === "loomixMart:1")).not.toHaveProperty("currencyFromText");
+  expect(verify).not.toThrow();
+  delete offer.currencyFromText;
+  expect(verify).toThrow("Frozen purchase");
+  offer.currencyFromText = true;
+  offerProof(offer.id, "currencyFromText").sources.pop();
+  expect(verify).toThrow("Independent field provenance sources");
 });
 
 test("同一商品按店分别报价，同店合并入口并保留同价商品各自的来源", () => {
@@ -222,6 +244,7 @@ test("同一商品按店分别报价，同店合并入口并保留同价商品�
   });
   expect(data.purchaseOffers.find((offer) => offer.id === "galacticBazaar:8101")).toMatchObject({
     currencyItemId: 200006,
+    currencyFromText: true,
     price: {
       kind: "dailyPurchaseCount",
       entries: [
@@ -306,6 +329,7 @@ test("格连报价保留有效入口及页签，并记录已结束的限时排�
       shopId: "glennsGoods",
       deliveredItemId: 800,
       currencyItemId: 200002,
+      currencyFromText: true,
       price: { kind: "fixed", amount: 60 },
       sources: [
         { kind: "cropSeed", shopLevel: 3, onDisplay: false, tabIds: [5] },

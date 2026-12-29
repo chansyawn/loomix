@@ -20,11 +20,23 @@ const pattern = z.strictObject({
   name: z.string().min(1),
   image: ImageRefSchema.nullable(),
 });
-const selectable = pattern.extend({ unlockItemId: IdSchema.nullable() });
+const selectable = pattern.extend({
+  unlockItemId: IdSchema.nullable().describe(
+    "References the unlock item in catalog.items[].id. Null means no item is linked. Default availability is unknown in that case.",
+  ),
+});
 export const ConstructionSchema = z.strictObject({
   areaLoad: z.strictObject({ defaultLimit: z.number().int().positive() }).nullable(),
-  roads: selectable.array(),
-  decalGroups: selectable.array(),
+  roads: selectable
+    .array()
+    .describe(
+      "An unlinked road is included provisionally by matching its icon to a screenshot. The selection name was not visible. This does not establish a link to a similarly named item or whether crops can be planted on the road.",
+    ),
+  decalGroups: selectable
+    .array()
+    .describe(
+      "An unlinked group was identified by its name in a screenshot. Groups have their own IDs, separate from item collections.",
+    ),
   decals: pattern.extend({ groupId: IdSchema }).array(),
 });
 export const DatasetSchema = z.strictObject({

@@ -31,7 +31,11 @@ export const profile = {
     roads: { table: 600, icon: 6, unlock: 5 },
     decalGroups: { table: 165, icon: 4, unlock: 3 },
     decals: { table: 164, icon: 3, group: 2 },
-    unlinkedRoad: { id: 13, name: "耕种土路" },
+    unlinkedRoad: {
+      id: 13,
+      name: "耕种土路",
+      iconSha256: "f0f04aad9c81fe2ca8861d48e1f72c0ff42c756a7bff53d6ddbd57ebb8337cdb",
+    },
     unlinkedGroup: { id: 1, name: "叶中四季" },
   },
   appearance: {

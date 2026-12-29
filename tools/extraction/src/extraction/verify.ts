@@ -11,6 +11,7 @@ import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
 import { readJson } from "../workflow/json.ts";
+import { verifyUnlinkedPatterns } from "../verify/construction.ts";
 import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
@@ -124,6 +125,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   );
   verifyStarseaSpawns(dataset, observations.randomPools, fieldProvenance.fields);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
+  verifyUnlinkedPatterns(dataset.construction, originals);
   verifyVignettes(
     tables,
     discovery,

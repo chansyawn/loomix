@@ -44,6 +44,12 @@ export const PurchaseOfferSchema = z.strictObject({
   shopId: ShopIdSchema.describe("Shop offering the item. References catalog.shops[].id."),
   deliveredItemId: IdSchema.describe("Item received. References catalog.items[].id."),
   currencyItemId: IdSchema.describe("Item used as currency. References catalog.items[].id."),
+  currencyFromText: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present when payment is inferred from in-game instructions because neither the offer nor its shop specifies a currency. The amount still comes from the price configuration.",
+    ),
   price: PurchasePriceSchema,
   note: z.string().trim().min(1).optional(),
   sources: PurchaseOfferSourceSchema.array()

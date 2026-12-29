@@ -27,6 +27,16 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
     )
   )
     throw new Error(`资料集来源不符：${locale}`);
+  const offers = (source: Dataset) =>
+    source.catalog.purchaseOffers.map(({ note: _note, ...offer }) => offer);
+  if (!sameData(offers(dataset), offers(base)))
+    throw new Error(`购买报价或货币依据不符：${locale}/catalog.purchaseOffers`);
+  for (const key of ["roads", "decalGroups"] as const) {
+    const links = (source: Dataset) =>
+      source.construction[key].map(({ id, unlockItemId }) => [id, unlockItemId]);
+    if (!sameData(links(dataset), links(base)))
+      throw new Error(`建设样式或解锁物品不符：${locale}/construction.${key}`);
+  }
   const tags = dataset.gameplayTags.tags;
   const originals = base.gameplayTags.tags;
   if (tags.length !== originals.length) throw new Error(`玩法标签数量不符：${locale}`);

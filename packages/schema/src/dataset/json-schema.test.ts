@@ -72,6 +72,24 @@ test("公开资料说明区分玩家记录、位置估计和客户端配置", ()
     "properties.collections.items.properties.flowerBreeding.description",
     expect.stringMatching(/player.*success rate/i),
   );
+  expect(properties?.catalog).toHaveProperty(
+    "properties.purchaseOffers.items.properties.currencyFromText.description",
+    expect.stringContaining("in-game instructions"),
+  );
+  const construction = properties?.construction;
+  expect(construction).toHaveProperty(
+    "properties.roads.description",
+    expect.stringContaining("provisionally"),
+  );
+  expect(construction).toHaveProperty(
+    "properties.decalGroups.description",
+    expect.stringContaining("by its name"),
+  );
+  for (const key of ["roads", "decalGroups"])
+    expect(construction).toHaveProperty(
+      `properties.${key}.items.properties.unlockItemId.description`,
+      expect.stringContaining("Default availability is unknown"),
+    );
   expect(properties?.starsea).toHaveProperty(
     "properties.regions.items.properties.map.anyOf.0.properties.gates.description",
     expect.stringMatching(/estimat/i),
