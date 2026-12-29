@@ -221,6 +221,8 @@
   "fertilize_with_item": "Préparer de l'engrais avec cet objet",
   "related_vignettes": "Espaces associés",
   "ingredient_tags": "Tags d'ingrédients",
+  "tag_parent_category": "{name} (catégorie)",
+  "tag_subcategory": "{name} (sous-catégorie)",
   "applicable_shops": "Boutiques",
   "shop_offer_count": "Articles ({count})",
   "crafting_recipe": "Recette de fabrication",

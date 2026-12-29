@@ -36,14 +36,13 @@ export function OmnidexTitleMetadata({
     overview.tagGroups.find((group) => group.classification)?.tags ??
     overview.detailTags.furnitureType;
   const subtype = types.length === 1 ? types[0] : undefined;
-  const typeLabel =
-    subtype?.filterable && subtype.id !== null ? (
-      <Link to="/omnidex" search={omnidexSearchForTag(subtype.id)} className="inline-link">
-        {subtype.name}
-      </Link>
-    ) : (
-      subtype?.name
-    );
+  const typeLabel = subtype?.filterable ? (
+    <Link to="/omnidex" search={omnidexSearchForTag(subtype.id)} className="inline-link">
+      {subtype.name}
+    </Link>
+  ) : (
+    subtype?.name
+  );
   return (
     <DetailTitleMetadata
       category={
@@ -111,15 +110,8 @@ export function overviewFieldGroups(
         },
       })),
     });
-  const shown = new Set(
-    [
-      ...overview.tagGroups.flatMap((group) => group.tags),
-      ...Object.values(overview.detailTags).flat(),
-    ].map((tag) => tag.id),
-  );
-  // 「虚拟道具」只用于列表筛选，详情保留货币、限时道具等更具体的用途。
-  const remaining = overview.filterTags.filter((tag) => tag.id !== 45 && !shown.has(tag.id));
-  if (remaining.length) tags.push({ ...omnidexTagField(m.filter_tags(), remaining), wide: true });
+  if (overview.otherTags.length)
+    tags.push({ ...omnidexTagField(m.filter_tags(), overview.otherTags), wide: true });
   const fields = [...basicFields, ...(presentation.fields ?? [])];
   if (completion) fields.push(completion);
   for (const group of overview.tagGroups) {

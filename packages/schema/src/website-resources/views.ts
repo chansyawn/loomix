@@ -22,9 +22,14 @@ import { LockedHourSchema, SpawnVariantSchema } from "../starsea/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
-import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
+import {
+  cardReferenceSchema,
+  IngredientTagGroupSchema,
+  omnidexTabPaths,
+  omnidexTabSchemas,
+} from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 98;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 99;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -330,6 +335,14 @@ const ingredientPrices = z
       Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
     "食材出售报价引用了未知货币",
   );
+
+function distinctTags(tags: { id: number; name: string }[]) {
+  return (
+    new Set(tags.map((tag) => tag.id)).size === tags.length &&
+    new Set(tags.map((tag) => tag.name)).size === tags.length
+  );
+}
+
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
@@ -357,7 +370,17 @@ const detailSchemas = {
           category !== "plants" || detail.kind === "series" || detail.cultivation !== undefined,
         "单品植物详情缺少种植类型",
       ),
-    overview: z.object({ memberships: list }),
+    overview: z.object({
+      memberships: list,
+      otherTags: namedRecord
+        .extend({ filterable: z.literal(true) })
+        .array()
+        .refine(distinctTags, "其他标签重复或名称无法区分"),
+      ingredientTags: namedRecord
+        .extend({ group: IngredientTagGroupSchema })
+        .array()
+        .refine(distinctTags, "食材标签重复或名称无法区分"),
+    }),
     uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
     itemRelations: z
       .object({

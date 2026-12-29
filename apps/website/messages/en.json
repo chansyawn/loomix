@@ -221,6 +221,8 @@
   "fertilize_with_item": "Use in fertilizer mix",
   "related_vignettes": "Related vignettes",
   "ingredient_tags": "Ingredient tags",
+  "tag_parent_category": "{name} (category)",
+  "tag_subcategory": "{name} (subcategory)",
   "applicable_shops": "Accepted at",
   "shop_offer_count": "Items ({count})",
   "crafting_recipe": "Crafting recipe",

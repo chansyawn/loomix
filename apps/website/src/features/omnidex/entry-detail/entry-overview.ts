@@ -1,4 +1,5 @@
 import { ingredientUsage } from "@/features/dishes/ingredients/model";
+import { detailTagLabels } from "../filters/tag-labels";
 import type { OmnidexEntryRow } from "../data/omnidex";
 import type { OmnidexDetailData } from "./data";
 import { overviewTags } from "./overview-tags";
@@ -8,7 +9,7 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
     return {
       tagGroups: [],
       detailTags: { origin: [], furnitureType: [], furnitureSize: [] },
-      filterTags: [],
+      otherTags: [],
       memberships: [],
       ingredientTags: [],
     };
@@ -23,10 +24,15 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
     kind: group.memberKind,
     playerSet: record.kind === "neighborOutfit",
   }));
+  const tags = ingredientUsage(data.ingredients, record.id)?.tags ?? [];
   return {
     ...overviewTags(data.index, record),
     memberships,
-    ingredientTags: ingredientUsage(data.ingredients, record.id)?.tags ?? [],
+    ingredientTags: detailTagLabels(tags, data.index.tagIndex).map(({ id, name, group }) => ({
+      id,
+      name,
+      group,
+    })),
   };
 }
 

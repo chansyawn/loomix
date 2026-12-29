@@ -221,6 +221,8 @@
   "fertilize_with_item": "肥料作りに使う",
   "related_vignettes": "関連するヴィネット",
   "ingredient_tags": "食材タグ",
+  "tag_parent_category": "{name}（上位分類）",
+  "tag_subcategory": "{name}（下位分類）",
   "applicable_shops": "使えるショップ",
   "shop_offer_count": "商品{count}点",
   "crafting_recipe": "製作レシピ",

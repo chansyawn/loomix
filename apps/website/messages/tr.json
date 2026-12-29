@@ -221,6 +221,8 @@
   "fertilize_with_item": "Bu eşyayla gübre hazırla",
   "related_vignettes": "İlgili peyzajlar",
   "ingredient_tags": "Malzeme etiketleri",
+  "tag_parent_category": "{name} (üst kategori)",
+  "tag_subcategory": "{name} (alt kategori)",
   "applicable_shops": "Geçerli mağazalar",
   "shop_offer_count": "{count} ürün",
   "crafting_recipe": "Üretim tarifi",

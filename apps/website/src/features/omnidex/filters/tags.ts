@@ -21,12 +21,9 @@ export function createOmnidexTagFilter(
   const tags = index.tags.filter(({ id }) => visibleIds.has(id));
   const optionsById = new Map<number, FilterOption>();
   for (const tag of tags) {
-    const ancestors = index.ancestors(tag.id).reverse();
-    const path = ancestors.filter(index.isFilterable).map((node) => node.displayName);
     optionsById.set(tag.id, {
       value: String(tag.id),
       label: tag.displayName!,
-      chipLabel: path.join(" / "),
       children: [],
     });
   }

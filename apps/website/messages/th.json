@@ -221,6 +221,8 @@
   "fertilize_with_item": "ใช้ไอเทมนี้ผสมปุ๋ย",
   "related_vignettes": "มุมพักผ่อนที่เกี่ยวข้อง",
   "ingredient_tags": "แท็กส่วนผสม",
+  "tag_parent_category": "{name} (หมวดหลัก)",
+  "tag_subcategory": "{name} (หมวดย่อย)",
   "applicable_shops": "ร้านค้าที่ใช้ได้",
   "shop_offer_count": "สินค้า {count} รายการ",
   "crafting_recipe": "สูตรการสร้าง",

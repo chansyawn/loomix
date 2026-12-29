@@ -221,6 +221,8 @@
   "fertilize_with_item": "Dùng vật phẩm này để trộn phân bón",
   "related_vignettes": "Không Gian Sống liên quan",
   "ingredient_tags": "Thẻ nguyên liệu",
+  "tag_parent_category": "{name} (nhóm chính)",
+  "tag_subcategory": "{name} (nhóm con)",
   "applicable_shops": "Nơi sử dụng",
   "shop_offer_count": "{count} mặt hàng",
   "crafting_recipe": "Công thức chế tạo",

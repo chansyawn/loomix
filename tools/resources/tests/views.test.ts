@@ -47,7 +47,7 @@ function detail(id: number, name = "材料") {
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [] },
+      overview: { memberships: [], otherTags: [], ingredientTags: [] },
     },
   };
 }
@@ -71,6 +71,25 @@ test("家具列表的区域负荷允许零值和空值，拒绝负数、非整�
   };
   for (const value of [0, null, 225]) expect(() => decode(value)).not.toThrow();
   for (const value of [-1, 0.5, undefined]) expect(() => decode(value)).toThrow("areaLoad");
+});
+
+test("详情按可见分组检查标签，拒绝旧结构、重复身份和不能区分的名称", () => {
+  const record = detail(1);
+  const decode = (overview: unknown) => {
+    const entries = [{ ...record, data: { ...record.data, overview } }];
+    return parseOmnidexShard({ ...viewHeader, entries }, "zh-CN", 1).decode(1);
+  };
+  const other = { id: 3, name: "鲜花", filterable: true };
+  const ingredient = { id: 3, name: "鲜花", group: "ingredientCategories" };
+  const overview = { otherTags: [other], ingredientTags: [ingredient], memberships: [] };
+  expect(() => decode(overview)).not.toThrow();
+  expect(() => decode({ memberships: [], filterTags: [other] })).toThrow("otherTags");
+  expect(() => decode({ ...overview, otherTags: [other, { ...other, id: 4 }] })).toThrow(
+    "其他标签",
+  );
+  expect(() =>
+    decode({ ...overview, ingredientTags: [ingredient, { ...ingredient, name: "花" }] }),
+  ).toThrow("食材标签");
 });
 
 test("详情有区域负荷时必须提供基础值，默认上限可省略且须为正整数", () => {

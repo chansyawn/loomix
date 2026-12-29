@@ -221,6 +221,8 @@
   "fertilize_with_item": "Mit diesem Gegenstand Dünger herstellen",
   "related_vignettes": "Zugehörige Szenen",
   "ingredient_tags": "Zutaten-Tags",
+  "tag_parent_category": "{name} (Oberkategorie)",
+  "tag_subcategory": "{name} (Unterkategorie)",
   "applicable_shops": "Einlösbar bei",
   "shop_offer_count": "Artikel ({count})",
   "crafting_recipe": "Herstellungsrezept",

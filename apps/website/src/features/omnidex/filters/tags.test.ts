@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
+import { tagFilterOptions } from "./tag-labels";
 import { createOmnidexTagFilter } from "./tags";
 import { flattenFilterOptions } from "./filter-types";
 import { facetOptions, projectTagFacet } from "../data/tag-facets";
@@ -90,7 +91,7 @@ test("AND 与 OR 组合全部标签条件，空选择不限制结果", () => {
 });
 
 test("只保留实际引用的具名标签和祖先，忽略未引用的同名节点与未知标签", () => {
-  const options = flattenFilterOptions(filter.options());
+  const options = flattenFilterOptions(tagFilterOptions(filter.options()));
   expect(options.map((option) => option.value)).toEqual(["1", "2", "3", "4", "5", "6"]);
   expect(options.find((option) => option.value === "3")?.chipLabel).toBe("颜色 / 红色 / 深红");
   expect(filter.visibleOption(8)).toBeUndefined();
@@ -113,7 +114,7 @@ test("从引用自动生成所有分支并隐藏空根", () => {
     { id: 21, tagIds: [] },
   ]);
 
-  const options = flattenFilterOptions(scoped.options());
+  const options = flattenFilterOptions(tagFilterOptions(scoped.options()));
   expect(options.map((option) => option.value)).toEqual(["1", "2", "4", "5"]);
   expect(options.find((option) => option.value === "2")?.chipLabel).toBe("颜色 / 红色");
   expect(options.find((option) => option.value === "5")).toMatchObject({

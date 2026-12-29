@@ -171,3 +171,24 @@ describe("ingredient tag filtering", () => {
     expect(counts.has(31)).toBe(false);
   });
 });
+
+it("筛选项与摘要使用食材同名分类的范围，普通子项保留简短路径", () => {
+  const tags = createWebsiteTagIndex([
+    { id: 1, internalName: "食材", displayName: "食材", parentId: null },
+    { id: 2, internalName: "食材_素菜", displayName: "素食", parentId: 1 },
+    { id: 3, internalName: "食材_谷物", displayName: "谷物", parentId: 2 },
+    { id: 4, internalName: "食材_小麦", displayName: "谷物", parentId: 3 },
+    { id: 5, internalName: "食材_玉米", displayName: "玉米", parentId: 3 },
+  ]);
+  const source = createIngredientTagSource(tags, [
+    { id: 10, tagIds: [4] },
+    { id: 11, tagIds: [5] },
+  ]);
+  const options = flattenFilterOptions(ingredientFilterGroups(source, new Map())[0].options);
+  expect(options).toMatchObject([
+    { value: "2", chipLabel: "素食" },
+    { value: "3", label: "谷物（大类）", chipLabel: "素食 / 谷物（大类）" },
+    { value: "4", label: "谷物（子类）", chipLabel: "素食 / 谷物（子类）" },
+    { value: "5", label: "玉米", chipLabel: "素食 / 谷物 / 玉米" },
+  ]);
+});

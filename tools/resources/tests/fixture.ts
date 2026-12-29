@@ -189,7 +189,7 @@ export async function writeDocuments(
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [] },
+      overview: { memberships: [], otherTags: [], ingredientTags: [] },
     };
   }
   for (const neighbor of dataset.neighbors.neighbors) {

@@ -221,6 +221,8 @@
   "fertilize_with_item": "Preparar fertilizante con este artículo",
   "related_vignettes": "Escenas relacionadas",
   "ingredient_tags": "Etiquetas de ingredientes",
+  "tag_parent_category": "{name} (categoría)",
+  "tag_subcategory": "{name} (subcategoría)",
   "applicable_shops": "Se acepta en",
   "shop_offer_count": "Artículos ({count})",
   "crafting_recipe": "Receta de elaboración",

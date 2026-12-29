@@ -2,6 +2,7 @@ import { hasCatalogItemDetail, searchAliases } from "@loomix/schema/website-reso
 import { loadPageView } from "@/features/resources/page-view";
 import type { SeasonsData } from "@/features/seasons/data";
 import type { OmnidexIndex } from "../data/omnidex";
+import { tagFilterOptions } from "../filters/tag-labels";
 import { restoreOmnidexTagFilter } from "../filters/tags";
 import type { CollectionRewards } from "../rewards/data";
 import type { OmnidexSearch } from "./search";
@@ -35,7 +36,7 @@ export function projectOmnidexBrowse(
       };
     }),
     tags: {
-      roots,
+      roots: tagFilterOptions(roots),
       ancestryByRecord: new Map(
         [...ancestryByRecord].flatMap(([id, values]) => {
           const visible = new Set([...values].filter((value) => visibleValues.has(value)));

@@ -221,6 +221,8 @@
   "fertilize_with_item": "用此物品調配肥料",
   "related_vignettes": "關聯小棲地",
   "ingredient_tags": "食材標籤",
+  "tag_parent_category": "{name}（大類）",
+  "tag_subcategory": "{name}（子類）",
   "applicable_shops": "適用商店",
   "shop_offer_count": "{count} 件商品",
   "crafting_recipe": "製作配方",
