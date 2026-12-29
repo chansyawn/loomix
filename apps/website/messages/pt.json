@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Cor das flores por nível",
   "starsea_flower_hint": "A cor das flores de cada nível de desembarque é deduzida dos dados de flores do jogo.",
   "starsea_regional_spawns": "Regiões onde procurar",
-  "starsea_region_hint": "As listas de criaturas das astroilhas e os registros do Omnifólio indicam as possíveis regiões. Você pode procurar astroilhas por tipo de criatura.",
   "starsea_find_islets": "Ver astroilhas da região · {category} ({count})",
   "starsea_spawn_location": "Local de aparição",
   "starsea_spawn_hint": "As chances de cada nível de desembarque são estimadas a partir dos pesos de aparição das criaturas do mesmo tipo na mesma região e no mesmo período do dia. Ainda precisam ser verificadas no jogo.",

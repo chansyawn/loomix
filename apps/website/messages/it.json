@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Colore dei fiori per livello",
   "starsea_flower_hint": "Il colore dei fiori per ogni livello di sbarco è dedotto dai dati sui fiori del gioco.",
   "starsea_regional_spawns": "Regioni in cui cercare",
-  "starsea_region_hint": "Dal confronto fra gli elenchi delle isolette e l’Omnidex si ricavano le possibili regioni. Puoi cercare le isolette per tipo di creatura.",
   "starsea_find_islets": "Vedi le isolette della regione · {category} ({count})",
   "starsea_spawn_location": "Luogo di comparsa",
   "starsea_spawn_hint": "Le probabilità per ciascun livello di sbarco sono stimate in base ai pesi di comparsa delle creature dello stesso tipo nella stessa regione e fascia oraria. Restano da verificare in gioco.",

@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Color de las flores por nivel",
   "starsea_flower_hint": "El color de las flores de cada nivel de desembarco se deduce de los datos de flores del juego.",
   "starsea_regional_spawns": "Regiones donde buscar",
-  "starsea_region_hint": "Las listas de criaturas de los islastros y la Omnipedia permiten deducir en qué regiones podrían aparecer. Puedes buscar islastros por tipo de criatura.",
   "starsea_find_islets": "Ver islastros de la región · {category} ({count})",
   "starsea_spawn_location": "Lugar de aparición",
   "starsea_spawn_hint": "Las probabilidades de cada nivel de desembarco se estiman a partir de los pesos de aparición de las criaturas del mismo tipo en la misma región y franja horaria. Falta comprobarlas en el juego.",

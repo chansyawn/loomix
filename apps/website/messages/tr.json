@@ -565,7 +565,6 @@
   "starsea_flower_levels": "İniş seviyesine göre çiçek renkleri",
   "starsea_flower_hint": "Her iniş seviyesine karşılık gelen çiçek renkleri oyundaki çiçek verilerinden çıkarılmıştır.",
   "starsea_regional_spawns": "Bulunabileceği bölgeler",
-  "starsea_region_hint": "Olası bölgeler, adacıklardaki canlı listeleri ile Keşif Günlüğü karşılaştırılarak belirlenir. Bölgedeki adacıkları canlı türüne göre arayabilirsin.",
   "starsea_find_islets": "Bölgedeki adacıkları gör · {category} ({count})",
   "starsea_spawn_location": "Bulunduğu yer",
   "starsea_spawn_hint": "Her iniş seviyesi için olasılıklar, aynı bölgede ve günün aynı saatlerinde görülen aynı türden canlıların ortaya çıkma ağırlıklarına göre tahmin edilmiştir. Oyun içinde henüz doğrulanmamıştır.",

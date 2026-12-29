@@ -565,7 +565,6 @@
   "starsea_flower_levels": "登島等級與花色",
   "starsea_flower_hint": "各登島等級對應的花色是依遊戲中的花株設定推測。",
   "starsea_regional_spawns": "出沒區域",
-  "starsea_region_hint": "比對星嶼的動物名單與圖鑑紀錄，推估可能出沒的區域。可依動物類別查找區內的星嶼。",
   "starsea_find_islets": "查看本區有{category}的星嶼（{count}）",
   "starsea_spawn_location": "出沒地點",
   "starsea_spawn_hint": "各登島等級的刷新機率是依同一區域、同一時段內同類生物的刷新權重推算，仍待實測。",

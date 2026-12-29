@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { EntryLink } from "@/features/entry-relations/links";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
@@ -51,15 +50,9 @@ export function RegionalResults({
 }) {
   return (
     <section className="mt-4 grid min-w-0 gap-2" aria-label={m.starsea_regional_spawns()}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="type-section">
-          <span className="journal-marker">{m.starsea_regional_spawns()}</span>
-        </h2>
-        <ReferenceBadge
-          subject={m.starsea_regional_spawns()}
-          description={m.starsea_region_hint()}
-        />
-      </div>
+      <h2 className="type-section">
+        <span className="journal-marker">{m.starsea_regional_spawns()}</span>
+      </h2>
       <ul className="grid min-w-0 gap-x-6 gap-y-2 @5xl/page:grid-cols-2">
         {results.map(({ item, region, categoryIsletCount, time }) => (
           <li

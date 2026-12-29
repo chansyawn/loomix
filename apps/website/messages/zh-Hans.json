@@ -565,7 +565,6 @@
   "starsea_flower_levels": "登岛等级与花色",
   "starsea_flower_hint": "各登岛等级对应的花色根据游戏中的花株配置推断。",
   "starsea_regional_spawns": "出没区域",
-  "starsea_region_hint": "根据星屿生物名单和图鉴记录比对出可能的出没区域。可按生物类别查找本区星屿。",
   "starsea_find_islets": "查看本区{category}星屿（{count}）",
   "starsea_spawn_location": "出没地点",
   "starsea_spawn_hint": "各登岛等级的刷新概率根据同一区域、同一时段内同类生物的刷新权重推算，尚待实测。",

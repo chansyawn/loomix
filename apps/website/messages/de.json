@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Blütenfarben je Landestufe",
   "starsea_flower_hint": "Die Blütenfarben der einzelnen Landestufen sind aus den Blumendaten des Spiels abgeleitet.",
   "starsea_regional_spawns": "Fundregionen",
-  "starsea_region_hint": "Die möglichen Regionen ergeben sich aus dem Abgleich der Insellisten mit den Einträgen im Omnidex. Du kannst die Inseln nach Art der Lebewesen durchsuchen.",
   "starsea_find_islets": "Inseln in dieser Region anzeigen · {category} ({count})",
   "starsea_spawn_location": "Fundort",
   "starsea_spawn_hint": "Die Chance pro Landestufe ist anhand der Gewichtung gleichartiger Lebewesen in derselben Region zur selben Tageszeit geschätzt. Eine Überprüfung im Spiel steht noch aus.",

@@ -565,7 +565,6 @@
   "starsea_flower_levels": "상륙 등급별 꽃 색상",
   "starsea_flower_hint": "상륙 등급별 꽃 색상은 게임의 꽃 설정을 바탕으로 추정했어요.",
   "starsea_regional_spawns": "출현 지역",
-  "starsea_region_hint": "아일랜드별 생물 목록과 도감을 대조해 출현 지역을 추정했어요. 생물 종류별로 지역 내 아일랜드를 찾아볼 수 있어요.",
   "starsea_find_islets": "이 지역의 아일랜드 보기 · {category}({count})",
   "starsea_spawn_location": "출현 장소",
   "starsea_spawn_hint": "상륙 등급별 출현 확률은 같은 지역과 시간대에 출현하는 같은 분류의 생물에 적용되는 가중치로 추정했어요. 실제 확률은 아직 확인되지 않았어요.",

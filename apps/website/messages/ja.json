@@ -565,7 +565,6 @@
   "starsea_flower_levels": "上陸レベルと花の色",
   "starsea_flower_hint": "上陸レベルごとの花の色は、ゲーム内の花の設定から推定しています。",
   "starsea_regional_spawns": "出現エリア",
-  "starsea_region_hint": "島ごとの生物一覧と図鑑を照らし合わせて、出現するエリアを推定しています。生物の種類からエリア内の島を探せます。",
   "starsea_find_islets": "エリア内で「{category}」が見つかる島（{count}）",
   "starsea_spawn_location": "出現場所",
   "starsea_spawn_hint": "上陸レベルごとの出現確率は、同じエリア・時間帯に出現する同じ分類の生き物の抽選比率から推定したもので、実測による確認はまだです。",

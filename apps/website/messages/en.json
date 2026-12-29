@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Flower colors by landing level",
   "starsea_flower_hint": "Flower colors for each landing level are inferred from the game’s flower data.",
   "starsea_regional_spawns": "Where to look",
-  "starsea_region_hint": "Islet lists and Omnidex entries suggest these regions. Browse islets in each region by creature type.",
   "starsea_find_islets": "View islets · {category} ({count})",
   "starsea_spawn_location": "Found in",
   "starsea_spawn_hint": "Spawn chances for each landing level are estimated from the spawn weights of creatures of the same type in the same region and time of day. These estimates have yet to be verified in game.",

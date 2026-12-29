@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Màu hoa theo cấp khi lên đảo",
   "starsea_flower_hint": "Màu hoa ở mỗi cấp khi lên đảo được suy ra từ dữ liệu về hoa trong trò chơi.",
   "starsea_regional_spawns": "Khu vực xuất hiện",
-  "starsea_region_hint": "Các khu vực được suy ra bằng cách đối chiếu danh sách sinh vật trên đảo với Bộ Sưu Tập. Bạn có thể tìm đảo trong khu vực theo loại sinh vật.",
   "starsea_find_islets": "Xem Đảo Sao trong khu vực · {category} ({count})",
   "starsea_spawn_location": "Nơi xuất hiện",
   "starsea_spawn_hint": "Tỷ lệ xuất hiện ở mỗi cấp khi lên đảo được ước tính dựa trên trọng số xuất hiện của các sinh vật cùng loại trong cùng khu vực và cùng thời điểm trong ngày. Các tỷ lệ này vẫn cần được kiểm chứng trong trò chơi.",

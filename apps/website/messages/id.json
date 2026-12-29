@@ -565,7 +565,6 @@
   "starsea_flower_levels": "Warna bunga per level pendaratan",
   "starsea_flower_hint": "Warna bunga di tiap level pendaratan diperkirakan dari data bunga dalam game.",
   "starsea_regional_spawns": "Wilayah kemunculan",
-  "starsea_region_hint": "Daftar hewan di Islet dan catatan Omnidex memberi petunjuk tentang wilayah kemunculan. Cari Islet di wilayah itu berdasarkan jenis hewan.",
   "starsea_find_islets": "Lihat Islet di wilayah ini · {category} ({count})",
   "starsea_spawn_location": "Lokasi kemunculan",
   "starsea_spawn_hint": "Peluang muncul di tiap level pendaratan diperkirakan dari bobot kemunculan makhluk sejenis di wilayah dan waktu yang sama. Perkiraan ini masih perlu diuji dalam game.",
