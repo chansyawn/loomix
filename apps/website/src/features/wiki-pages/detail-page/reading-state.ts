@@ -7,6 +7,7 @@ type ReadingState = {
   expanded: boolean;
   grid: { expanded: boolean; keyword: string };
   keyword: string;
+  creatureGroup: string;
   ingredientFilter: "" | FertilizerEffect;
   stories: number[];
   expandedRows: Record<string, boolean>;

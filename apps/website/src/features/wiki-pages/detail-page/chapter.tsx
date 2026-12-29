@@ -33,7 +33,7 @@ export type DetailSection = DetailHeading &
         hint?: string;
         relations?: never;
       }
-    | { renderChapter: (heading: DetailHeading) => ReactNode; count?: never; relations?: never }
+    | { renderChapter: (heading: DetailHeading) => ReactNode; count?: number; relations?: never }
     | {
         content?: never;
         count?: never;

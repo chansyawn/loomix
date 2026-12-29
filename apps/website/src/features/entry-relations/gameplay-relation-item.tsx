@@ -154,6 +154,7 @@ function RelationContent({
     note ?? (layout === "primary" && thumbnailSize === "wide" ? rarityName : undefined);
   const description = caption && (
     <span
+      data-slot="relation-note"
       aria-hidden={note === undefined}
       className={cn(
         "type-caption text-muted-foreground tabular-nums",

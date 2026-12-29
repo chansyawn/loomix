@@ -146,7 +146,6 @@ export function* deriveWebsiteViews({
         catalog,
         neighbors,
         index.tagIndex,
-        vignettes.templates,
         seasons.regions,
       );
       if (!entry) throw new Error(`星屿详情不存在：${id}`);

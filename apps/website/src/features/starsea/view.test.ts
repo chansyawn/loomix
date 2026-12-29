@@ -8,7 +8,7 @@ import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixtu
 import { neighborFixture } from "@/features/neighbors/fixture";
 import { filterIslets, groupIslets, mapSelection, resolveMapPosition } from "./query";
 import { starseaSearchDefaults } from "./search";
-import { creatureSpawnSources, isletFlowerIds, mineralTagId } from "./spawns";
+import { creatureSpawnSources, isletFlowerIds, isletSpawnTiers, mineralTagId } from "./spawns";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
   levelProbabilities,
@@ -111,17 +111,21 @@ function spawnFixture() {
   return { starsea, catalog, tags, templates };
 }
 
-test("按星屿锁时选择生物组，完整候选参与分母，区域条件仅归属对应组", () => {
+test("按星屿锁时合并本岛和同区生物，各类别单独计算，区域条件保留在生物来源", () => {
   const { starsea, catalog, tags, templates } = spawnFixture();
-  const detail = () =>
-    toIsletDetail(125, starsea, imageIndex, catalog, neighbors, tags, templates)!;
+  const detail = () => toIsletDetail(125, starsea, imageIndex, catalog, neighbors, tags)!;
   const islet = detail();
-  expect(islet.creatures?.map(({ id }) => id)).toEqual([12, 11]);
-  expect(islet).not.toHaveProperty("regionalCreatures");
   expect(islet.lockedHour).toBe(12);
-  expect(islet.resources).toMatchObject([{ id: 1, groups: [{ tagId: 37 }, { tagId: 22 }] }]);
-  expect(islet.resources[0].groups[0].candidates).toMatchObject([
-    { itemId: 11, shares: [0.25, 0.5, 0.6], vignette: null },
+  expect(islet.creatures).toMatchObject([
+    { id: 11, listed: true, sources: [{ regionId: 1, shares: [0.25, 0.5, 0.6] }] },
+    {
+      id: 13,
+      listed: false,
+      aliases: ["Test eel"],
+      group: { id: 37 },
+      sources: [{ regionId: 1, shares: [0.75, 0.5, 0.4] }],
+    },
+    { id: 12, listed: true, sources: [{ regionId: 1, shares: [1, 1, 1] }] },
   ]);
   expect(creatureSpawnSources(starsea, 13, templates, tags)).toMatchObject([
     {
@@ -138,26 +142,44 @@ test("按星屿锁时选择生物组，完整候选参与分母，区域条件�
   expect(itemExplorationHints(starsea, 13, createImageResolver(imageIndex))).toEqual([]);
   const island = starsea.islets.find(({ id }) => id === 125)!;
   island.displayedCreatureIds = [11];
-  expect(detail().resources[0].groups[0].candidates).toHaveLength(1);
+  expect(detail().creatures.map(({ id }) => id)).toEqual([11, 13]);
   island.lockedHour = 0;
-  expect(detail().resources[0].groups[0].candidates).toMatchObject([
-    { itemId: 11, shares: [1, 1, 1] },
+  expect(detail().creatures).toMatchObject([
+    { id: 11, sources: [{ regionId: 1, shares: [1, 1, 1] }] },
   ]);
 });
 
-test("详情契约允许只列部分组内权重，拒绝名单外的区域候选和超出整组的占比", () => {
-  const { starsea, catalog, tags, templates } = spawnFixture();
-  const islet = toIsletDetail(125, starsea, imageIndex, catalog, neighbors, tags, templates)!;
+test("星屿详情按生物去重，独立保留各探索区域的概率，拒绝缺项、重复和跨区混算", () => {
+  const { starsea, catalog, tags } = spawnFixture();
+  const [first, second] = starsea.regions;
+  second.explorationIsletIds.push(125);
+  second.creatureSpawns.push(structuredClone(first.creatureSpawns[0]));
+  second.creatureSpawns[1].candidates[1].weights = [1, 2, 3];
+  const islet = toIsletDetail(125, starsea, imageIndex, catalog, neighbors, tags)!;
   const path = "islets/details/125";
   const encode = createViewEncoder(imageIndex, "zh-CN");
   const decode = () => decodeView(encode(path, islet), "zh-CN", path);
   expect(decode().data).toEqual(islet);
-  const candidates = islet.resources[0].groups[0].candidates;
-  const [river] = candidates;
-  candidates.push({ ...river, itemId: 13, shares: [0.75, 0.5, 0.4] });
-  expect(decode).toThrow("单岛权重表只能包含该岛列出的生物");
-  candidates[1] = { ...river, shares: [0.75, 0.5, 0.5] };
-  expect(decode).toThrow("权重占比之和不能超过 1");
+  expect(islet.creatures).toHaveLength(3);
+  const extra = islet.creatures.find(({ id }) => id === 13)!;
+  expect(extra.sources).toEqual([
+    { regionId: 1, shares: [0.75, 0.5, 0.4] },
+    { regionId: 2, shares: [0.5, 0.5, 0.5] },
+  ]);
+  islet.creatures.push(extra);
+  expect(decode).toThrow("星屿生物重复");
+  islet.creatures.pop();
+  const sources = extra.sources;
+  extra.sources = [];
+  expect(decode).toThrow("区域生物缺少刷新来源");
+  extra.sources = sources;
+  extra.sources.pop();
+  expect(decode).toThrow("每档刷新概率之和应为 1");
+  extra.sources.push({ regionId: 1, shares: [0.5, 0.5, 0.5] });
+  expect(decode).toThrow("只能有一份刷新概率");
+  extra.sources[1].regionId = 2;
+  islet.explorationRegions = [1];
+  expect(decode).toThrow("探索区域");
 });
 
 test("同一区域合并昼夜重复的权重，候选条件或占比不同时保留分时数据", () => {
@@ -282,7 +304,7 @@ test("花色按资源档位和完整的三色名单匹配，第四级复用丰�
 });
 
 test("资源筛选仅命中探索归属，跨区计数去重，矿石星屿仅提供敲矿入口", () => {
-  const { starsea, catalog, tags, templates } = spawnFixture();
+  const { starsea, catalog, tags } = spawnFixture();
   starsea.iconStyles.push({ id: 6, name: "矿石", icon });
   starsea.islets.find(({ id }) => id === 24)!.iconStyleId = 6;
   const { islets } = toStarseaList(starsea, imageIndex, catalog, neighbors, tags);
@@ -297,13 +319,10 @@ test("资源筛选仅命中探索归属，跨区计数去重，矿石星屿仅�
     [],
   );
   expect(filterIslets(islets, { ...starseaSearchDefaults, q: "河鱼丙" }).rows).toEqual([]);
-  const detail = (id: number) =>
-    toIsletDetail(id, starsea, imageIndex, catalog, neighbors, tags, templates)!;
-  expect(detail(24).resources[0].categories).toContainEqual(
-    expect.objectContaining({ id: mineralTagId }),
-  );
+  const detail = (id: number) => toIsletDetail(id, starsea, imageIndex, catalog, neighbors, tags)!;
+  expect(detail(24).mining).toBe(true);
   expect(detail(24)).not.toHaveProperty("mineralSpawns");
-  expect(detail(79).resources).toEqual([]);
+  expect(detail(79)).toMatchObject({ mining: false, creatures: [] });
 });
 
 test("没有地图的区域保留车站插画作为缩略图", () => {
@@ -549,7 +568,6 @@ test("按所选区域区分探索和仅邂逅，保留图标和访问条件", ()
     catalog,
     neighborFixture().database,
     createGameplayTagIndex(gameplayTags.tags),
-    [],
   );
   expect(detail).toMatchObject({ requiredDistinctVisits: 8, levelWeights: [100] });
 });
@@ -621,11 +639,9 @@ test("按特产和生物学名搜索，结果按星屿去重且保留完整关�
   expect(result.rows[0]?.creatures).toMatchObject([{ name: "锦鲤" }]);
   const tags = createGameplayTagIndex(gameplayTags.tags);
   expect(
-    toIsletDetail(125, starsea, imageIndex, catalog, database, tags, [])?.specialties,
+    toIsletDetail(125, starsea, imageIndex, catalog, database, tags)?.specialties,
   ).toMatchObject([{ explorationCount: 2 }]);
-  expect(toIsletDetail(79, starsea, imageIndex, catalog, database, tags, [])?.levelWeights).toEqual(
-    [],
-  );
+  expect(toIsletDetail(79, starsea, imageIndex, catalog, database, tags)?.levelWeights).toEqual([]);
 });
 
 test("同名特产和生物只标明通过学名命中的生物", () => {
@@ -729,7 +745,7 @@ test("植物以标签祖先分组，重复祖先去重，缺失或冲突的分�
       omnidexTab: { id: 301, label: "环境植物" },
       tagIds,
     });
-    return toIsletDetail(125, starsea, imageIndex, items, database, tags, [])?.specialties;
+    return toIsletDetail(125, starsea, imageIndex, items, database, tags)?.specialties;
   };
   expect(project([102, 23])).toMatchObject([{ group: { id: 23, label: "树木" } }]);
   expect(project([31])).toMatchObject([{ group: { id: 31, label: "灌木丛" } }]);
@@ -741,6 +757,17 @@ test("登岛概率按权重总和换算，保留中间空等级", () => {
   expect(levelProbabilities([100, 35, 10])).toEqual([100 / 145, 35 / 145, 10 / 145]);
   expect(levelProbabilities([55, 35, 0, 10])).toEqual([0.55, 0.35, 0, 0.1]);
   expect(levelProbabilities([])).toEqual([]);
+});
+
+test("生物表只比较可登岛等级，第四级复用第三档，空等级不使后续档位前移", () => {
+  expect(isletSpawnTiers([])).toEqual([]);
+  expect(isletSpawnTiers([100])).toEqual([{ tier: 0, levels: [1] }]);
+  expect(isletSpawnTiers([55, 35, 8, 2])).toEqual([
+    { tier: 0, levels: [1] },
+    { tier: 1, levels: [2] },
+    { tier: 2, levels: [3, 4] },
+  ]);
+  expect(isletSpawnTiers([55, 35, 0, 10]).at(-1)).toEqual({ tier: 2, levels: [4] });
 });
 
 test("详情按星屿关联物资与友邻，区分空配置和空条目", () => {
@@ -774,7 +801,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
   const tags = createGameplayTagIndex(gameplayTags.tags);
-  const detail = toIsletDetail(125, starsea, relatedImages, catalog, database, tags, []);
+  const detail = toIsletDetail(125, starsea, relatedImages, catalog, database, tags);
   expect(detail?.creatures).toMatchObject([
     {
       id: 11,
@@ -782,6 +809,8 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
       image: `assets/${"5".repeat(64)}.webp`,
       rarity: null,
       browsable: true,
+      listed: true,
+      sources: [],
     },
     { id: 13, name: "创想卡", image: null, rarity: null, browsable: false },
     { id: 14, name: "友邻服饰", image: null, rarity: null, browsable: true },
@@ -798,7 +827,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     ...relatedImages,
     images: relatedImages.images.filter((image) => image.assetId !== "role"),
   };
-  const candidate = toIsletDetail(79, starsea, missingRole, catalog, database, tags, []);
+  const candidate = toIsletDetail(79, starsea, missingRole, catalog, database, tags);
   expect(candidate?.regions).toMatchObject([
     {
       id: 1,
@@ -811,13 +840,11 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 2, encounterAnchor: "encounters-2", neighbors: [{ id: 1, avatar: null }] },
   ]);
   expect(candidate?.specialties).toBeNull();
-  expect(
-    toIsletDetail(24, starsea, imageIndex, catalog, database, tags, [])?.regions,
-  ).toMatchObject([
+  expect(toIsletDetail(24, starsea, imageIndex, catalog, database, tags)?.regions).toMatchObject([
     { id: 1, neighbors: [] },
     { id: 2, neighbors: [] },
   ]);
-  expect(toIsletDetail(999, starsea, imageIndex, catalog, database, tags, [])).toBeNull();
+  expect(toIsletDetail(999, starsea, imageIndex, catalog, database, tags)).toBeNull();
 });
 
 test("关联缺失时报告数据错误", () => {
@@ -825,7 +852,7 @@ test("关联缺失时报告数据错误", () => {
   const { database, catalog } = neighborFixture();
   const tags = createGameplayTagIndex([]);
   starsea.islets = [];
-  expect(() => toIsletDetail(125, starsea, imageIndex, catalog, database, tags, [])).toThrow(
+  expect(() => toIsletDetail(125, starsea, imageIndex, catalog, database, tags)).toThrow(
     "islet: 125",
   );
 });

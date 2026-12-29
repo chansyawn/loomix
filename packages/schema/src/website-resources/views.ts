@@ -23,7 +23,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 97;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 98;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -158,28 +158,39 @@ const creatureSpawnSource = z.object({
   categoryIsletCount: z.number().int().nonnegative(),
   weights: spawnShares.extend({ variant: SpawnVariantSchema.nullable() }).array().min(1).max(2),
 });
-const resourceRegion = spawnSummary.extend({
-  id: IdSchema,
-  name: z.string(),
-  groups: z
-    .object({
-      tagId: IdSchema,
-      candidates: spawnShares
-        .extend({ itemId: IdSchema })
-        .array()
-        .min(1)
-        .refine(
-          (rows) =>
-            rows[0]?.shares.every(
-              (_, tier) =>
-                rows.reduce((sum, row) => sum + row.shares[tier]!, 0) <=
-                1 + rows.length * Number.EPSILON,
-            ),
-          "本岛列出的生物在各资源档位的权重占比之和不能超过 1",
-        ),
-    })
-    .array(),
+const isletItem = namedRecord.extend({
+  group: z.object({ id: IdSchema, label: z.string().min(1) }),
 });
+const isletCreature = isletItem
+  .extend({
+    listed: z.boolean(),
+    sources: z
+      .object({ regionId: IdSchema, shares: spawnShares.shape.shares })
+      .array()
+      .refine(
+        (sources) => new Set(sources.map(({ regionId }) => regionId)).size === sources.length,
+        "同一生物在每个探索区域只能有一份刷新概率",
+      ),
+  })
+  .refine(({ listed, sources }) => listed || sources.length > 0, "区域生物缺少刷新来源");
+
+function completeIsletSpawns(creatures: z.infer<typeof isletCreature>[]) {
+  const groups = new Map<string, number[][]>();
+  for (const { sources, group } of creatures) {
+    for (const { regionId, shares } of sources) {
+      const key = `${regionId}:${group.id}`;
+      const rows = groups.get(key) ?? [];
+      rows.push(shares);
+      groups.set(key, rows);
+    }
+  }
+  for (const rows of groups.values()) {
+    if (!rows[0]!.every((_, tier) => isCompleteDistribution(rows.map((row) => row[tier]!))))
+      return false;
+  }
+  return true;
+}
+
 const giftBoxRelation = namedRecord.extend({ probability });
 const sourceGiftBoxes = giftBoxRelation.array().min(1).optional();
 const giftBox = z.object({
@@ -390,17 +401,26 @@ const detailSchemas = {
       lockedHour: LockedHourSchema,
       levelWeights: z.array(z.number().int().nonnegative()).max(4),
       levelFlowerIds: IdSchema.array().min(3).max(4).nullable(),
-      regions: list,
-      creatures: detailRecord.array().nullable(),
-      resources: resourceRegion.array(),
-      specialties: list.nullable(),
+      regions: namedRecord.array(),
+      explorationRegions: IdSchema.array(),
+      creatures: isletCreature
+        .array()
+        .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, "星屿生物重复")
+        .refine(completeIsletSpawns, "同一区域同类生物每档刷新概率之和应为 1"),
+      mining: z.boolean(),
+      specialties: isletItem
+        .extend({ explorationCount: z.number().int().nonnegative() })
+        .array()
+        .nullable(),
     })
-    .refine(({ creatures, resources }) => {
-      const listed = new Set(creatures?.map(({ id }) => id));
-      return resources.every(({ groups }) =>
-        groups.every(({ candidates }) => candidates.every(({ itemId }) => listed.has(itemId))),
-      );
-    }, "单岛权重表只能包含该岛列出的生物"),
+    .refine(
+      ({ creatures, explorationRegions, regions }) =>
+        explorationRegions.every((id) => regions.some((region) => region.id === id)) &&
+        creatures.every(({ sources }) =>
+          sources.every(({ regionId }) => explorationRegions.includes(regionId)),
+        ),
+      "星屿生物的刷新来源必须属于该岛的探索区域",
+    ),
   vignettes: namedRecord.extend({
     site: VignetteSchema.shape.site,
     requiresAdjacency: z.boolean(),

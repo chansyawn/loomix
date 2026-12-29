@@ -4,12 +4,12 @@ import type { Catalog } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
-import type { Vignettes } from "@loomix/schema/vignettes";
 import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { createCardProjector } from "@/features/omnidex/cards/data";
 import {
+  hasMinerals,
   isletResources,
   isletFlowerIds,
   regionalCreatures,
@@ -37,10 +37,6 @@ function isletItemGroup(item: { id: number; tagIds: number[] }, tags: GameplayTa
   const label = tags.get(id).displayName;
   if (!label) throw new Error(`星屽物品分类 ${id} 缺少显示名称`);
   return { id, label };
-}
-
-function displayedIds(islet: Islet) {
-  return new Set([...(islet.displayedSpecialtyIds ?? []), ...(islet.displayedCreatureIds ?? [])]);
 }
 
 type RegionMembership = {
@@ -271,7 +267,6 @@ export function toIsletDetail(
   catalog: Catalog,
   neighbors: Neighbors,
   tags: GameplayTagIndex,
-  templates: Vignettes["templates"],
   seasons?: SeasonMarks,
 ) {
   const image = createImageResolver(imageIndex);
@@ -285,43 +280,54 @@ export function toIsletDetail(
   const counts = new Map<number, number>();
   for (const [id, entries] of membershipsByIslet) {
     if (!entries.some((entry) => entry.exploration)) continue;
-    for (const itemId of displayedIds(requireEntry(isletById, id, "islet"))) {
+    const { displayedSpecialtyIds } = requireEntry(isletById, id, "islet");
+    for (const itemId of new Set(displayedSpecialtyIds)) {
       counts.set(itemId, (counts.get(itemId) ?? 0) + 1);
     }
   }
 
-  function displayItems(ids: number[] | null) {
-    return (
-      ids?.flatMap((id) => {
-        const item = items.get(id);
-        if (!item) return [];
-        const card = projectCard(item);
-        return [
-          {
-            id,
-            name: item.name,
-            ...itemAliases(item, card && items.get(card.targetId)),
-            image: image(item.image),
-            rarity: item.rarity,
-            browsable: hasCatalogItemDetail(item),
-            explorationCount: counts.get(id) ?? 0,
-            group: isletItemGroup(item, tags),
-            card,
-          },
-        ];
-      }) ?? null
-    );
+  function displayItems(ids: number[]) {
+    return ids.flatMap((id) => {
+      const item = items.get(id);
+      if (!item) return [];
+      const card = projectCard(item);
+      return [
+        {
+          id,
+          name: item.name,
+          ...itemAliases(item, card && items.get(card.targetId)),
+          image: image(item.image),
+          rarity: item.rarity,
+          browsable: hasCatalogItemDetail(item),
+          group: isletItemGroup(item, tags),
+          card,
+        },
+      ];
+    });
   }
 
   const exploration = memberships.some((entry) => entry.exploration);
-  const resources = isletCreatureSpawns(islet, starsea.regions, tags, templates);
+  const listed = new Set(islet.displayedCreatureIds);
+  const spawns = isletCreatureSpawns(islet, starsea.regions);
+  const creatures = displayItems([...new Set([...listed, ...spawns.keys()])])
+    .map((item) => ({
+      ...item,
+      listed: listed.has(item.id),
+      sources: spawns.get(item.id) ?? [],
+    }))
+    .sort((a, b) => resourceTagIds.indexOf(a.group.id) - resourceTagIds.indexOf(b.group.id));
   return {
     ...summarize(islet, memberships),
     levelWeights: exploration ? islet.levelWeights : [],
     levelFlowerIds: exploration ? isletFlowerIds(islet, starsea.flowerSpawns) : null,
-    resources,
-    creatures: displayItems(islet.displayedCreatureIds),
-    specialties: displayItems(islet.displayedSpecialtyIds),
+    mining: exploration && hasMinerals(islet),
+    creatures,
+    specialties:
+      islet.displayedSpecialtyIds &&
+      displayItems(islet.displayedSpecialtyIds).map((item) => ({
+        ...item,
+        explorationCount: counts.get(item.id) ?? 0,
+      })),
     regions: memberships.map(({ region, neighborIds }) => ({
       ...region,
       ...(seasons?.has(region.id) && { themeSeasons: seasons.get(region.id) }),

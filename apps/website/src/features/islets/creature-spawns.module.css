@@ -1,0 +1,109 @@
+@reference "../../app/styles.css";
+
+.choices {
+  min-width: 0;
+  max-width: 100%;
+
+  /* 搜索前后预留两位计数，避免切换器在一行和两行之间跳动。 */
+  & [data-slot="filter-count"] {
+    min-width: 2ch;
+
+    @variant @max-xs/detail-content {
+      @apply sr-only;
+    }
+  }
+}
+
+/* 生物是最后一章。结果不足一屏时给顶栏和页尾留出空间，避免搜索框跳到屏幕底部。 */
+.filtered {
+  min-height: calc(100svh - var(--detail-heading-height, 0px) - 5.5rem);
+}
+
+.spawns {
+  & th,
+  & td {
+    padding-inline: 0.5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & tbody th {
+    height: auto;
+    padding-block: 0.25rem;
+  }
+
+  & tbody th > * {
+    --relation-thumbnail: 2rem;
+
+    @variant @max-xs/detail-content {
+      --relation-thumbnail: 1.5rem;
+    }
+  }
+
+  & .category {
+    width: 13%;
+  }
+
+  & .location {
+    width: 20%;
+  }
+
+  & .chance {
+    width: 14%;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & thead .chance {
+    text-wrap: balance;
+  }
+
+  & tbody .chance {
+    white-space: nowrap;
+  }
+
+  & :is(td.category, td.location) {
+    @apply type-caption text-muted-foreground;
+  }
+
+  @variant @xl/detail-content {
+    & [data-slot="relation-note"] {
+      display: none;
+    }
+  }
+
+  @variant @max-xl/detail-content {
+    & :is(.category, .location) {
+      display: none;
+    }
+
+    & th,
+    & td {
+      padding-inline: 0.25rem;
+    }
+
+    & .chance {
+      width: 18%;
+      @apply type-caption;
+    }
+  }
+
+  @variant @max-xs/detail-content {
+    & .chance {
+      width: 17%;
+      padding-inline: 0.125rem;
+    }
+  }
+
+  @media (height >= 32rem) {
+    --detail-anchor-offset: calc(var(--detail-heading-height) + 2.75rem);
+
+    & thead {
+      position: sticky;
+      top: var(--detail-heading-height);
+      z-index: 1;
+      background: var(--background);
+    }
+  }
+}

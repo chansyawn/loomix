@@ -31,11 +31,32 @@ function resourceCategory(tags: GameplayTagIndex, id: number) {
   return { id, name };
 }
 
+// 矿石图标只标明岛的资源类型。实际使用的矿点组仍未知。
+export function hasMinerals(islet: Islet) {
+  return islet.iconStyleId === 6;
+}
+
 export function isletResources(islet: Islet, spawns: CreatureSpawn[], tags: GameplayTagIndex) {
   const categories = isletGroups(islet, spawns).map(({ tagId }) => resourceCategory(tags, tagId));
-  // 矿石图标只标明岛的资源类型。实际使用的矿点组仍未知。
-  if (islet.iconStyleId === 6) categories.push(resourceCategory(tags, mineralTagId));
+  if (hasMinerals(islet)) categories.push(resourceCategory(tags, mineralTagId));
   return categories.length ? { categories } : null;
+}
+
+// 第四级与第三级共用生物和花株池。
+function resourceTier(levelIndex: number) {
+  return Math.min(levelIndex, 2);
+}
+
+export function isletSpawnTiers(levelWeights: readonly number[]) {
+  const levelsByTier = new Map<number, number[]>();
+  levelWeights.forEach((weight, index) => {
+    if (!weight) return;
+    const tier = resourceTier(index);
+    const levels = levelsByTier.get(tier) ?? [];
+    levels.push(index + 1);
+    levelsByTier.set(tier, levels);
+  });
+  return Array.from(levelsByTier, ([tier, levels]) => ({ tier, levels }));
 }
 
 export function isletFlowerIds(islet: Islet, flowers: Starsea["flowerSpawns"]) {
@@ -44,7 +65,7 @@ export function isletFlowerIds(islet: Islet, flowers: Starsea["flowerSpawns"]) {
   const matches = flowers.filter(({ itemIds }) => itemIds.some((id) => displayed.has(id)));
   if (matches.length !== 1 || !matches[0]!.itemIds.every((id) => displayed.has(id))) return null;
   const { itemIds } = matches[0]!;
-  return islet.levelWeights.map((_, index) => itemIds[Math.min(index, 2)]!);
+  return islet.levelWeights.map((_, index) => itemIds[resourceTier(index)]!);
 }
 
 export function regionalCreatures(
@@ -81,13 +102,8 @@ function tierTotals({ candidates }: CreatureSpawn) {
   return [0, 1, 2].map((tier) => candidates.reduce((sum, entry) => sum + entry.weights[tier]!, 0));
 }
 
-function spawnShares(
-  { weights, vignetteId }: CreatureSpawn["candidates"][number],
-  totals: number[],
-  templates: Templates,
-) {
-  const shares = weights.map((weight, tier) => weight / totals[tier]!);
-  return { shares, vignette: vignetteCondition(templates, vignetteId) };
+function spawnShares({ weights }: CreatureSpawn["candidates"][number], totals: number[]) {
+  return weights.map((weight, tier) => weight / totals[tier]!);
 }
 
 export function creatureSpawnSources(
@@ -99,13 +115,18 @@ export function creatureSpawnSources(
   const sources = starsea.regions.flatMap(({ id, name, creatureSpawns, explorationIsletIds }) => {
     const byCategory = new Map<
       number,
-      (ReturnType<typeof spawnShares> & { variant: SpawnVariant | null })[]
+      {
+        variant: SpawnVariant | null;
+        shares: number[];
+        vignette: ReturnType<typeof vignetteCondition>;
+      }[]
     >();
     for (const group of creatureSpawns) {
       const candidate = group.candidates.find((entry) => entry.itemId === itemId);
       if (!candidate) continue;
       const weights = byCategory.get(group.tagId) ?? [];
-      const { shares, vignette } = spawnShares(candidate, tierTotals(group), templates);
+      const shares = spawnShares(candidate, tierTotals(group));
+      const vignette = vignetteCondition(templates, candidate.vignetteId);
       const identical = weights.find(
         (row) =>
           row.vignette?.id === vignette?.id &&
@@ -132,30 +153,19 @@ export function creatureSpawnSources(
   return sources.length ? sources : undefined;
 }
 
-export function isletCreatureSpawns(
-  islet: Islet,
-  regions: Starsea["regions"],
-  tags: GameplayTagIndex,
-  templates: Templates,
-) {
-  const displayed = new Set(islet.displayedCreatureIds);
-  return regions.flatMap(({ id, name, explorationIsletIds, creatureSpawns }) => {
-    if (!explorationIsletIds.includes(islet.id)) return [];
-    const summary = isletResources(islet, creatureSpawns, tags);
-    if (!summary) return [];
-    const groups = isletGroups(islet, creatureSpawns).map((group) => {
-      // 占比始终使用区域全组作分母，单岛只投影该岛明确列出的生物。
+export function isletCreatureSpawns(islet: Islet, regions: Starsea["regions"]) {
+  const spawns = new Map<number, { regionId: number; shares: number[] }[]>();
+  for (const region of regions) {
+    if (!region.explorationIsletIds.includes(islet.id)) continue;
+    // 单岛名单用于选择时段和类别。命中的组还包含只能定位到区域的生物。
+    for (const group of isletGroups(islet, region.creatureSpawns)) {
       const totals = tierTotals(group);
-      return {
-        tagId: group.tagId,
-        candidates: group.candidates
-          .filter(({ itemId }) => displayed.has(itemId))
-          .map((candidate) => ({
-            itemId: candidate.itemId,
-            ...spawnShares(candidate, totals, templates),
-          })),
-      };
-    });
-    return [{ id, name, ...summary, groups }];
-  });
+      for (const candidate of group.candidates) {
+        const sources = spawns.get(candidate.itemId) ?? [];
+        sources.push({ regionId: region.id, shares: spawnShares(candidate, totals) });
+        spawns.set(candidate.itemId, sources);
+      }
+    }
+  }
+  return spawns;
 }

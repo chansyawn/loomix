@@ -17,7 +17,7 @@ import { landingLevelName } from "./landing-level";
 import styles from "./spawn-comparison.module.css";
 
 export function SpawnDisclosure({ section, children }: { section: string; children: ReactNode }) {
-  const label = m.starsea_spawn_shares();
+  const label = m.starsea_spawn_probability();
   const [expanded, setExpanded] = useReadingState("expanded", false, section);
   return (
     <Accordion
@@ -29,16 +29,9 @@ export function SpawnDisclosure({ section, children }: { section: string; childr
           <AccordionTrigger>
             <AccordionTitle>{label}</AccordionTitle>
           </AccordionTrigger>
-          <ReferenceBadge subject={label} description={m.starsea_shares_hint()} />
+          <ReferenceBadge subject={label} description={m.starsea_spawn_hint()} />
         </div>
-        <AccordionContent>
-          <div className="grid min-w-0 gap-3">
-            <p className="type-caption wrap-anywhere text-muted-foreground">
-              {m.starsea_tier_hint()}
-            </p>
-            {children}
-          </div>
-        </AccordionContent>
+        <AccordionContent>{children}</AccordionContent>
       </AccordionItem>
     </Accordion>
   );

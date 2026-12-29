@@ -10,14 +10,32 @@ import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { IsletIcon } from "@/features/starsea/islet-icon";
 import { isletMapLocation } from "@/features/starsea/search";
-import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
-import { LandingLevels } from "@/features/starsea/flower-levels";
+import {
+  isletDetailImageAspect,
+  levelProbabilities,
+  type IsletDetail,
+} from "@/features/starsea/view";
+import { FlowerLevelHint } from "@/features/starsea/flower-levels";
+import { landingLevelName } from "@/features/starsea/landing-level";
+import { formatProbability } from "@/features/localization/probability";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { IsletTime } from "@/features/starsea/islet-time";
-import { IsletCreature, IsletSpawnWeights } from "./creature-spawns";
 import { activityLocation } from "@/features/handbook/location";
-import { mineralTagId } from "@/features/starsea/spawns";
+import { IsletCreatures } from "./creature-spawns";
+
+function specialtyNote(item: NonNullable<IsletDetail["specialties"]>[number], islet: IsletDetail) {
+  const levels = islet.levelFlowerIds?.flatMap((id, index) =>
+    id === item.id ? [landingLevelName(index + 1)] : [],
+  );
+  return [
+    item.group.label,
+    levels?.join(m.list_separator()),
+    m.islet_count({ count: item.explorationCount }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export function IsletDetailPage({
   islet,
@@ -31,16 +49,12 @@ export function IsletDetailPage({
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const hasEncounters = islet.regions.some((region) => region.neighbors.length);
   const sections: DetailSection[] = [];
-  const mining = islet.resources.some(({ categories }) =>
-    categories.some(({ id }) => id === mineralTagId),
-  );
   if (islet.specialties?.length)
     sections.push({
       id: "specialties",
       title: m.islet_specialty_heading(),
-      hint: m.islet_count_hint(),
-      guides: mining ? [guidePages.mining] : undefined,
-      link: mining
+      guides: islet.mining ? [guidePages.mining] : undefined,
+      link: islet.mining
         ? { label: m.starsea_view_mining(), destination: activityLocation("mining") }
         : undefined,
       relations: islet.specialties.map((item) => ({
@@ -51,27 +65,21 @@ export function IsletDetailPage({
           <GameplayRelationItem
             itemId={item.id}
             name={item.name}
-            note={`${item.group.label} · ${m.islet_count({ count: item.explorationCount })}`}
+            note={specialtyNote(item, islet)}
             rarity={item.rarity}
             media={cardFaceMedia(item.image, item.card?.face)}
             destination={relatedItemLocation(item)}
           />
         ),
       })),
+      footer: islet.levelFlowerIds && <FlowerLevelHint />,
     });
-  if (islet.creatures?.length)
+  if (islet.creatures.length)
     sections.push({
       id: "creatures",
       title: m.nav_creatures(),
-      hint: islet.specialties?.length ? undefined : m.islet_count_hint(),
-      footer: <IsletSpawnWeights islet={islet} />,
-      relations: islet.creatures.map((item) => ({
-        key: item.id,
-        name: item.name,
-        group: item.group,
-        aliases: item.aliases,
-        content: <IsletCreature item={item} islet={islet} />,
-      })),
+      count: islet.creatures.length,
+      renderChapter: (heading) => <IsletCreatures heading={heading} islet={islet} />,
     });
   return (
     <DetailPage
@@ -166,7 +174,15 @@ export function IsletDetailPage({
               label: m.islet_odds(),
               hint: m.islet_odds_hint(),
               wide: true,
-              value: islet.levelWeights.length ? <LandingLevels islet={islet} /> : null,
+              value: islet.levelWeights.length ? (
+                <ul className="flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
+                  {levelProbabilities(islet.levelWeights).map((chance, index) => (
+                    <li key={index}>
+                      {landingLevelName(index + 1)} {formatProbability(chance)}
+                    </li>
+                  ))}
+                </ul>
+              ) : null,
             },
           ],
         },
