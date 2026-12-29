@@ -1,12 +1,12 @@
 {
-  "resourceBaseUrl": "https://assets.loomix.fun/releases/20261227-g1.0.0-f91-r001/",
-  "manifestSha256": "c04db0368b19621dea857dcf5d2ec0951fc4bcedbcf379971519014f4f23b90c",
+  "resourceBaseUrl": "https://assets.loomix.fun/releases/20261229-g1.0.0-f91-r001/",
+  "manifestSha256": "0657aa4d19b49d26d50228e081ad70eae1e126c83e94c525f26ed16a2cf7a1ae",
   "formatVersion": 91,
   "locale": "zh-CN",
   "gameVersion": "1.0.0",
-  "dataRevision": 1885934,
+  "dataRevision": 1911420,
   "resourceRevision": 1882322,
-  "publishedAt": "2026-12-27T09:29:14.000Z",
+  "publishedAt": "2026-12-29T07:02:07.000Z",
   "omnidexShardStarts": {
     "zh-CN": [
       3, 402, 1239, 1391, 1540, 1586, 1622, 1669, 1748, 1795, 1831, 1869, 1936, 1971, 2053, 2096,
