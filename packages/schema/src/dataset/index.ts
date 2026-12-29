@@ -27,19 +27,37 @@ export const ConstructionSchema = z.strictObject({
   decals: pattern.extend({ groupId: IdSchema }).array(),
 });
 export const DatasetSchema = z.strictObject({
-  construction: ConstructionSchema,
-  context: ContextSchema,
-  conceptIcons: ConceptIconsSchema.optional(),
-  source: SourceSchema,
-  gameplayTags: GameplayTagsSchema,
-  catalog: CatalogSchema,
-  lifeGuide: LifeGuideSchema,
-  neighbors: NeighborsSchema,
-  themeSeasons: ThemeSeasonSchema.array(),
-  starsea: StarseaSchema,
-  vignettes: VignettesSchema,
-  hairDyeing: HairDyeingSchema,
-  fertilizerBlend: FertilizerBlendSchema,
+  construction: ConstructionSchema.describe(
+    "Outdoor area load limit on the home planet, roads, decal groups and individual decals.",
+  ),
+  context: ContextSchema.describe("Dataset identity, format version and language."),
+  conceptIcons: ConceptIconsSchema.optional().describe(
+    "Optional icon references for game concepts.",
+  ),
+  source: SourceSchema.describe("Game version and source revisions."),
+  gameplayTags: GameplayTagsSchema.describe(
+    "Gameplay tags and their hierarchy. Items list direct tags only.",
+  ),
+  catalog: CatalogSchema.describe(
+    "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers, sell prices, cooking mastery bonuses, collection rewards and display-only prizes.",
+  ),
+  lifeGuide: LifeGuideSchema.describe(
+    "Life Guide categories and ordered tutorial pages with keyboard and touch instructions and video references.",
+  ),
+  neighbors: NeighborsSchema.describe(
+    "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
+  ),
+  themeSeasons: ThemeSeasonSchema.array().describe(
+    "Seasonal events, regional schedules, participation requirements, stories, pass benefits and rewards.",
+  ),
+  starsea: StarseaSchema.describe(
+    "Regions, islets, map icon styles, regional creature pools and flower colors.",
+  ),
+  vignettes: VignettesSchema.describe("Vignette templates and fallback items."),
+  hairDyeing: HairDyeingSchema.describe("Hair dye colors and formulas."),
+  fertilizerBlend: FertilizerBlendSchema.describe(
+    "Fertilizer ingredients, effects and level thresholds.",
+  ),
 });
 export type Dataset = z.infer<typeof DatasetSchema>;
 export function emptyDataset(context: Dataset["context"], source: Dataset["source"]): Dataset {

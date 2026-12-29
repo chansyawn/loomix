@@ -3,18 +3,29 @@ import { IdSchema } from "../common/identity.ts";
 import { ItemAmountSchema } from "./recipes.ts";
 
 export const GatheringRewardSchema = ItemAmountSchema.extend({
-  itemId: IdSchema.clone(),
+  itemId: IdSchema.describe(
+    "References catalog.items[].id. Different quantities of the same item are separate outcomes.",
+  ),
   // 有参考说明时使用基础权重，无法解释抽取规则时整组留空。
-  weight: IdSchema.nullable(),
+  weight: IdSchema.nullable().describe(
+    "Relative weight for one draw within this group, or null across the group when extra conditions are unresolved.",
+  ),
 });
 
 export const GatheringProbabilityReferenceSchema = z
   .enum(["mineralSpecialDrop", "inspoCardLimit"])
-  .optional();
-export const DiggingTriggerSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("lucaTreeLevel"), level: IdSchema }),
-  z.strictObject({ kind: z.literal("meteorShowerPartyEnd"), storyLevel: IdSchema }),
-]);
+  .optional()
+  .describe(
+    "When present, the chance per draw uses base weights. Special mineral drops or Inspo Card limits may change the actual outcome.",
+  );
+export const DiggingTriggerSchema = z
+  .discriminatedUnion("kind", [
+    z.strictObject({ kind: z.literal("lucaTreeLevel"), level: IdSchema }),
+    z.strictObject({ kind: z.literal("meteorShowerPartyEnd"), storyLevel: IdSchema }),
+  ])
+  .describe(
+    "Regular mounds unlock at the specified Luca Arbor level. storyLevel identifies the meteor shower storyline. Ending the party changes mound spawns for the rest of that day.",
+  );
 export type DiggingTrigger = z.infer<typeof DiggingTriggerSchema>;
 
 const group = z.strictObject({

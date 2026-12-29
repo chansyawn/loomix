@@ -17,4 +17,4 @@
 
 资料集格式和网站资源格式分别演进。打包、校验与读取只支持当前网站资源格式。结构变更时更新受影响的格式版本、生成器、投影、校验器和读取器，移除旧结构与转换逻辑。按[客户端资源提取](../../tools/extraction/README.md#提取打包与本地安装)重新打包安装，按[贡献指南](../../CONTRIBUTING.md#提交前检查)验收。
 
-[公开 JSON Schema](src/dataset/json-schema.ts) 描述下载文件的结构、字段含义与引用目标。资料集校验负责检查跨记录引用与唯一性。[英文指南模板](../../apps/website/scripts/templates/README.md#data-conventions)说明跨字段用法、计算方法与适用范围。调整字段或精简指南时，对照[生成器](../../apps/website/scripts/dataset-documents.ts)输出的 `/datasets/schema.json` 和 `/README.md` 核实说明是否完整。
+[公开 JSON Schema](src/dataset/json-schema.ts) 从各领域字段的 `.describe()` 导出说明。引用目标、单位、空值含义和影响使用的限制写在对应字段上，复用结构的专属说明只加在使用处。用实际生成结果核对引用与说明范围。资料集校验负责检查跨记录引用与唯一性。[英文指南模板](../../apps/website/scripts/templates/README.md#data-conventions)说明跨字段用法、计算方法与适用范围。调整字段或精简指南时，对照[生成器](../../apps/website/scripts/dataset-documents.ts)输出的 `/datasets/schema.json` 和 `/README.md` 核实说明是否完整。

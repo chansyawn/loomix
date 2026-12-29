@@ -21,7 +21,14 @@ const acquisitionHints = z
   .nullable();
 
 export const RaritySchema = z.number().int().min(0).max(4);
-export const AreaLoadSchema = z.number().int().nonnegative().nullable();
+export const AreaLoadSchema = z
+  .number()
+  .int()
+  .nonnegative()
+  .nullable()
+  .describe(
+    "Base area load of this placed or growing entity. Null means no matching configuration. For plants this field applies only to growth stages.",
+  );
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
 export const DropSchema = z.strictObject({
   itemId: IdSchema,
@@ -54,12 +61,18 @@ const giftBoxSource = z.discriminatedUnion("kind", [
 export const GiftBoxSchema = z.strictObject({
   kind: z.literal("random"),
   rewards: ItemAmountSchema.extend({
-    itemId: IdSchema.clone(),
-    weight: IdSchema.clone(),
+    itemId: IdSchema.describe(
+      "Possible reward. References the item or card itself in catalog.items[].id.",
+    ),
+    weight: IdSchema.describe("Relative selection weight within this box."),
   })
     .array()
     .min(1),
-  sources: giftBoxSource.array(),
+  sources: giftBoxSource
+    .array()
+    .describe(
+      "Extra ways to obtain this box. Item IDs identify the gift sent by a visitor or the box containing this one. See catalog.purchaseOffers for confirmed prices and catalog.hangoutGames for minigame rewards.",
+    ),
 });
 export type GiftBox = z.infer<typeof GiftBoxSchema>;
 export type GiftBoxSource = GiftBox["sources"][number];
@@ -183,15 +196,26 @@ export const CollectionMemberKindSchema = z.enum([
   "dish",
 ]);
 export const FlowerBreedingRecipeSchema = z.strictObject({
-  parentItemIds: z.tuple([IdSchema, IdSchema]),
-  productItemId: IdSchema,
+  parentItemIds: z
+    .tuple([IdSchema, IdSchema])
+    .describe(
+      "Two harvested flower IDs in catalog.items[].id, stored in ascending ID order. Parent order has no effect. Equal IDs still require two plants.",
+    ),
+  productItemId: IdSchema.describe(
+    "Possible offspring color, identified by its harvested flower in catalog.items[].id.",
+  ),
 });
 export const CollectionSchema = z.strictObject({
   ...listed,
   completionRewards: RewardSchema.array(),
   memberKind: CollectionMemberKindSchema,
   memberIds: IdSchema.array().nullable(),
-  flowerBreeding: FlowerBreedingRecipeSchema.array().min(1).nullable(),
+  flowerBreeding: FlowerBreedingRecipeSchema.array()
+    .min(1)
+    .nullable()
+    .describe(
+      "Possible combinations reported by players. Success rates are unknown. Null or an unlisted pair gives no evidence about whether breeding is possible.",
+    ),
   acquisitionHints: acquisitionHints.optional(),
 });
 
