@@ -80,4 +80,8 @@ test("公开资料说明区分玩家记录、位置估计和客户端配置", ()
     "properties.tags.items.properties.displayName.description",
     expect.stringContaining("Loomix"),
   );
+  expect(properties?.gameplayTags).toHaveProperty(
+    "properties.tags.items.properties.displayNameSupplemented.description",
+    expect.stringContaining("client"),
+  );
 });

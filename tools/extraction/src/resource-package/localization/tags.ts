@@ -28,12 +28,15 @@ export function projectTagNames(
     const tags = client.tags.map(({ id, internalName, parentId, displayName }) => {
       const { textId } = client.names.get(id)!;
       if (locale !== "zh-CN") displayName = textId && translate(textId, locale);
-      if (!displayName?.trim()) {
-        displayName = supplements.get(id)?.[locale] ?? null;
-        if (displayName) supplemented.push(id);
-        else missing.push(id);
+      const tag = { id, internalName, parentId };
+      if (displayName?.trim()) return { ...tag, displayName };
+      const translation = supplements.get(id)?.[locale];
+      if (translation) {
+        supplemented.push(id);
+        return { ...tag, displayName: translation, displayNameSupplemented: true as const };
       }
-      return { id, internalName, parentId, displayName };
+      missing.push(id);
+      return { ...tag, displayName: null };
     });
     byLocale.set(locale, { tags });
     return { locale, translated: tags.length - missing.length, supplemented, missing };

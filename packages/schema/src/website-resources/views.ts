@@ -29,7 +29,7 @@ import {
   omnidexTabSchemas,
 } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 99;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 100;
 export const seasonGroupKinds = [
   "creature",
   "furniture",

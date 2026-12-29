@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { parseGameplayTags } from "@loomix/schema/gameplay-tags";
 import { createClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import { projectTagNames } from "./tags.ts";
 import { tagLabels } from "./tag-labels.ts";
@@ -19,7 +20,9 @@ test("逐语言优先选用客户端显示名，资料集补译仅填补空缺�
   );
   for (const { locale, supplemented } of projection.report.coverage) {
     const direct = locale === "zh-CN" ? "烹饪食材" : locale === "en" ? "Cooking Ingredients" : null;
-    expect(projection.byLocale.get(locale)?.tags[0].displayName).toBe(direct ?? label[locale]);
+    const { tags } = parseGameplayTags(projection.byLocale.get(locale));
+    expect(tags[0].displayName).toBe(direct ?? label[locale]);
+    expect(tags[0].displayNameSupplemented).toBe(direct ? undefined : true);
     expect(supplemented).toEqual(direct ? [] : [1]);
   }
   expect(projection.report.coverage.every(({ missing }) => missing.join() === "2")).toBe(true);
@@ -30,6 +33,12 @@ test("逐语言优先选用客户端显示名，资料集补译仅填补空缺�
     displayName: null,
   });
   expect(client.index.get(1).displayName).toBe("烹饪食材");
+  const missing = projection.byLocale.get("ja")!.tags[1];
+  expect(() =>
+    parseGameplayTags({
+      tags: [{ ...missing, parentId: null, displayNameSupplemented: true }],
+    }),
+  ).toThrow("requires a display name");
   expect(() => projectTagNames(client, () => "Ingredients", { Ingredients: label })).toThrow(
     "已覆盖全部语言的标签补译：1",
   );

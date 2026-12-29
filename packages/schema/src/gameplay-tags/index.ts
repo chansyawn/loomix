@@ -16,6 +16,12 @@ export const GameplayTagSchema = z.strictObject({
     .describe(
       "Localized label. Loomix may supply a translation when the client has none. Null means no label is available.",
     ),
+  displayNameSupplemented: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present only when Loomix supplied this language's displayName. An unmarked, non-null name comes from the client.",
+    ),
 });
 export const GameplayTagsSchema = z.strictObject({ tags: GameplayTagSchema.array() });
 export type GameplayTag = z.infer<typeof GameplayTagSchema>;

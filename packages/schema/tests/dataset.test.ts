@@ -1,6 +1,6 @@
 import { emptyConceptIcons, videoPoster } from "../src/assets/index.ts";
 import { expect, test } from "vite-plus/test";
-import { parseDataset, validateDataset } from "../src/dataset/index.ts";
+import { assertDatasetLocale, parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { GiftBox, ItemOf } from "../src/catalog/index.ts";
 import {
@@ -164,6 +164,33 @@ test("小游戏直接提供礼盒获取依据，每种玩法和结果下的正�
   catalog.hangoutGames[0] = { id: 2, activity: "treasure", reward: { itemId: 2, quantity: 1 } };
   expect(messages(dataset)).toContain("Expected treasure gift box 2");
   expect(messages(dataset)).toContain("Gift box has no acquisition source");
+});
+
+test("各语言可独立补译，保留玩法标签身份、层级和物品关联", () => {
+  const base = datasetFixture();
+  base.gameplayTags.tags = [
+    { id: 1, internalName: "分类", displayName: null, parentId: null },
+    { id: 2, internalName: "食物", displayName: "食物", parentId: 1 },
+  ];
+  base.catalog.items = [{ ...material(11), tagIds: [2] }];
+  const translated = parseDataset(base);
+  translated.context.locale = "en";
+  const [root, child] = translated.gameplayTags.tags;
+  root.displayName = "Category";
+  root.displayNameSupplemented = true;
+  child.displayName = "Food";
+  const check = () => assertDatasetLocale(translated, "en", base);
+  expect(check).not.toThrow();
+  translated.catalog.items = [{ ...material(11), tagIds: [1] }];
+  expect(check).toThrow("物品玩法标签不符");
+  translated.catalog.items = base.catalog.items;
+  child.parentId = null;
+  expect(check).toThrow("玩法标签身份或层级不符");
+  child.parentId = 1;
+  child.internalName = "食品";
+  expect(check).toThrow("玩法标签身份或层级不符");
+  translated.gameplayTags.tags.pop();
+  expect(check).toThrow("玩法标签数量不符");
 });
 
 test("施肥道具须有肥料分支的用途标签及说明", () => {

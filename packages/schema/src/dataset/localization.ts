@@ -15,6 +15,14 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
     )
   )
     throw new Error(`资料集来源不符：${locale}`);
+  const tags = dataset.gameplayTags.tags;
+  const originals = base.gameplayTags.tags;
+  if (tags.length !== originals.length) throw new Error(`玩法标签数量不符：${locale}`);
+  for (const [index, { id, internalName, parentId }] of originals.entries()) {
+    const tag = tags[index]!;
+    if (tag.id !== id || tag.internalName !== internalName || tag.parentId !== parentId)
+      throw new Error(`玩法标签身份或层级不符：${locale}/gameplayTags/${id}`);
+  }
   for (const group of ["items", "collections"] as const) {
     const entries = dataset.catalog[group];
     const expected = base.catalog[group];
@@ -29,6 +37,11 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
           ("kind" in original ? original.kind : original.memberKind)
       )
         throw new Error(`目录条目身份或顺序不符：${address}`);
+      if ("tagIds" in original) {
+        const ids = "tagIds" in entry ? entry.tagIds : [];
+        if (ids.length !== original.tagIds.length || original.tagIds.some((id, i) => ids[i] !== id))
+          throw new Error(`物品玩法标签不符：${address}`);
+      }
       const hints = "acquisitionHints" in entry ? entry.acquisitionHints : undefined;
       const sources = "acquisitionHints" in original ? original.acquisitionHints : undefined;
       if (

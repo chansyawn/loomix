@@ -42,10 +42,9 @@ export async function validatePackageWebsite(
   const { gameplayTags: originalTags, ...sealed } = dataset;
   assert.deepEqual(base, sealed, "Website resources must preserve the sealed game dataset");
   assert.deepEqual(
-    baseTags.tags.map((tag, index) => ({
-      ...tag,
-      displayName: originalTags.tags[index]?.displayName === null ? null : tag.displayName,
-    })),
+    baseTags.tags.map(({ displayNameSupplemented, ...tag }) =>
+      displayNameSupplemented ? { ...tag, displayName: null } : tag,
+    ),
     originalTags.tags,
     "网站标签必须保留客户端身份和层级",
   );
