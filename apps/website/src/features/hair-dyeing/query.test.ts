@@ -2,7 +2,7 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { expect, test } from "vite-plus/test";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
-import { dyeFlowerQuantity, emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
+import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { buildHairDyeingData } from "./model";
 import { candidateShades, flowerDyeingResults, flowerDyeingUses } from "./query";
@@ -40,6 +40,12 @@ const rule = (
 });
 const rules: HairDyeing = {
   ...emptyHairDyeing(),
+  flowerCosts: [
+    { rarity: 0, quantity: 30 },
+    { rarity: 1, quantity: 3 },
+    { rarity: 2, quantity: 2 },
+    { rarity: 3, quantity: 1 },
+  ],
   flowerInputs: [
     { itemId: 1, colorTags: ["红色", "黑色"] },
     { itemId: 2, colorTags: ["紫色"] },
@@ -194,7 +200,29 @@ test("按结果色系选择搭配时，候选鲜花和详情里列出的结果�
 });
 
 test("每种鲜花按品质单独计算用量，未知品质不推测数量", () => {
-  expect([0, 1, 2, 3, 4, null].map(dyeFlowerQuantity)).toEqual([30, 3, 2, 1, undefined, undefined]);
+  expect([lily, purple, yellow, green].map((flower) => flower.quantity)).toEqual([
+    2,
+    30,
+    undefined,
+    2,
+  ]);
+  const flowerCosts = [
+    { rarity: 0, quantity: 28 },
+    { rarity: 2, quantity: 7 },
+  ];
+  const updated = buildHairDyeingData({ ...rules, flowerCosts }, catalog, resolveImage, tags);
+  expect(updated.flowerCosts).toEqual(flowerCosts);
+  const details = flowerDyeingUses(updated, green.id)!;
+  expect(details.quantity).toBe(7);
+  expect(
+    details.results.flatMap((result) =>
+      result.partners.flatMap((group) => group.flowers.map((f) => [f.id, f.quantity])),
+    ),
+  ).toEqual([
+    [lily.id, 7],
+    [purple.id, 28],
+  ]);
+  expect(flowerDyeingUses(updated, yellow.id)!.quantity).toBeUndefined();
 });
 
 test("花材链接使用花朵自己的图鉴 ID，候选省略未收录条目", () => {

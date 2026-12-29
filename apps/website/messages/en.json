@@ -313,7 +313,7 @@
   "dye_group_title": "Color groups and hair colors",
   "dye_group_help": "The recipe determines the color group. You get one hair color from that group at random. You can't pick a specific shade.",
   "dye_cost_title": "Quantities and Dye Inspiration",
-  "dye_cost_help": "Mix up to two types of flowers, even of different qualities. Each type needs {points} Dye Inspiration points of its own, so the quantities are calculated separately.",
+  "dye_cost_help": "Combine up to two types of flowers, even of different qualities. Each type has its own required quantity based on quality. The game uses that quantity to calculate the Dye Inspiration shown per flower.",
   "page_navigation": "Page navigation",
   "navigation": "Navigation",
   "server_cn": "China server",

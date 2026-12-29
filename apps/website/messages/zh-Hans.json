@@ -313,7 +313,7 @@
   "dye_group_title": "色系与发色",
   "dye_group_help": "配方决定色系。染发时随机获得其中一种发色，不能指定。",
   "dye_cost_title": "用量与染色灵感",
-  "dye_cost_help": "最多用两种鲜花，品质可以不同。每种花各需 {points} 点染色灵感，用量分开计算。",
+  "dye_cost_help": "最多搭配两种鲜花，品质可以不同。每种花的用量按品质单独计算，游戏中显示的每朵染色灵感由用量换算。",
   "page_navigation": "页内导航",
   "navigation": "导航",
   "server_cn": "国服",

@@ -188,7 +188,9 @@
 
 服饰包括可穿戴单品和外观等类别。客户端服饰图鉴还包含工具等页签，穿戴对象须另查。发型、眼睛、眉毛和肤色按初始选项、络米电视购或卡池来源核实。嘭嘭杏鲍菇雀斑属于面妆，有礼包直接交付的依据。可穿戴面饰按服饰单品处理。外观解锁卡须能关联到正式外观。[外观收录](../tools/extraction/src/extraction/source/catalog/appearance.ts) · [解锁卡](../tools/extraction/src/extraction/source/catalog/appearance-unlock-cards.ts)
 
-**花色**是花朵本色，**染发匹配色**是规则使用的颜色，两者可能不同。最多放入两种花，每种按自身品质计量。染发会从匹配的**结果色系**中随机选取发色，无法指定色块。可选色组须有解锁配置和对应资源，发型区域的默认色块可单独保留。[用量](../packages/schema/src/hair-dyeing/flowers.ts) · [提取校验](../tools/extraction/src/verify/hair-dyeing.ts)
+**花色**是花朵本色，**染发匹配色**是规则使用的颜色，两者可能不同。最多放入两种花，每种按自身品质计量。染发会从匹配的**结果色系**中随机选取发色，无法指定色块。可选色组须有解锁配置和对应资源，发型区域的默认色块可单独保留。[配色](../packages/schema/src/hair-dyeing/flowers.ts)
+
+国服 PC 修订 1911420 的 `HairDyeingFlowerPanel` 按物品品质加一读取 `BFlowerCfg.cost`，分别检查所选花朵的用量。`HairDyeingFlowerDetailPanel` 用普通花用量除以该品质用量后向下取整，得到每朵花显示的**染色灵感**。按配置取量，服务端是否另有点数判定待确认。选花逻辑或品质映射变化时重核两处调用。[用量读取](../tools/extraction/src/extraction/source/hair-dyeing/read.ts) · [提取校验](../tools/extraction/src/verify/hair-dyeing.ts)
 
 ## 友邻与服饰
 

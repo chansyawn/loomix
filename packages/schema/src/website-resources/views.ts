@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { hasCatalogItemDetail } from "./catalog-detail.ts";
 import { VignetteSchema } from "../vignettes/index.ts";
+import { FlowerCostsSchema } from "../hair-dyeing/index.ts";
 import { AbilitySchema } from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
@@ -543,6 +544,7 @@ const staticViewSchemas = {
   "shops/giftarium": shop,
   "flowers/index": list,
   "hair-dyeing/index": z.object({
+    flowerCosts: FlowerCostsSchema,
     colors: list,
     colorLabels: map,
     flowersById: map,

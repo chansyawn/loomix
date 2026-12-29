@@ -313,7 +313,7 @@
   "dye_group_title": "Grup warna dan warna rambut",
   "dye_group_help": "Resep menentukan grup warna. Kamu mendapatkan satu warna rambut secara acak dari grup itu dan tidak bisa memilih warna tertentu.",
   "dye_cost_title": "Jumlah dan inspirasi pewarnaan",
-  "dye_cost_help": "Kamu bisa memadukan hingga dua jenis bunga dengan kualitas berbeda. Tiap jenis harus menyumbang {points} poin inspirasi pewarnaan. Jumlah bunga dihitung terpisah per jenis.",
+  "dye_cost_help": "Kamu bisa memadukan hingga dua jenis bunga, meski kualitasnya berbeda. Jumlah yang dibutuhkan tiap jenis bergantung pada kualitasnya. Game menggunakan jumlah itu untuk menghitung inspirasi pewarnaan yang ditampilkan per bunga.",
   "page_navigation": "Navigasi di halaman",
   "navigation": "Navigasi",
   "server_cn": "Server Tiongkok daratan",

@@ -4,6 +4,7 @@ import type { HairDyeing } from "./index.ts";
 
 export function validateHairDyeing(data: HairDyeing, items: ReadonlyMap<number, Item>) {
   const { issues, issue, unique } = createIssueCollector("invalid_hair_dyeing_reference");
+  const costs = new Set(data.flowerCosts.map(({ rarity }) => rarity));
   const groups = new Map(data.colorGroups.map((group) => [group.id, group]));
   const blocks = new Set(data.colorBlocks.map((block) => block.id));
   unique(data.hairstyleConfigs, (entry) => entry.itemId, ["hairDyeing", "hairstyleConfigs"]);
@@ -34,6 +35,8 @@ export function validateHairDyeing(data: HairDyeing, items: ReadonlyMap<number, 
     const item = items.get(entry.itemId);
     if (item?.kind !== "plant" || item.plantType !== "flower")
       issue([...path, "itemId"], `Expected a listed flower ${entry.itemId}`);
+    else if (item.rarity !== null && !costs.has(item.rarity))
+      issue([...path, "itemId"], `Missing flower cost for rarity ${item.rarity}`);
     unique(entry.colorTags, (tag) => tag, [...path, "colorTags"]);
   }
   for (const [index, rule] of data.flowerRules.entries()) {

@@ -313,7 +313,7 @@
   "dye_group_title": "Renk grubu ve saç rengi",
   "dye_group_help": "Tarif, renk grubunu belirler. Bu gruptan rastgele bir saç rengi elde edersin. Belirli bir tonu seçemezsin.",
   "dye_cost_title": "Miktar ve boyama ilhamı",
-  "dye_cost_help": "Farklı kalitelerde en fazla iki çiçek türünü bir arada kullanabilirsin. Her tür kendi başına {points} boyama ilhamı puanı sağlamalıdır. Miktarlar ayrı ayrı hesaplanır.",
+  "dye_cost_help": "Kaliteleri farklı olsa bile en fazla iki çiçek türünü birleştirebilirsin. Her tür için gereken miktar çiçeğin kalitesine bağlıdır. Oyun, çiçek başına gösterilen boyama ilhamını bu miktara göre hesaplar.",
   "page_navigation": "Sayfa içindeki navigasyon",
   "navigation": "Navigasyon",
   "server_cn": "Çin ana karası sunucusu",

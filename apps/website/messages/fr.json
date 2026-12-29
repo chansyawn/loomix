@@ -313,7 +313,7 @@
   "dye_group_title": "Groupe de couleurs et couleur de cheveux",
   "dye_group_help": "La recette détermine un groupe de couleurs. Vous obtenez au hasard une des couleurs de cheveux de ce groupe, sans pouvoir choisir la nuance.",
   "dye_cost_title": "Quantités et inspiration de coloration",
-  "dye_cost_help": "Associez jusqu’à deux variétés de fleurs, même de qualités différentes. Chacune doit fournir {points} points d’inspiration de coloration. Les quantités se calculent séparément.",
+  "dye_cost_help": "Vous pouvez associer jusqu’à deux variétés de fleurs, même de qualités différentes. La quantité requise dépend de la qualité de chaque variété. Le jeu s’en sert pour calculer l’inspiration de coloration affichée par fleur.",
   "page_navigation": "Navigation sur la page",
   "navigation": "Navigation",
   "server_cn": "Serveur de Chine continentale",

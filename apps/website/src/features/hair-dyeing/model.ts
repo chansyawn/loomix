@@ -37,6 +37,7 @@ export interface DyeFlower {
   name: string;
   image: string | null;
   rarity: number | null;
+  quantity?: number;
   browsable?: boolean;
 }
 
@@ -89,12 +90,14 @@ export function buildFlowerDyeing(
       },
     ]),
   );
+  const quantities = new Map(data.flowerCosts.map(({ rarity, quantity }) => [rarity, quantity]));
   const flowersById = new Map<number, MatchedFlower>();
   for (const { itemId } of data.flowerInputs) {
     const tag = index.colorForFlower(itemId);
     const flower = items.get(itemId);
     if (tag === null || !flower) continue;
-    flowersById.set(itemId, { ...flower, tag });
+    const quantity = flower.rarity === null ? undefined : quantities.get(flower.rarity);
+    flowersById.set(itemId, { ...flower, tag, quantity });
   }
   const flowersByColor = groupFlowers(flowersById.values());
   const colors = [
@@ -203,6 +206,7 @@ export function buildHairDyeingData(
   const targets = [...new Set(availableRecipes.map((recipe) => recipe.group))];
   return {
     ...catalogData,
+    flowerCosts: data.flowerCosts,
     families,
     counts,
     countsByRarity,

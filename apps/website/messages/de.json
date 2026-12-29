@@ -313,7 +313,7 @@
   "dye_group_title": "Farbgruppe und Haarfarbe",
   "dye_group_help": "Das Rezept legt die Farbgruppe fest. Du erhältst eine zufällige Haarfarbe aus dieser Gruppe und kannst keinen bestimmten Ton auswählen.",
   "dye_cost_title": "Blumenmenge und Färbeinspiration",
-  "dye_cost_help": "Du kannst bis zu zwei Blumensorten unterschiedlicher Qualität kombinieren. Jede Sorte muss für sich {points} Punkte Färbeinspiration liefern. Die Mengen werden getrennt berechnet.",
+  "dye_cost_help": "Du kannst bis zu zwei Blumensorten kombinieren, auch mit unterschiedlicher Qualität. Die benötigte Menge richtet sich für jede Sorte nach ihrer Qualität. Daraus berechnet das Spiel die angezeigte Färbeinspiration pro Blume.",
   "page_navigation": "Seitennavigation",
   "navigation": "Navigation",
   "server_cn": "Server in Festlandchina",

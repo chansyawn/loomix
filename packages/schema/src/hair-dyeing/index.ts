@@ -1,15 +1,33 @@
 import { z } from "zod";
 import { ImageRefSchema } from "../assets/index.ts";
+import { RaritySchema } from "../catalog/items.ts";
 import { ItemAmountSchema } from "../catalog/recipes.ts";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
-export { createFlowerDyeingIndex, dyeFlowerQuantities, dyeFlowerQuantity } from "./flowers.ts";
+export { createFlowerDyeingIndex } from "./flowers.ts";
 
 const tag = z.string().min(1);
 const channel = z.number().int().min(0).max(255);
 const rgba = z.tuple([channel, channel, channel, channel]);
 const icon = ImageRefSchema.extend({ variant: z.literal("icon") }).nullable();
 
+export const FlowerCostsSchema = z
+  .strictObject({
+    rarity: RaritySchema.describe("Matches the zero-based rarity of a flower in catalog.items."),
+    quantity: IdSchema.describe(
+      "Number of flowers required for this input, even when paired with another rarity.",
+    ),
+  })
+  .array()
+  .refine(
+    (costs) => costs.every(({ rarity }, i) => i === 0 || costs[i - 1]!.rarity < rarity),
+    "Flower costs must be unique and ordered by rarity",
+  )
+  .describe(
+    "Quantities per flower type, in ascending rarity order. Look up each input separately. Leave the quantity unknown when the flower has no recorded rarity.",
+  );
+
 export const HairDyeingSchema = z.strictObject({
+  flowerCosts: FlowerCostsSchema,
   hairstyleConfigs: z
     .strictObject({
       itemId: IdSchema,
@@ -63,6 +81,7 @@ export const HairDyeingSchema = z.strictObject({
 export type HairDyeing = z.infer<typeof HairDyeingSchema>;
 export const parseHairDyeing = (input: unknown): HairDyeing => HairDyeingSchema.parse(input);
 export const emptyHairDyeing = (): HairDyeing => ({
+  flowerCosts: [],
   hairstyleConfigs: [],
   flowerInputs: [],
   flowerRules: [],

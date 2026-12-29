@@ -35,6 +35,8 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
     if (tag.id !== id || tag.internalName !== internalName || tag.parentId !== parentId)
       throw new Error(`玩法标签身份或层级不符：${locale}/gameplayTags/${id}`);
   }
+  if (!sameData(dataset.hairDyeing.flowerCosts, base.hairDyeing.flowerCosts))
+    throw new Error(`染发用量不符：${locale}/hairDyeing.flowerCosts`);
   if (!sameData(dataset.catalog.gathering, base.catalog.gathering))
     throw new Error(`采集组或产物不符：${locale}/catalog.gathering`);
   for (const group of ["items", "collections"] as const) {
@@ -61,6 +63,14 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
         (!("fruitItemId" in entry) || entry.fruitItemId !== original.fruitItemId)
       )
         throw new Error(`树木果实不符：${address}`);
+      if (
+        "plantType" in original &&
+        original.plantType === "flower" &&
+        (!("plantType" in entry) ||
+          entry.plantType !== "flower" ||
+          entry.rarity !== original.rarity)
+      )
+        throw new Error(`染发花材品质不符：${address}`);
       const hints = "acquisitionHints" in entry ? entry.acquisitionHints : undefined;
       const sources = "acquisitionHints" in original ? original.acquisitionHints : undefined;
       if (

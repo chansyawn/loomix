@@ -1,4 +1,3 @@
-import { dyeFlowerQuantities } from "@loomix/schema/hair-dyeing";
 import { ArrowRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
@@ -51,10 +50,10 @@ export function dyeingGuide(data: HairDyeingData, selection: DyeSelection): Loca
       },
       {
         heading: m.dye_cost_title(),
-        body: m.dye_cost_help({ points: 30 }),
+        body: m.dye_cost_help(),
         example: (
           <ul className="grid gap-x-4 gap-y-2 @xs/guide:grid-cols-2">
-            {dyeFlowerQuantities.map((quantity, rarity) => (
+            {data.flowerCosts.map(({ quantity, rarity }) => (
               <li key={rarity} className="flex min-w-0 items-center gap-1.5">
                 <RarityDot rarity={rarity} />
                 <span className="flex-1">{rarityNames[rarity]()}</span>

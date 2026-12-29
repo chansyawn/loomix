@@ -313,7 +313,7 @@
   "dye_group_title": "Gruppo e colore dei capelli",
   "dye_group_help": "La formula determina il gruppo di colori. Ottieni un colore di capelli a caso tra quelli del gruppo, senza poter scegliere la tonalità.",
   "dye_cost_title": "Quantità e ispirazione per la tinta",
-  "dye_cost_help": "Puoi abbinare fino a due varietà di fiori, anche di qualità diverse. Ogni varietà deve fornire {points} punti di ispirazione per la tinta. Le quantità si calcolano separatamente.",
+  "dye_cost_help": "Puoi abbinare fino a due tipi di fiori, anche di qualità diverse. La quantità necessaria per ciascun tipo dipende dalla qualità. Il gioco usa questa quantità per calcolare l’ispirazione per la tinta mostrata per ogni fiore.",
   "page_navigation": "Navigazione nella pagina",
   "navigation": "Navigazione",
   "server_cn": "Server della Cina continentale",

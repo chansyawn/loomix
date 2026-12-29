@@ -313,7 +313,7 @@
   "dye_group_title": "Nhóm màu và màu tóc",
   "dye_group_help": "Công thức quyết định nhóm màu. Khi nhuộm, bạn sẽ nhận ngẫu nhiên một màu tóc trong nhóm đó và không thể chọn màu cụ thể.",
   "dye_cost_title": "Số lượng và cảm hứng nhuộm màu",
-  "dye_cost_help": "Có thể kết hợp tối đa hai loại hoa khác phẩm chất. Mỗi loại cần đủ {points} điểm cảm hứng nhuộm màu nên số lượng được tính riêng cho từng loại.",
+  "dye_cost_help": "Có thể kết hợp tối đa hai loại hoa, kể cả khi khác phẩm chất. Số lượng cần dùng được tính riêng theo phẩm chất của từng loại. Trò chơi dựa vào số lượng này để tính cảm hứng nhuộm màu hiển thị cho mỗi bông hoa.",
   "page_navigation": "Điều hướng trong trang",
   "navigation": "Điều hướng",
   "server_cn": "Máy chủ Trung Quốc đại lục",

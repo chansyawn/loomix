@@ -130,6 +130,7 @@ export async function writeDocuments(
     "handbook/guide": projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory),
     "flowers/index": [],
     "hair-dyeing/index": {
+      flowerCosts: [],
       colors: [],
       colorLabels: emptyMap,
       flowersById: emptyMap,

@@ -313,7 +313,7 @@
   "dye_group_title": "Grupo de cores e cor do cabelo",
   "dye_group_help": "A receita define o grupo de cores. Você recebe uma cor de cabelo aleatória desse grupo e não pode escolher um tom específico.",
   "dye_cost_title": "Quantidades e inspiração para tingir",
-  "dye_cost_help": "Você pode combinar até duas variedades de flores, mesmo de qualidades diferentes. Cada variedade precisa fornecer {points} pontos de inspiração para tingir. As quantidades são calculadas separadamente.",
+  "dye_cost_help": "Você pode combinar até dois tipos de flores, mesmo de qualidades diferentes. A quantidade necessária de cada tipo depende da qualidade. O jogo usa essa quantidade para calcular a inspiração para tingir exibida por flor.",
   "page_navigation": "Navegação na página",
   "navigation": "Navegação",
   "server_cn": "Servidor da China continental",

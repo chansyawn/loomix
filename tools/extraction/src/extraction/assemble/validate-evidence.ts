@@ -46,6 +46,8 @@ export function evidenceEntity(
 ): object | undefined {
   if (collection === "fertilizerBlend" && id === "config") return dataset.fertilizerBlend;
   if (collection === "construction" && id === "config") return dataset.construction;
+  if (collection === "hairDyeing.flowerCosts")
+    return dataset.hairDyeing.flowerCosts.find((cost) => String(cost.rarity) === String(id));
   if (collection === "neighbors.commonUnlocks")
     return dataset.neighbors.commonUnlocks.find(
       (unlock) => String(unlock.unlockLevel) === String(id),

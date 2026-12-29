@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
-import { dyeFlowerQuantities, type HairDyeing } from "@loomix/schema/hair-dyeing";
+import type { HairDyeing } from "@loomix/schema/hair-dyeing";
 import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import type { Row, TableRow } from "../extraction/types.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -8,6 +8,7 @@ import type { DyeingInputs, FrozenDyeingJson } from "../extraction/source/hair-d
 import type { DyeingObservation } from "../extraction/source/hair-dyeing/read.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
+import { groupBy } from "../workflow/group-by.ts";
 
 const sortedIds = (ids: Iterable<number>) => [...ids].sort((left, right) => left - right);
 const orderByItem = (left: { itemId: number }, right: { itemId: number }) =>
@@ -196,13 +197,16 @@ export function verifyHairDyeing(
 ): void {
   const { hairDyeing, catalog } = dataset;
   const { ruleTable, unlockTable, flowerCostTable } = profile.hairDyeing;
-  assert.deepEqual(
-    [...tables.rows(flowerCostTable)]
-      .sort((left, right) => tables.id(left) - tables.id(right))
-      .map((row) => [tables.id(row), tables.uint(row, 2)]),
-    dyeFlowerQuantities.map((quantity, rarity) => [rarity + 1, quantity]),
-    "鲜花染发消耗发生变化，请复核品质与每种鲜花的用量",
-  );
+  const costs = tables.byId(flowerCostTable);
+  assert.equal(hairDyeing.flowerCosts.length, costs.size, "染发用量未覆盖所有配置");
+  for (const { rarity, quantity } of hairDyeing.flowerCosts) {
+    const row = costs.get(rarity + 1);
+    assert.ok(row, `鲜花品质 ${rarity} 缺少染发用量配置`);
+    assert.equal(quantity, tables.uint(row, 2), `鲜花品质 ${rarity} 的染发用量不符`);
+    verifyFieldSources(fieldProvenance, "hairDyeing.flowerCosts", String(rarity), "$", [
+      rowSource(row, [0, 2]),
+    ]);
+  }
   const sourceGroups = new Set(inputs.groups.value.colorGroups.map(({ id }) => id));
   const unlocks = tables.byId(unlockTable);
   for (const id of unlocks.keys()) if (id !== null && !sourceGroups.has(id)) unlocks.delete(id);
@@ -228,6 +232,7 @@ export function verifyHairDyeing(
   );
 
   const main = tables.byId(profile.roots.items);
+  const ui = groupBy(tables.rows(profile.roots.ui), (row) => tables.id(row));
   const flowerInputs = catalog.items
     .flatMap((item) => {
       if (item.kind !== "plant" || item.plantType !== "flower") return [];
@@ -242,6 +247,13 @@ export function verifyHairDyeing(
         ),
       ];
       if (!colorTags.length) return [];
+      const records = ui.get(item.id) ?? [];
+      if (!records.length) assert.equal(item.rarity, null, `鲜花 ${item.id} 缺少品质配置`);
+      for (const display of records) {
+        const rarity = tables.uint(display, profile.fields.ui.rarity, 0);
+        assert.equal(item.rarity, rarity, `鲜花 ${item.id} 品质不符`);
+        assert.ok(costs.has(rarity + 1), `鲜花 ${item.id} 的品质缺少用量配置`);
+      }
       prove("flowerInputs", item.id, "colorTags", [rowSource(row, [0, 9])]);
       return [{ itemId: item.id, colorTags }];
     })

@@ -240,10 +240,10 @@ export function verifyEvidence(
         );
       }
   for (const [collection, entries] of Object.entries(dataset.hairDyeing))
-    for (const entry of entries as Array<{ id: number } | { itemId: number }>) {
-      const id = "id" in entry ? entry.id : entry.itemId;
+    for (const entry of entries) {
+      const id = "id" in entry ? entry.id : "itemId" in entry ? entry.itemId : entry.rarity;
       const fields =
-        collection === "flowerRules"
+        collection === "flowerRules" || collection === "flowerCosts"
           ? ["$"]
           : Object.keys(entry).filter((field) => field !== "id" && field !== "itemId");
       for (const field of fields)

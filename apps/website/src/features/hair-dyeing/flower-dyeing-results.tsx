@@ -1,4 +1,3 @@
-import { dyeFlowerQuantity } from "@loomix/schema/hair-dyeing";
 import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
@@ -18,10 +17,12 @@ import { FlowerQuantity } from "./recipe-materials";
 
 export function FlowerDyeingResults({
   flower,
+  quantity,
   tag,
   results,
 }: {
-  flower: Pick<DyeFlower, "name" | "rarity">;
+  flower: Pick<DyeFlower, "name">;
+  quantity?: number;
   tag: string;
   results: FlowerDyeingResult[];
 }) {
@@ -30,7 +31,7 @@ export function FlowerDyeingResults({
     <section aria-label={m.available_hair_color()} className="type-body">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="inline-flex flex-wrap items-baseline gap-x-1.5 type-name">
-          {flower.name} <FlowerQuantity flower={flower} />
+          {flower.name} <FlowerQuantity quantity={quantity} />
           <span className="type-caption text-muted-foreground">
             {m.match_color()} · {tag}
           </span>
@@ -68,7 +69,7 @@ export function FlowerDyeingResults({
                             name={item.name}
                             media={item.image}
                             rarity={item.rarity}
-                            quantity={dyeFlowerQuantity(item.rarity)}
+                            quantity={item.quantity}
                             destination={relatedItemLocation(item)}
                           />
                         )}

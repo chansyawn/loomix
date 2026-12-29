@@ -38,5 +38,7 @@ export function flowerDyeingUses(data: FlowerDyeing, itemId: number) {
   const flower = data.flowersById.get(itemId);
   if (!flower) return null;
   const results = flowerDyeingResults(data, flower);
-  return results.length ? { tag: data.colorLabels.get(flower.tag)!, results } : null;
+  return results.length
+    ? { tag: data.colorLabels.get(flower.tag)!, quantity: flower.quantity, results }
+    : null;
 }

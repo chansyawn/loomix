@@ -313,7 +313,7 @@
   "dye_group_title": "Gama y color de pelo",
   "dye_group_help": "La receta determina la gama. Al teñirte recibes un color de pelo al azar de esa gama. No puedes elegir un tono concreto.",
   "dye_cost_title": "Cantidades e inspiración para teñir",
-  "dye_cost_help": "Puedes mezclar hasta dos variedades de flores de distintas calidades. Cada variedad debe aportar {points} puntos de inspiración para teñir. Las cantidades se calculan por separado.",
+  "dye_cost_help": "Puedes combinar hasta dos tipos de flores, incluso de distinta calidad. La cantidad necesaria para cada tipo depende de su calidad. Con esa cantidad, el juego calcula la inspiración para teñir que muestra por flor.",
   "page_navigation": "Navegación en la página",
   "navigation": "Navegación",
   "server_cn": "Servidor de China continental",

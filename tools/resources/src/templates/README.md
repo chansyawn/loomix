@@ -62,6 +62,10 @@ These steps reproduce Loomix’s preview. The actual product mix and the game’
 - Treasure hunting awards a box. Opening it is a separate draw. A card in `giftBox.rewards` has its own ID, distinct from the furniture it teaches.
 - For chopping rewards, match a plant’s ID to `itemId` in `catalog.gathering` with `activity == "felling"`. The plant’s `fruitItemId` is separate and can also identify bamboo shoots.
 
+### Hair dyeing
+
+Look up each selected flower in `catalog.items` by its `flowerInputs[].itemId`. Match its `rarity` to `hairDyeing.flowerCosts[].rarity` and use that row’s `quantity`. Up to two different flowers can be combined, with a separate quantity for each. The game displays Dye Inspiration per flower as the rarity-zero quantity divided by the selected quantity, rounded down. Use the configured quantities directly when planning supplies.
+
 ### Starsea
 
 - Use `displayedCreatureIds` and `displayedSpecialtyIds` to link items to individual islets. A regional `creatureSpawns` entry alone cannot locate a creature on a particular islet.
