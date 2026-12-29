@@ -15,9 +15,11 @@ import { createRewardProjector, type RewardAmount, type RewardItem } from "./rew
 type NeighborLink = ReturnType<typeof neighborAvatar>;
 type Exchange = { neighbor: NeighborLink; row: KeepsakeRow };
 type WonderExchange = { season: SeasonMark; row: Season["wonderKeepsakes"][number] };
-type ExclusiveSource = {
+export type ExclusiveCondition =
+  | { kind: "set" | "furniture" | "recipe" }
+  | { kind: "clothing"; minBondLevel: number };
+type ExclusiveSource = ExclusiveCondition & {
   neighbor: NeighborLink;
-  kind: "set" | "furniture" | "recipe" | "clothing";
   item: RewardItem;
 };
 
@@ -40,6 +42,7 @@ export type RewardRelations = {
 function indexNeighborRewards(
   neighbor: NeighborLink,
   { keepsakes, exclusive }: NeighborRewards,
+  clothingLevel: number | undefined,
   relations: (item: RewardItem) => RewardRelations | undefined,
 ) {
   for (const row of keepsakes) {
@@ -54,22 +57,25 @@ function indexNeighborRewards(
     }
   }
   if (!exclusive) return;
-  function add(kind: ExclusiveSource["kind"], item: RewardItem) {
+  function add(condition: ExclusiveCondition, item: RewardItem) {
     const target = relations(item)!;
-    (target.exclusive ??= []).push({ neighbor, kind, item });
+    (target.exclusive ??= []).push({ neighbor, ...condition, item });
   }
   if (exclusive.furniture) {
-    add("set", exclusive.furniture.set);
+    add({ kind: "set" }, exclusive.furniture.set);
     for (const member of exclusive.furniture.members) {
-      add("furniture", member.item);
-      for (const card of member.cards) add("furniture", card);
+      add({ kind: "furniture" }, member.item);
+      for (const card of member.cards) add({ kind: "furniture" }, card);
     }
   }
   if (exclusive.recipe) {
-    add("recipe", exclusive.recipe.dish);
-    add("recipe", exclusive.recipe.card);
+    add({ kind: "recipe" }, exclusive.recipe.dish);
+    add({ kind: "recipe" }, exclusive.recipe.card);
   }
-  for (const outfit of exclusive.clothing) add("clothing", outfit);
+  for (const outfit of exclusive.clothing) {
+    if (clothingLevel === undefined) throw new Error("挚友服缺少友邻事件条件");
+    add({ kind: "clothing", minBondLevel: clothingLevel }, outfit);
+  }
 }
 
 export function indexRewards(
@@ -90,10 +96,13 @@ export function indexRewards(
     byEntry.set(id, result);
     return result;
   }
+  const clothingLevel = dataset.neighbors.rewardEvents.find(
+    ({ kind }) => kind === "clothing",
+  )?.minBondLevel;
   for (const neighbor of dataset.neighbors.neighbors) {
     const rewards = projectNeighborRewards(neighbor, project);
     byNeighbor.set(neighbor.id, rewards);
-    indexNeighborRewards(neighborAvatar(neighbor, index.image), rewards, relations);
+    indexNeighborRewards(neighborAvatar(neighbor, index.image), rewards, clothingLevel, relations);
   }
   const rewards = projectCollectionRewards(index.catalog, project);
   for (const collection of rewards.collections) {

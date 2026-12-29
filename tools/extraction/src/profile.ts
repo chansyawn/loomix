@@ -274,6 +274,11 @@ export const profile = {
     },
     expected: { admitted: 149, outside: 5, missing: 53 },
   },
+  // 仅用于比对事件奖组与单卡提示的差异，不依此增删卡片或覆盖提示。
+  expectedNeighborCardHintDifferences: [
+    { neighborId: 1008, cardId: 112139, sourceIds: [221] },
+    { neighborId: 1019, cardId: 112594, sourceIds: [] },
+  ],
   expectedNeighbors: {
     neighbors: 11,
     stars: 10,

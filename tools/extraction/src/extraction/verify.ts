@@ -39,6 +39,10 @@ import { verifyTreeFruit, verifyTreeInvestigation } from "../verify/trees.ts";
 import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
+import {
+  verifyCompanionCardCoverage,
+  verifyNeighborRewardEvents,
+} from "../verify/neighbor-reward-events.ts";
 import { verifyRewards } from "../verify/rewards.ts";
 import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
 import { verifyHairDyeing, verifyMissingDyeingGroups } from "../verify/hair-dyeing.ts";
@@ -181,6 +185,8 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     fieldProvenance.fields,
   );
   verifyRewards(dataset, tables, bundle.calendar);
+  verifyNeighborRewardEvents(dataset, tables, fieldProvenance.fields);
+  verifyCompanionCardCoverage(dataset, tables, profile.expectedNeighborCardHintDifferences);
   verifyFlowerBreeding(dataset.catalog, fieldProvenance.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);

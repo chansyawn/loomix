@@ -133,9 +133,15 @@ export function neighborFixture() {
           : { love: noGift, favor: noGift, dislike: noGift },
   }));
   const database = parseNeighbors({
+    rewardEvents: [],
     commonUnlocks: [
-      { unlockLevel: 6, name: "米友家装", description: "帮助友邻装修" },
-      { unlockLevel: 1, name: "交换联络方式", description: null },
+      {
+        unlockLevel: 6,
+        unlocksExclusiveTitles: false,
+        name: "米友家装",
+        description: "帮助友邻装修",
+      },
+      { unlockLevel: 1, unlocksExclusiveTitles: false, name: "交换联络方式", description: null },
     ],
     neighbors,
   });

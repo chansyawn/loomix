@@ -6,7 +6,7 @@ import type { CatalogObservation, ClientReadRecords } from "../model.ts";
 
 export function assembleCatalog(
   observed: CatalogObservation,
-  rewards: ClientReadRecords["rewards"],
+  rewards: Pick<ClientReadRecords["rewards"], "collections" | "displays" | "categoryRewards">,
   image: (use: string | null, collection: string, id: number, field: string) => ImageRef | null,
   ingredientIds: readonly number[],
   referencedItemIds: readonly number[],

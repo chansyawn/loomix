@@ -360,3 +360,57 @@ test("preserves story layout intent when illustrations cannot be resolved", () =
     expect.objectContaining({ layout: "image", image: null }),
   ]);
 });
+
+test("友邻奖励按事件门槛和个人奖组排入等级行，同级卡片事件合并展示，称号独立", () => {
+  const { database, mapping, catalog, gameplayTags } = neighborFixture();
+  const owner = database.neighbors[0]!;
+  owner.exclusiveRewards = {
+    furnitureCollectionId: 10,
+    inspoCardIds: [101],
+    recipeItemId: 102,
+    clothingItemIds: [103],
+    titleIds: [104, 105],
+  };
+  database.neighbors[1]!.exclusiveRewards = {
+    furnitureCollectionId: 12,
+    inspoCardIds: [],
+    recipeItemId: null,
+    clothingItemIds: [],
+    titleIds: [106, 107],
+  };
+  database.rewardEvents = [
+    { id: 6, kind: "inspoCard", minBondLevel: 4 },
+    { id: 7, kind: "inspoCard", minBondLevel: 4 },
+    { id: 16, kind: "recipe", minBondLevel: 3 },
+    { id: 17, kind: "clothing", minBondLevel: 5 },
+  ];
+  database.commonUnlocks.push({
+    unlockLevel: 7,
+    name: "专属称号",
+    description: null,
+    unlocksExclusiveTitles: true,
+  });
+  const tags = createWebsiteTagIndex(gameplayTags.tags);
+  const build = () => toNeighborsView(database, mapping, catalog, tags).neighbors;
+  const [first, second] = build();
+  const levels = first!.bondLevels;
+  expect(
+    levels
+      .filter((row) => row.eventKinds.length)
+      .map(({ level, eventKinds }) => [level, eventKinds]),
+  ).toEqual([
+    [3, ["recipe"]],
+    [4, ["inspoCard"]],
+    [5, ["clothing"]],
+  ]);
+  expect(levels.find((row) => row.level === 7)?.unlocks).toContainEqual(
+    expect.objectContaining({ unlocksExclusiveTitles: true }),
+  );
+  expect(second!.bondLevels.flatMap((row) => row.eventKinds)).toEqual([]);
+  database.rewardEvents[1]!.minBondLevel = 6;
+  expect(
+    build()[0]!
+      .bondLevels.filter((row) => row.eventKinds.includes("inspoCard"))
+      .map((row) => row.level),
+  ).toEqual([4, 6]);
+});

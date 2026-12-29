@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { parseDataset, validateDataset } from "../src/dataset/index.ts";
+import { assertDatasetLocale, parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { datasetFixture, neighbor, material, collection, reference } from "./fixture.ts";
 
 test("只有已存在同档普通礼的季卡奖励允许零首次消耗", () => {
@@ -91,4 +91,75 @@ test("果实的友邻来源须有同一件果实的纪念礼，奇遇来源须�
   expect(validateDataset(dataset).map((issue) => issue.message)).toContain(
     "Missing wonder keepsake",
   );
+});
+
+test("友邻事件奖组单独引用套组内的创想卡，称号按共通解锁，语言间不改条件", () => {
+  const dataset = datasetFixture();
+  const { neighbors, catalog } = dataset;
+  const owner = neighbor(11);
+  neighbors.neighbors.push(owner);
+  neighbors.commonUnlocks.push({
+    unlockLevel: 6,
+    name: "专属称号",
+    description: null,
+    unlocksExclusiveTitles: true,
+  });
+  neighbors.rewardEvents.push(
+    { id: 6, kind: "inspoCard", minBondLevel: 3 },
+    { id: 7, kind: "inspoCard", minBondLevel: 4 },
+  );
+  owner.exclusiveRewards = {
+    furnitureCollectionId: 10,
+    inspoCardIds: [1],
+    titleIds: [4, 5],
+    recipeItemId: null,
+    clothingItemIds: [],
+  };
+  catalog.collections.push(collection(10, "furniture", [2]));
+  catalog.items.push(
+    {
+      ...material(1),
+      kind: "inspoCard",
+      inspoBoxId: null,
+      craftingRecipe: { productItemId: 2, craftingMaterials: null },
+      front: { background: null },
+    },
+    {
+      ...material(2),
+      kind: "furniture",
+      image: { assetId: "chair", variant: "icon" },
+      areaLoad: null,
+      furnitureType: null,
+      size: null,
+    },
+  );
+  catalog.rewardDisplays.push(
+    { id: 4, kind: "titlePrefix", name: "蛮蛮的", description: null, image: null },
+    { id: 5, kind: "titleSuffix", name: "首席导演", description: null, image: null },
+  );
+  const translated = parseDataset(dataset);
+  translated.context.locale = "en";
+  translated.neighbors.commonUnlocks[0]!.name = "Exclusive title";
+  const check = () => assertDatasetLocale(translated, "en", dataset);
+  check();
+  translated.neighbors.rewardEvents[0]!.minBondLevel = 2;
+  expect(check).toThrow(/友邻奖励事件/);
+  translated.neighbors.rewardEvents[0]!.minBondLevel = 3;
+  translated.neighbors.commonUnlocks[0]!.unlocksExclusiveTitles = false;
+  expect(check).toThrow(/友邻共通解锁/);
+  translated.neighbors.commonUnlocks[0]!.unlocksExclusiveTitles = true;
+  translated.neighbors.neighbors[0]!.exclusiveRewards!.inspoCardIds = [];
+  expect(check).toThrow(/友邻专属奖励/);
+  neighbors.commonUnlocks[0]!.unlocksExclusiveTitles = false;
+  expect(() => parseDataset(dataset)).toThrow(/Missing exclusive title unlock/);
+  neighbors.commonUnlocks[0]!.unlocksExclusiveTitles = true;
+  owner.exclusiveRewards.inspoCardIds = [1, 1];
+  expect(() => parseDataset(dataset)).toThrow(/Event card IDs/);
+  owner.exclusiveRewards.inspoCardIds = [2];
+  expect(() => parseDataset(dataset)).toThrow(/does not teach/);
+  owner.exclusiveRewards.inspoCardIds = [1];
+  neighbors.rewardEvents[0]!.id = 7;
+  expect(() => parseDataset(dataset)).toThrow(/Reward event IDs/);
+  neighbors.rewardEvents = [];
+  expect(() => parseDataset(dataset)).toThrow(/Missing reward event/);
 });

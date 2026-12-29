@@ -19,6 +19,7 @@ export const evidenceCollections = {
   "catalog.collections": (dataset: Dataset) => dataset.catalog.collections,
   "catalog.inspoBoxes": (dataset: Dataset) => dataset.catalog.inspoBoxes,
   "neighbors.neighbors": (dataset: Dataset) => dataset.neighbors.neighbors,
+  "neighbors.rewardEvents": (dataset: Dataset) => dataset.neighbors.rewardEvents,
   "neighbors.commonUnlocks": (dataset: Dataset) => dataset.neighbors.commonUnlocks,
   "gameplayTags.tags": (dataset: Dataset) => dataset.gameplayTags.tags,
   "starsea.regions": (dataset: Dataset) => dataset.starsea.regions,

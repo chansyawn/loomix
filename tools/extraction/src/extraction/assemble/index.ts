@@ -124,7 +124,7 @@ export function assemble(
   );
   const neighbors = buildNeighbors(
     observations.neighbors,
-    observations.rewards.neighbors,
+    observations.rewards,
     (use, id, fieldPath) => image(use, "neighbors.neighbors", id, fieldPath),
     observations.additionalImages.map((entry) => {
       const result = image(

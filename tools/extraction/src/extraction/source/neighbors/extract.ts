@@ -1,6 +1,6 @@
 import { enrichFieldProvenance } from "./observations.ts";
 import { readProfile } from "./profiles.ts";
-import { readAbilities, readUnlocks } from "./abilities.ts";
+import { readAbilities, readCommonUnlocks } from "./abilities.ts";
 import { readUpgrades } from "./upgrades.ts";
 import { readHouse } from "./housing.ts";
 import { readRoster, readStars, readStories } from "./adapters.ts";
@@ -59,7 +59,7 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
   }).items;
   const database: NeighborDatabase = {
     source: { ...source },
-    commonUnlocks: readUnlocks(tables, 0, records),
+    commonUnlocks: readCommonUnlocks(tables, records),
     neighbors,
     stars: readStars(tables, accepted, records),
     stories: readStories(tables, accepted, records),

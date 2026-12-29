@@ -82,7 +82,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       sellPrices: [],
       cookingMastery: [],
     },
-    neighbors: { commonUnlocks: [], neighbors: [] },
+    neighbors: { commonUnlocks: [], rewardEvents: [], neighbors: [] },
     starsea: { regions: [], islets: [], iconStyles: [], flowerSpawns: [] },
     vignettes: { templates: [], fallbackItems: [] },
     hairDyeing: emptyHairDyeing(),

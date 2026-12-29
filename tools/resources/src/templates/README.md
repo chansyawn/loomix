@@ -55,6 +55,14 @@ These steps reproduce Loomix’s preview. The actual product mix and the game’
 3. Read `output` in descending order. Use the first range whose `scorebar` is **strictly below** the total score. If none qualifies, leave output and duration unknown.
 4. Use `minutes` from the first `time` entry whose `max` covers the output range’s upper bound. Leave the duration unknown if no entry covers it.
 
+### Neighbor rewards
+
+Match each entry in `neighbors.rewardEvents` to the corresponding field in a neighbor’s `exclusiveRewards`. The event’s `minBondLevel` is a requirement for that event. Other conditions and delivery paths can apply.
+
+- For `inspoCard`, use `inspoCardIds` for the event pool. Multiple events can share that pool. Follow each card’s `craftingRecipe.productItemId` to its furniture. To list the whole companion set, follow `furnitureCollectionId` to `catalog.collections`. A card can appear in the pool even if its own hint mentions a renovation memo or is missing.
+- For `recipe`, use `recipeItemId` for the exclusive recipe card. For `clothing`, use `clothingItemIds`, including confirmed accessories. Empty lists and null IDs contribute no rewards.
+- For `titleIds`, find the entry in `neighbors.commonUnlocks` with `unlocksExclusiveTitles` set to true and use its `unlockLevel`. Resolve title parts in `catalog.rewardDisplays`.
+
 ### Prices and drops
 
 - For dishes priced by `ingredients`, sum the ingredient sell prices at Glenn’s Goods, accounting for creature star ratings. Multiply by `1 + saleBonusBasisPoints / 10000` from `catalog.cookingMastery` and round the total to the nearest integer. Treat a null base bonus as zero. Use only priced combinations for ranges. Omit the range if any slot has no priced candidates.

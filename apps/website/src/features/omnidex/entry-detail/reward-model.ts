@@ -1,8 +1,7 @@
 import { acquisitionHintIds } from "@loomix/schema/catalog";
-import { neighborRewardLevels } from "@loomix/schema/neighbors";
 import { hintLabels, type DisplayHint } from "../acquisition-hints";
 import type { RewardAmount } from "@/features/entry-relations/reward-data";
-import type { RewardRelations } from "@/features/entry-relations/reward-index";
+import type { ExclusiveCondition, RewardRelations } from "@/features/entry-relations/reward-index";
 import { remainingSourceHints } from "@/features/handbook/activities/gathering/labels";
 import { m } from "@/paraglide/messages.js";
 import type { OmnidexDetailDocument } from "./document";
@@ -81,7 +80,7 @@ export function acquisitionHints(
 
 export function exclusiveHintLabels(
   hints: readonly DisplayHint[],
-  kind: NonNullable<RewardRelations["exclusive"]>[number]["kind"],
+  source: ExclusiveCondition,
   neighborName: string,
 ) {
   return hintLabels(
@@ -89,9 +88,9 @@ export function exclusiveHintLabels(
       const { sourceId, label } = hint;
       if (sourceId === acquisitionHintIds.neighborEvent && label)
         return { label: `${neighborName} · ${label}` };
-      if (kind === "clothing" && sourceId === acquisitionHintIds.bondTasks)
+      if (source.kind === "clothing" && sourceId === acquisitionHintIds.bondTasks)
         return {
-          label: `${neighborName} · ${m.bond_task_level({ level: neighborRewardLevels.clothing })}`,
+          label: `${neighborName} · ${m.bond_task_level({ level: source.minBondLevel })}`,
         };
       return hint;
     }),

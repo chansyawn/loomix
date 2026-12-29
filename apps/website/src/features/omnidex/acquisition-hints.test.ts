@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { commonHintId } from "@/features/neighbors/reward-data";
+import { commonHintId, companionCardHints } from "@/features/neighbors/reward-data";
 import { exclusiveHintLabels } from "./entry-detail/reward-model";
 import { hintLabels } from "./acquisition-hints";
 
@@ -22,17 +22,20 @@ test("专属奖励只为关联的事件和亲密度事项补充条件", () => {
     { sourceId: 153, label: event },
     { sourceId: 178, label: event },
   ];
-  expect(exclusiveHintLabels(hints, "furniture", "云果")).toEqual([event, "云果 · 完成友邻事件"]);
+  expect(exclusiveHintLabels(hints, { kind: "furniture" }, "云果")).toEqual([
+    event,
+    "云果 · 完成友邻事件",
+  ]);
   const label = "Hadiah Level Persahabatan Tetangga";
   const bond = [
     { sourceId: 128, label },
     { sourceId: 181, label },
   ];
-  expect(exclusiveHintLabels(bond, "clothing", "云果")).toEqual([
+  expect(exclusiveHintLabels(bond, { kind: "clothing", minBondLevel: 7 }, "云果")).toEqual([
     label,
-    "云果 · 完成亲密度 8 级事项",
+    "云果 · 完成亲密度 7 级事项",
   ]);
-  expect(exclusiveHintLabels(bond, "furniture", "云果")).toEqual([label]);
+  expect(exclusiveHintLabels(bond, { kind: "furniture" }, "云果")).toEqual([label]);
 });
 
 test("友邻套组按多数来源 ID 归纳提示，不能合并同文、单项或并列来源", () => {
@@ -42,4 +45,36 @@ test("友邻套组按多数来源 ID 归纳提示，不能合并同文、单项�
   expect(commonHintId([{ hints: [a] }, { hints: [a, b] }, { hints: null }])).toBe(153);
   expect(commonHintId([{ hints: [a, b] }, { hints: [a, b] }])).toBeUndefined();
   expect(commonHintId([{ hints: [a] }])).toBeUndefined();
+});
+
+test("仅归纳创想卡奖组中已确认的共同提示，保留同文的装修备忘和奖组外原文", () => {
+  const event = { sourceId: 211, label: "获取提示" };
+  const memo = { sourceId: 221, label: "获取提示" };
+  const cards = [
+    { inEventPool: true, hints: [event] },
+    { inEventPool: true, hints: [event] },
+    { inEventPool: true, hints: [event] },
+    { inEventPool: true, hints: [memo] },
+    { inEventPool: true, hints: null },
+    { inEventPool: false, hints: [event] },
+    { inEventPool: false, hints: [memo] },
+  ];
+  expect(cards.map(companionCardHints(cards, event.sourceId))).toEqual([
+    [],
+    [],
+    [],
+    [memo],
+    [],
+    [event],
+    [memo],
+  ]);
+  const unconfirmed = cards.map((card) => card.hints ?? []);
+  expect(cards.map(companionCardHints(cards, undefined))).toEqual(unconfirmed);
+  expect(cards.map(companionCardHints(cards, memo.sourceId))).toEqual(unconfirmed);
+  const mostlyMemos = [cards[3]!, cards[3]!, cards[0]!];
+  expect(mostlyMemos.map(companionCardHints(mostlyMemos, event.sourceId))).toEqual([
+    [memo],
+    [memo],
+    [event],
+  ]);
 });

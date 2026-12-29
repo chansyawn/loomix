@@ -83,9 +83,17 @@ function verifyUnlocks(dataset: Dataset, tables: Tables, { hasRow }: BondEvidenc
     description: tables.text(row, 4),
   });
   const common = unlockRows(0);
-  assert.deepEqual(commonUnlocks, common.map(unlock));
+  assert.deepEqual(
+    commonUnlocks,
+    common.map((row) => ({
+      ...unlock(row),
+      unlocksExclusiveTitles: tables.text(row, 4) === "可获得友邻专属称号",
+    })),
+  );
   assert.equal(commonUnlocks.length, 8);
   for (const row of common) {
+    for (const field of [0, 1, 3, 4])
+      hasRow(tables.id(row), "unlocksExclusiveTitles", row, field, true);
     hasRow(tables.id(row), "unlockLevel", row, 0, true);
     hasRow(tables.id(row), "name", row, 3, true);
     hasRow(tables.id(row), "description", row, 4, true);

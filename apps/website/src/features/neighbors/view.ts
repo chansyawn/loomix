@@ -165,7 +165,7 @@ export function toNeighborsView(
         birthday:
           birthday === null ? null : m.month_day({ month: birthday.month, day: birthday.day }),
       },
-      bondLevels: bondLevelsOf(neighbor, database.commonUnlocks),
+      bondLevels: bondLevelsOf(neighbor, database),
       house: neighbor.house && {
         stages: neighbor.house.stages.map((stage) => ({
           ...stage,

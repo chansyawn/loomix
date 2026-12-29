@@ -39,6 +39,13 @@ export function verifyRewards(dataset: Dataset, tables: Tables, calendar: Season
   }
   const tiers = tables.byId(698);
   const gifts = tables.byId(511);
+  const itemRows = tables.byId(327);
+  const outfitGroups = [...groups.values()].filter((rows) =>
+    rows.some(
+      (row) =>
+        tables.uint(row, 1) === 1 && tables.uint(itemRows.get(tables.uint(row, 2)), 2) === 20,
+    ),
+  );
   const recipes = tables.byId(125);
   assert.equal(neighbors.flatMap((n) => n.keepsakes).length, tiers.size, "友邻纪念礼记录覆盖");
   for (const neighbor of neighbors) {
@@ -47,10 +54,25 @@ export function verifyRewards(dataset: Dataset, tables: Tables, calendar: Season
     const recipeId = exclusive?.recipeItemId ?? null;
     assert.equal(recipeId, tables.uint(gift, 2), `专属秘方 ${neighbor.id}`);
     if (recipeId) assert.equal(tables.uint(recipes.get(recipeId), 44), neighbor.id);
-    assert.equal(
-      exclusive?.clothingItemIds[0] ?? null,
-      tables.uint(gift, 1),
-      `挚友服 ${neighbor.id}`,
+    const outfit = tables.uint(gift, 1);
+    const clothing = new Set<number>();
+    if (outfit) {
+      clothing.add(outfit);
+      for (const rows of outfitGroups) {
+        if (!rows.some((row) => tables.uint(row, 1) === 1 && tables.uint(row, 2) === outfit))
+          continue;
+        for (const row of rows) {
+          const itemId = tables.uint(row, 2, 0);
+          if (tables.uint(row, 1) !== 1 || tables.uint(itemRows.get(itemId), 2) !== 20) continue;
+          assert.ok(!tables.uint(row, 3) && tables.uint(row, 5) === 10000);
+          clothing.add(itemId);
+        }
+      }
+    }
+    assert.deepEqual(
+      exclusive?.clothingItemIds ?? [],
+      [...clothing],
+      `挚友服及同组配饰 ${neighbor.id}`,
     );
     for (const entry of neighbor.keepsakes) {
       const row = tiers.get(entry.id);

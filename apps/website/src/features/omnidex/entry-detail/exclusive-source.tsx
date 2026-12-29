@@ -25,8 +25,9 @@ export function exclusiveSourceField(
     wide: true,
     value: (
       <div className="grid gap-1 py-1">
-        {matches.map(({ neighbor, kind }) => {
-          const names = exclusiveHintLabels(hints, kind, neighbor.name);
+        {matches.map((source) => {
+          const { neighbor } = source;
+          const names = exclusiveHintLabels(hints, source, neighbor.name);
           return (
             <GameplayRelationItem
               key={neighbor.id}

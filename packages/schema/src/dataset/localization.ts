@@ -35,6 +35,19 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
     if (tag.id !== id || tag.internalName !== internalName || tag.parentId !== parentId)
       throw new Error(`玩法标签身份或层级不符：${locale}/gameplayTags/${id}`);
   }
+  if (!sameData(dataset.neighbors.rewardEvents, base.neighbors.rewardEvents))
+    throw new Error(`友邻奖励事件不符：${locale}/neighbors.rewardEvents`);
+  const unlocks = (source: Dataset) =>
+    source.neighbors.commonUnlocks.map(({ unlockLevel, unlocksExclusiveTitles }) => ({
+      unlockLevel,
+      unlocksExclusiveTitles,
+    }));
+  if (!sameData(unlocks(dataset), unlocks(base)))
+    throw new Error(`友邻共通解锁不符：${locale}/neighbors.commonUnlocks`);
+  const exclusive = (source: Dataset) =>
+    source.neighbors.neighbors.map(({ id, exclusiveRewards }) => ({ id, exclusiveRewards }));
+  if (!sameData(exclusive(dataset), exclusive(base)))
+    throw new Error(`友邻专属奖励不符：${locale}/neighbors.neighbors`);
   if (!sameData(dataset.hairDyeing.flowerCosts, base.hairDyeing.flowerCosts))
     throw new Error(`染发用量不符：${locale}/hairDyeing.flowerCosts`);
   for (const key of ["flowerInputs", "flowerRules"] as const)

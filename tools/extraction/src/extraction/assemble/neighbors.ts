@@ -12,7 +12,7 @@ export interface NeighborImageEntry {
 
 export function buildNeighbors(
   database: NeighborDatabase,
-  rewards: ClientReadRecords["rewards"]["neighbors"],
+  rewards: Pick<ClientReadRecords["rewards"], "neighbors" | "rewardEvents">,
   image: (path: string | null, id: number, fieldPath: string) => ImageRef | null,
   additionalImages: readonly NeighborImageEntry[],
 ): Neighbors {
@@ -23,8 +23,8 @@ export function buildNeighbors(
     if (matches.length > 1) throw new Error(`Ambiguous ${category} image ${neighborId}`);
     return matches[0]?.image ?? null;
   };
-  const byNeighbor = new Map<number, (typeof rewards)[number]>(
-    rewards.map((entry) => [entry.id, entry]),
+  const byNeighbor = new Map<number, (typeof rewards.neighbors)[number]>(
+    rewards.neighbors.map((entry) => [entry.id, entry]),
   );
   const neighbors = database.neighbors.map((neighbor): Neighbor => ({
     id: neighbor.id,
@@ -92,5 +92,9 @@ export function buildNeighbors(
       }),
     ) as Neighbor["gifts"],
   }));
-  return parseNeighbors({ commonUnlocks: database.commonUnlocks, neighbors });
+  return parseNeighbors({
+    commonUnlocks: database.commonUnlocks,
+    rewardEvents: rewards.rewardEvents,
+    neighbors,
+  });
 }

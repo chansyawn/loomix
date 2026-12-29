@@ -2,7 +2,11 @@ import { z } from "zod";
 import { hasCatalogItemDetail } from "./catalog-detail.ts";
 import { VignetteSchema } from "../vignettes/index.ts";
 import { FlowerCostsSchema } from "../hair-dyeing/index.ts";
-import { AbilitySchema } from "../neighbors/index.ts";
+import {
+  AbilitySchema,
+  CommonUnlockSchema,
+  NeighborRewardEventSchema,
+} from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
   AreaLoadSchema,
@@ -395,14 +399,53 @@ const detailSchemas = {
       })
       .optional(),
     cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes, gatheringSources })).optional(),
+    rewards: z
+      .object({
+        exclusive: z
+          .union([
+            z.object({ kind: z.literal("clothing"), minBondLevel: IdSchema }),
+            z.object({ kind: z.enum(["set", "furniture", "recipe"]) }),
+          ])
+          .array()
+          .optional(),
+      })
+      .optional(),
     sell: sellQuote.array().optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
-    neighbor: namedRecord.extend({ bondLevels: list, stories: list }),
+    neighbor: namedRecord.extend({
+      bondLevels: z
+        .object({
+          level: IdSchema,
+          eventKinds: NeighborRewardEventSchema.shape.kind.array(),
+          unlocks: z
+            .discriminatedUnion("personal", [
+              CommonUnlockSchema.extend({
+                personal: z.literal(false),
+                additionalRequirement: z.null(),
+              }),
+              AbilitySchema.extend({ personal: z.literal(true) }),
+            ])
+            .array(),
+        })
+        .array(),
+      stories: list,
+    }),
     rewards: z.object({
       keepsakes: list,
-      exclusive: z.object({ clothing: list, titles: list }).nullable(),
+      exclusive: z
+        .object({
+          clothing: list,
+          titles: list,
+          furniture: z
+            .object({
+              eventHintId: IdSchema.optional(),
+              members: z.object({ cards: z.object({ inEventPool: z.boolean() }).array() }).array(),
+            })
+            .nullable(),
+        })
+        .nullable(),
     }),
     islets: list,
     vignettes: list,

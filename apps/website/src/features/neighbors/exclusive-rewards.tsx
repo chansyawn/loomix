@@ -9,14 +9,17 @@ import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { ResourcePhoto } from "@/features/resources/resource-image";
 import { exclusiveAnchor, ExclusiveLink } from "./exclusive-link";
 import { hintLabels } from "@/features/omnidex/acquisition-hints";
-import { commonHintId, type NeighborRewards } from "./reward-data";
+import { commonHintId, companionCardHints, type NeighborRewards } from "./reward-data";
 import { Keepsakes } from "./keepsakes";
 
 type Furniture = NonNullable<NonNullable<NeighborRewards["exclusive"]>["furniture"]>;
 
-function CompanionGifts({ furniture: { set, members } }: { furniture: Furniture }) {
+function CompanionGifts({ furniture: { set, members, eventHintId } }: { furniture: Furniture }) {
   const giftHint = commonHintId(members.map(({ item }) => item));
-  const cardHint = commonHintId(members.flatMap(({ cards }) => cards));
+  const visibleCardHints = companionCardHints(
+    members.flatMap(({ cards }) => cards),
+    eventHintId,
+  );
   return (
     <div className="grid min-w-0 gap-3">
       <EntryLink
@@ -67,11 +70,7 @@ function CompanionGifts({ furniture: { set, members } }: { furniture: Furniture 
                 {m.nav_furniture()} · {hint}
               </p>
             ))}
-            {hintLabels(
-              cards.flatMap(
-                (card) => card.hints?.filter(({ sourceId }) => sourceId !== cardHint) ?? [],
-              ),
-            ).map((hint) => (
+            {hintLabels(cards.flatMap(visibleCardHints)).map((hint) => (
               <p key={hint} className="mt-1 type-caption wrap-anywhere text-muted-foreground">
                 {m.inspo_card()} · {hint}
               </p>

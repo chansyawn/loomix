@@ -471,7 +471,12 @@ test("故事奖励需要有效物品，升级等级和共通解锁等级各自�
     routes: [{ route: "default", kind: "secondEncounter" }],
   });
   dataset.neighbors.neighbors.push(owner);
-  dataset.neighbors.commonUnlocks.push({ unlockLevel: 2, name: "故事", description: null });
+  dataset.neighbors.commonUnlocks.push({
+    unlockLevel: 2,
+    name: "故事",
+    description: null,
+    unlocksExclusiveTitles: false,
+  });
   expect(messages(dataset)).toContain("Unknown reward 200002");
   dataset.catalog.items.push(reference(200002));
   expect(parseDataset(dataset)).toEqual(dataset);

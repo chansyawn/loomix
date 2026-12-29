@@ -268,7 +268,7 @@ export function fixtureRequest({
   catalog,
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
-  neighbors = { commonUnlocks: [], neighbors: [] },
+  neighbors = { commonUnlocks: [], rewardEvents: [], neighbors: [] },
   starsea = { regions: [], islets: [], iconStyles: [], flowerSpawns: [] },
   imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {

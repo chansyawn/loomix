@@ -94,7 +94,7 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
       cookingMastery: [],
       shops: [],
     },
-    { data: [], collections: [], neighbors: [], displays: [], categoryRewards: [], proofs: [] },
+    { collections: [], displays: [], categoryRewards: [] },
     (use) =>
       use === "foreground"
         ? { variant: "icon", assetId: "icon" }

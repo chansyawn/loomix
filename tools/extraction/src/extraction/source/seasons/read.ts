@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Neighbors } from "@loomix/schema/neighbors";
 import type { ThemeSeason } from "@loomix/schema/seasons";
 import { profile } from "../../../profile.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
@@ -24,9 +25,10 @@ export function readSeasonRewards(
   catalog: CatalogObservation,
   images: ReturnType<typeof imageCollector>,
   dates: SeasonCalendarSource,
+  commonUnlocks: Neighbors["commonUnlocks"],
 ) {
   const rewards = rewardReader(tables, catalog, images);
-  const neighbors = readNeighborRewards(tables, catalog, rewards);
+  const { neighbors, rewardEvents } = readNeighborRewards(tables, catalog, rewards, commonUnlocks);
   const volumes = tables.byId(699);
   const chapters = tables.byId(700);
   const creatures = new Set(
@@ -185,6 +187,7 @@ export function readSeasonRewards(
   return {
     data,
     neighbors,
+    rewardEvents,
     categoryRewards: rewards.categoryRewards,
     collections: rewards.collections,
     displays: [...rewards.displays.values()].sort((a, b) => a.id - b.id),
