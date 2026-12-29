@@ -207,8 +207,6 @@ export function HandbookPage({ guide, activities, search, onChange }: HandbookPr
             {(!compact || !reading) && (
               <HandbookDirectory
                 search={search}
-                activities={activities}
-                categories={guide.categories}
                 activityResults={activityResults}
                 selected={selected ?? (compact ? lastActivity : undefined)}
                 model={model}

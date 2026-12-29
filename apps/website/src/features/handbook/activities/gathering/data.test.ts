@@ -13,7 +13,12 @@ import { itemLocation } from "@/features/omnidex/entry-location";
 import { findActivities } from "../model";
 import { gatheringRewards, selectGathering } from "./search";
 import { groupLocation } from "./location";
-import { gatheringCondition, gatheringTitle, remainingSourceHints } from "./labels";
+import {
+  gatheringCondition,
+  gatheringReference,
+  gatheringTitle,
+  remainingSourceHints,
+} from "./labels";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -195,6 +200,18 @@ test("采集次数按每棵树和每个矿点说明，只有树木标注每日�
   const [mine, tree] = fixture().gathering;
   expect(gatheringCondition(tree)).toBe("每棵树每天可砍 3 次");
   expect(gatheringCondition(mine)).toBe("每个矿点可敲击 5 次");
+});
+
+test("合并对照时按实际掉落范围概括创想卡限制，筛选后只标记可见的来源", () => {
+  const [mine, tree, , , otherMine] = fixture().gathering;
+  if (tree.activity !== "felling") throw new Error("缺少树种");
+  const otherTree = { ...tree, id: 20, name: "松树", probabilityReference: undefined };
+  const materialsOnly = { ...otherTree, rewards: tree.rewards.filter((reward) => !reward.card) };
+  expect(gatheringReference([materialsOnly, tree])?.scope).toBe("含创想卡的树种");
+  expect(gatheringReference([tree, otherTree])?.scope).toBe("银杏树");
+  expect(gatheringReference([tree])?.scope).toBe("");
+  expect(gatheringReference([materialsOnly])).toBeUndefined();
+  expect(gatheringReference([mine, otherMine])?.scope).toBe("铁矿");
 });
 
 test("完整表按一次定位的锚点找到矿点、树木和土包", () => {

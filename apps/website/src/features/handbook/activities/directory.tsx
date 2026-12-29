@@ -1,20 +1,13 @@
-import type { ActivitiesView, GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { DirectoryGroup, DirectoryItem, DirectoryItems } from "../directory-items";
-import { guidePages } from "../guide-pages";
-import { findAppleTree } from "./gathering/search";
 import { activityLabels, type ActivityResult, type ActivitySelection } from "./model";
 
 export function ActivityDirectory({
-  activities,
-  categories,
   results,
   selected,
   compact,
   onSelect,
 }: {
-  activities: ActivitiesView;
-  categories: GuideView["categories"];
   results: ActivityResult[] | null;
   selected?: ActivitySelection;
   compact: boolean;
@@ -40,19 +33,14 @@ export function ActivityDirectory({
   }
 
   if (results) return <DirectoryItems>{results.map(row)}</DirectoryItems>;
-  const neighbors = categories.find(({ id }) => id === guidePages.neighborProfile.categoryId);
   const groups = [
-    {
-      title: m.handbook_gathering(),
-      icon: findAppleTree(activities.gathering)?.image,
-      entries: ["mining", "felling", "digging"],
-    },
-    { title: m.handbook_interactions(), icon: neighbors?.icon, entries: ["hangouts", "abilities"] },
+    { title: m.handbook_gathering(), entries: ["mining", "felling", "digging"] },
+    { title: m.handbook_interactions(), entries: ["hangouts", "abilities"] },
   ] as const;
   return (
     <div className="divide-y divide-dashed">
-      {groups.map(({ title, icon, entries }) => (
-        <DirectoryGroup key={entries[0]} title={title} icon={icon}>
+      {groups.map(({ title, entries }) => (
+        <DirectoryGroup key={entries[0]} title={title}>
           {entries.map((activity) => row({ activity, name: activityLabels[activity]() }))}
         </DirectoryGroup>
       ))}

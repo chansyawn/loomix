@@ -11,7 +11,7 @@ import { NeighborAvatarLink } from "@/features/neighbors/avatar-link";
 import type { RewardRelations } from "@/features/entry-relations/reward-index";
 import { ExchangeCost, Keepsakes, keepsakeLocation } from "@/features/neighbors/keepsakes";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import type { KeepsakeSourceGroup } from "./reward-model";
 
@@ -72,7 +72,7 @@ function SourceNeighbors({ sources }: Pick<KeepsakeSourceGroup, "sources">) {
 
 export function KeepsakeComparison({ groups }: { groups: KeepsakeSourceGroup[] }) {
   return (
-    <DetailComparison
+    <ComparisonTable
       label={m.neighbor_keepsakes()}
       rows={groups}
       getKey={({ key }) => key}

@@ -4,7 +4,7 @@ import { EntryLink } from "@/features/entry-relations/links";
 import { formatProbability } from "@/features/localization/probability";
 import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
 import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
-import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import {
   Accordion,
@@ -90,7 +90,7 @@ export function SpawnComparison<Row extends SpawnRow>({
     });
   return (
     <div className={styles.shares}>
-      <DetailComparison
+      <ComparisonTable
         label={label}
         rows={rows}
         getKey={getKey}

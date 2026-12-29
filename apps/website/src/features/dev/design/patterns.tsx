@@ -10,7 +10,6 @@ import { defaultDyeSelection } from "@/features/hair-dyeing/selection";
 import { AbilityComparison } from "@/features/handbook/activities/abilities";
 import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { GatheringRewards } from "@/features/handbook/activities/gathering/rewards";
-import { findAppleTree } from "@/features/handbook/activities/gathering/search";
 import { GuideDialog } from "@/features/handbook/guide-dialog";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { HandbookLink } from "@/features/handbook/handbook-link";
@@ -112,11 +111,11 @@ async function loadDyeingExample() {
 }
 
 function GuideExamples({ gathering }: Pick<ActivitiesView, "gathering">) {
-  const apple = findAppleTree(gathering);
+  const apple = gathering.find((group) => group.activity === "felling" && group.id === 50193);
   const dyeing = useResource(loadDyeingExample);
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 type-name">
-      {apple && (
+      {apple?.activity === "felling" && (
         <div className="flex items-center gap-1">
           {apple.name}
           <GuideDialog subject={apple.name} pages={[guidePages.shakingTrees, guidePages.felling]} />

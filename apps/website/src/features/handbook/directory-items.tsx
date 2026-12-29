@@ -105,7 +105,7 @@ export function DirectoryGroup({
   }
   return (
     <AccordionItem value={category.id}>
-      <div data-directory-heading="" className="sticky top-0 z-1 journal-paper-fixed px-2 py-1">
+      <div data-directory-heading="" className="sticky top-0 z-1 px-2 py-1">
         <AccordionTrigger>
           {heading}
           <FilterCount count={category.count} />

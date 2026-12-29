@@ -2,8 +2,8 @@ import type { GatheringGroup } from "@loomix/schema/website-resources";
 import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
-import type { ActivitySelection } from "../model";
-import { groupGathering, selectGathering } from "./search";
+import { activityLabels, type ActivitySelection } from "../model";
+import { selectGathering } from "./search";
 import { gatheringAnchor } from "./location";
 import { gatheringCondition, gatheringTitle } from "./labels";
 import { DropSummary, GatheringRewards } from "./rewards";
@@ -39,14 +39,13 @@ export function GatheringContent({
   const countVaries = options.some(
     (group) => group.activity !== "digging" && group.gatherCount !== first.gatherCount,
   );
-  const sections = groupGathering(visible, (group) => group.rewards.some((reward) => reward.card));
   return (
     <>
       <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
         <DropSummary
           groups={visible}
           condition={countVaries ? undefined : gatheringCondition(first)}
-          referenceSubject={first.activity === "mining" ? m.handbook_mining() : undefined}
+          referenceSubject={activityLabels[first.activity]()}
         />
         {selected && (
           <Badge
@@ -59,17 +58,13 @@ export function GatheringContent({
           </Badge>
         )}
       </div>
-      {Array.from(sections, ([showCards, rows]) => (
-        <GatheringComparison
-          key={showCards ? "cards" : "materials"}
-          showCards={showCards}
-          groups={rows}
-          common={common}
-          selected={selected}
-          expansion={expansion}
-          showCount={countVaries}
-        />
-      ))}
+      <GatheringComparison
+        groups={visible}
+        common={common}
+        selected={selected}
+        expansion={expansion}
+        showCount={countVaries}
+      />
     </>
   );
 }

@@ -1,7 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { renderBondRewards } from "./bond-rewards";
-import styles from "./bond-section.module.css";
 import type { NeighborDetail } from "./data";
 import type { NeighborRewards } from "./reward-data";
 
@@ -48,9 +47,10 @@ export function NeighborBondSection({
   exclusive,
 }: { neighborId: number; levels: BondLevel[] } & Pick<NeighborRewards, "exclusive">) {
   return (
-    <div id="personal-gifts" tabIndex={-1} data-anchor-highlight="" className={styles.levels}>
-      <DetailComparison
+    <div id="personal-gifts" tabIndex={-1} data-anchor-highlight="">
+      <ComparisonTable
         label={m.bond_requirements_hint()}
+        align="baseline"
         rows={levels}
         getKey={(row) => row.level}
         identity={{

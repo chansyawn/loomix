@@ -11,13 +11,18 @@ import {
 type ComparisonColumn<Row> = {
   label: string;
   shortLabel?: string | null;
-  paired?: boolean;
+  paired?: boolean | ((row: Row) => boolean);
   width?: string;
   render: (row: Row) => ReactNode;
 };
 
-export function DetailComparison<Row>({
+function isPaired<Row>({ paired }: ComparisonColumn<Row>, row: Row) {
+  return (typeof paired === "function" ? paired(row) : paired) || undefined;
+}
+
+export function ComparisonTable<Row>({
   label,
+  align,
   rows,
   getKey,
   identity,
@@ -25,6 +30,7 @@ export function DetailComparison<Row>({
   details,
 }: {
   label: string;
+  align?: "top" | "baseline" | "middle";
   rows: readonly Row[];
   getKey: (row: Row) => Key;
   identity: ComparisonColumn<Row>;
@@ -33,7 +39,7 @@ export function DetailComparison<Row>({
 }) {
   const allColumns = [identity, ...columns];
   return (
-    <Table aria-label={label} variant="comparison">
+    <Table aria-label={label} variant="comparison" data-align={align}>
       <colgroup>
         {allColumns.map((column, index) => (
           <col key={index} style={{ width: column.width }} />
@@ -54,7 +60,7 @@ export function DetailComparison<Row>({
           return (
             <Fragment key={getKey(row)}>
               <TableRow data-anchor-context="">
-                <TableHead scope="row" data-paired={identity.paired}>
+                <TableHead scope="row" data-paired={isPaired(identity, row)}>
                   <div className="flex min-h-8 items-center gap-2 type-name">
                     {identity.render(row)}
                   </div>
@@ -64,7 +70,7 @@ export function DetailComparison<Row>({
                   return (
                     <TableCell
                       key={index}
-                      data-paired={column.paired}
+                      data-paired={isPaired(column, row)}
                       data-empty={value == null || undefined}
                     >
                       {column.shortLabel !== null && (
@@ -80,7 +86,7 @@ export function DetailComparison<Row>({
                 })}
               </TableRow>
               {extra && (
-                <TableRow>
+                <TableRow data-details="">
                   <TableCell colSpan={allColumns.length}>{extra}</TableCell>
                 </TableRow>
               )}

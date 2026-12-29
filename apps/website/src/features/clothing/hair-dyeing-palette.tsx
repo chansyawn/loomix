@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
@@ -94,7 +94,7 @@ function DyeCost({ cost }: { cost: DyeGroup["unlockCost"] }) {
 
 function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
   return (
-    <DetailComparison
+    <ComparisonTable
       label={m.region_palette({ name: region.name })}
       rows={region.groups}
       getKey={(group) => group.id}

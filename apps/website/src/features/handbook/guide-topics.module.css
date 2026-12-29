@@ -13,10 +13,10 @@
   }
 
   &.multiple:not([data-side]) {
-    @apply gap-4 p-3;
+    @apply gap-5 p-3;
 
     .directory {
-      @apply px-0 py-3;
+      @apply card-surface py-3;
     }
 
     .directory > h2 {
@@ -24,11 +24,7 @@
     }
 
     .reader {
-      @apply card-surface px-4 py-3;
-    }
-
-    & > [data-slot="dialog-close"] {
-      @apply top-6 end-6;
+      @apply pt-1 pe-3 pb-3 ps-0;
     }
   }
 }

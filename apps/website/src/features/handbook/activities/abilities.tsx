@@ -1,7 +1,7 @@
 import type { ActivitiesView } from "@loomix/schema/website-resources";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { NeighborAbility } from "@/features/neighbors/ability";
-import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { m } from "@/paraglide/messages.js";
 import { abilityAnchor } from "./model";
 
@@ -10,8 +10,9 @@ export function AbilityComparison({ neighbors }: { neighbors: ActivitiesView["ab
     neighbor.abilities.map((ability, index) => ({ neighbor, ability, index })),
   );
   return (
-    <DetailComparison
+    <ComparisonTable
       label={m.handbook_abilities()}
+      align="baseline"
       rows={rows}
       getKey={({ neighbor, index }) => `${neighbor.id}-${index}`}
       identity={{

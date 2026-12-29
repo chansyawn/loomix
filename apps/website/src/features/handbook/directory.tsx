@@ -1,4 +1,3 @@
-import type { ActivitiesView, GuideView } from "@loomix/schema/website-resources";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { SearchInput } from "@/features/name-search/search-input";
@@ -15,8 +14,6 @@ import styles from "./handbook.module.css";
 
 type DirectoryProps = {
   search: HandbookSearch;
-  activities: ActivitiesView;
-  categories: GuideView["categories"];
   activityResults: ActivityResult[] | null;
   selected?: ActivitySelection;
   onActivity: (result: ActivitySelection) => void;
@@ -86,8 +83,6 @@ function GuideEntries({
 
 export function HandbookDirectory({
   search,
-  activities,
-  categories,
   model,
   activityResults,
   selected,
@@ -151,8 +146,6 @@ export function HandbookDirectory({
             </p>
           ) : !model ? (
             <ActivityDirectory
-              activities={activities}
-              categories={categories}
               selected={selected}
               results={activityResults}
               compact={compact}

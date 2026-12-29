@@ -43,7 +43,29 @@ export function gatheringCondition(group: GatheringGroup | GatheringSource) {
   });
 }
 
-export const probabilityReasons = {
+const probabilityReasons = {
   mineralSpecialDrop: m.handbook_mineral_chance_hint,
   inspoCardLimit: m.handbook_card_chance_hint,
 };
+
+export function gatheringReference(groups: (GatheringGroup | GatheringSource)[]) {
+  const marked = groups.filter((group) => group.probabilityReference);
+  const reason = marked[0]?.probabilityReference;
+  if (!reason) return;
+  const description = probabilityReasons[reason]();
+  if (marked.length === groups.length) return { description, scope: "" };
+
+  // 只有创想卡掉落范围和参考标记完全吻合时，才用一条组名概括所有树种。
+  const coversCardTrees =
+    reason === "inspoCardLimit" &&
+    groups.every(
+      (group) =>
+        "rewards" in group &&
+        group.rewards.some(({ card }) => card?.kind === "inspoCard") ===
+          !!group.probabilityReference,
+    );
+  const scope = coversCardTrees
+    ? m.handbook_card_trees()
+    : marked.map(gatheringTitle).join(m.list_separator());
+  return { description, scope };
+}
