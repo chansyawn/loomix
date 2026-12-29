@@ -1,3 +1,4 @@
+import { levelProbabilities } from "@loomix/game/starsea";
 import { m } from "@/paraglide/messages.js";
 import { regionSeasonEnded, useEndedSeasons } from "@/features/seasons/calendar";
 import { SeasonIcons } from "@/features/seasons/marks";
@@ -10,11 +11,7 @@ import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { IsletIcon } from "@/features/starsea/islet-icon";
 import { isletMapLocation } from "@/features/starsea/search";
-import {
-  isletDetailImageAspect,
-  levelProbabilities,
-  type IsletDetail,
-} from "@/features/starsea/view";
+import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { FlowerLevelHint } from "@/features/starsea/flower-levels";
 import { landingLevelName } from "@/features/starsea/landing-level";
 import { formatProbability } from "@/features/localization/probability";

@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./cultivation": "./src/cultivation.ts",
     "./dish-prices": "./src/dish-prices.ts",
     "./fertilizer": "./src/fertilizer.ts",
-    "./rewards": "./src/rewards.ts"
+    "./rewards": "./src/rewards.ts",
+    "./starsea": "./src/starsea.ts"
   },
   "scripts": {
     "test": "vp test"

@@ -1,6 +1,5 @@
-import type { Growth, ItemOf } from "@loomix/schema/catalog";
+import type { Growth, ItemOf, PlantCultivation } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { PlantCultivation } from "@loomix/schema/website-resources";
 
 type Plant = Pick<ItemOf<"plant">, "plantType" | "tagIds" | "drops">;
 
@@ -36,7 +35,7 @@ export function indexCultivation(
   const result = new Map<number, PlantCultivation | null>();
   function assign(id: number, type: PlantCultivation) {
     const previous = result.get(id);
-    // 同一收获物或阶段可能关联多个种子。冲突时保留通用的生长阶段，省略专属教程。
+    // 同一收获物或阶段可能关联多个种子。冲突时不能唯一确定种植类型。
     result.set(id, previous === undefined || previous === type ? type : null);
   }
   for (const { id, growth } of seeds) {

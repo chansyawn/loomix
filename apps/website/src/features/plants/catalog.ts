@@ -6,7 +6,7 @@ import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
 import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
 import { flowerBreedingSeries } from "./flower-breeding-series";
-import { indexCultivation } from "./cultivation";
+import { indexCultivation } from "@loomix/game/cultivation";
 import { indexPlantSeeds, isNormalMatureForm } from "./growth";
 import type {
   FlowerBreedingImages,

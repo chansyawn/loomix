@@ -1,6 +1,19 @@
 import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
 
+export const PlantCultivationSchema = z.enum([
+  "tree",
+  "fruitTree",
+  "shrub",
+  "flower",
+  "crop",
+  "largeCrop",
+  "unusualCrop",
+  "kingCrop",
+  "colorfulKingCrop",
+]);
+export type PlantCultivation = z.infer<typeof PlantCultivationSchema>;
+
 const stage = z.strictObject({
   stageItemId: IdSchema,
   relatedPlantId: IdSchema.nullable(),

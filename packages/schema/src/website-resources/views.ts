@@ -11,6 +11,7 @@ import {
   GatheringProbabilityReferenceSchema,
   hasCatalogItemDetail,
   matchesGatheringActivity,
+  PlantCultivationSchema,
   RaritySchema,
   SellPriceSchema,
   ShopIdSchema,
@@ -329,19 +330,6 @@ const ingredientPrices = z
       Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
     "食材出售报价引用了未知货币",
   );
-const plantCultivation = z.enum([
-  "tree",
-  "fruitTree",
-  "shrub",
-  "flower",
-  "crop",
-  "largeCrop",
-  "unusualCrop",
-  "kingCrop",
-  "colorfulKingCrop",
-]);
-export type PlantCultivation = z.infer<typeof plantCultivation>;
-
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
@@ -356,7 +344,7 @@ const detailSchemas = {
         category: z.string(),
         detail: z.object({
           kind: z.string().optional(),
-          cultivation: plantCultivation.nullable().optional(),
+          cultivation: PlantCultivationSchema.nullable().optional(),
         }),
         memberRelations: z.object({
           groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),

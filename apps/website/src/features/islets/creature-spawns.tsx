@@ -5,7 +5,7 @@ import { formatProbability } from "@/features/localization/probability";
 import { SearchInput } from "@/features/name-search/search-input";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { landingLevelName } from "@/features/starsea/landing-level";
-import { isletSpawnTiers } from "@/features/starsea/spawns";
+import { isletSpawnTiers } from "@loomix/game/starsea";
 import type { IsletDetail } from "@/features/starsea/view";
 import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";

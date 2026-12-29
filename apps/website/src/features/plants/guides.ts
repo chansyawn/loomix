@@ -1,5 +1,5 @@
 import { guidePages, type GuideTarget } from "@/features/handbook/guide-pages";
-import type { PlantCultivation } from "@loomix/schema/website-resources";
+import type { PlantCultivation } from "@loomix/schema/catalog";
 
 export const flowerGuides = [guidePages.flowerBreeding, guidePages.flowerRegression];
 const cropGuides = [guidePages.sowing, guidePages.watering, guidePages.transplanting];

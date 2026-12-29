@@ -1,7 +1,7 @@
 import type { Dataset } from "@loomix/schema/dataset";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { projectTagFacet } from "../../../src/features/omnidex/data/tag-facets.ts";
-import { indexCultivation } from "../../../src/features/plants/cultivation.ts";
+import { indexCultivation } from "@loomix/game/cultivation";
 import { captureGuides } from "../../../src/features/creatures/guides.ts";
 import { guidePages, matchesGuidePage } from "../../../src/features/handbook/guide-pages.ts";
 import { personalGuides } from "../../../src/features/neighbors/guides.ts";

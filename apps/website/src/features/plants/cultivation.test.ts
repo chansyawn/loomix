@@ -1,7 +1,7 @@
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Growth } from "@loomix/schema/catalog";
 import { expect, test } from "vite-plus/test";
-import { indexCultivation } from "./cultivation";
+import { indexCultivation } from "@loomix/game/cultivation";
 import { growthGuides } from "./guides";
 
 const tags = createGameplayTagIndex([

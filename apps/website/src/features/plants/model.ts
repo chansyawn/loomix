@@ -1,7 +1,12 @@
 import { m } from "@/paraglide/messages.js";
-import type { PlantCultivation } from "@loomix/schema/website-resources";
 import type { Choice } from "@/features/omnidex/filters/filter-types";
-import type { Collection, FlowerBreedingRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
+import type {
+  Collection,
+  FlowerBreedingRecipe,
+  Growth,
+  ItemOf,
+  PlantCultivation,
+} from "@loomix/schema/catalog";
 import type {
   EntrySummary,
   OmnidexEntrySummary,
