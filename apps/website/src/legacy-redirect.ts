@@ -31,20 +31,22 @@ function collectionPath(path: string) {
   if (root === "collection" && views.includes(view)) return `/omnidex/${id}`;
 }
 
-export function legacyRedirect(method: string, url: URL) {
-  if (method !== "GET" && method !== "HEAD") return;
+function redirectLocation(url: URL) {
   const prefix = prefixes.find((value) => url.pathname.startsWith(`${value}/`)) ?? "";
   const source = url.pathname.slice(prefix.length).replace(/\/$/, "");
   const collection = collectionPath(source);
+  if (collection) return `${prefix || "/zh-hans"}${collection}`;
+  if (source === "/life-guide") {
+    const params = new URLSearchParams(url.search);
+    params.set("view", "guide");
+    return `${prefix}/handbook?${params}`;
+  }
   const path = replacementPath(source);
-  if (!collection && !path) return;
+  if (path) return `${prefix}${path}${url.search}`;
+}
 
-  return new Response(null, {
-    status: 308,
-    headers: {
-      Location: collection
-        ? `${prefix || "/zh-hans"}${collection}`
-        : `${prefix}${path}${url.search}`,
-    },
-  });
+export function legacyRedirect(method: string, url: URL) {
+  if (method !== "GET" && method !== "HEAD") return;
+  const location = redirectLocation(url);
+  if (location) return new Response(null, { status: 308, headers: { Location: location } });
 }
