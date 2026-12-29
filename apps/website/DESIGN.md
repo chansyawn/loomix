@@ -56,7 +56,7 @@
 - **卡片与表格**　卡片优先保留当前比较项和单位。同排图像、标题与占位对齐。表格将常用比较项靠近名称，合并字段保留独立排序。主行用底色标识展开状态，展开区只给当前悬停的图文链接加底色。横滚时固定列不透底，键盘焦点完整可见。窄屏短表按行标题分组并收起空字段。[表格示例](http://localhost:3250/zh-hans/dev/design?section=patterns#tables)
 - **表格对齐**　名称、等级与带说明的标题按首行文字基线对齐（`baseline`），图文项以名称提供基线。以图片、数值或操作为主的行垂直居中（`middle`）。各列为独立的多行内容时顶部对齐（`top`）。窄屏重排后只对齐同排字段。
 - **详情与关联**　简短字段放入[概览](src/features/wiki-pages/detail-page/overview.tsx)，需比较或展开时独立成章。成员用[贴纸网格](src/features/wiki-pages/detail-page/relation-grid.tsx)，用途和候选用[图文行](src/features/entry-relations/gameplay-relation-item.tsx)。仅用箭头连接已确认的先后关系。跨页直达具体条目时短暂高亮目标行，保留已展开内容。
-- **工具与地图**　从详情打开工具时带入当前选择。[双栏工具](src/features/wiki-pages/tool-workspace.tsx)改选时保留列表位置，窄屏连续操作时只更新摘要。地图与图谱共用[缩放控件](src/ui/components/zoom-controls.tsx)和[视口逻辑](src/features/wiki-pages/use-zoom-viewport.ts)。独立视图用滚轮缩放，详情内用 Alt（Mac 上为 Option）配合滚轮，普通滚轮用于阅读正文。拖动结束时避免误触链接，区分选中、搜索命中和当前位置。
+- **工具与地图**　从详情打开工具时带入当前选择。[双栏工具](src/features/wiki-pages/tool-workspace.tsx)改选时保留列表位置，窄屏连续操作时只更新摘要。地图与图谱共用常驻的[缩放控件](src/ui/components/zoom-controls.tsx)和[视口逻辑](src/features/wiki-pages/use-zoom-viewport.ts)。独立视图用滚轮缩放，详情内用 Alt（Mac 上为 Option）配合滚轮，普通滚轮用于阅读正文。拖动结束时避免误触链接，区分选中、搜索命中和当前位置。
 
 ## 设计验收
 

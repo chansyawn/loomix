@@ -7,7 +7,6 @@ import { Button } from "./button";
 export function ZoomControls({
   label,
   className,
-  autoHide = false,
   zoomHint,
   onZoomIn,
   onZoomOut,
@@ -15,7 +14,6 @@ export function ZoomControls({
 }: {
   label: string;
   className?: string;
-  autoHide?: boolean;
   zoomHint?: string;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
@@ -27,16 +25,7 @@ export function ZoomControls({
     { id: "fit", ...fit },
   ];
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className={cn(
-        "flex shrink-0 gap-1",
-        autoHide &&
-          "group-focus-within/chart:opacity-100 group-hover/chart:opacity-100 [@media(hover:hover)]:opacity-0",
-        className,
-      )}
-    >
+    <div role="group" aria-label={label} className={cn("flex shrink-0 gap-1", className)}>
       {actions.map(({ id, label, icon, onClick }) => (
         <Button
           key={id}

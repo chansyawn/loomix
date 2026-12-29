@@ -5,6 +5,7 @@ import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { ListChoiceSelect, ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { cn } from "@/ui/lib/utils";
+import styles from "./flower-breeding.module.css";
 import { FlowerBreedingGraph } from "./flower-breeding-graph";
 import { flowerBreedingLayout } from "./flower-breeding-layout";
 import { FlowerBreedingViewport } from "./flower-breeding-viewport";
@@ -61,13 +62,8 @@ export function FlowerBreedingChart({
   const source = tool ? "tool" : (currentId ?? "series");
   const viewportId = `flower-breeding-${source}-${group.id}-${target?.id ?? "all"}`;
   return (
-    <div
-      className={cn(
-        "group/chart @container/chart grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-y-4",
-        tool && "min-h-0 grid-rows-[auto_minmax(0,1fr)]",
-      )}
-    >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="@container/chart min-h-0 min-w-0">
+      <div className={cn(styles.layout, tool && "h-full")}>
         <FlowerTargets targets={targets} target={target} onChange={onTargetChange} />
         <ReferenceBadge
           subject={m.breeding_recipe()}
@@ -95,26 +91,28 @@ export function FlowerBreedingChart({
             </>
           }
         />
-      </div>
-      {layout ? (
-        <FlowerBreedingViewport
-          key={viewportId}
-          id={viewportId}
-          layout={layout}
-          tool={tool}
-          targetId={target?.id}
-          label={m.flower_tree({ name: target?.name ?? group.name })}
-        >
-          <FlowerBreedingGraph
-            group={filtered}
-            currentId={currentId}
-            targetId={target?.id}
+        {layout ? (
+          <FlowerBreedingViewport
+            key={viewportId}
+            id={viewportId}
             layout={layout}
-          />
-        </FlowerBreedingViewport>
-      ) : (
-        <p className="col-span-full type-body text-muted-foreground">{m.breeding_graph_error()}</p>
-      )}
+            tool={tool}
+            targetId={target?.id}
+            label={m.flower_tree({ name: target?.name ?? group.name })}
+          >
+            <FlowerBreedingGraph
+              group={filtered}
+              currentId={currentId}
+              targetId={target?.id}
+              layout={layout}
+            />
+          </FlowerBreedingViewport>
+        ) : (
+          <p className="col-span-full type-body text-muted-foreground">
+            {m.breeding_graph_error()}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -138,7 +136,7 @@ function FlowerTargets({
   };
 
   return (
-    <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
+    <div className={styles.targets}>
       <span className="max-w-1/2 shrink-0 type-title wrap-anywhere">{label}</span>
       <div className="@container/targets min-w-0 flex-1">
         <div className="flex @sm/targets:hidden">
