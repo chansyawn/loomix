@@ -6,7 +6,6 @@ import { plainText, scaledCreatureSize } from "../../model.ts";
 import type { CollectionEvidenceBuilder, CollectionSource } from "../evidence.ts";
 import { localizedSources, tableSource } from "../evidence.ts";
 
-import { treeDrops } from "./tree-drops.ts";
 import { recipeEffectIds } from "../../effect-ids.ts";
 import { profile } from "../../../../../profile.ts";
 
@@ -80,21 +79,16 @@ export function recordDetail<T>(
   field: string,
   result: DetailResult<T | null>,
 ) {
-  const put = (path: string, value: unknown) => {
-    proofs.put(
-      owner,
-      id,
-      path,
-      value,
-      result.sources,
-      "Explicit client configuration ID/reference join; no name-based association",
-      field === "detail.treeDrops"
-        ? "果实取自树木配置，伐木产物按随机池原始行保留物品与权重"
-        : "Preserve client values; do not infer units, runtime probabilities, or missing defaults",
-      result.reason,
-    );
-  };
-  put(field, result.value);
+  proofs.put(
+    owner,
+    id,
+    field,
+    result.value,
+    result.sources,
+    "Explicit client configuration ID/reference join; no name-based association",
+    "Preserve client values; do not infer units, runtime probabilities, or missing defaults",
+    result.reason,
+  );
 }
 
 export function buildItemDetail(
@@ -135,9 +129,6 @@ export function buildItemDetail(
           reason: "client_flower_mappings_do_not_confirm_parent_to_offspring_recipe",
         });
       }
-      const drops = treeDrops(context, record.id);
-      detail.treeDrops = drops.value;
-      if (drops.value) recordDetail(proofs, "item", record.id, "detail.treeDrops", drops);
     }
     if (record.category === "creatures") {
       const size = creatureSize(context, record.id);

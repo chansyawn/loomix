@@ -8,7 +8,6 @@ export function plantSummaryFixture(fields: Partial<PlantSummary> = {}): PlantSu
     flowerColors: [],
     harvestCounts: [],
     seeds: [],
-    drops: { groups: [] },
     ...fields,
   };
 }
@@ -25,7 +24,7 @@ export function plantItemFixture(fields: Partial<PlantItem> = {}): PlantItem {
     originGalaxy: null,
     harvestCount: null,
     flowerColors: null,
-    treeDrops: null,
+    fruitItemId: null,
     ...fields,
     summary:
       fields.summary ??
@@ -106,6 +105,6 @@ export function plantsDataFixture(
         },
       ]),
     ),
-    sourceTreesByItemId: new Map(),
+    treesByFruitId: new Map(),
   };
 }

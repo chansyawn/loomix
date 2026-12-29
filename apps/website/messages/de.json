@@ -632,7 +632,6 @@
   "load_value": "Auslastung {value}",
   "area_load_hint": "Dieser Grundwert entspricht etwa {share} des Standardlimits von {limit} pro Außenbereich auf deinem Heimatplaneten. Die tatsächliche Auslastung siehst du im Spiel.",
   "footprint": "Stellfläche",
-  "tree_products": "Erntbare Früchte und Beute beim Fällen",
   "ingredient_search": "Zutaten nach Namen suchen",
   "inspo_box_hint": "So erhältst du die Ideenkarten",
   "source_plant": "Ursprungspflanze",

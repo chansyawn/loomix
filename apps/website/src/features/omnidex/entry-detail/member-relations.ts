@@ -5,15 +5,9 @@ import { collectionLabels } from "../collection-labels";
 import { entrySummary, type EntrySummary } from "../data/entry";
 import { indexMembership } from "../data/membership";
 import type { OmnidexEntryRow, OmnidexIndex } from "../data/omnidex";
-import { seedHarvestIds, type PlantItem, type PlantsData } from "@/features/plants/model";
+import { seedHarvestIds, type PlantsData } from "@/features/plants/model";
 
 type MemberGroup = { id: string; title: string; items: EntrySummary[] };
-
-function fruits(tree: PlantItem) {
-  return (tree.treeDrops ?? [])
-    .filter((drop) => drop.source === "fruit")
-    .map((drop) => drop.itemId);
-}
 
 export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsData) {
   const outfits = index.catalog.items.filter((item) => item.kind === "neighborOutfit");
@@ -98,7 +92,11 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
         const seed = data.seeds.find((item) => item.id === id);
         const trees = data.items.filter((tree) => seed?.plantIds.includes(tree.id));
         for (const plantId of seed?.plantIds ?? []) covered.add(plantId);
-        addProducts("seed-fruits", m.fruit_yields(), trees.flatMap(fruits));
+        addProducts(
+          "seed-fruits",
+          m.fruit_yields(),
+          trees.flatMap((tree) => tree.fruitItemId ?? []),
+        );
       } else {
         const seeds = data.seeds.filter((seed) => seed.plantIds.includes(id));
         for (const seed of seeds) {
@@ -106,9 +104,7 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
           if (harvests.has(id))
             addProducts(`harvest-${seed.id}`, `${m.harvestable()} · ${seed.name}`, [...harvests]);
         }
-        const trees = (data.sourceTreesByItemId.get(id) ?? []).filter((tree) =>
-          fruits(tree).includes(id),
-        );
+        const trees = data.treesByFruitId.get(id) ?? [];
         sourceSeeds.push(
           ...resolve(
             trees
@@ -116,8 +112,6 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
               .filter((seedId) => !seeds.some((seed) => seed.id === seedId)),
           ),
         );
-        for (const tree of trees)
-          addProducts(`fruits-${tree.id}`, `${m.fruit_yields()} · ${tree.name}`, fruits(tree));
       }
     }
     return result;

@@ -252,6 +252,42 @@ test("采集只认有生成来源的矿点，按土包规则分组，附加条�
   expect(project).toThrow("采集池 104");
 });
 
+test("同树果实可同时出现在伐木池，保留每种数量与非千分制的整组来源", ({ onTestFinished }) => {
+  const rows = fixtureRows();
+  rows[722][0][5] = 106;
+  rows[192] = [];
+  rows[575].push([106, 2, 15, null, 1, 630], [106, 2, 15, null, 2, 270], [106, 2, 15, null, 2, 25]);
+  const fixture = createFixture(rows);
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const records = read(tables);
+  const { groups, proofs } = readGathering(
+    { tables, main: tables.byId(327), randomPools: readPoolIndex(tables) },
+    records,
+    [],
+  );
+  expect(groups).toEqual([
+    {
+      id: "felling:13",
+      activity: "felling",
+      itemId: 13,
+      gatherCount: 3,
+      rewards: [
+        { itemId: 15, quantity: 1, weight: 630 },
+        { itemId: 15, quantity: 2, weight: 295 },
+      ],
+    },
+  ]);
+  verifyGathering(groups, records, proofs, tables, []);
+  expect(
+    proofs[0].sources.filter((source) => source.kind === "table" && source.table === 575),
+  ).toHaveLength(3);
+  proofs[0].sources.pop();
+  expect(() => verifyGathering(groups, records, proofs, tables, [])).toThrow(/provenance sources/);
+  groups[0].rewards.pop();
+  expect(() => verifyGathering(groups, records, proofs, tables, [])).toThrow(/采集奖励不完整/);
+});
+
 test("特殊矿物和受限创想卡附参考说明，复核次数和额外标记", ({ onTestFinished }) => {
   const rows = fixtureRows();
   rows[327][0][2] = 8;

@@ -40,10 +40,7 @@ function fixture() {
       id: 6,
       kind: "plant",
       name: "银杏树",
-      drops: [
-        { itemId: 4, source: "felling" },
-        { itemId: 8, source: "felling" },
-      ],
+      fruitItemId: 8,
     },
     { id: 7, kind: "material", name: "碎石" },
     { id: 8, kind: "material", name: "碎木" },
@@ -145,6 +142,11 @@ test("手册与物品反查使用同一份采集结果，规则独立计算，�
   ]);
   expect(gathering[3].rewards[0].probability).toBe(1);
   expect(detail(6).itemRelations?.felling).toEqual(gathering[1]);
+  expect(detail(6).model.detail).toMatchObject({ fruit: { id: 8 } });
+  expect(detail(8).model.detail).toMatchObject({ sourceTrees: [{ id: 6 }] });
+  expect(detail(8).itemRelations?.gatheringSources).toMatchObject([
+    { activity: "felling", id: 6, quantity: 1, probability: 630 / 649 },
+  ]);
   expect(detail(2).itemRelations?.gatheringSources).toMatchObject([
     {
       activity: "mining",

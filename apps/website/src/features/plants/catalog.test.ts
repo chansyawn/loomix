@@ -2,10 +2,11 @@ import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { expect, test } from "vite-plus/test";
 import {
   addFixtureRecords,
+  omnidexDetailFixture,
   imageIndexFixture,
   catalogFixture,
+  projectFixtureOmnidex,
 } from "@/features/omnidex/data/fixture";
-import { projectFixtureOmnidex } from "@/features/omnidex/data/fixture";
 import { plantsDetail } from "./detail";
 import { filterGroups, queryPlants as queryPlantTab } from "./query";
 import { projectPlantsView, type PlantsData } from "./data";
@@ -230,20 +231,19 @@ test("derives every seed for a plant from stage references without duplicate pro
   expect(catalog.items.find((item) => item.kind === "seed")).not.toHaveProperty("productIds");
 });
 
-test("掉落保留正式果实和来源树种，省略仅供引用物品与空分组", () => {
-  const drop = { itemId: 3, source: "felling" as const };
+test("按植株的独立果实关联来源树，跳过仅供引用的果实", () => {
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
       items: [
         plantItemFixture({
           id: 1,
           name: "苹果树",
-          treeDrops: [drop, { itemId: 4, source: "fruit" }],
+          fruitItemId: 4,
         }),
         plantItemFixture({
           id: 2,
           name: "花树",
-          treeDrops: [drop],
+          fruitItemId: 3,
         }),
         plantItemFixture({ id: 3, name: "树胶" }),
         plantItemFixture({ id: 4, name: "果实" }),
@@ -258,17 +258,16 @@ test("掉落保留正式果实和来源树种，省略仅供引用物品与空�
     imageIndexFixture(catalog),
     createWebsiteTagIndex(gameplayTags.tags),
   ).plants;
-  const groups = data.series[0].summary.drops.groups;
-  expect(groups.map((group) => group.treeId)).toEqual([1]);
-  expect(groups[0].entries).toMatchObject([{ itemId: 4, source: "fruit" }]);
-  expect(data.sourceTreesByItemId.has(3)).toBe(false);
-  expect(data.sourceTreesByItemId.get(4)?.map((item) => item.id)).toEqual([1]);
+  expect(plantsDetail(data, "items", 1)).toMatchObject({ fruit: { id: 4 } });
+  expect(plantsDetail(data, "items", 2)).toMatchObject({ fruit: undefined });
+  expect(data.treesByFruitId.has(3)).toBe(false);
+  expect(data.treesByFruitId.get(4)?.map((item) => item.id)).toEqual([1]);
 });
 
 test("树木掉落的创想卡共用配方卡面并指向产物", () => {
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
-      items: [plantItemFixture({ id: 1, treeDrops: [{ itemId: 3, source: "felling" }] })],
+      items: [plantItemFixture({ id: 1 })],
       series: [],
     }),
   });
@@ -291,24 +290,26 @@ test("树木掉落的创想卡共用配方卡面并指向产物", () => {
       craftingRecipe: { productItemId: 2, craftingMaterials: null },
     },
   );
-  const view = projectFixtureOmnidex(
+  catalog.gathering.push({
+    id: "felling:1",
+    activity: "felling",
+    itemId: 1,
+    gatherCount: 3,
+    rewards: [{ itemId: 3, quantity: 1, weight: 925 }],
+  });
+  const { view, gathering } = omnidexDetailFixture(
     catalog,
     imageIndexFixture(catalog),
-    createWebsiteTagIndex(gameplayTags.tags),
+    gameplayTags,
   );
-  const [drop] = view.plants.items[0].summary.drops.groups[0].entries;
+  const [drop] = gathering.byTree.get(1)!.rewards;
   expect(drop).toMatchObject({
-    itemId: 3,
-    item: {
-      name: "创想卡：木椅",
-      browsable: false,
-      card: {
-        face: view.furniture.items[0].inspoCards[0].face,
-        targetId: 2,
-      },
-    },
+    id: 3,
+    name: "创想卡：木椅",
+    card: { face: view.furniture.items[0].inspoCards[0].face, targetId: 2 },
   });
-  expect(drop.item?.card?.face.foreground).toBe("chair.webp");
+  expect(drop.card?.face.foreground).toBe("chair.webp");
+  expect(view.plants.treesByFruitId.has(3)).toBe(false);
 });
 
 test("flower and tree stage mappings include formal intermediate shrubs without linking fruit as a seed product", () => {
@@ -330,7 +331,7 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
       items: [
         plantItemFixture({
           id: 1,
-          treeDrops: [{ itemId: 2, source: "fruit" }],
+          fruitItemId: 2,
         }),
         plantItemFixture({ id: 2 }),
         plantItemFixture({ id: 3 }),

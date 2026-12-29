@@ -632,7 +632,6 @@
   "load_value": "負荷 {value}",
   "area_load_hint": "基礎負荷は、自分の星の屋外エリアごとの標準上限（{limit}）の約{share}です。実際の負荷はゲーム内でご確認ください。",
   "footprint": "設置サイズ",
-  "tree_products": "果実と伐採時のドロップ",
   "ingredient_search": "食材名で検索",
   "inspo_box_hint": "カード集の入手方法",
   "source_plant": "入手元の株",

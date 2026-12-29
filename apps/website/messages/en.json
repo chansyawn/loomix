@@ -632,7 +632,6 @@
   "load_value": "Load {value}",
   "area_load_hint": "This base load uses about {share} of the default limit of {limit} per outdoor area on your home planet. Check the in-game display for the actual load.",
   "footprint": "Footprint",
-  "tree_products": "Fruit and logging drops",
   "ingredient_search": "Search ingredients by name",
   "inspo_box_hint": "How to obtain the InspoBox",
   "source_plant": "Source plant",

@@ -63,7 +63,7 @@ export const plant = (id: number): ItemOf<"plant"> => ({
   id,
   kind: "plant",
   flowerColorTagIds: null,
-  drops: null,
+  fruitItemId: null,
 });
 export const dish = (id: number): ItemOf<"dish"> => ({
   ...listed,

@@ -8,14 +8,13 @@ import { CardFaceImage } from "@/features/resources/card-face-image";
 import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { omnidexRelationEntry } from "../entry-detail/relation-fields";
 import { guidePages } from "@/features/handbook/guide-pages";
 import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
 import { remainingSourceHints } from "@/features/handbook/activities/gathering/labels";
 import { sourceGiftBoxFields } from "../entry-detail/gift-box-fields";
 import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
-import { omnidexCardChapters, omnidexEntryLocation, plantDropsAnchor } from "../entry-location";
+import { omnidexCardChapters } from "../entry-location";
 import type { CardView, InspoCardView } from "./data";
 
 type DetailCard = CardView & Partial<Pick<InspoCardView, "inspoBoxName" | "inspoBoxHint">>;
@@ -73,16 +72,6 @@ function CardInformation({
   }
   fields.push(...gatheringSourceFields(card.id, detail?.gatheringSources));
   fields.push(...sourceGiftBoxFields(detail?.sourceGiftBoxes));
-  if (detail?.trees.length) {
-    fields.push({
-      kind: "entries",
-      label: m.source_tree(),
-      value: detail.trees.map((tree) => ({
-        ...omnidexRelationEntry(tree),
-        destination: { ...omnidexEntryLocation(tree), hash: plantDropsAnchor },
-      })),
-    });
-  }
   if (card.inspoBoxName) fields.push(textField(m.inspo_box(), card.inspoBoxName));
   if (card.inspoBoxHint) fields.push(textField(m.inspo_box_hint(), card.inspoBoxHint));
   if (detail?.purchase?.length) {

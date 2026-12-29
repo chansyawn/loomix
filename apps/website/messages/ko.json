@@ -632,7 +632,6 @@
   "load_value": "부하 {value}",
   "area_load_hint": "이 기본 부하는 내 행성의 야외 구역별 기본 상한({limit})의 약 {share}에 해당합니다. 실제 부하는 게임에서 확인하세요.",
   "footprint": "차지하는 공간",
-  "tree_products": "수확 가능한 열매 및 벌목 시 획득 아이템",
   "ingredient_search": "식재료 이름 검색",
   "inspo_box_hint": "아이디어 카드집 획득 방법",
   "source_plant": "원래 식물",

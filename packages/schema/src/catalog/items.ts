@@ -56,10 +56,6 @@ export const AreaLoadSchema = z
     "Base area load of this placed or growing entity. Null means no matching configuration. For plants this field applies only to growth stages.",
   );
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
-export const DropSchema = z.strictObject({
-  itemId: IdSchema,
-  source: z.enum(["fruit", "felling"]),
-});
 export const DishEffectSchema = z.strictObject({
   effectId: IdSchema,
   name: NullableTextSchema,
@@ -170,7 +166,9 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     plantType: z.enum(["flower", "crop"]).optional(),
     omnidexTab: tab,
     flowerColorTagIds: IdSchema.array().min(1).nullable(),
-    drops: DropSchema.array().min(1).nullable(),
+    fruitItemId: IdSchema.nullable().describe(
+      "Item produced through the tree's fruit slot, including bamboo shoots. References catalog.items[].id. Null means no configured fruit. Quantity and chances are unknown. See catalog.gathering for chopping rewards.",
+    ),
   }),
   item.extend({ kind: z.literal("seed"), growth: GrowthSchema, areaLoad: AreaLoadSchema }),
   item.extend({ kind: z.literal("growthStage"), areaLoad: AreaLoadSchema }),
@@ -253,7 +251,6 @@ export const CollectionSchema = z.strictObject({
 
 export type Rarity = z.infer<typeof RaritySchema>;
 export type BodyType = z.infer<typeof BodyTypeSchema>;
-export type Drop = z.infer<typeof DropSchema>;
 export type DishEffect = z.infer<typeof DishEffectSchema>;
 export type Item = z.infer<typeof ItemSchema>;
 export type ItemKind = Item["kind"];

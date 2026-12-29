@@ -1,61 +1,42 @@
 import assert from "node:assert/strict";
-import type { CollectionDetail } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { detailInvestigationSchema } from "../extraction/source/catalog/collection/details/investigation.ts";
 import type { z } from "zod";
 import { profile } from "../profile.ts";
+import type { Item } from "@loomix/schema/catalog";
+import type { FieldProvenance } from "../extraction/evidence/domain-schema.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
+import { verifyFieldSources } from "./evidence.ts";
 
-export function verifyTreeDrops(
+export function verifyTreeFruit(
+  items: readonly Item[],
   tables: Tables,
-  id: number,
-  actual: CollectionDetail["treeDrops"],
-): void {
-  const tree = tables.rows(profile.roots.treeGrowth).find((row) => tables.id(row) === id);
-  if (!tree) {
-    assert.equal(actual, null, `Unexpected tree drops ${id}`);
-    return;
+  evidence: readonly FieldProvenance[],
+) {
+  const table = profile.roots.treeGrowth;
+  const rows = tables.rows(table);
+  for (const item of items) {
+    if (item.kind !== "plant") continue;
+    const tree = rows.find((row) => tables.id(row) === item.id);
+    const fruit = tables.uint(tree, 1);
+    assert.equal(item.fruitItemId, fruit, `树木果实不符 ${item.id}`);
+    verifyFieldSources(
+      evidence,
+      "catalog.items",
+      item.id,
+      "fruitItemId",
+      tree ? [fieldSource(tree, [0, 1])] : [{ kind: "tableScan", file: "prepared/ed.obb", table }],
+      fruit === null ? "absent" : "confirmed",
+      fruit === null ? "tree_fruit_not_configured" : null,
+    );
   }
-  const expected: NonNullable<CollectionDetail["treeDrops"]> = [];
-  const fruit = tables.uint(tree, 1);
-  const group = tables.uint(tree, 5);
-  const rewards = tables
-    .rows(profile.roots.randomPools)
-    .filter((row) => group !== null && tables.id(row) === group);
-  assert.ok(group === null || rewards.length > 0, `Missing tree reward group ${id}`);
-  const mainIds = new Set(tables.rows(profile.roots.items).map((row) => tables.id(row)));
-  if (fruit !== null) {
-    assert.ok(mainIds.has(fruit), `Missing tree fruit ${id}:${fruit}`);
-    expected.push({
-      itemId: fruit,
-      poolId: null,
-      weight: null,
-    });
-  }
-  let total = 0;
-  for (const row of rewards) {
-    const weight = tables.uint(row, 5);
-    assert.ok(weight !== null && Number.isSafeInteger(weight) && weight >= 0);
-    total += weight;
-  }
-  assert.ok(Number.isSafeInteger(total));
-  for (const row of rewards) {
-    const itemId = tables.uint(row, 2);
-    assert.ok(itemId !== null && mainIds.has(itemId), `Missing tree reward ${id}:${itemId}`);
-    const weight = tables.uint(row, 5)!;
-    expected.push({
-      itemId,
-      poolId: group,
-      weight,
-    });
-  }
-  assert.deepEqual(actual, expected.length ? expected : null, `Independent tree drops ${id}`);
 }
 
 export function verifyTreeInvestigation(
   tables: Tables,
   records: z.infer<typeof detailInvestigationSchema>["records"],
 ): void {
-  const actual = records.filter((record) => record.field === "detail.treeDrops");
+  const actual = records.filter((record) => record.field === "treeHarvest");
   const expected = tables.rows(profile.roots.treeGrowth).map((tree) => {
     const poolId = tables.uint(tree, 5);
     const rows = tables
@@ -72,7 +53,7 @@ export function verifyTreeInvestigation(
     });
     return {
       id: tables.id(tree),
-      field: "detail.treeDrops",
+      field: "treeHarvest",
       status: "unconfirmed",
       reason: "fruit_count_weights_and_drop_runtime_rules_need_independent_confirmation",
       candidates: {

@@ -59,7 +59,6 @@ function furnitureFixture(
 }
 
 function relatedOmnidex() {
-  const drop = { itemId: item.id, source: "fruit" as const };
   return catalogFixture({
     miscellaneous: [item, { ...item, id: 30032, name: "其他材料" }],
     plants: plantsDataFixture({
@@ -67,9 +66,9 @@ function relatedOmnidex() {
         plantItemFixture({
           id: 2,
           name: "杉树",
-          treeDrops: [drop, { ...drop, source: "felling" }],
+          fruitItemId: item.id,
         }),
-        plantItemFixture({ id: 1, name: "银杏树", treeDrops: [drop] }),
+        plantItemFixture({ id: 1, name: "银杏树", fruitItemId: item.id }),
         plantItemFixture({ id: 3, name: "无掉落树木" }),
       ],
       series: [],
@@ -103,7 +102,7 @@ function relatedOmnidex() {
 }
 
 describe("miscellaneous details", () => {
-  it("resolves source trees in catalog order without repeating a tree for multiple drop groups", () => {
+  it("同一果实可按目录顺序反查多棵来源树", () => {
     const { catalog, gameplayTags } = relatedOmnidex();
     const collection = projectFixtureOmnidex(
       catalog,

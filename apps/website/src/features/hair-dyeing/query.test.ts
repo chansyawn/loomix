@@ -90,7 +90,7 @@ const catalog = {
     tagIds: [],
     flowerColorTagIds: null,
     acquisitionHints: null,
-    drops: null,
+    fruitItemId: null,
   })),
   collections: [
     {

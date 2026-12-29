@@ -91,7 +91,7 @@ test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅�
   expect(messages(dataset)).toEqual([]);
 });
 
-test("采集奖励允许同物不同数量，拒绝部分权重、未收录的产物和与树木冲突的来源", () => {
+test("采集奖励允许同物不同数量，拒绝部分权重、未收录的产物和错误的采集对象", () => {
   const dataset = datasetFixture();
   const { catalog } = dataset;
   const reward = { itemId: 2, quantity: 1, weight: 80 };
@@ -123,7 +123,75 @@ test("采集奖励允许同物不同数量，拒绝部分权重、未收录的�
     expect(() => parseDataset(dataset)).toThrow();
   }
   catalog.gathering = [{ ...group, id: "felling:3", activity: "felling", itemId: 3 }];
-  expect(() => parseDataset(dataset)).toThrow("Felling rewards");
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  catalog.gathering = [{ ...group, id: "felling:2", activity: "felling", itemId: 2 }];
+  expect(() => parseDataset(dataset)).toThrow("Invalid gathering target");
+});
+
+test("树木可独立配置果实和砍树组，只有采集组决定砍树产物和数量", () => {
+  const dataset = datasetFixture();
+  const tree = { ...plant(3), fruitItemId: 2 };
+  dataset.catalog.items = [plant(2), tree, reference(4)];
+  expect(parseDataset(dataset).catalog.items[1]).toEqual(tree);
+  dataset.catalog.gathering = [
+    {
+      id: "felling:3",
+      activity: "felling",
+      itemId: 3,
+      gatherCount: 3,
+      rewards: [
+        { itemId: 2, quantity: 1, weight: 630 },
+        { itemId: 2, quantity: 2, weight: 270 },
+      ],
+    },
+  ];
+  expect(parseDataset(dataset).catalog.gathering[0].rewards).toEqual(
+    dataset.catalog.gathering[0].rewards,
+  );
+  tree.fruitItemId = 4;
+  expect(parseDataset(dataset).catalog.items[1]).toEqual(tree);
+  tree.fruitItemId = 5;
+  expect(() => parseDataset(dataset)).toThrow(/Unknown .*5/);
+  tree.fruitItemId = 2;
+  expect(() =>
+    parseDataset({
+      ...dataset,
+      catalog: { ...dataset.catalog, items: [plant(2), { ...tree, drops: null }] },
+    }),
+  ).toThrow(/drops/);
+});
+
+test("翻译不能改变有效的果实引用、伐木组顺序或奖励权重", () => {
+  const base = datasetFixture();
+  base.catalog.items = [{ ...plant(1), fruitItemId: 2 }, plant(2), plant(3)];
+  base.catalog.gathering = [
+    {
+      id: "felling:1",
+      activity: "felling",
+      itemId: 1,
+      gatherCount: 3,
+      rewards: [
+        { itemId: 2, quantity: 1, weight: 630 },
+        { itemId: 3, quantity: 1, weight: 295 },
+      ],
+    },
+  ];
+  const translated = parseDataset(base);
+  translated.context.locale = "ja";
+  const tree = translated.catalog.items[0];
+  if (tree.kind !== "plant") throw new Error("缺少树木");
+  tree.name = "木";
+  const validate = () => assertDatasetLocale(parseDataset(translated), "ja", base);
+  validate();
+  tree.fruitItemId = 3;
+  expect(validate).toThrow(/树木果实/);
+  tree.fruitItemId = 2;
+  const rewards = translated.catalog.gathering[0].rewards;
+  rewards.reverse();
+  expect(validate).toThrow(/采集组/);
+  rewards.reverse();
+  rewards[0].weight = 631;
+  expect(validate).toThrow(/采集组/);
 });
 
 test("小游戏直接提供礼盒获取依据，每种玩法和结果下的正式奖励必须唯一", () => {

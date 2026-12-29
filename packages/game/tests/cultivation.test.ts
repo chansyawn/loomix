@@ -4,8 +4,8 @@ import { indexCultivation } from "../src/cultivation.ts";
 
 test("同一个阶段关联的种植类型冲突时不按种子顺序猜测", () => {
   const records = new Map([
-    [1, { tagIds: [23], drops: null }],
-    [2, { tagIds: [31], drops: null }],
+    [1, { tagIds: [23], fruitItemId: null }],
+    [2, { tagIds: [31], fruitItemId: null }],
   ]);
   const seeds = [1, 2, 1].map((relatedPlantId, index) => ({
     id: index + 10,
@@ -44,7 +44,7 @@ test("果苗变异标签不能代替果实变异标签", () => {
         },
       },
     ],
-    new Map([11, 12].map((id) => [id + 10, { tagIds: [id], drops: null }])),
+    new Map([11, 12].map((id) => [id + 10, { tagIds: [id], fruitItemId: null }])),
     tags,
   );
   expect(types.get(21)).toBe("colorfulKingCrop");

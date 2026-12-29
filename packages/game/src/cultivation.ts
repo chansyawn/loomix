@@ -1,7 +1,7 @@
 import type { Growth, ItemOf, PlantCultivation } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 
-type Plant = Pick<ItemOf<"plant">, "plantType" | "tagIds" | "drops">;
+type Plant = Pick<ItemOf<"plant">, "plantType" | "tagIds" | "fruitItemId">;
 
 function cropForm(tag: string | null, plant: Plant, tags: GameplayTagIndex): PlantCultivation {
   if (tag === "CROP_TAG_GIANT") return "largeCrop";
@@ -21,9 +21,8 @@ function stagedPlant(
   if (plant.tagIds.includes(31)) return "shrub";
   if (!plant.tagIds.includes(23)) return;
   // 竹笋也使用果实产出通道，摇果树教程只适用于掉落树生水果的树木。
-  const hasFruit = plant.drops?.some(
-    (drop) => drop.source === "fruit" && records.get(drop.itemId)?.tagIds.includes(54),
-  );
+  const hasFruit =
+    plant.fruitItemId !== null && records.get(plant.fruitItemId)?.tagIds.includes(54);
   return hasFruit ? "fruitTree" : "tree";
 }
 

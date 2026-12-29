@@ -632,7 +632,6 @@
   "load_value": "Charge {value}",
   "area_load_hint": "Cette charge de base représente environ {share} de la limite par défaut de {limit} par zone extérieure sur ta planète. Consulte le jeu pour connaître la charge réelle.",
   "footprint": "Espace occupé",
-  "tree_products": "Fruits récoltés et objets obtenus en abattant des arbres",
   "ingredient_search": "Rechercher un ingrédient par nom",
   "inspo_box_hint": "Comment obtenir la boîte d'inspi",
   "source_plant": "Plant d'origine",

@@ -25,7 +25,7 @@ import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { IndexedAsset } from "../../types.ts";
 import type { NeighborImageRecords } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
-import { projectTreeDrops } from "./collection/details/tree-drops.ts";
+import { readTreeFruit } from "./plants/tree-fruit.ts";
 import type { CollectionMemberKind, Growth, ItemOf } from "@loomix/schema/catalog";
 import { readPlantStages } from "./plants/stage-items.ts";
 import type { CollectionObservations } from "../../schema.ts";
@@ -112,6 +112,7 @@ export function readCatalog({
   const { tables } = context;
   const proofs: SourceProof[] = [];
   const areaLoad = areaLoadReader(context, loadConfig, proofs);
+  const treeFruit = readTreeFruit(context, proofs);
   const stageIds = new Set(
     observations.growths.flatMap((growth) => growth.stages.map((stage) => stage.stageItemId)),
   );
@@ -273,7 +274,7 @@ export function readCatalog({
           flowerColorTagIds: detail.flowerColors
             ? metadata.record(record.id).value.fields.color
             : null,
-          drops: projectTreeDrops(detail.treeDrops),
+          fruitItemId: treeFruit(record.id),
         };
       case "dishes": {
         const recipe = cooking.get(record.id);

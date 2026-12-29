@@ -632,7 +632,6 @@
   "load_value": "Carico {value}",
   "area_load_hint": "Questo carico di base corrisponde a circa il {share} del limite predefinito di {limit} per ogni area all’aperto sul tuo pianeta. Verifica il carico effettivo nel gioco.",
   "footprint": "Spazio occupato",
-  "tree_products": "Frutti e oggetti ottenuti abbattendo alberi",
   "ingredient_search": "Cerca ingredienti per nome",
   "inspo_box_hint": "Come ottenere la Scatola delle ispirazioni",
   "source_plant": "Pianta di origine",

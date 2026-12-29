@@ -60,7 +60,7 @@ These steps reproduce Loomix’s preview. The actual product mix and the game’
 - For dishes priced by `ingredients`, sum the ingredient sell prices at Glenn’s Goods, accounting for creature star ratings. Multiply by `1 + saleBonusBasisPoints / 10000` from `catalog.cookingMastery` and round the total to the nearest integer. Treat a null base bonus as zero. Use only priced combinations for ranges. Omit the range if any slot has no priced candidates.
 - For a single draw, divide each weight by the total for that gathering group or gift box. In `catalog.hangoutGames`, calculate chances separately for each match outcome. Keep different quantities of the same item separate. Omit chances for null weights. If `probabilityReference` is present, state the assumption behind the estimate.
 - Treasure hunting awards a box. Opening it is a separate draw. A card in `giftBox.rewards` has its own ID, distinct from the furniture it teaches.
-- For tree chopping rewards, use `catalog.gathering`. For fruit, filter the plant’s `drops` by `source == "fruit"`.
+- For chopping rewards, match a plant’s ID to `itemId` in `catalog.gathering` with `activity == "felling"`. The plant’s `fruitItemId` is separate and can also identify bamboo shoots.
 
 ### Starsea
 

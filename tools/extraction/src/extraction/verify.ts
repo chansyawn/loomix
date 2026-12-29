@@ -35,7 +35,7 @@ import { verifyStarseaSpawns } from "../verify/starsea-spawns.ts";
 import { verifyRandomPools } from "../verify/random-pools.ts";
 import { verifyDiggingRules, verifyGathering } from "../verify/gathering.ts";
 import { verifyHangoutGames } from "../verify/hangouts.ts";
-import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
+import { verifyTreeFruit, verifyTreeInvestigation } from "../verify/trees.ts";
 import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
@@ -185,6 +185,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
   verifyPlantings(observations.diagnostics.collection, tables, fieldProvenance.fields);
+  verifyTreeFruit(dataset.catalog.items, tables, fieldProvenance.fields);
   for (const seed of observations.diagnostics.collection.seeds) {
     const item = dataset.catalog.items.find((item) => item.id === seed.id);
     assert.ok(item && item.kind === "seed");

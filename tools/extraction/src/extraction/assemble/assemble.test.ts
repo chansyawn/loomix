@@ -278,7 +278,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
     kind: "plant",
 
     flowerColorTagIds: null,
-    drops: null,
+    fruitItemId: null,
     image: { use: "plant:2:image" },
   });
   const plantNeed = need("item", 2, "icon");

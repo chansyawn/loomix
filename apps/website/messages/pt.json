@@ -632,7 +632,6 @@
   "load_value": "Carga {value}",
   "area_load_hint": "Esta carga básica corresponde a cerca de {share} do limite padrão de {limit} por área externa do seu planeta. Confira a carga real no jogo.",
   "footprint": "Espaço ocupado",
-  "tree_products": "Frutos e itens obtidos ao cortar árvores",
   "ingredient_search": "Pesquisar ingredientes por nome",
   "inspo_box_hint": "Como obter a InspiraBox",
   "source_plant": "Planta de origem",

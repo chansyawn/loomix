@@ -5,7 +5,19 @@ export function datasetFile(locale: DatasetLocale): string {
   return `${locale}/dataset.json`;
 }
 
-// 这里只比较跨语言不变的身份。界面指引等正文在不同语言中可以有不同结构。
+// 跨语言复用的纯数据允许对象键顺序不同，数组顺序必须保持一致。
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && sameData(Reflect.get(a, key), Reflect.get(b, key)))
+  );
+}
+
+// 只比较与语言无关的配置和身份。界面指引等正文在不同语言中可以有不同结构。
 export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, base: Dataset) {
   if (dataset.context.locale !== locale) throw new Error(`数据集语言不符：${locale}`);
   if (
@@ -23,6 +35,8 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
     if (tag.id !== id || tag.internalName !== internalName || tag.parentId !== parentId)
       throw new Error(`玩法标签身份或层级不符：${locale}/gameplayTags/${id}`);
   }
+  if (!sameData(dataset.catalog.gathering, base.catalog.gathering))
+    throw new Error(`采集组或产物不符：${locale}/catalog.gathering`);
   for (const group of ["items", "collections"] as const) {
     const entries = dataset.catalog[group];
     const expected = base.catalog[group];
@@ -42,6 +56,11 @@ export function assertDatasetLocale(dataset: Dataset, locale: DatasetLocale, bas
         if (ids.length !== original.tagIds.length || original.tagIds.some((id, i) => ids[i] !== id))
           throw new Error(`物品玩法标签不符：${address}`);
       }
+      if (
+        "fruitItemId" in original &&
+        (!("fruitItemId" in entry) || entry.fruitItemId !== original.fruitItemId)
+      )
+        throw new Error(`树木果实不符：${address}`);
       const hints = "acquisitionHints" in entry ? entry.acquisitionHints : undefined;
       const sources = "acquisitionHints" in original ? original.acquisitionHints : undefined;
       if (

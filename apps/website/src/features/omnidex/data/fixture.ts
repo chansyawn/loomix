@@ -156,7 +156,7 @@ export function catalogFixture(
       ...(record.group && {
         omnidexTab: { id: Number(record.group.value), label: record.group.label },
       }),
-      drops: record.treeDrops,
+      fruitItemId: record.fruitItemId,
     });
   for (const record of view.plants?.seeds ?? []) {
     for (const stage of record.growth.stages)
@@ -352,7 +352,7 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     activeWeather: null,
     size: null,
   },
-  plant: { flowerColorTagIds: null, drops: null },
+  plant: { flowerColorTagIds: null, fruitItemId: null },
   dish: { strength: null, effects: null, cookingRecipe: null, areaLoad: null },
   material: {},
   seed: { areaLoad: null },

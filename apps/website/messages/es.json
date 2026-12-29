@@ -632,7 +632,6 @@
   "load_value": "Carga {value}",
   "area_load_hint": "Esta carga base supone aproximadamente el {share} del límite predeterminado de {limit} por zona exterior de tu planeta. Consulta la carga real en el juego.",
   "footprint": "Espacio ocupado",
-  "tree_products": "Frutos y botín al talar árboles",
   "ingredient_search": "Buscar ingredientes por nombre",
   "inspo_box_hint": "Cómo obtener el conjunto de inspotarjetas",
   "source_plant": "Planta de origen",

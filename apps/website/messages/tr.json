@@ -632,7 +632,6 @@
   "load_value": "Yük {value}",
   "area_load_hint": "Bu temel yük, ana gezegenindeki her açık alan için geçerli varsayılan sınırın ({limit}) yaklaşık {share} kadarını kullanır. Gerçek yükü oyunda görebilirsin.",
   "footprint": "Kapladığı alan",
-  "tree_products": "Meyveler ve ağaç kesiminden elde edilenler",
   "ingredient_search": "Malzeme adı ara",
   "inspo_box_hint": "İlham Kartı Seti nasıl alınır?",
   "source_plant": "Kaynak bitki",

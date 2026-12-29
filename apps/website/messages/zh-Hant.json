@@ -632,7 +632,6 @@
   "load_value": "負荷 {value}",
   "area_load_hint": "這項基礎負荷約占主星戶外單一區域預設上限（{limit}）的 {share}。實際負荷以遊戲內顯示為準。",
   "footprint": "佔地尺寸",
-  "tree_products": "果實產物、砍樹掉落",
   "ingredient_search": "搜尋食材名稱",
   "inspo_box_hint": "卡集取得提示",
   "source_plant": "來源植株",

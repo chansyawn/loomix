@@ -61,14 +61,6 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       const item = items.get(group.itemId);
       if (group.activity === "mining" ? item?.kind !== "reference" : item?.kind !== "plant")
         issue([...path, "itemId"], `Invalid gathering target ${group.itemId}`);
-      if (item?.kind === "plant") {
-        const drops = new Set(
-          item.drops?.filter((drop) => drop.source === "felling").map((drop) => drop.itemId),
-        );
-        const rewards = new Set(group.rewards.map((reward) => reward.itemId));
-        if (drops.size !== rewards.size || [...drops].some((id) => !rewards.has(id)))
-          issue([...path, "rewards"], "Felling rewards must match plant drops");
-      }
     }
     unique(group.rewards, (reward) => `${reward.itemId}:${reward.quantity}`, [...path, "rewards"]);
     if (!matchesGatheringActivity(group))
@@ -284,8 +276,12 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         if (item.size && item.size.min > item.size.max) issue([...path, "size"], "Invalid range");
         break;
       case "plant":
-        unique(item.drops ?? [], (drop) => `${drop.source}:${drop.itemId}`, [...path, "drops"]);
-        for (const drop of item.drops ?? []) checkItems([drop.itemId], [...path, "drops"]);
+        if (item.fruitItemId !== null)
+          checkItems(
+            [item.fruitItemId],
+            [...path, "fruitItemId"],
+            ["plant", "material", "reference"],
+          );
         break;
       case "cropPlant":
       case "flowerPlant": {

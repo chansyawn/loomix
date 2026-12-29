@@ -59,7 +59,7 @@ export function verifyCatalogSources(
     outfits,
   );
   verifyItemTags(dataset, tables, tags);
-  const directIngredientIds = verifyDropsAndRecipes(dataset, tables, tags);
+  const directIngredientIds = verifyRecipes(dataset, tables, tags);
   verifyNeighborGifts(dataset, tables);
   verifyReferenceItems(dataset, tables, tags, formal, availableDyeingGroups, directIngredientIds);
   const { appearance } = base;
@@ -566,33 +566,13 @@ function verifyItemTags(dataset: Dataset, tables: Tables, { main, ui, byName }: 
   }
 }
 
-function verifyDropsAndRecipes(
+function verifyRecipes(
   dataset: Dataset,
   tables: Tables,
   { main, ancestors, byName }: CatalogSources,
 ) {
   const directIngredientIds = new Set<number>();
   for (const item of dataset.catalog.items) {
-    if (item.kind === "plant") {
-      const treeRow = tables
-        .rows(profile.roots.treeGrowth)
-        .find((row) => tables.id(row) === item.id);
-      const fruit = tables.uint(treeRow, 1),
-        group = tables.uint(treeRow, 5);
-      const products = tables
-        .rows(profile.roots.randomPools)
-        .filter((row) => group !== null && tables.id(row) === group)
-        .map((row) => tables.uint(row, 2));
-      const expected = [
-        ...(fruit === null ? [] : [{ itemId: fruit, source: "fruit" }]),
-        ...[...new Set(products)].map((itemId) => ({ itemId, source: "felling" })),
-      ];
-      assert.deepEqual(
-        item.drops,
-        expected.length ? expected : null,
-        `Independent published plant drops ${item.id}`,
-      );
-    }
     if (item.kind === "dish" && item.cookingRecipe) {
       const row = tables.rows(profile.roots.recipes).find((row) => tables.uint(row, 4) === item.id);
       assert.ok(row);
@@ -751,7 +731,7 @@ function verifyReferenceItems(
     if (item.kind === "inspoCard")
       for (const material of item.craftingRecipe.craftingMaterials ?? [])
         references.add(material.itemId);
-    if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "plant" && item.fruitItemId !== null) references.add(item.fruitItemId);
     if (item.kind === "utilityItem" && item.giftBox)
       for (const source of item.giftBox.sources)
         if ("itemId" in source) references.add(source.itemId);
