@@ -223,6 +223,7 @@
   "ingredient_tags": "Thẻ nguyên liệu",
   "tag_parent_category": "{name} (nhóm chính)",
   "tag_subcategory": "{name} (nhóm con)",
+  "tag_example": "{name} (ví dụ: {item})",
   "applicable_shops": "Nơi sử dụng",
   "shop_offer_count": "{count} mặt hàng",
   "crafting_recipe": "Công thức chế tạo",

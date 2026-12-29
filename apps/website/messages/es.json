@@ -223,6 +223,7 @@
   "ingredient_tags": "Etiquetas de ingredientes",
   "tag_parent_category": "{name} (categoría)",
   "tag_subcategory": "{name} (subcategoría)",
+  "tag_example": "{name} (p. ej., {item})",
   "applicable_shops": "Se acepta en",
   "shop_offer_count": "Artículos ({count})",
   "crafting_recipe": "Receta de elaboración",

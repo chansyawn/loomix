@@ -6,11 +6,11 @@ import {
   choiceOptions,
   filterValues,
   resolveFilterQuery,
-  type FilterOption,
 } from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureRow } from "./model";
 import { indexMembership } from "@/features/omnidex/data/membership";
+import { classificationOptions } from "@/features/omnidex/filters/tag-options";
 import type { FurnitureList } from "./data";
 import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
@@ -19,26 +19,6 @@ import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/
 import { rarityNames } from "@/features/omnidex/display/rarity";
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
-function categoryOptions(data: FurnitureList) {
-  const options = new Map<string, FilterOption>();
-  const roots: FilterOption[] = [];
-  for (const { classificationTags } of data.items) {
-    for (const tag of classificationTags) {
-      if (options.has(tag.value)) continue;
-      const option: FilterOption = { ...tag };
-      options.set(tag.value, option);
-      const parent = classificationTags.find(
-        (candidate) =>
-          candidate.chipLabel && `${candidate.chipLabel} / ${tag.label}` === tag.chipLabel,
-      );
-      const parentOption = parent && options.get(parent.value);
-      if (parentOption) (parentOption.children ??= []).push(option);
-      else roots.push(option);
-    }
-  }
-  return roots;
-}
-
 export function filterGroups(data: FurnitureList): FilterGroup[] {
   return [
     {
@@ -46,7 +26,7 @@ export function filterGroups(data: FurnitureList): FilterGroup[] {
       label: m.category(),
       tree: true,
       selectionMode: "independent",
-      options: categoryOptions(data),
+      options: classificationOptions(data.items, "tree"),
     },
     {
       key: "rarities",

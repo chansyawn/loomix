@@ -1,6 +1,7 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { stockCategoryLabel } from "./stock-category";
+import { classificationOptions } from "@/features/omnidex/filters/tag-options";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import {
@@ -88,7 +89,7 @@ export function filterGroups(
     {
       key: "categories",
       label: m.category(),
-      options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
+      options: classificationOptions(data.items),
     },
     {
       key: "rarities",

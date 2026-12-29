@@ -79,7 +79,7 @@ export const omnidexTabSchemas = {
     view: z.literal("items"),
     rows: plantRow
       .extend({
-        classificationTags: choice.extend({ chipLabel: label.optional() }).array(),
+        classificationTags: choice.extend({ parentValue: label.optional() }).array(),
         group: choice.nullable(),
         originGalaxy: choice.array().nullable(),
         harvestCount: count.nullable(),

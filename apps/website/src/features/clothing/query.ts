@@ -1,6 +1,7 @@
 import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
+import { classificationOptions } from "@/features/omnidex/filters/tag-options";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import {
@@ -16,15 +17,14 @@ import type { ClothingData } from "./data";
 import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
-function categoryOptions(data: ClothingData, view: View) {
+function categoryOptions(data: ClothingData, view: Exclude<View, "outfits" | "toolSkins">) {
+  if (view === "items" || view === "appearances") return classificationOptions(data[view]);
   return facetOptions(
-    data[view].flatMap((row) => {
-      if ("slotId" in row)
-        return row.slotName && (data.publicSlotIds?.includes(row.slotId) ?? true)
-          ? [{ value: String(row.slotId), label: row.slotName }]
-          : [];
-      return "classificationTags" in row ? row.classificationTags : [];
-    }),
+    data.neighborOutfit.flatMap(({ slotId, slotName }) =>
+      slotName && (data.publicSlotIds?.includes(slotId) ?? true)
+        ? [{ value: String(slotId), label: slotName }]
+        : [],
+    ),
   );
 }
 

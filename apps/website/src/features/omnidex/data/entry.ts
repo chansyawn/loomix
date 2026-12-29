@@ -1,6 +1,7 @@
 import type { SeasonTagged } from "@/features/seasons/relations";
 import type { Rarity } from "@loomix/schema/catalog";
 import type { OmnidexCategory } from "../category";
+import type { TagOption } from "./tag-facets";
 import type { CardReference } from "../cards/data";
 
 export interface OmnidexEntrySummary extends SeasonTagged {
@@ -19,7 +20,7 @@ export type IngredientItem = OmnidexEntrySummary & {
 };
 
 export type TaggedRecord = OmnidexEntrySummary & {
-  classificationTags: { value: string; label: string; chipLabel?: string }[];
+  classificationTags: TagOption[];
 };
 
 export type EntrySummary = Pick<

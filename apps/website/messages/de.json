@@ -223,6 +223,7 @@
   "ingredient_tags": "Zutaten-Tags",
   "tag_parent_category": "{name} (Oberkategorie)",
   "tag_subcategory": "{name} (Unterkategorie)",
+  "tag_example": "{name} (z. B. {item})",
   "applicable_shops": "Einlösbar bei",
   "shop_offer_count": "Artikel ({count})",
   "crafting_recipe": "Herstellungsrezept",

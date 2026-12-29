@@ -223,6 +223,7 @@
   "ingredient_tags": "Теги ингредиентов",
   "tag_parent_category": "{name} (категория)",
   "tag_subcategory": "{name} (подкатегория)",
+  "tag_example": "{name} (например, {item})",
   "applicable_shops": "Где потратить",
   "shop_offer_count": "Товары ({count})",
   "crafting_recipe": "Рецепт изготовления",

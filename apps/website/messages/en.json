@@ -223,6 +223,7 @@
   "ingredient_tags": "Ingredient tags",
   "tag_parent_category": "{name} (category)",
   "tag_subcategory": "{name} (subcategory)",
+  "tag_example": "{name} (e.g. {item})",
   "applicable_shops": "Accepted at",
   "shop_offer_count": "Items ({count})",
   "crafting_recipe": "Crafting recipe",

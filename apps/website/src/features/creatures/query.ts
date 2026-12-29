@@ -1,7 +1,7 @@
 import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { facetOptions } from "@/features/omnidex/data/tag-facets";
+import { classificationOptions } from "@/features/omnidex/filters/tag-options";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import {
   choiceOptions,
@@ -23,7 +23,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     {
       key: "categories",
       label: m.category(),
-      options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
+      options: classificationOptions(data.items),
     },
     {
       key: "rarities",

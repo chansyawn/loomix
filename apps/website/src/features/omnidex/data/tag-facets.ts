@@ -1,7 +1,7 @@
 import type { WebsiteTagIndex } from "./website-tags.ts";
-import type { Choice, FilterOption } from "../filters/filter-types";
+import type { Choice } from "../filters/filter-types";
 
-type TagOption = Pick<FilterOption, "value" | "label" | "chipLabel">;
+export type TagOption = Choice & { parentValue?: string };
 
 export function directOptions(index: WebsiteTagIndex, ids: readonly number[]) {
   return ids.flatMap((id) => {
@@ -26,18 +26,16 @@ export function projectTagFacet(
     const path = index.ancestors(id);
     const end = path.findIndex(({ id }) => id === root.id);
     if (end < 0) continue;
-    const labels: string[] = [];
+    let parentValue: string | undefined;
+    let depth = 0;
     for (const tag of path.slice(0, end).reverse()) {
       if (index.isFilterable(tag)) {
-        labels.push(tag.displayName);
+        const value = String(tag.id);
         options.set(tag.id, {
-          depth: labels.length,
-          option: {
-            value: String(tag.id),
-            label: tag.displayName,
-            chipLabel: labels.join(" / "),
-          },
+          depth: depth++,
+          option: { value, label: tag.displayName, ...(parentValue && { parentValue }) },
         });
+        parentValue = value;
       }
     }
   }
@@ -46,12 +44,16 @@ export function projectTagFacet(
     .map((entry) => entry.option);
 }
 
-export function facetOptions(options: readonly TagOption[]): TagOption[] {
-  const unique = [...new Map(options.map((option) => [option.value, option])).values()];
+export function facetOptions(options: readonly TagOption[]): Choice[] {
+  const unique = new Map(options.map((option) => [option.value, option]));
   const labels = new Map<string, number>();
-  for (const { label } of unique) labels.set(label, (labels.get(label) ?? 0) + 1);
-  return unique.map(({ value, label, chipLabel }) => ({
-    value,
-    label: labels.get(label)! > 1 ? (chipLabel ?? label) : label,
-  }));
+  for (const { label } of unique.values()) labels.set(label, (labels.get(label) ?? 0) + 1);
+  const paths = new Map<string, string>();
+  return [...unique.values()].map(({ value, label, parentValue }) => {
+    const parent = parentValue && paths.get(parentValue);
+    if (parentValue && !parent) throw new Error(`分类 ${value} 缺少上级 ${parentValue}`);
+    const path = parent ? `${parent} / ${label}` : label;
+    paths.set(value, path);
+    return { value, label: labels.get(label)! > 1 ? path : label };
+  });
 }

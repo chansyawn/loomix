@@ -223,6 +223,7 @@
   "ingredient_tags": "แท็กส่วนผสม",
   "tag_parent_category": "{name} (หมวดหลัก)",
   "tag_subcategory": "{name} (หมวดย่อย)",
+  "tag_example": "{name} (เช่น {item})",
   "applicable_shops": "ร้านค้าที่ใช้ได้",
   "shop_offer_count": "สินค้า {count} รายการ",
   "crafting_recipe": "สูตรการสร้าง",

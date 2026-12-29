@@ -223,6 +223,7 @@
   "ingredient_tags": "Tag bahan",
   "tag_parent_category": "{name} (kategori)",
   "tag_subcategory": "{name} (subkategori)",
+  "tag_example": "{name} (mis. {item})",
   "applicable_shops": "Tempat belanja",
   "shop_offer_count": "{count} barang",
   "crafting_recipe": "Resep pembuatan",

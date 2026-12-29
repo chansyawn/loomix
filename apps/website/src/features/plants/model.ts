@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import type { TagOption } from "@/features/omnidex/data/tag-facets";
 import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type {
   Collection,
@@ -34,7 +35,7 @@ export interface PlantSummary {
 }
 export type PlantItem = OmnidexEntrySummary & {
   areaLoad?: PlantRecord["areaLoad"];
-  classificationTags: { value: string; label: string }[];
+  classificationTags: TagOption[];
   plantType?: PlantRecord["plantType"];
   originGalaxy: Choice[] | null;
   harvestCount: number | null;

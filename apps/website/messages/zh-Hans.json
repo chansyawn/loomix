@@ -223,6 +223,7 @@
   "ingredient_tags": "食材标签",
   "tag_parent_category": "{name}（大类）",
   "tag_subcategory": "{name}（子类）",
+  "tag_example": "{name}（如{item}）",
   "applicable_shops": "适用商店",
   "shop_offer_count": "{count} 件商品",
   "crafting_recipe": "制作配方",
