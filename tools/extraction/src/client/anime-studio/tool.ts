@@ -8,7 +8,7 @@ import readline from "node:readline";
 import { animeStudioCacheRoot, patchFile, repoRoot, runtimeIdentifier, version } from "./config.ts";
 import { preparePlatform } from "./platforms.ts";
 import { runProcess } from "../../workflow/process.ts";
-import { withLock } from "../../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { inventory, filesWithin, digest } from "../../workflow/hashing.ts";
 import { verifyFiles, atomicJson } from "../../workflow/manifest.ts";
 import { z } from "zod";

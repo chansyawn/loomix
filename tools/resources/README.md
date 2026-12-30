@@ -22,7 +22,7 @@
 
 ### 核对验收结果
 
-- **本地**　校验和发布预演核对[共享数据契约](../../packages/schema/README.md#资料集图片与发布)并执行[网站发布契约检查](../../apps/website/README.md#发布契约检查)。含视频的资源包需要 `ffprobe` 完整解码并[校验 MP4](src/video.ts)。
+- **本地**　校验和发布预演核对[共享数据契约](../../packages/schema/README.md#资料集图片与发布)并执行[网站发布契约检查](../../apps/website/README.md#发布契约检查)。含视频的资源包会按 [FFmpeg 配置](src/ffmpeg.ts) 自动准备固定版本的 `ffprobe`，完整解码并[校验 MP4](src/video.ts)。
 - **存储**　JSON 用 gzip 压缩，上传进度和库存按存储字节统计。与清单比对时先按 `Content-Encoding` 解压。图片和视频按编码后的文件哈希复用，路径为 `/images/<sha256>.webp` 和 `/videos/<sha256>.mp4`。
 - **公网**　全量验收按清单检查解压后的摘要、字节数、CORS 和引用关系。全量验收与预览均抽查媒体类型、不可变缓存和文件字节，核对视频 Range 请求的 `206`、`Content-Range` 和片段内容。
 

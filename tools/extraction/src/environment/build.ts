@@ -11,7 +11,7 @@ import { profile } from "../profile.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
 import { writeJson } from "../workflow/json.ts";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import {
   assertStageDestination,
   publishManifest,

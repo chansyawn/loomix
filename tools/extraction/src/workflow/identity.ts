@@ -26,6 +26,9 @@ export async function implementationRevision(): Promise<string> {
     "tools/extraction/package.json",
     "tools/resources/package.json",
     "tools/resources/src/concurrency.ts",
+    "tools/resources/src/lock.ts",
+    "tools/resources/src/ffmpeg.ts",
+    "tools/resources/src/video.ts",
     "packages/schema/package.json",
     ...filesWithin(path.join(repoRoot, "packages/schema/src"))
       .filter((file) => !file.endsWith(".test.ts"))

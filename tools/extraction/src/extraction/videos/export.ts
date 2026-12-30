@@ -1,108 +1,86 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { z } from "zod";
-import { HashSchema } from "@loomix/schema/common";
 import { profile } from "../../profile.ts";
 import { within } from "../../paths.ts";
 import { digest } from "../../workflow/hashing.ts";
 import { readJson } from "../../workflow/json.ts";
+import type { ClientSnapshot } from "../../client/snapshot.ts";
 import { VIDEOS_FILE } from "../files.ts";
 import {
   extractedVideoSchema,
   guideVideoReference,
-  guideVideoSchema,
   videoFile,
   type ExtractedVideo,
   type GuideVideo,
 } from "./model.ts";
-
-export const guideMediaFile = "external/life-guide-videos.json";
-
-const originSchema = z.strictObject({
-  reference: guideVideoSchema.shape.reference,
-  sourceSha256: HashSchema,
-  sha256: HashSchema,
-});
-type Origin = z.infer<typeof originSchema>;
-type SourceHash = (source: string) => string | undefined;
+import { decodeUsmVideo, parseMpeg1SequenceHeader } from "./usm.ts";
 
 export function videoSourcePath(reference: string): string {
   return `${profile.lifeGuide.videoDirectory}/${guideVideoReference(reference)}`;
 }
 
-function originsFor(directory: string, videos: readonly GuideVideo[]) {
-  const origins = originSchema
-    .array()
-    .parse(readJson(path.join(directory, "source", guideMediaFile)));
-  const references = [...new Set(videos.map(({ reference }) => reference))].sort();
-  assert.deepEqual(
-    origins.map(({ reference }) => reference),
-    references,
-    "生活指南视频引用已变化，请复核客户端分页、设备和原片清单",
-  );
-  return origins;
+function videoLinks(videos: readonly GuideVideo[]) {
+  const references = new Map<string, string>();
+  for (const video of videos) {
+    const source = videoSourcePath(video.reference);
+    const previous = references.get(video.reference);
+    if (previous !== undefined && previous !== source)
+      throw new Error(`Conflicting video source ${video.reference}`);
+    references.set(video.reference, source);
+  }
+  return [...references].sort(([left], [right]) => left.localeCompare(right));
 }
 
-// 无声 MPEG-1 基本流。序列头的帧率码按标准顺序排列，不能用容器探测得到的默认帧率。
-const frameRates = [24000 / 1001, 24, 25, 30000 / 1001, 30, 50, 60000 / 1001, 60];
-const pictureStart = Buffer.from([0, 0, 1, 0]);
-
-function describeVideo(origin: Origin, bytes: Buffer): ExtractedVideo {
-  const { sha256, reference } = origin;
-  assert.equal(digest(bytes), sha256, `生活指南原片摘要不符 ${reference}`);
-  if (bytes.length < 8 || bytes.readUInt32BE(0) !== 0x000001b3)
-    throw new Error(`生活指南原片缺少 MPEG-1 序列头 ${reference}`);
-  const dimensions = bytes.readUIntBE(4, 3);
-  let frames = 0;
-  for (
-    let offset = bytes.indexOf(pictureStart);
-    offset !== -1;
-    offset = bytes.indexOf(pictureStart, offset + pictureStart.length)
-  )
-    frames++;
-  return extractedVideoSchema.parse({
-    reference,
-    source: videoSourcePath(reference),
-    file: videoFile(sha256),
-    sha256,
-    bytes: bytes.length,
-    codec: "mpeg1",
-    width: dimensions >>> 12,
-    height: dimensions & 0xfff,
-    fps: frameRates[(bytes[7]! & 0x0f) - 1],
-    frames,
-  });
-}
-
-function verifySource(origin: Origin, sourceHash: SourceHash) {
-  const source = videoSourcePath(origin.reference);
-  assert.equal(
-    sourceHash(source),
-    origin.sourceSha256,
-    `生活指南视频来源已变化，请复核原片 ${source}`,
-  );
+function* renderVideos(
+  videos: readonly GuideVideo[],
+  resolvePath: ClientSnapshot["resolvePath"],
+): Generator<{ entry: ExtractedVideo; bytes: Buffer }> {
+  for (const [reference, source] of videoLinks(videos)) {
+    const decoded = decodeUsmVideo(fs.readFileSync(resolvePath(source)));
+    const sha256 = digest(decoded.bytes);
+    yield {
+      entry: {
+        reference,
+        source,
+        file: videoFile(sha256),
+        sha256,
+        bytes: decoded.bytes.length,
+        codec: "mpeg1",
+        width: decoded.width,
+        height: decoded.height,
+        fps: decoded.fps,
+        frames: decoded.frames,
+      },
+      bytes: decoded.bytes,
+    };
+  }
 }
 
 export function exportVideos(options: {
   videos: readonly GuideVideo[];
-  sourceHash: SourceHash;
+  resolvePath: ClientSnapshot["resolvePath"];
   work: string;
-  originals: string;
 }): ExtractedVideo[] {
-  const origins = originsFor(options.work, options.videos);
   const directory = path.join(options.work, "videos");
   fs.mkdirSync(directory, { recursive: true });
-  return origins.map((origin) => {
-    verifySource(origin, options.sourceHash);
-    const file = within(options.originals, `${origin.sha256}.m1v`);
-    if (!fs.existsSync(file)) throw new Error(`缺少生活指南原片 ${origin.reference}：${file}`);
-    const bytes = fs.readFileSync(file);
-    const entry = describeVideo(origin, bytes);
+  const entries: ExtractedVideo[] = [];
+  for (const { entry, bytes } of renderVideos(options.videos, options.resolvePath)) {
     const target = within(options.work, entry.file);
-    if (!fs.existsSync(target)) fs.writeFileSync(target, bytes, { flag: "wx" });
-    return entry;
-  });
+    if (fs.existsSync(target)) {
+      if (digest(fs.readFileSync(target)) !== entry.sha256)
+        throw new Error(`Extracted video file conflict ${entry.file}`);
+    } else {
+      fs.writeFileSync(target, bytes);
+    }
+    entries.push(entry);
+  }
+  assert.equal(
+    new Set(entries.map((entry) => entry.reference)).size,
+    entries.length,
+    "Duplicate video reference",
+  );
+  return entries;
 }
 
 export function verifyVideoManifest(
@@ -110,11 +88,31 @@ export function verifyVideoManifest(
   videos: readonly GuideVideo[],
   manifest: readonly ExtractedVideo[],
 ): void {
-  const origins = originsFor(directory, videos);
-  const entries = origins.map((origin) =>
-    describeVideo(origin, fs.readFileSync(within(directory, videoFile(origin.sha256)))),
+  const parsed = extractedVideoSchema.array().parse(manifest);
+  assert.equal(
+    new Set(parsed.map((entry) => entry.reference)).size,
+    parsed.length,
+    "Duplicate video manifest reference",
   );
-  assert.deepEqual(manifest, entries, "封存的生活指南原片与清单不符");
+  assert.deepEqual(
+    [...new Set(videos.map((entry) => entry.reference))].sort(),
+    parsed.map((entry) => entry.reference),
+    "Video manifest coverage",
+  );
+  for (const entry of parsed) {
+    assert.equal(entry.source, videoSourcePath(entry.reference), "Video source path");
+    const file = within(directory, entry.file);
+    if (!fs.existsSync(file)) throw new Error(`Missing extracted video ${entry.file}`);
+    const bytes = fs.readFileSync(file);
+    assert.equal(bytes.length, entry.bytes, `Extracted video size ${entry.reference}`);
+    assert.equal(digest(bytes), entry.sha256, `Extracted video hash ${entry.reference}`);
+    const header = parseMpeg1SequenceHeader(bytes);
+    assert.deepEqual(
+      { width: header.width, height: header.height, fps: header.fps },
+      { width: entry.width, height: entry.height, fps: entry.fps },
+      `Extracted video header ${entry.reference}`,
+    );
+  }
 }
 
 export function readVideos(directory: string): ExtractedVideo[] {
@@ -124,8 +122,19 @@ export function readVideos(directory: string): ExtractedVideo[] {
 export function verifyVideosExport(
   directory: string,
   videos: readonly GuideVideo[],
-  sourceHash: SourceHash,
+  resolvePath: ClientSnapshot["resolvePath"],
 ): void {
-  for (const origin of originsFor(directory, videos)) verifySource(origin, sourceHash);
-  verifyVideoManifest(directory, videos, readVideos(directory));
+  const sealed = readVideos(directory);
+  verifyVideoManifest(directory, videos, sealed);
+  const expected = renderVideos(videos, resolvePath);
+  let count = 0;
+  for (const { entry } of expected) {
+    assert.deepEqual(entry, sealed[count], `Extracted video mismatch ${entry.reference}`);
+    const bytes = fs.readFileSync(within(directory, sealed[count]!.file));
+    assert.equal(digest(bytes), entry.sha256, `Extracted video source mismatch ${entry.reference}`);
+    count++;
+  }
+  assert.equal(count, sealed.length, "Extracted video count");
 }
+
+export { VIDEOS_FILE };

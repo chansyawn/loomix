@@ -121,11 +121,10 @@ export async function verifyResourcePackage(
       fs.rmSync(work, { recursive: true, force: true });
     }
     await verifyBinDataExport(source, index, snapshot.resolvePath);
-    const sourceHashes = new Map(snapshot.files.map(({ path, sha256 }) => [path, sha256]));
     verifyVideosExport(
       extractionStage.directory,
       extraction.clientReadRecords.lifeGuide.videos,
-      (source) => sourceHashes.get(source),
+      snapshot.resolvePath,
     );
   }
   await verifySealedResourcePackage(resourcePackage.directory, manifest, extraction);

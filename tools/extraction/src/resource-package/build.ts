@@ -20,7 +20,7 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { profileHash } from "../workflow/identity.ts";
 import { runProcess } from "../workflow/process.ts";
 import { writeJson } from "../workflow/json.ts";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction/bundle.ts";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
@@ -28,7 +28,7 @@ import { installLocalResources } from "./install.ts";
 import { readProjector } from "./localization/project.ts";
 import { syncClientMessages } from "./localization/messages.ts";
 import { renderImages } from "./images.ts";
-import { renderVideos, videoEncoderIdentity } from "./videos.ts";
+import { renderVideos, videoEncoder } from "./videos.ts";
 import {
   assertPackageFileSet,
   validatePackageWebsite,
@@ -65,14 +65,14 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
   syncClientMessages(extractionDirectory, messages === "write");
   const implementation = await resourcePackageRevision();
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
-  const encoder = extraction.videos.length ? await videoEncoderIdentity() : null;
+  const encoder = extraction.videos.length ? await videoEncoder() : null;
   const resourcePackageId = digest({
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     extractionId,
     inputs: inputs.sha256,
     implementation,
-    encoder,
+    encoder: encoder?.identity ?? null,
     profileHash,
   });
   const destination = stageOutput("resource-package", resourcePackageId, extractionDirectory);
@@ -119,7 +119,7 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
         inputs,
         implementation,
         profileHash,
-        tools: { ...extraction.manifest.tools, ...encoder },
+        tools: { ...extraction.manifest.tools, ...encoder?.identity },
         outputs: [...websiteFiles, ...reports].sort((left, right) =>
           left.path < right.path ? -1 : left.path > right.path ? 1 : 0,
         ),

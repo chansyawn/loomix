@@ -4,9 +4,7 @@
 
 ## 首次配置
 
-按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
-
-生活指南用已授权的无声 MPEG-1 原片。按[原片清单](data/external/life-guide-videos.json)将文件放在 `LOOMIX_DATA_ROOT/media/life-guide/<sha256>.m1v`，用原片摘要命名。打包视频需要支持 `libx264` 的 `ffmpeg` 和 `ffprobe`。
+按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。打包生活指南视频还会按 [FFmpeg 配置](../resources/src/ffmpeg.ts) 下载固定版本的 `ffmpeg` 和 `ffprobe`（含 `libx264` 的 GPL-3.0 构建）到 `LOOMIX_DATA_ROOT/cache/ffmpeg/`，无需系统安装。
 
 ### 准备客户端快照
 
@@ -59,7 +57,7 @@ vp run @loomix/extraction#datasets -- --extraction ID --output var/datasets
 
 ### 视频与原图
 
-- **生活指南视频**　用读取记录的 `lifeGuide.videos` 核对分页、设备和视频引用，用 `videos.json` 查路径、原片、帧率和帧数。客户端更新时逐条核对[原片清单](data/external/life-guide-videos.json)的引用与 `sourceSha256`，来源变化时先复核并更新原片和清单。转码与封面缓存见 `cache/videos/`。[视频打包](src/resource-package/videos.ts) · [共享数据契约](../../packages/schema/README.md#资料集图片与发布)
+- **生活指南视频**　用读取记录的 `lifeGuide.videos` 核对分页、设备和视频引用，用 `videos.json` 查客户端路径、解码文件、帧率和帧数。提取器直接从客户端快照解码无声零密钥 MPEG-1 USM，遇到音轨、非零密钥或其他编码会报错；客户端文件纳入 `source-audit.json`，复核时从快照重新解码比对。转码与封面缓存见 `cache/videos/`。[视频打包](src/resource-package/videos.ts) · [共享数据契约](../../packages/schema/README.md#资料集图片与发布)
 - **原图**　在提取结果的 `client-icons.json` 中按业务 ID 查 `image.object`，图鉴页签同时匹配 `groupId` 与 `id`。友邻图片在 `neighbor-images.json` 中按 `neighborId` 查对应槽位的 `object`。用该值匹配 `originals.json` 的 `object`，按 `file` 打开 PNG。
 
 ## 多语言资料

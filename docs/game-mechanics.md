@@ -252,4 +252,4 @@
 
 网站未设置角色性别，成对词形取 `M`。触屏缺少独立正文时沿用默认文本键，再取触屏分支。对照同页多语言原文与两种设备的实际分支修正文案。例如「如何在拜访好友时赠送礼物？」法语版的鼠标图标只适用于键鼠。触屏改用独立正文或原文变化时复核，缩小或移除修正。[分页与语言](../tools/extraction/src/extraction/source/life-guide/corrections.ts) · [复核方法](../tools/extraction/README.md#多语言资料)
 
-公测快照中「如何在场景中添加好友？」的配图在完整资源索引中缺失，保留文字。键鼠与触屏可能共用同一演示视频，分页或设备变化时按[原片清单](../tools/extraction/data/external/life-guide-videos.json)核对引用和文件摘要。[视频与原图](../tools/extraction/README.md#视频与原图)
+公测快照中「如何在场景中添加好友？」的配图在完整资源索引中缺失，保留文字。键鼠与触屏可能共用同一演示视频，演示视频从客户端快照中的 USM 直接解码提取。[视频与原图](../tools/extraction/README.md#视频与原图)

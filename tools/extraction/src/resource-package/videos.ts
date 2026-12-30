@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execa } from "execa";
+import { ensureFfmpeg } from "@loomix/resources/ffmpeg";
 import { videoPoster, type WebsiteImageFile } from "@loomix/schema/assets";
 import { WEBSITE_VIDEO_INVENTORY_FILE, type WebsiteVideo } from "@loomix/schema/website-resources";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
@@ -33,41 +34,28 @@ const videoOptions = [
 ];
 const posterOptions = ["-map", "0:v:0", "-vf", "thumbnail=30", "-frames:v", "1"];
 
-export async function videoEncoderIdentity() {
-  const { stdout } = await execa("ffmpeg", ["-version"]);
-  // 动态链接的 libx264 可独立升级，使用带编码器版本信息的固定样本识别实际编码器。
-  const sample = await execa(
-    "ffmpeg",
-    [
-      "-nostdin",
-      "-v",
-      "error",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=s=16x16",
-      "-frames:v",
-      "1",
-      "-c:v",
-      "libx264",
-      "-f",
-      "h264",
-      "pipe:1",
-    ],
-    { encoding: "buffer" },
-  );
-  return { ffmpeg: stdout.split("\n")[0], libx264: digest(sample.stdout) };
+export async function videoEncoder() {
+  const tools = await ensureFfmpeg();
+  return {
+    tools,
+    identity: {
+      ffmpeg: tools.version,
+      ffmpegBuild: tools.identity,
+      libx264: tools.libx264,
+    },
+  };
 }
 
 export async function renderVideos(
   directory: string,
   extraction: Pick<VerifiedExtraction, "directory" | "videos">,
-  encoder: Awaited<ReturnType<typeof videoEncoderIdentity>> | null,
+  encoder: Awaited<ReturnType<typeof videoEncoder>> | null,
 ) {
   const website = path.join(directory, WEBSITE_RESOURCE_DIRECTORY);
   fs.mkdirSync(path.join(website, "assets"), { recursive: true });
   const originals = new Map(extraction.videos.map((video) => [video.sha256, video]));
   const sources = [...originals.values()].sort((a, b) => a.sha256.localeCompare(b.sha256, "en"));
+  if (sources.length && !encoder) throw new Error("打包生活指南视频需要托管 FFmpeg");
   const inventory: WebsiteVideo[] = [];
   const posters: WebsiteImageFile[] = [];
   await forEachConcurrent(sources.entries(), 2, async ([index, source]) => {
@@ -77,9 +65,9 @@ export async function renderVideos(
       throw new Error(`生活指南视频来源哈希不符：${source.file}`);
     const cache = await cachedDirectory(
       path.join(cacheRoot(), "videos"),
-      { assetId, encoder, videoOptions, posterOptions },
+      { assetId, encoder: encoder!.identity, videoOptions, posterOptions },
       async (staging) => {
-        await execa("ffmpeg", [
+        await execa(encoder!.tools.ffmpeg, [
           "-nostdin",
           "-v",
           "error",
