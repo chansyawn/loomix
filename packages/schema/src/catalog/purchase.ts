@@ -35,18 +35,29 @@ export const PurchasePriceSchema = z.discriminatedUnion("kind", [
 ]);
 const PurchaseOfferSourceSchema = z.strictObject({
   kind: z.enum(["dailyRefresh", "fixedShelf", "cropSeed"]),
-  shopLevel: IdSchema.clone(),
+  shopLevel: IdSchema,
   onDisplay: z.boolean(),
   tabIds: IdSchema.array(),
 });
 export const PurchaseOfferSchema = z.strictObject({
   id: z.string().min(1),
-  shopId: ShopIdSchema.clone(),
-  deliveredItemId: IdSchema.clone(),
-  currencyItemId: IdSchema.clone(),
+  shopId: ShopIdSchema.describe("Shop offering the item. References catalog.shops[].id."),
+  deliveredItemId: IdSchema.describe("Item received. References catalog.items[].id."),
+  currencyItemId: IdSchema.describe("Item used as currency. References catalog.items[].id."),
+  currencyFromText: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present when payment is inferred from in-game instructions because neither the offer nor its shop specifies a currency. The amount still comes from the price configuration.",
+    ),
   price: PurchasePriceSchema,
   note: z.string().trim().min(1).optional(),
-  sources: PurchaseOfferSourceSchema.array().min(1).optional(),
+  sources: PurchaseOfferSourceSchema.array()
+    .min(1)
+    .optional()
+    .describe(
+      "Each source pairs a purchase method with a shop level and its location. onDisplay indicates an in-store display. tabIds reference the shop's tabs. An empty tab list alone does not identify a display.",
+    ),
 });
 export type Shop = z.infer<typeof ShopSchema>;
 export type ShopId = z.infer<typeof ShopIdSchema>;

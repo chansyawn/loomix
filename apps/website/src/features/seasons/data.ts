@@ -51,7 +51,7 @@ export function projectSeasons(
       if (!seasonalCurrencies.has(cost.item.id)) ordinaryCurrencies.add(cost.item.id);
     }
   }
-  const seasons = index.seasons.map(({ season, groups }) => {
+  const seasons = index.seasons.map(({ season, groups, keepsakeIds }) => {
     const region = regions.get(season.regionId)!;
     const encounters = new Set(
       region.encounters.flatMap((encounter) => encounter.candidateIsletIds ?? []),
@@ -73,7 +73,7 @@ export function projectSeasons(
           ...neighborAvatar(neighbor, image),
           portrait: image(neighbor.images.favour),
           hasCompanionGifts: !!rewards.exclusive?.furniture,
-          keepsakes: rewards.keepsakes.filter((row) => row.cost.item.id === season.currencyItemId),
+          keepsakes: rewards.keepsakes.filter((row) => keepsakeIds.get(id)!.has(row.id)),
         };
       }),
       region: {

@@ -8,10 +8,10 @@ import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixtu
 import { neighborFixture } from "@/features/neighbors/fixture";
 import { filterIslets, groupIslets, mapSelection, resolveMapPosition } from "./query";
 import { starseaSearchDefaults } from "./search";
-import { creatureSpawnSources, isletFlowerIds, isletSpawnTiers, mineralTagId } from "./spawns";
+import { isletFlowerIds } from "@loomix/game/starsea";
+import { creatureSpawnSources, mineralTagId } from "./spawns";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
-  levelProbabilities,
   itemExplorationHints,
   neighborEncounterIslets,
   toIsletDetail,
@@ -751,23 +751,6 @@ test("植物以标签祖先分组，重复祖先去重，缺失或冲突的分�
   expect(project([31])).toMatchObject([{ group: { id: 31, label: "灌木丛" } }]);
   expect(() => project([])).toThrow("实际匹配 0 个");
   expect(() => project([102, 31])).toThrow("实际匹配 2 个");
-});
-
-test("登岛概率按权重总和换算，保留中间空等级", () => {
-  expect(levelProbabilities([100, 35, 10])).toEqual([100 / 145, 35 / 145, 10 / 145]);
-  expect(levelProbabilities([55, 35, 0, 10])).toEqual([0.55, 0.35, 0, 0.1]);
-  expect(levelProbabilities([])).toEqual([]);
-});
-
-test("生物表只比较可登岛等级，第四级复用第三档，空等级不使后续档位前移", () => {
-  expect(isletSpawnTiers([])).toEqual([]);
-  expect(isletSpawnTiers([100])).toEqual([{ tier: 0, levels: [1] }]);
-  expect(isletSpawnTiers([55, 35, 8, 2])).toEqual([
-    { tier: 0, levels: [1] },
-    { tier: 1, levels: [2] },
-    { tier: 2, levels: [3, 4] },
-  ]);
-  expect(isletSpawnTiers([55, 35, 0, 10]).at(-1)).toEqual({ tier: 2, levels: [4] });
 });
 
 test("详情按星屿关联物资与友邻，区分空配置和空条目", () => {

@@ -13,7 +13,9 @@ const content = z.strictObject({
   title: z.string().min(1),
   body: span.array().min(1),
   image: ImageRefSchema.nullable(),
-  video: HashSchema.nullable(),
+  video: HashSchema.nullable().describe(
+    "Source video SHA-256. Matches assetId in the release's video-inventory.json.",
+  ),
 });
 
 export const LifeGuideSchema = z.strictObject({
@@ -27,11 +29,13 @@ export const LifeGuideSchema = z.strictObject({
   pages: z
     .strictObject({
       id: IdSchema,
-      categoryId: IdSchema.clone(),
-      groupId: IdSchema.clone(),
-      page: IdSchema.clone(),
+      categoryId: IdSchema.describe("References lifeGuide.categories[].id."),
+      groupId: IdSchema.describe("Identifies an article within its category."),
+      page: IdSchema.describe("One-based page number within this article."),
       keyboard: content,
-      touch: content.nullable(),
+      touch: content
+        .nullable()
+        .describe("Touch instructions for this language. Use keyboard when null."),
     })
     .array(),
 });

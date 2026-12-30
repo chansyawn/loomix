@@ -5,7 +5,7 @@ import { assertIdentity, clientsRoot, within } from "../paths.ts";
 import { digest, filesWithin, inventory } from "../workflow/hashing.ts";
 import type { FileHash, ResourceChecksum } from "../workflow/hashing.ts";
 import { atomicJson } from "../workflow/manifest.ts";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { copyTree } from "../workflow/copy.ts";
 import { errorCode, errorMessage } from "../workflow/errors.ts";
 import { clientVersionLabel, clientVersionMatches, clientVersionLabelPattern } from "./versions.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { z } from "zod";
 import { IdSchema } from "@loomix/schema/common";
-import type { HairDyeing } from "@loomix/schema/hair-dyeing";
+import { FlowerCostsSchema, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import type { EvidenceSource, FieldProvenance } from "../../evidence/domain-schema.ts";
 import { AssetJsonSourceSchema, TableFieldSourceSchema } from "../../evidence/domain-schema.ts";
 import type { WithImageUses } from "../../model.ts";
@@ -195,7 +195,7 @@ export function observeHairDyeing(
   const proofs: FieldProvenance[] = [];
   const prove = (
     collection: keyof HairDyeing,
-    id: number,
+    id: number | string,
     fieldPath: string,
     value: unknown,
     sources: EvidenceSource[],
@@ -298,6 +298,18 @@ export function observeHairDyeing(
     })
     .sort((left, right) => left.itemId - right.itemId);
 
+  // 选花面板按物品品质加一读取 BFlowerCfg.cost，普通花的品质为零。
+  const flowerCosts = FlowerCostsSchema.parse(
+    tables
+      .rows(profile.hairDyeing.flowerCostTable)
+      .map((row) => {
+        const rarity = tables.id(row) - 1;
+        const quantity = tables.uint(row, 2);
+        prove("flowerCosts", String(rarity), "$", quantity, [table(row, 0, 2)]);
+        return { rarity, quantity };
+      })
+      .sort((a, b) => a.rarity - b.rarity),
+  );
   const flowerInputs = tables
     .rows(profile.roots.items)
     .filter((row) => flowerIds.has(tables.id(row)))
@@ -430,7 +442,7 @@ export function observeHairDyeing(
     };
   });
   return {
-    data: { hairstyleConfigs, flowerInputs, flowerRules, colorGroups, colorBlocks },
+    data: { flowerCosts, hairstyleConfigs, flowerInputs, flowerRules, colorGroups, colorBlocks },
     proofs,
     diagnostics,
   };

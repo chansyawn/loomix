@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { referenceNotes } from "@/features/wiki-pages/reference-notes";
 import { flowerBreedingLocation } from "@/features/flowers/search";
 import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
@@ -65,32 +66,7 @@ export function FlowerBreedingChart({
     <div className="@container/chart min-h-0 min-w-0">
       <div className={cn(styles.layout, tool && "h-full")}>
         <FlowerTargets targets={targets} target={target} onChange={onTargetChange} />
-        <ReferenceBadge
-          subject={m.breeding_recipe()}
-          description={
-            <>
-              {m.breeding_source_hint()}
-              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                <a
-                  className="inline-link"
-                  href="https://gamerch.com/petitplanet/1038775"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Gamerch
-                </a>
-                <a
-                  className="inline-link"
-                  href="https://ram1x7.github.io/petitplalist/guide/flower-breeding/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  ぷちぷら図鑑
-                </a>
-              </span>
-            </>
-          }
-        />
+        <ReferenceBadge subject={m.breeding_recipe()} note={referenceNotes.flowerBreeding()} />
         {layout ? (
           <FlowerBreedingViewport
             key={viewportId}

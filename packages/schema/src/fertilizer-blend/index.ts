@@ -20,10 +20,22 @@ const ingredient = z.strictObject({
   effects: effectValues,
 });
 const level = z.strictObject({
-  level: positive,
-  displayLevel: nonnegative,
-  output: z.strictObject({ scorebar: nonnegative, min: positive, max: positive }).array().min(1),
-  time: z.strictObject({ max: positive, minutes: positive }).array().min(1),
+  level: positive.describe("One-based client tier used by unlockLevels."),
+  displayLevel: nonnegative.describe(
+    "Planting ability level shown to players, equal to level − 1.",
+  ),
+  output: z
+    .strictObject({ scorebar: nonnegative, min: positive, max: positive })
+    .array()
+    .min(1)
+    .describe(
+      "Total output ranges in descending scorebar order. The table does not establish how the game handles equality at a threshold.",
+    ),
+  time: z
+    .strictObject({ max: positive, minutes: positive })
+    .array()
+    .min(1)
+    .describe("Duration by upper bound on total output, in ascending order."),
 });
 export const FertilizerBlendSchema = z
   .strictObject({

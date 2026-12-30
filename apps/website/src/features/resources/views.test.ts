@@ -19,7 +19,7 @@ function detail(id: number, locale = "zh-CN") {
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [] },
+      overview: { memberships: [], otherTags: [], ingredientTags: [] },
     },
   };
 }

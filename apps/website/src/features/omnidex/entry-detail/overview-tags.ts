@@ -1,11 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
+import { detailTagLabels } from "../filters/tag-labels";
 import { omnidexSearchForTag } from "../browse/search";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { formatFurnitureSize, furnitureSizeTagName } from "@/features/furniture/size";
 import type { OmnidexEntryRow, OmnidexIndex } from "../data/omnidex";
 
-export type OverviewTag = { id: number | null; name: string; filterable: boolean };
+export type OverviewTag = { id: number; name: string; filterable: boolean };
 type TagGroup = { label: string; tags: OverviewTag[]; classification?: boolean };
 type DirectTag = { path: GameplayTag[]; tag: OverviewTag };
 type ItemRecord = Exclude<OmnidexEntryRow["record"], { memberKind: string }>;
@@ -20,10 +21,9 @@ export function omnidexTagField(label: string, tags: readonly OverviewTag[]): De
     kind: "tags",
     label,
     value: tags.map(({ id, name, filterable }) => ({
-      key: id ?? name,
+      key: id,
       name,
-      destination:
-        filterable && id !== null ? { to: "/omnidex", search: omnidexSearchForTag(id) } : undefined,
+      destination: filterable ? { to: "/omnidex", search: omnidexSearchForTag(id) } : undefined,
     })),
   };
 }
@@ -46,9 +46,9 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
     const ids = new Set(record.flowerColorTagIds);
     add(
       m.label_flower_color(),
-      colors.filter((tag) => tag.id !== null && ids.has(tag.id)),
+      colors.filter((tag) => ids.has(tag.id)),
     );
-    colors = colors.filter((tag) => tag.id === null || !ids.has(tag.id));
+    colors = colors.filter((tag) => !ids.has(tag.id));
   }
   add(m.color(), colors);
   add(
@@ -127,8 +127,23 @@ export function overviewTags(data: OmnidexIndex, record: ItemRecord) {
       },
     ];
   });
+  const { tagGroups, detailTags } = primaryTags(record, direct);
+  const shown = new Set([
+    ...tagGroups.flatMap((group) => group.tags.map((tag) => tag.id)),
+    ...Object.values(detailTags)
+      .flat()
+      .map((tag) => tag.id),
+  ]);
+  // 「虚拟道具」只用于列表筛选，详情保留货币、限时道具等更具体的用途。
+  const remaining = direct.filter(
+    ({ tag }) => tag.filterable && tag.id !== 45 && !shown.has(tag.id),
+  );
   return {
-    ...primaryTags(record, direct),
-    filterTags: direct.flatMap(({ tag }) => (tag.filterable ? [tag] : [])),
+    tagGroups,
+    detailTags,
+    otherTags: detailTagLabels(
+      remaining.map(({ tag }) => tag),
+      data.tagIndex,
+    ),
   };
 }

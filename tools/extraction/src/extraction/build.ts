@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
-import { cacheRoot, dataRoot } from "../paths.ts";
+import { cacheRoot } from "../paths.ts";
 import {
   resolveStage,
   stageInputs,
@@ -30,7 +30,7 @@ import { readClientRecords } from "./source/read-client-records.ts";
 import { CLIENT_READ_RECORDS_FILE, VIDEOS_FILE } from "./files.ts";
 import { assemble } from "./assemble/index.ts";
 import { exportOriginals } from "./images/originals.ts";
-import { exportVideos, guideMediaFile } from "./videos/export.ts";
+import { exportVideos } from "./videos/export.ts";
 import { audit } from "./audit.ts";
 import { verifyCandidate } from "./verify.ts";
 import { writeAssembly, sealExtraction } from "./bundle.ts";
@@ -80,7 +80,6 @@ export async function extract(
   const maps = parseStarseaMaps(mapBytes);
   const seasonBytes = fs.readFileSync(new URL(`../../data/${seasonCalendarFile}`, import.meta.url));
   const calendar = parseSeasonCalendar(seasonBytes);
-  const mediaBytes = fs.readFileSync(new URL(`../../data/${guideMediaFile}`, import.meta.url));
   const identityInputs: ExtractionIdentity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: DATASET_FORMAT_VERSION,
@@ -94,7 +93,6 @@ export async function extract(
       { path: `source/${flowerBreedingFile}`, sha256: flowerBreeding.sha256 },
       { path: `source/${starseaMapsFile}`, sha256: maps.sha256 },
       { path: `source/${seasonCalendarFile}`, sha256: calendar.sha256 },
-      { path: `source/${guideMediaFile}`, sha256: digest(mediaBytes) },
     ],
   };
   const id = extractionId(identityInputs);
@@ -141,7 +139,6 @@ export async function extract(
       fs.writeFileSync(flowerFile, flowerBytes);
       fs.writeFileSync(path.join(source, starseaMapsFile), mapBytes);
       fs.writeFileSync(path.join(source, seasonCalendarFile), seasonBytes);
-      fs.writeFileSync(path.join(source, guideMediaFile), mediaBytes);
       fs.copyFileSync(
         new URL("./source/neighbors/additional-images.json", import.meta.url),
         path.join(source, "additional-images.json"),
@@ -173,8 +170,7 @@ export async function extract(
       writeJson(path.join(staging, "originals.json"), originals);
       const videos = exportVideos({
         videos: clientReadRecords.lifeGuide.videos,
-        sourceHash: (source) => files.get(source),
-        originals: path.join(dataRoot(), "media", "life-guide"),
+        resolvePath: snapshot.resolvePath,
         work: staging,
       });
       writeJson(path.join(staging, VIDEOS_FILE), videos);

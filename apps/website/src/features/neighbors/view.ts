@@ -8,12 +8,12 @@ import {
   type ItemAmount,
   type ListedItem,
 } from "@loomix/schema/catalog";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "@/features/omnidex/data/website-tags";
+import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAliases, neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { bondLevelsOf } from "./bond";
-import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
 import { createCardProjector } from "@/features/omnidex/cards/data";
 import { visibleTagIds } from "@/features/omnidex/filters/tags";
@@ -113,9 +113,8 @@ export function toNeighborsView(
   database: Neighbors,
   imageIndex: Pick<ImageIndex, "images">,
   catalog: Catalog,
-  gameplayTags: GameplayTags,
+  tags: WebsiteTagIndex,
   icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
-  publicTagIds?: ReadonlySet<number>,
   seasons?: SeasonMarks,
 ) {
   const listedItems = indexListedItems(catalog.items);
@@ -142,7 +141,6 @@ export function toNeighborsView(
       materialsIncomplete: blueprint === null || materials.length !== upgrade.materials.length,
     };
   }
-  const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
   const filterableTags = visibleTagIds(tags, catalog.items.filter(isListedItem));
   const neighbors = database.neighbors.map((neighbor) => {
     const stars = neighbor.stars.map(({ name, galaxy, galaxyIndex }) => ({
@@ -167,7 +165,7 @@ export function toNeighborsView(
         birthday:
           birthday === null ? null : m.month_day({ month: birthday.month, day: birthday.day }),
       },
-      bondLevels: bondLevelsOf(neighbor, database.commonUnlocks),
+      bondLevels: bondLevelsOf(neighbor, database),
       house: neighbor.house && {
         stages: neighbor.house.stages.map((stage) => ({
           ...stage,

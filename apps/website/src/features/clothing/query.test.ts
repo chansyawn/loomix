@@ -120,7 +120,7 @@ const data: ClothingData = {
       id: 8,
       name: "贝壳水壶",
       classificationTags: [{ value: "511", label: "工具" }],
-      acquisitionHints: ["活动奖励"],
+      acquisitionHints: [{ sourceId: 888, label: "活动奖励" }],
     },
     {
       ...second,

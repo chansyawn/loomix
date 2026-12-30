@@ -27,6 +27,21 @@ export function validateRewards(
     (entry) => entry.id,
     ["neighbors", "keepsakes"],
   );
+  const { commonUnlocks, rewardEvents } = dataset.neighbors;
+  const titleUnlocks = commonUnlocks.filter((unlock) => unlock.unlocksExclusiveTitles);
+  if (titleUnlocks.length > 1)
+    issue(["neighbors", "commonUnlocks"], "Ambiguous exclusive title unlock");
+  const eventKinds = new Set(rewardEvents.map(({ kind }) => kind));
+  const eventPath = ["neighbors", "rewardEvents"];
+  unique(
+    rewardEvents.filter(({ kind }) => kind !== "inspoCard"),
+    (event) => event.kind,
+    eventPath,
+  );
+  rewardEvents.forEach(({ id }, i) => {
+    if (i && rewardEvents[i - 1]!.id >= id)
+      issue([...eventPath, i, "id"], "Reward event IDs must be unique and ordered");
+  });
   dataset.neighbors.neighbors.forEach(({ keepsakes, exclusiveRewards }, index) => {
     const path = ["neighbors", "neighbors", index];
     unique(keepsakes, (entry) => `${entry.cost.itemId}:${entry.rank}:${entry.requiresPass}`, [
@@ -51,13 +66,31 @@ export function validateRewards(
       reward(entry.reward, [...key, "reward"]);
     });
     if (!exclusiveRewards) return;
-    const { furnitureCollectionId, recipeItemId, clothingItemIds, titleIds } = exclusiveRewards;
+    const { furnitureCollectionId, inspoCardIds, recipeItemId, clothingItemIds, titleIds } =
+      exclusiveRewards;
     const key = [...path, "exclusiveRewards"];
-    if (
-      furnitureCollectionId !== null &&
-      collections.get(furnitureCollectionId)?.memberKind !== "furniture"
-    )
+    const furniture =
+      furnitureCollectionId === null ? null : collections.get(furnitureCollectionId);
+    if (furnitureCollectionId !== null && furniture?.memberKind !== "furniture")
       issue(key, "Unknown furniture set");
+    for (const [kind, present] of [
+      ["inspoCard", inspoCardIds.length > 0],
+      ["recipe", recipeItemId !== null],
+      ["clothing", clothingItemIds.length > 0],
+    ] as const)
+      if (present && !eventKinds.has(kind)) issue(key, `Missing reward event for ${kind}`);
+    if (titleIds.length && !titleUnlocks.length) issue(key, "Missing exclusive title unlock");
+    inspoCardIds.forEach((id, i) => {
+      const card = items.get(id);
+      const field = [...key, "inspoCardIds", i];
+      if (i && inspoCardIds[i - 1]! >= id)
+        issue(field, "Event card IDs must be unique and ordered");
+      if (
+        card?.kind !== "inspoCard" ||
+        !furniture?.memberIds?.includes(card.craftingRecipe.productItemId)
+      )
+        issue(field, `Event card ${id} does not teach a member of this furniture set`);
+    });
     if (recipeItemId !== null && items.get(recipeItemId)?.kind !== "cookingRecipeItem")
       issue(key, "Unknown recipe card");
     unique(clothingItemIds, String, [...key, "clothingItemIds"]);

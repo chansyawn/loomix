@@ -12,21 +12,50 @@ const displays = z
   .array()
   .min(1)
   .nullable();
-const acquisitionHints = z
-  .string()
-  .refine((text) => text.trim().length > 0)
+// 只命名需要与其他玩法关联的客户端提示。提取时核对原文与文本键。
+export const acquisitionHintIds = {
+  shovel: 121,
+  lucaTree: 127,
+  felling: 130,
+  mining: 137,
+  mound: 140,
+  collectionReward: 163,
+  neighborEvent: 178,
+  bondTasks: 181,
+  neighborKeepsake: 192,
+  wonderKeepsake: 195,
+} as const;
+
+const acquisitionHint = z.strictObject({
+  sourceId: IdSchema.describe(
+    "Acquisition hint ID shared across languages in this release. Different IDs may have the same label.",
+  ),
+  label: z
+    .string()
+    .regex(/\S/)
+    .nullable()
+    .describe("Localized hint or null when the source has no text."),
+});
+export type AcquisitionHint = z.infer<typeof acquisitionHint>;
+const acquisitionHints = acquisitionHint
   .array()
   .min(1)
-  .refine((hints) => new Set(hints).size === hints.length)
-  .nullable();
+  .refine((hints) => new Set(hints.map(({ sourceId }) => sourceId)).size === hints.length)
+  .nullable()
+  .describe(
+    "Hints for this entry only, in first occurrence order by sourceId. Null means no configured hint. Present on listed items and on furniture and clothing collections only. Hints alone do not establish availability or reward conditions.",
+  );
 
 export const RaritySchema = z.number().int().min(0).max(4);
-export const AreaLoadSchema = z.number().int().nonnegative().nullable();
+export const AreaLoadSchema = z
+  .number()
+  .int()
+  .nonnegative()
+  .nullable()
+  .describe(
+    "Base area load of this placed or growing entity. Null means no matching configuration. For plants this field applies only to growth stages.",
+  );
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
-export const DropSchema = z.strictObject({
-  itemId: IdSchema,
-  source: z.enum(["fruit", "felling"]),
-});
 export const DishEffectSchema = z.strictObject({
   effectId: IdSchema,
   name: NullableTextSchema,
@@ -54,12 +83,18 @@ const giftBoxSource = z.discriminatedUnion("kind", [
 export const GiftBoxSchema = z.strictObject({
   kind: z.literal("random"),
   rewards: ItemAmountSchema.extend({
-    itemId: IdSchema.clone(),
-    weight: IdSchema.clone(),
+    itemId: IdSchema.describe(
+      "Possible reward. References the item or card itself in catalog.items[].id.",
+    ),
+    weight: IdSchema.describe("Relative selection weight within this box."),
   })
     .array()
     .min(1),
-  sources: giftBoxSource.array(),
+  sources: giftBoxSource
+    .array()
+    .describe(
+      "Extra ways to obtain this box. Item IDs identify the gift sent by a visitor or the box containing this one. See catalog.purchaseOffers for confirmed prices and catalog.hangoutGames for minigame rewards.",
+    ),
 });
 export type GiftBox = z.infer<typeof GiftBoxSchema>;
 export type GiftBoxSource = GiftBox["sources"][number];
@@ -131,7 +166,9 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     plantType: z.enum(["flower", "crop"]).optional(),
     omnidexTab: tab,
     flowerColorTagIds: IdSchema.array().min(1).nullable(),
-    drops: DropSchema.array().min(1).nullable(),
+    fruitItemId: IdSchema.nullable().describe(
+      "Item produced through the tree's fruit slot, including bamboo shoots. References catalog.items[].id. Null means no configured fruit. Quantity and chances are unknown. See catalog.gathering for chopping rewards.",
+    ),
   }),
   item.extend({ kind: z.literal("seed"), growth: GrowthSchema, areaLoad: AreaLoadSchema }),
   item.extend({ kind: z.literal("growthStage"), areaLoad: AreaLoadSchema }),
@@ -182,22 +219,38 @@ export const CollectionMemberKindSchema = z.enum([
   "plant",
   "dish",
 ]);
+// 配方整体的玩家资料入口。单个组合可能来自投稿，不能据此推断独立实测次数。
+export const flowerBreedingReferences = [
+  { name: "Gamerch", url: "https://gamerch.com/petitplanet/1038775" },
+  { name: "ぷちぷら図鑑", url: "https://ram1x7.github.io/petitplalist/guide/flower-breeding/" },
+] as const;
+
 export const FlowerBreedingRecipeSchema = z.strictObject({
-  parentItemIds: z.tuple([IdSchema, IdSchema]),
-  productItemId: IdSchema,
+  parentItemIds: z
+    .tuple([IdSchema, IdSchema])
+    .describe(
+      "Two harvested flower IDs in catalog.items[].id, stored in ascending ID order. Parent order has no effect. Equal IDs still require two plants.",
+    ),
+  productItemId: IdSchema.describe(
+    "Possible offspring color, identified by its harvested flower in catalog.items[].id.",
+  ),
 });
 export const CollectionSchema = z.strictObject({
   ...listed,
   completionRewards: RewardSchema.array(),
   memberKind: CollectionMemberKindSchema,
   memberIds: IdSchema.array().nullable(),
-  flowerBreeding: FlowerBreedingRecipeSchema.array().min(1).nullable(),
+  flowerBreeding: FlowerBreedingRecipeSchema.array()
+    .min(1)
+    .nullable()
+    .describe(
+      "Possible combinations reported by players. Success rates are unknown. Null or an unlisted pair gives no evidence about whether breeding is possible.",
+    ),
   acquisitionHints: acquisitionHints.optional(),
 });
 
 export type Rarity = z.infer<typeof RaritySchema>;
 export type BodyType = z.infer<typeof BodyTypeSchema>;
-export type Drop = z.infer<typeof DropSchema>;
 export type DishEffect = z.infer<typeof DishEffectSchema>;
 export type Item = z.infer<typeof ItemSchema>;
 export type ItemKind = Item["kind"];
@@ -208,16 +261,6 @@ export type FlowerBreedingRecipe = z.infer<typeof FlowerBreedingRecipeSchema>;
 export type CollectionMemberKind = z.infer<typeof CollectionMemberKindSchema>;
 
 export const isListedItem = (item: Item): item is ListedItem => item.kind !== "reference";
-
-export function hasCatalogItemDetail(item: Item) {
-  return (
-    isListedItem(item) &&
-    item.kind !== "inspoCard" &&
-    item.kind !== "cookingRecipeItem" &&
-    item.kind !== "appearanceUnlockCard" &&
-    item.kind !== "neighborHouseBlueprint"
-  );
-}
 
 export function flowerSeriesRecipes(
   recipes: FlowerBreedingRecipe[] | null,

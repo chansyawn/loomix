@@ -1,16 +1,10 @@
 import type { SeasonMarks } from "@/features/seasons/relations";
 import type { ImageIndex } from "@loomix/schema/assets";
-import {
-  hasCatalogItemDetail,
-  isListedItem,
-  type Catalog,
-  type Collection,
-} from "@loomix/schema/catalog";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { isListedItem, type Catalog, type Collection } from "@loomix/schema/catalog";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import { createOmnidexIndexes, type OmnidexIndexes } from "./indexes";
 import { omnidexCategory } from "../category";
-export { hasCatalogItemDetail };
 import { createOmnidexTagFilter } from "../filters/tags";
 
 export { categoryNames } from "../category.ts";
@@ -23,7 +17,7 @@ export function createOmnidexIndex(
   gameplayTags: GameplayTags,
   options: { publicTagIds?: ReadonlySet<number>; seasons?: SeasonMarks } = {},
 ) {
-  const tagIndex = createGameplayTagIndex(gameplayTags.tags, options.publicTagIds);
+  const tagIndex = createWebsiteTagIndex(gameplayTags.tags, options.publicTagIds);
   const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex, options.seasons);
   const { image, base, detailItems } = indexes;
   const browseItems = catalog.items.filter(isListedItem).sort((left, right) => left.id - right.id);

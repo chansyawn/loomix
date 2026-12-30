@@ -1,3 +1,4 @@
+import { hintLabels } from "@/features/omnidex/acquisition-hints";
 import { m } from "@/paraglide/messages.js";
 import { catalogSection, detailHead } from "@/features/site-seo/head";
 import { stockCategoryLabel } from "@/features/plants/stock-category";
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/omnidex_/$id")({
         : undefined;
     const summary =
       entry.description ||
-      entry.acquisitionHints?.join(m.list_separator()) ||
+      hintLabels(entry.acquisitionHints).join(m.list_separator()) ||
       members ||
       (entry.initiallyAvailable ? m.initially_available() : label);
     return detailHead(`/omnidex/${entry.id}`, entry.name, label, summary);

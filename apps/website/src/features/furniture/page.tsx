@@ -1,4 +1,5 @@
 import { guidePages } from "@/features/handbook/guide-pages";
+import { m } from "@/paraglide/messages.js";
 import { OmnidexList } from "@/features/omnidex/list";
 import { cardSubtitle } from "@/features/omnidex/display/display-values";
 import { areaLoadSubtitle } from "@/features/omnidex/display/area-load";
@@ -38,9 +39,9 @@ export function FurniturePage({
       hasEntries={data[search.view].length > 0}
       result={queryFurniture(data, search.view, search)}
       columns={furnitureTableColumns(search.view, data)}
-      renderCard={(row) =>
+      renderCard={(row, sort) =>
         "furnitureType" in row ? (
-          <ItemDisplayCard item={row} subtitle={furnitureSubtitle(row, search.sort)} />
+          <ItemDisplayCard item={row} subtitle={furnitureSubtitle(row, sort)} />
         ) : (
           <FurnitureSetCard set={row} />
         )
@@ -58,6 +59,6 @@ function furnitureSubtitle(
   const load = areaLoadSubtitle(row.areaLoad, sort);
   if (load) return cardSubtitle([size ?? type, load], "second");
   return sort.startsWith("size-")
-    ? cardSubtitle([size, type])
+    ? cardSubtitle([size ?? m.missing(), type])
     : cardSubtitle([type, size], "second");
 }

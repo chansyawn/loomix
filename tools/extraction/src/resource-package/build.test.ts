@@ -1,10 +1,14 @@
 import { installedResources } from "@loomix/resources/website-resources";
+import { datasetLocales } from "@loomix/schema/common";
+import { datasetFile } from "@loomix/schema/dataset";
 import { websiteViewLocales } from "@loomix/schema/website-resources";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { digest, inventory } from "../workflow/hashing.ts";
+import { exportDatasets } from "../dataset-export.ts";
+import { syncClientMessages } from "./localization/messages.ts";
 import {
   publishManifest,
   readManifest,
@@ -63,7 +67,7 @@ vi.mock("../paths.ts", async (original) => ({
     return `${workspace.root}/installed`;
   },
   cacheRoot: () => `${workspace.root}/cache`,
-  artifactsRoot: () => workspace.root,
+  artifactsRoot: () => path.join(workspace.root, "artifacts"),
 }));
 
 let extractionId: string;
@@ -136,11 +140,69 @@ async function extractionStage(accepted: boolean): Promise<ExtractionStage> {
   };
 }
 
+test("独立导出提供可离线使用的资料、指南、索引和 Schema，拒绝覆盖原目录", async () => {
+  const output = path.join(workspace.root, "export");
+  const input = resolveStage("extraction", extractionId);
+  await exportDatasets(path.basename(input.directory), output);
+  expect(syncClientMessages).not.toHaveBeenCalled();
+  const files = await inventory(output);
+  expect(files).toHaveLength(datasetLocales.length + 3);
+  const read = (file: string) => fs.readFileSync(path.join(output, file), "utf8");
+  const index = JSON.parse(read("datasets.json"));
+  expect(index).toMatchObject({ schemaUrl: "datasets/schema.json", guideUrl: "README.md" });
+  expect(JSON.parse(read(index.schemaUrl))).not.toHaveProperty("$id");
+  const guide = read(index.guideUrl);
+  expect(guide).toContain("[Dataset index](datasets.json)");
+  expect(guide).toContain("[JSON Schema](datasets/schema.json)");
+  expect(guide).not.toMatch(/sitemap\.xml|loomix\.fun|\{\{/);
+  expect(index.datasets).toEqual(
+    datasetLocales.map((locale) => {
+      const url = datasetFile(locale);
+      const bytes = fs.readFileSync(path.join(output, url));
+      expect(JSON.parse(bytes.toString()).context).toMatchObject({
+        locale,
+        datasetId: extractionId,
+      });
+      expect(guide).toContain(`[${locale}](${url})`);
+      return { locale, url, versionUrl: url, bytes: bytes.length, sha256: digest(bytes) };
+    }),
+  );
+  await expect(exportDatasets(extractionId, output)).rejects.toThrow("已存在");
+  expect(await inventory(output)).toEqual(files);
+});
+
+test("资料导出拒绝写入封存目录和指向它的别名", async () => {
+  const { directory } = resolveStage("extraction", extractionId);
+  const alias = path.join(workspace.root, "alias");
+  fs.symlinkSync(directory, alias, "junction");
+  for (const parent of [directory, alias])
+    await expect(exportDatasets(extractionId, path.join(parent, "new", "output"))).rejects.toThrow(
+      "封存产物",
+    );
+  expect(fs.existsSync(path.join(directory, "new"))).toBe(false);
+});
+
+test("资料导出失败时不留下半成品或改动同级文件", async () => {
+  const output = path.join(workspace.root, "export");
+  const names = fs.readdirSync(workspace.root);
+  vi.spyOn(fs, "renameSync").mockImplementationOnce(() => {
+    throw new Error("无法移动");
+  });
+  await expect(exportDatasets(extractionId, output)).rejects.toThrow("无法移动");
+  expect(fs.readdirSync(workspace.root)).toEqual(names);
+});
+
 test("同一提取结果重复打包时复验并复用封存，安装后的资源字节与包内一致", async () => {
   const installed = path.join(workspace.root, "installed");
   const before = await inventory(installed);
   const resourcePackage = await buildResourcePackage(extractionId);
   const { directory } = resourcePackage;
+  const output = path.join(workspace.root, "export");
+  await exportDatasets(extractionId, output);
+  const datasets = datasetLocales.map(datasetFile);
+  expect(await inventory(output, datasets)).toEqual(
+    await inventory(path.join(directory, WEBSITE_RESOURCE_DIRECTORY), datasets),
+  );
   const sealed = await inventory(directory);
   const extractionDirectory = resolveStage("extraction", extractionId).directory;
   expect(await buildResourcePackage(path.basename(extractionDirectory))).toEqual(resourcePackage);

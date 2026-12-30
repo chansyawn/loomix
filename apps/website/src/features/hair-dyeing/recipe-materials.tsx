@@ -1,4 +1,3 @@
-import { dyeFlowerQuantity } from "@loomix/schema/hair-dyeing";
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
@@ -8,7 +7,7 @@ import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
-import type { DyeFlower, DyeGroup, FlowerDyeing, MatchedFlower } from "./model";
+import type { DyeGroup, FlowerDyeing, MatchedFlower } from "./model";
 import { MatchColor, ShadeSamples } from "./palette";
 
 export function revealSelection(list: HTMLDivElement | null) {
@@ -19,9 +18,8 @@ export function revealSelection(list: HTMLDivElement | null) {
   }
 }
 
-export function FlowerQuantity({ flower }: { flower: Pick<DyeFlower, "rarity"> }) {
-  const quantity = dyeFlowerQuantity(flower.rarity);
-  return quantity && <RelationQuantity value={quantity} />;
+export function FlowerQuantity({ quantity }: { quantity?: number }) {
+  return quantity === undefined ? null : <RelationQuantity value={quantity} />;
 }
 
 export function FlowerChoice({
@@ -66,7 +64,7 @@ export function FlowerChoice({
           )}
         </span>
         <span className="@max-sm/duo:self-start">
-          <FlowerQuantity flower={flower} />
+          <FlowerQuantity quantity={flower.quantity} />
         </span>
       </button>
     </OverflowTooltip>
@@ -86,7 +84,7 @@ export function FlowerSample({ flower }: { flower: MatchedFlower }) {
         <span className="min-w-0 link-label">
           <OverflowText>{flower.name}</OverflowText>
         </span>
-        <FlowerQuantity flower={flower} />
+        <FlowerQuantity quantity={flower.quantity} />
       </span>
     </>
   );

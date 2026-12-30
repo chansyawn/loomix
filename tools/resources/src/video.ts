@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { WebsiteVideo } from "@loomix/schema/website-resources";
 import { z } from "zod";
+import { ensureFfmpeg } from "./ffmpeg.ts";
 
 const probe = promisify(execFile);
 const metadata = z.object({
@@ -40,7 +41,8 @@ function hasFastStart(bytes: Buffer) {
 
 export async function verifyMp4(file: string, bytes: Buffer, video: WebsiteVideo) {
   if (!hasFastStart(bytes)) throw new Error(`MP4 容器无效或未启用 faststart：${file}`);
-  const { stdout, stderr } = await probe("ffprobe", [
+  const { ffprobe } = await ensureFfmpeg();
+  const { stdout, stderr } = await probe(ffprobe, [
     "-v",
     "error",
     "-count_frames",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { AcquisitionHint } from "@loomix/schema/catalog";
 import { profile } from "../../profile.ts";
 import type { FieldProvenance, TableFieldSource } from "../../extraction/evidence/domain-schema.ts";
 import { plainText } from "../../extraction/source/catalog/model.ts";
@@ -21,6 +22,26 @@ export function uniqueTranslation(
   );
   if (unique.size > 1) throw new Error(`译文冲突：${address} (${[...unique].join(" / ")})`);
   return unique.values().next().value ?? null;
+}
+
+export function acquisitionHintTranslation(
+  tables: Tables,
+  localized: ClientTranslation["localized"],
+) {
+  const definitions = tables.byId(profile.roots.acquisitionHints);
+  return (hints: AcquisitionHint[] | null, locale: TranslationLocale, address: string) =>
+    hints?.map(({ sourceId, label }) => {
+      const row = definitions.get(sourceId);
+      const path = `${locale}/${address}/acquisitionHints/${sourceId}`;
+      if (!row) throw new Error(`未知获取提示：${path}`);
+      const key = tables.uint(row, 1);
+      const entry = key === null ? undefined : tables.textmap[key];
+      if (plainText(entry?.nameZh) !== plainText(label))
+        throw new Error(`获取提示原文不符：${path}`);
+      const text = plainText(localized(entry, locale));
+      if (label && !text) throw new Error(`缺少获取提示译文：${path}`);
+      return { sourceId, label: text };
+    }) ?? null;
 }
 
 export function clientTranslation(tables: Tables, proofs: readonly FieldProvenance[]) {

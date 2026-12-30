@@ -1,4 +1,3 @@
-import { neighborRewardLevels } from "@loomix/schema/neighbors";
 import { ChevronRightIcon } from "lucide-react";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { rewardTitleForms } from "@/features/entry-relations/reward-title";
@@ -46,14 +45,16 @@ function BondTitle({ titles }: Pick<Exclusive, "titles">) {
 
 export function renderBondRewards(
   neighborId: number,
-  { level, unlocks }: NeighborDetail["bondLevels"][number],
+  { eventKinds, unlocks }: NeighborDetail["bondLevels"][number],
   exclusive: NeighborRewards["exclusive"],
 ) {
   const abilities = unlocks.filter((unlock) => unlock.personal);
-  const cards = level === neighborRewardLevels.inspoCard && exclusive?.furniture;
-  const recipe = level === neighborRewardLevels.recipe && exclusive?.recipe;
-  const clothing = level === neighborRewardLevels.clothing ? exclusive?.clothing : null;
-  const titles = level === neighborRewardLevels.title ? exclusive?.titles : null;
+  const cards = eventKinds.includes("inspoCard") && exclusive?.furniture;
+  const recipe = eventKinds.includes("recipe") && exclusive?.recipe;
+  const clothing = eventKinds.includes("clothing") ? exclusive?.clothing : null;
+  const titles = unlocks.some((unlock) => !unlock.personal && unlock.unlocksExclusiveTitles)
+    ? exclusive?.titles
+    : null;
   if (!abilities.length && !cards && !recipe && !clothing?.length && !titles?.length) return null;
   return (
     <ul className="grid min-w-0 gap-1.5">

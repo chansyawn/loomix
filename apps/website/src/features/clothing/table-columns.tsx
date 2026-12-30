@@ -1,3 +1,4 @@
+import { hintLabels } from "@/features/omnidex/acquisition-hints";
 import { m } from "@/paraglide/messages.js";
 import type { CollectionMembers } from "@/features/omnidex/data/membership";
 import {
@@ -55,7 +56,7 @@ export function clothingTableColumns(
     return [
       name,
       textListColumn("acquisition", m.acquisition(), "long", (row) =>
-        "acquisitionHints" in row ? row.acquisitionHints : null,
+        "acquisitionHints" in row ? hintLabels(row.acquisitionHints) : null,
       ),
     ];
   return [

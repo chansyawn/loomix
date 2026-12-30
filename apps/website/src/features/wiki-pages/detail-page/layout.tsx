@@ -1,4 +1,5 @@
 import { Await } from "@tanstack/react-router";
+import { LoaderCircleIcon } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
@@ -59,11 +60,22 @@ export function PendingDetail({
   label: string;
   imageAspect?: Promise<ImageAspect | null>;
 }) {
-  const fallback = <DetailPageLoading label={label} imageAspect={null} />;
+  // 目标详情的图位可能与入口缩略图不同，资料返回前不预设图幅。
+  const fallback = (
+    <article aria-busy="true" aria-label={label}>
+      <p
+        role="status"
+        className="flex items-center justify-center gap-2 py-10 type-body wrap-anywhere text-muted-foreground"
+      >
+        <LoaderCircleIcon aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+        {label}
+      </p>
+    </article>
+  );
   if (!imageAspect) return fallback;
   return (
     <Await promise={imageAspect} fallback={fallback}>
-      {(aspect) => <DetailPageLoading label={label} imageAspect={aspect} />}
+      {(aspect) => (aspect ? <DetailPageLoading label={label} imageAspect={aspect} /> : fallback)}
     </Await>
   );
 }
@@ -74,13 +86,13 @@ export function DetailPageLoading({
   sectionTitle,
 }: {
   label: string;
-  imageAspect: ImageAspect | null;
+  imageAspect: ImageAspect;
   sectionTitle?: string;
 }) {
   return (
     <DetailFrame
       loadingLabel={label}
-      imageAspect={imageAspect ?? "aspect-2/1"}
+      imageAspect={imageAspect}
       image={
         <div
           className={
@@ -92,10 +104,7 @@ export function DetailPageLoading({
       }
       navigation={null}
     >
-      <div
-        aria-hidden="true"
-        className={cn(styles.overview, imageAspect === null && styles.pendingOverview)}
-      >
+      <div aria-hidden="true" className={styles.overview}>
         <div className={styles.title}>
           <Skeleton className="h-7.5 w-2/3 @lg/detail-fields:h-9.5" />
           <Skeleton className="h-5 w-2/5" />

@@ -5,12 +5,13 @@ import { formatProbability } from "@/features/localization/probability";
 import { SearchInput } from "@/features/name-search/search-input";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { landingLevelName } from "@/features/starsea/landing-level";
-import { isletSpawnTiers } from "@/features/starsea/spawns";
+import { isletSpawnTiers } from "@loomix/game/starsea";
 import type { IsletDetail } from "@/features/starsea/view";
 import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
+import { referenceNotes } from "@/features/wiki-pages/reference-notes";
 import {
   Table,
   TableBody,
@@ -66,7 +67,7 @@ export function IsletCreatures({ heading, islet }: { heading: DetailHeading; isl
                   <h3 className="type-name wrap-anywhere">{m.starsea_spawn_probability()}</h3>
                   <ReferenceBadge
                     subject={m.starsea_spawn_probability()}
-                    description={m.starsea_spawn_hint()}
+                    note={referenceNotes.creatureSpawns()}
                   />
                 </div>
               )}

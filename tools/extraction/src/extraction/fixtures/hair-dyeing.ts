@@ -13,14 +13,17 @@ function asset<T>(name: string, value: T): FrozenDyeingJson<T> {
 
 const rgba = { r: 1, g: 2, b: 3, a: 255 };
 
-export function hairDyeingFixture() {
+export function hairDyeingFixture(
+  costs: number[][] = [
+    [1, 30],
+    [2, 3],
+    [3, 2],
+    [4, 1],
+  ],
+) {
   const fixture = createFixture({
-    244: [
-      [1, null, 30],
-      [2, null, 3],
-      [3, null, 2],
-      [4, null, 1],
-    ],
+    244: costs.map(([id, quantity]) => [id, null, quantity]),
+    334: [[50199]],
     327: [[50199, null, null, null, null, null, null, null, null, "白色"]],
     113: [
       [1, { text: "白色系" }, 262, "白色", "白色"],

@@ -148,3 +148,21 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
     name: "木椅",
   });
 });
+
+test("获取提示的身份和同文译名不会进入名称搜索或改变条目身份", () => {
+  const dataset = datasetFixture();
+  const item = material(43001);
+  dataset.catalog.items.push(item);
+  const original = buildSearchIndex(dataset);
+  const label = "Ricerca sulla spiaggia";
+  dataset.catalog.items = [
+    {
+      ...item,
+      acquisitionHints: [
+        { sourceId: 105, label },
+        { sourceId: 113, label },
+      ],
+    },
+  ];
+  expect(buildSearchIndex(dataset)).toEqual(original);
+});

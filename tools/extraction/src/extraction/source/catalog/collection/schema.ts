@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   ObservedCookingRecipeSchema as CookingRecipeSchema,
-  ObservedDropSchema as drop,
   createObservedGrowthSchema,
   createObservedSeedSchema,
 } from "../../../schemas/observed.ts";
@@ -26,7 +25,6 @@ function createCollectionDetailSchema() {
         }),
       )
       .nullable(),
-    treeDrops: z.array(drop).nullable(),
     creatureSize: z
       .strictObject({
         min: z.number().nonnegative(),
@@ -118,7 +116,6 @@ export function emptyCollectionDetail(id: number): CollectionDetail {
     id,
     flowerColors: null,
     hybridRecipes: null,
-    treeDrops: null,
     creatureSize: null,
     creatureGrades: null,
     dishEffects: null,

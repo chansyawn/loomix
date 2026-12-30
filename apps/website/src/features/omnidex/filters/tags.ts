@@ -1,34 +1,29 @@
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "../data/website-tags.ts";
 import type { FilterOption } from "./filter-types";
 
 export type TagMatchMode = "and" | "or";
 
 export function visibleTagIds(
-  index: GameplayTagIndex,
+  index: WebsiteTagIndex,
   records: readonly { tagIds: readonly number[] }[],
 ) {
   const visible = new Set<number>();
   for (const id of new Set(records.flatMap((record) => record.tagIds)))
-    for (const tag of index.ancestors(id)) if (index.isPublic(tag.id)) visible.add(tag.id);
+    for (const tag of index.ancestors(id)) if (index.isFilterable(tag)) visible.add(tag.id);
   return visible;
 }
 
 export function createOmnidexTagFilter(
-  index: GameplayTagIndex,
+  index: WebsiteTagIndex,
   records: readonly { id: number; tagIds: readonly number[] }[],
 ) {
   const visibleIds = visibleTagIds(index, records);
   const tags = index.tags.filter(({ id }) => visibleIds.has(id));
   const optionsById = new Map<number, FilterOption>();
   for (const tag of tags) {
-    const ancestors = index.ancestors(tag.id).reverse();
-    const path = ancestors
-      .filter((node) => index.isPublic(node.id))
-      .map((node) => node.displayName);
     optionsById.set(tag.id, {
       value: String(tag.id),
       label: tag.displayName!,
-      chipLabel: path.join(" / "),
       children: [],
     });
   }

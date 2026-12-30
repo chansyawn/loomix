@@ -1,7 +1,7 @@
+import { assertDatasetLocale, datasetFile } from "@loomix/schema/dataset";
 import path from "node:path";
 import {
   parseWebsiteResources,
-  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   WEBSITE_VIDEO_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -61,7 +61,11 @@ export async function readWebsiteDocuments(
       dataset: JSON.parse(dataset.bytes.toString("utf8")),
       searchIndex: JSON.parse(index.bytes.toString("utf8")),
     });
-    if (data.dataset.context.locale !== locale) throw new Error(`数据集语言不符：${locale}`);
+    assertDatasetLocale(
+      data.dataset,
+      locale,
+      byLocale.get(manifest.locale)?.dataset ?? data.dataset,
+    );
     const ids = JSON.stringify(data.searchIndex.map(({ kind, id }) => [kind, id]));
     indexed ??= ids;
     if (ids !== indexed) throw new Error(`搜索索引条目在 ${locale} 中不一致`);

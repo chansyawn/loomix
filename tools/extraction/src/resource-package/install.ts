@@ -6,7 +6,7 @@ import { inventory } from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
 import path from "node:path";
 import { websiteDirectory } from "../paths.ts";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { resolveStage, type StageLocation } from "../workflow/manifest.ts";
 import { verifyPackageForInstallation, verifyResourcePackage } from "../verify.ts";
 import type { PackageVerification } from "../verify.ts";

@@ -12,11 +12,11 @@ import type { FertilizerData } from "./data";
 import {
   calculateFertilizer,
   effectUnlockLevel,
-  fertilizerEffectLabels,
   ingredientCount,
   levelOutputCap,
   type IngredientSelection,
-} from "./model";
+} from "@loomix/game/fertilizer";
+import { fertilizerEffectLabels } from "./model";
 
 function minutesLabel(minutes: number) {
   if (!minutes) return "—";

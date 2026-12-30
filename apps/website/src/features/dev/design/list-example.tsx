@@ -90,8 +90,8 @@ export function ListExample() {
                 hasEntries
                 result={state === "empty" ? { ...result, rows: [], total: 0 } : result}
                 columns={plantsTableColumns("items", plants)}
-                renderCard={(row) =>
-                  "classificationTags" in row && <PlantsCard item={row} sort={search.sort} />
+                renderCard={(row, sort) =>
+                  "classificationTags" in row && <PlantsCard item={row} sort={sort} />
                 }
               />
             )}

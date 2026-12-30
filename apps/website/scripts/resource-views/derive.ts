@@ -62,9 +62,8 @@ export function* deriveWebsiteViews({
     neighbors,
     imageIndex,
     catalog,
-    gameplayTags,
+    index.tagIndex,
     index.indexes.icons.giftPreferences.byId,
-    publicTagIds,
     seasons.neighbors,
   );
   const isletView = toStarseaList(

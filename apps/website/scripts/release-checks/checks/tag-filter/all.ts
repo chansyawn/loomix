@@ -1,5 +1,5 @@
 import { isListedItem } from "@loomix/schema/catalog";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "../../../../src/features/omnidex/data/website-tags.ts";
 import type { FilterOption } from "../../../../src/features/omnidex/filters/filter-types.ts";
 import { createOmnidexTagFilter } from "../../../../src/features/omnidex/filters/tags.ts";
 import type { ReleaseCheck, ReleaseCheckIssue, ReleaseCheckResult } from "../../types.ts";
@@ -7,7 +7,7 @@ import type { TagFilterInput } from "./types.ts";
 
 export function checkAllTagFilter({ tags, records }: TagFilterInput): ReleaseCheckResult {
   const issues: ReleaseCheckIssue[] = [];
-  const tagIndex = createGameplayTagIndex(tags);
+  const tagIndex = createWebsiteTagIndex(tags);
   const filter = createOmnidexTagFilter(tagIndex, records);
   const options = filter.options();
   const expected = new Set<number>();

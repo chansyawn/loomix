@@ -2,7 +2,7 @@ import { z } from "zod";
 import { BodyTypeSchema } from "@loomix/schema/catalog";
 import {
   AbilitySchema,
-  BondUnlockSchema,
+  CommonUnlockSchema,
   BondUpgradeSchema,
   HouseUpgradeSchema,
   StoryLayoutSchema,
@@ -158,7 +158,7 @@ export const NeighborDatabaseSchema = z
   .strictObject({
     source,
     neighbors: record.array(),
-    commonUnlocks: BondUnlockSchema.array(),
+    commonUnlocks: CommonUnlockSchema.array(),
     stars: star.array(),
     stories: story.array(),
     giftPreferences: giftPreference.array(),

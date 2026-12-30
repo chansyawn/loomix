@@ -5,6 +5,10 @@ import { implementationRevision } from "../workflow/identity.ts";
 
 export async function resourcePackageRevision(): Promise<string> {
   const views = await inventory(repoRoot, [
+    "packages/game/package.json",
+    ...filesWithin(path.join(repoRoot, "packages/game/src")).map(
+      (file) => `packages/game/src/${file}`,
+    ),
     "apps/website/package.json",
     "apps/website/tsconfig.json",
     "apps/website/paraglide.config.ts",

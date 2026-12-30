@@ -188,8 +188,8 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
   });
   const records = observations.diagnostics.investigation.acquisitionHints;
   records.displayRows = [
-    display(1, 10, [102, 0, 101, 103, 108]),
-    display(1, 11, [102, 101]),
+    display(1, 10, [102, 0, 101, 103, 108, 101]),
+    display(1, 11, [102, 101, 103, 108]),
     display(2, 12, [111]),
   ];
   records.hintRows = [
@@ -202,14 +202,22 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
   const build = () => assemble(observations, [original], emptyFlowerBreeding());
   const result = build();
   expect(result.dataset.catalog.items[0]).toMatchObject({
-    acquisitionHints: ["完成相关备忘事项", "采集"],
+    acquisitionHints: [
+      { sourceId: 102, label: "完成相关备忘事项" },
+      { sourceId: 101, label: "采集" },
+      { sourceId: 103, label: "采集" },
+      { sourceId: 108, label: null },
+    ],
   });
-  expect(result.dataset.catalog.collections[0]?.acquisitionHints).toEqual(["格连商店购买"]);
+  expect(result.dataset.catalog.collections[0]?.acquisitionHints).toEqual([
+    { sourceId: 111, label: "格连商店购买" },
+  ]);
   expect(result.fieldProvenance.fields).toContainEqual(
     expect.objectContaining({
       entity: { collection: "catalog.items", id: 1 },
       fieldPath: "acquisitionHints",
-      status: "confirmed",
+      status: "unresolved",
+      reasonCode: "localized_text_missing",
       sources: expect.arrayContaining([
         expect.objectContaining({ table: profile.roots.ui, rowOffset: 11 }),
         expect.objectContaining({ table: profile.roots.acquisitionHints, rowOffset: 601 }),
@@ -217,14 +225,19 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
       ]),
     }),
   );
-  records.displayRows[1] = display(1, 11, [101, 102]);
+  records.displayRows[1] = display(1, 11, [102, 103, 101, 108]);
   expect(build).toThrow("Conflicting acquisition hints for 1 at 10, 11");
   records.displayRows[1] = display(1, 11, [999]);
   expect(build).toThrow("Unknown acquisition hint 999 for 1 at 11");
   records.displayRows = [display(1, 10, [0]), display(2, 12, [108])];
+  records.hintRows.push(hint(108, "未知"));
+  expect(build).toThrow("Duplicate acquisition hint 108");
+  records.hintRows.pop();
   const missing = build();
   expect(missing.dataset.catalog.items[0]).toMatchObject({ acquisitionHints: null });
-  expect(missing.dataset.catalog.collections[0]?.acquisitionHints).toBeNull();
+  expect(missing.dataset.catalog.collections[0]?.acquisitionHints).toEqual([
+    { sourceId: 108, label: null },
+  ]);
   expect(missing.fieldProvenance.fields).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -265,7 +278,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
     kind: "plant",
 
     flowerColorTagIds: null,
-    drops: null,
+    fruitItemId: null,
     image: { use: "plant:2:image" },
   });
   const plantNeed = need("item", 2, "icon");

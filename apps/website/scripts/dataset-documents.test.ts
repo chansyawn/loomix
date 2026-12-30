@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
-import { datasetDocuments, renderGuide } from "./dataset-documents.ts";
+import { datasetDocuments } from "./dataset-documents.ts";
 
 test("资料说明保留两种修订号，按需显示发布日期并使用稳定下载链接", async ({ onTestFinished }) => {
   const directory = await mkdtemp(join(tmpdir(), "loomix-guide-"));
@@ -19,12 +19,16 @@ test("资料说明保留两种修订号，按需显示发布日期并使用稳�
   expect(guide).toContain("[简体中文](https://loomix.fun/datasets/zh-hans.json)");
   expect(guide).not.toContain(base);
   expect(documents.get("/datasets.json")).toContain(publishedAt);
+  const schema = JSON.parse(documents.get("/datasets/schema.json")!);
+  expect(schema).toHaveProperty(
+    "properties.themeSeasons.items.properties.calendar.anyOf.0.properties.periods.description",
+    expect.stringContaining("UTC offset"),
+  );
+  expect(schema).toHaveProperty(
+    "properties.catalog.properties.collections.items.properties.acquisitionHints.anyOf.0.items.properties.sourceId.description",
+    expect.stringContaining("shared across languages"),
+  );
+  expect(guide).toContain("`sourceId`");
   expect(documents.get("/datasets.json")).toContain(base);
   expect(datasetDocuments(manifest, base).get("/README.md")).not.toContain("Published:");
-});
-
-test("资料说明模板拒绝未知、遗漏或未解析的占位符", () => {
-  expect(() => renderGuide("{{unknown}}", {})).toThrow("未知占位符");
-  expect(() => renderGuide("", { downloads: "" })).toThrow("缺少占位符");
-  expect(() => renderGuide("{{bad key}}", {})).toThrow("占位符格式错误");
 });

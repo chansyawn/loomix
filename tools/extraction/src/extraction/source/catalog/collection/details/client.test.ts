@@ -3,12 +3,12 @@ import type { ContentContext } from "../../context.ts";
 import type { TableRow } from "../../../../types.ts";
 import { creatureSize } from "./client.ts";
 
-import { projectTreeDrops, treeDrops } from "./tree-drops.ts";
+import { readTreeFruit } from "../../plants/tree-fruit.ts";
+import type { SourceProof } from "../../../../model.ts";
+import { plant } from "../../../../../../../../packages/schema/tests/fixture.ts";
 import { treeInvestigation } from "./tree-investigation.ts";
 import { readPoolIndex } from "../../../random-pools/read.ts";
-import { verifyTreeDrops, verifyTreeInvestigation } from "../../../../../verify/tree-drops.ts";
-import { verifyProofSources } from "../../../../../verify/collection.ts";
-import { CollectionEvidenceBuilder } from "../evidence.ts";
+import { verifyTreeFruit, verifyTreeInvestigation } from "../../../../../verify/trees.ts";
 
 interface FakeRow extends TableRow {
   values: Record<number, number | string | number[] | null>;
@@ -91,29 +91,41 @@ test("creature size remains null for incomplete settings and rejects inverted ra
   );
 });
 
-test("tree drops join by configured group and leave unsupported quantity and chance null", () => {
-  const tree = row(722, 50193, { 1: 30161, 5: 40000 });
-  const drop = row(575, 40000, { 1: 1, 2: 30108, 5: 270 });
-  const result = treeDrops(context([tree, drop, row(327, 30161, {}), row(327, 30108, {})]), 50193);
-
-  expect(result.value).toEqual([
-    {
-      itemId: 30161,
-      poolId: null,
-      weight: null,
-    },
-    {
-      itemId: 30108,
-      poolId: 40000,
-      weight: 270,
-    },
+test("果实槽独立于伐木池，保留有果实、未设果实、未设树木三类来源", () => {
+  const { tables, main } = context([
+    row(722, 1, { 1: 10, 2: 3, 3: "65,30,5", 5: 100 }),
+    row(722, 2, { 5: 100 }),
+    row(327, 10, {}),
+    row(575, 100, { 1: 2, 2: 10, 4: 2, 5: 50 }),
   ]);
-  expect(result.reason).toBe("drop_mode_or_positive_total_weight_unconfirmed");
+  const proofs: SourceProof[] = [];
+  const fruit = readTreeFruit({ tables, main }, proofs);
+  const items = [1, 2, 3].map((id) => ({ ...plant(id), fruitItemId: fruit(id) }));
+  expect(items.map((item) => item.fruitItemId)).toEqual([10, null, null]);
+  const evidence = proofs.map(({ id, field, status, sources, ruleId, reasonCode }) => ({
+    entity: { collection: "catalog.items", id },
+    fieldPath: field,
+    status,
+    sources,
+    ruleId,
+    reasonCode,
+  }));
+  expect(proofs.map((p) => p.sources)).toMatchObject([
+    [{ table: 722, fields: [0, 1], rowOffset: 10 }],
+    [{ table: 722, fields: [0, 1], rowOffset: 20 }],
+    [{ kind: "tableScan", table: 722 }],
+  ]);
+  verifyTreeFruit(items, tables, evidence);
+  expect(() => verifyTreeFruit([plant(1)], tables, evidence)).toThrow(/树木果实/);
+  expect(() => verifyTreeFruit(items, tables, evidence.slice(1))).toThrow(/field provenance/);
+  evidence[0].sources = evidence[1].sources;
+  expect(() => verifyTreeFruit(items, tables, evidence)).toThrow(/sources/);
+  expect(() => readTreeFruit(context([row(722, 1, { 1: 99 })]), [])(1)).toThrow(/果实物品不存在/);
 });
 
-function weightedTree(weights: number[], mode = 2) {
+function weightedTree(weights: number[]) {
   const rewards = weights.map((weight, index) => ({
-    ...row(575, 40000, { 1: mode, 2: 30100 + index, 4: 1, 5: weight, 15: index === 3 ? 1 : null }),
+    ...row(575, 40000, { 1: 2, 2: 30100 + index, 4: 1, 5: weight, 15: index === 3 ? 1 : null }),
     rowOffset: 400000 + index,
   }));
   return context([
@@ -125,65 +137,6 @@ function weightedTree(weights: number[], mode = 2) {
   ]);
 }
 
-test.each([
-  [630, 270, 25, 18, 19, 19, 19],
-  [630, 270, 25, 32],
-  [630, 270, 25, 28],
-  [630, 270, 25],
-  [1000],
-  [0, 1000],
-])("树木保留原始权重，不推断最终掉落概率：%j", (...weights) => {
-  const source = weightedTree(weights);
-  const result = treeDrops(source, 50193);
-  expect(result.value?.slice(1).map((drop) => drop.weight)).toEqual(weights);
-  expect(result.value?.[0]).toMatchObject({ poolId: null, weight: null });
-  expect(result.sources.filter((entry) => entry.table === 575)).toHaveLength(weights.length);
-  verifyTreeDrops(source.tables, 50193, result.value);
-});
-
-test("未知模式和零总权重保持概率为空，非法配置停止提取", () => {
-  for (const source of [weightedTree([270, 630], 1), weightedTree([0, 0])]) {
-    const result = treeDrops(source, 50193);
-    expect(result.value?.every((drop) => Object.keys(drop).length === 3)).toBe(true);
-    verifyTreeDrops(source.tables, 50193, result.value);
-  }
-  for (const weights of [[-1], [0.5], [Number.NaN]])
-    expect(() => treeDrops(weightedTree(weights), 50193)).toThrow(/Invalid tree drop weight/);
-  expect(() => treeDrops(context([row(722, 1, { 5: 99 })]), 1)).toThrow(/Missing tree drop group/);
-  expect(() => treeDrops(context([row(722, 1, { 1: 99 })]), 1)).toThrow(/Unresolved tree fruit/);
-  expect(() =>
-    treeDrops(context([row(722, 1, { 5: 99 }), row(575, 99, { 1: 2, 2: 3, 5: 1 })]), 1),
-  ).toThrow(/Unresolved tree drop item/);
-  expect(treeDrops(context([row(722, 1, {})]), 1).value).toBeNull();
-});
-
-test("独立校验拒绝概率、权重和掉落条目篡改", () => {
-  const source = weightedTree([630, 270, 25]);
-  const value = treeDrops(source, 50193).value!;
-  for (const changed of [
-    value.slice(0, -1),
-    value.map((drop, index) => (index === 1 ? { ...drop, weight: 629 } : drop)),
-    value.map((drop, index) => (index === 1 ? { ...drop, poolId: null } : drop)),
-  ])
-    expect(() => verifyTreeDrops(source.tables, 50193, changed)).toThrow(/Independent tree drops/);
-});
-
-test("伐木池保留重复候选，图鉴按物品和来源去重", () => {
-  const source = context([
-    row(722, 50193, { 1: 30161, 5: 40000 }),
-    row(327, 30161, {}),
-    row(575, 40000, { 1: 2, 2: 30161, 4: 1, 5: 20 }),
-    { ...row(575, 40000, { 1: 2, 2: 30161, 4: 2, 5: 10 }), rowOffset: 400001 },
-  ]);
-  const drops = treeDrops(source, 50193);
-  expect(drops.value?.map((entry) => entry.weight)).toEqual([null, 20, 10]);
-  expect(projectTreeDrops(drops.value)).toEqual([
-    { itemId: 30161, source: "fruit" },
-    { itemId: 30161, source: "felling" },
-  ]);
-  verifyTreeDrops(source.tables, 50193, drops.value);
-});
-
 test("全树调查区分未配置随机池和池号无法解析", () => {
   const source = context([row(722, 1, {}), row(722, 2, { 5: 11 })]);
   const records = treeInvestigation(source);
@@ -192,26 +145,6 @@ test("全树调查区分未配置随机池和池号无法解析", () => {
     { poolId: 11, poolResolved: false, totalWeight: null },
   ]);
   verifyTreeInvestigation(source.tables, records);
-});
-
-test("来源验证要求同组每一行参与概率分母", () => {
-  const source = weightedTree([630, 270, 25]);
-  const result = treeDrops(source, 50193);
-  const builder = new CollectionEvidenceBuilder();
-  builder.put(
-    "item",
-    50193,
-    "detail.treeDrops",
-    result.value,
-    result.sources,
-    "ID 关联",
-    "整组权重归一化",
-  );
-  const proof = builder.records[0]!;
-  verifyProofSources(proof, source.tables);
-  expect(() =>
-    verifyProofSources({ ...proof, sources: proof.sources.slice(0, -1) }, source.tables),
-  ).toThrow(/Complete joined source rows/);
 });
 
 test("全树调查保留未确认候选并拒绝遗漏、候选值和来源篡改", () => {

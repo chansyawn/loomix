@@ -4,11 +4,25 @@ import { growthPlantIds, validateGrowth } from "./growth.ts";
 import type { Catalog } from "./index.ts";
 import type { Item, ItemKind } from "./items.ts";
 import { CatchOutcomeSchema } from "./hangouts.ts";
-import { matchesGatheringActivity } from "./gathering.ts";
+import type { GatheringReward } from "./gathering.ts";
 
 export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const { issues, issue, unique } = createIssueCollector("invalid_reference", ["catalog"]);
   unique([...catalog.items, ...catalog.collections], (entry) => entry.id, ["entries"]);
+  const labels = new Map<number, string | null>();
+  for (const group of ["items", "collections"] as const) {
+    catalog[group].forEach((entry, index) => {
+      if (!("acquisitionHints" in entry)) return;
+      entry.acquisitionHints?.forEach(({ sourceId, label }, position) => {
+        if (labels.has(sourceId) && labels.get(sourceId) !== label)
+          issue(
+            [group, index, "acquisitionHints", position],
+            `Conflicting acquisition hint ${sourceId}`,
+          );
+        labels.set(sourceId, label);
+      });
+    });
+  }
   unique(catalog.inspoBoxes, (entry) => entry.id, ["inspoBoxes"]);
   const inspoBoxs = new Set(catalog.inspoBoxes.map((entry) => entry.id));
   const usedInspoBoxs = new Set<number>();
@@ -38,6 +52,7 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     checkRewards(entry.rewards, ["categoryRewards", index, "rewards"]),
   );
   unique(catalog.gathering, (group) => group.id, ["gathering"]);
+  const dropLimitCounts = new Map<number, number>();
   catalog.gathering.forEach((group, index) => {
     const path = ["gathering", index];
     const target = group.activity === "digging" ? group.ruleId : group.itemId;
@@ -47,28 +62,30 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       const item = items.get(group.itemId);
       if (group.activity === "mining" ? item?.kind !== "reference" : item?.kind !== "plant")
         issue([...path, "itemId"], `Invalid gathering target ${group.itemId}`);
-      if (item?.kind === "plant") {
-        const drops = new Set(
-          item.drops?.filter((drop) => drop.source === "felling").map((drop) => drop.itemId),
-        );
-        const rewards = new Set(group.rewards.map((reward) => reward.itemId));
-        if (drops.size !== rewards.size || [...drops].some((id) => !rewards.has(id)))
-          issue([...path, "rewards"], "Felling rewards must match plant drops");
-      }
     }
     unique(group.rewards, (reward) => `${reward.itemId}:${reward.quantity}`, [...path, "rewards"]);
-    if (!matchesGatheringActivity(group))
-      issue([...path, "probabilityReference"], "Incompatible gathering probability reason");
-    const weighted =
-      group.probabilityReference !== undefined ||
-      group.rewards.some(({ weight }) => weight !== null);
-    group.rewards.forEach(({ itemId, weight }, position) => {
-      const item = items.get(itemId);
-      if (!item || item.kind === "reference")
-        issue([...path, "rewards", position, "itemId"], `Invalid gathering reward ${itemId}`);
-      if (weighted !== (weight !== null))
-        issue([...path, "rewards", position, "weight"], "Missing weight for gathering probability");
-    });
+    const weighted = group.rewards.some(({ weight }) => weight !== null);
+    group.rewards.forEach(
+      ({ itemId, weight, dailyDropLimit, specialDrop }: GatheringReward, position) => {
+        const rewardPath = [...path, "rewards", position];
+        const item = items.get(itemId);
+        if (!item || item.kind === "reference")
+          issue([...rewardPath, "itemId"], `Invalid gathering reward ${itemId}`);
+        if (weight === null && (weighted || dailyDropLimit || specialDrop))
+          issue([...rewardPath, "weight"], "Missing weight for gathering probability");
+        if (specialDrop && item?.kind !== "material")
+          issue([...rewardPath, "specialDrop"], "Expected a mining material");
+        if (dailyDropLimit) {
+          const { groupId, count } = dailyDropLimit;
+          if (item?.kind !== "inspoCard")
+            issue([...rewardPath, "dailyDropLimit"], "Expected an Inspo Card from felling");
+          const previous = dropLimitCounts.get(groupId);
+          if (previous !== undefined && previous !== count)
+            issue([...rewardPath, "dailyDropLimit", "count"], `Conflicting drop limit ${groupId}`);
+          dropLimitCounts.set(groupId, count);
+        }
+      },
+    );
   });
   const hangoutItems = new Set<number>();
   unique(catalog.hangoutGames, (game) => game.id, ["hangoutGames"]);
@@ -270,8 +287,12 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         if (item.size && item.size.min > item.size.max) issue([...path, "size"], "Invalid range");
         break;
       case "plant":
-        unique(item.drops ?? [], (drop) => `${drop.source}:${drop.itemId}`, [...path, "drops"]);
-        for (const drop of item.drops ?? []) checkItems([drop.itemId], [...path, "drops"]);
+        if (item.fruitItemId !== null)
+          checkItems(
+            [item.fruitItemId],
+            [...path, "fruitItemId"],
+            ["plant", "material", "reference"],
+          );
         break;
       case "cropPlant":
       case "flowerPlant": {

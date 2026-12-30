@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test, vi, type TestContext } from "vite-plus/test";
-import { withLock } from "./lock.ts";
+import { withLock } from "../src/lock.ts";
 
 function deferred() {
   let resolve = () => {};
@@ -18,7 +18,7 @@ async function abandonedLock(context: TestContext) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "loomix-lock-"));
   context.onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const directory = path.join(root, "sync.lock");
-  const module = new URL("./lock.ts", import.meta.url).href;
+  const module = new URL("../src/lock.ts", import.meta.url).href;
   const child = spawnSync(process.execPath, [
     "--input-type=module",
     "-e",

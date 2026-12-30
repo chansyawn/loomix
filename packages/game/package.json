@@ -1,0 +1,26 @@
+{
+  "name": "@loomix/game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./cultivation": "./src/cultivation.ts",
+    "./dish-prices": "./src/dish-prices.ts",
+    "./fertilizer": "./src/fertilizer.ts",
+    "./hair-dyeing": "./src/hair-dyeing.ts",
+    "./rewards": "./src/rewards.ts",
+    "./seasons": "./src/seasons.ts",
+    "./starsea": "./src/starsea.ts"
+  },
+  "scripts": {
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@loomix/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

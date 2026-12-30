@@ -1,5 +1,5 @@
 import { test, expect } from "vite-plus/test";
-import { datasetFixture, material } from "../../../../packages/schema/tests/fixture.ts";
+import { datasetFixture, material, plant } from "../../../../packages/schema/tests/fixture.ts";
 import { hairDyeingFixture } from "../extraction/fixtures/hair-dyeing.ts";
 import { observeHairDyeing } from "../extraction/source/hair-dyeing/read.ts";
 import { imageCollector } from "../extraction/source/images.ts";
@@ -20,7 +20,7 @@ test("分别核对解锁与发型区域缺失色组，资源恢复后拒绝旧�
 });
 
 test("同步改写区域数据、读取记录和依据仍无法通过冻结输入验收", ({ onTestFinished }) => {
-  const { inputs, tables, hairstyleIds, cleanup } = hairDyeingFixture();
+  const { inputs, tables, hairstyleIds, flowerIds, cleanup } = hairDyeingFixture();
   onTestFinished(cleanup);
   const observation = observeHairDyeing(
     inputs,
@@ -28,10 +28,13 @@ test("同步改写区域数据、读取记录和依据仍无法通过冻结输�
     [],
     imageCollector([], new Map()),
     hairstyleIds,
-    new Set(),
+    flowerIds,
   );
   const dataset = datasetFixture();
-  dataset.catalog.items = [{ ...material(601), kind: "appearance", hairstyle: true as const }];
+  dataset.catalog.items = [
+    { ...material(601), kind: "appearance", hairstyle: true as const },
+    { ...plant(50199), plantType: "flower", rarity: 0 },
+  ];
   dataset.hairDyeing = {
     ...observation.data,
     colorGroups: observation.data.colorGroups.map((group) => ({ ...group, icon: null })),
@@ -47,6 +50,23 @@ test("同步改写区域数据、读取记录和依据仍无法通过冻结输�
       observation.proofs,
     ),
   ).not.toThrow();
+
+  const verify = (candidate: typeof dataset, proofs = observation.proofs) =>
+    verifyHairDyeing(candidate, tables, inputs, hairstyleIds, observation.diagnostics, proofs);
+  const tampered = structuredClone(dataset);
+  tampered.catalog.items[1] = { ...plant(50199), plantType: "flower", rarity: 2 };
+  expect(() => verify(tampered)).toThrow(/品质不符/);
+  tampered.catalog.items = dataset.catalog.items;
+  tampered.hairDyeing.flowerCosts[0]!.quantity = 29;
+  expect(() => verify(tampered)).toThrow(/染发用量不符/);
+  tampered.hairDyeing.flowerCosts.shift();
+  expect(() => verify(tampered)).toThrow(/未覆盖/);
+  expect(() =>
+    verify(
+      dataset,
+      observation.proofs.filter((p) => p.entity.collection !== "hairDyeing.flowerCosts"),
+    ),
+  ).toThrow(/field provenance/);
 
   const changed = structuredClone(observation);
   const changedDataset = structuredClone(dataset);

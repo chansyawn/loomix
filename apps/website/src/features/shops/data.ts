@@ -4,10 +4,9 @@ import type { Choice } from "@/features/omnidex/filters/filter-types";
 import { notFound } from "@tanstack/react-router";
 import { PageView } from "@/features/resources/page-view";
 import { readWebsiteView } from "@/features/resources/views";
-import { shopSlugs } from "@loomix/schema/website-resources";
+import { hasCatalogItemDetail, shopSlugs } from "@loomix/schema/website-resources";
 import {
   createCatalogIndex,
-  hasCatalogItemDetail,
   type Catalog,
   type ListedItem,
   type SellPriceValue,

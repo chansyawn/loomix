@@ -9,6 +9,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
     rewards: {
       data: [],
       neighbors: [],
+      rewardEvents: [],
       categoryRewards: [],
       collections: [],
       displays: [],

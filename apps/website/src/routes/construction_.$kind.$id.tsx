@@ -4,12 +4,18 @@ import { detailId } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { loadConstruction } from "@/features/construction/data";
 import { PatternDetail } from "@/features/construction/detail";
+import { patternImageAspect } from "@/features/construction/image-aspect";
 import { ListReturnLink } from "@/features/entry-relations/navigation";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { catalogSection, detailHead } from "@/features/site-seo/head";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
-import { PendingDetail } from "@/features/wiki-pages/detail-page/layout";
+import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { Button } from "@/ui/components/button";
+
+function patternRoute(kind: string) {
+  if (kind !== "road" && kind !== "decal-group") throw notFound();
+  return { kind, view: kind === "road" ? "roads" : "decalGroups" } as const;
+}
 
 export const Route = createFileRoute("/construction_/$kind/$id")({
   staticData: {
@@ -17,27 +23,25 @@ export const Route = createFileRoute("/construction_/$kind/$id")({
   },
   loader: async ({ params }) => {
     const id = detailId(params.id);
-    const { kind } = params;
-    if (id === null || (kind !== "road" && kind !== "decal-group")) throw notFound();
+    if (id === null) throw notFound();
+    const { kind, view } = patternRoute(params.kind);
     const { data } = await loadConstruction();
-    const pattern = data[kind === "road" ? "roads" : "decalGroups"].find(
-      (entry) => entry.id === id && entry.unlockItemId === null,
-    );
+    const pattern = data[view].find((entry) => entry.id === id && entry.unlockItemId === null);
     if (!pattern) throw notFound();
     return { pattern, kind, navigation: { title: pattern.name } };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { pattern } = loaderData;
+    const { pattern, kind } = loaderData;
     return detailHead(
-      `/construction/${pattern.view === "roads" ? "road" : "decal-group"}/${pattern.id}`,
+      `/construction/${kind}/${pattern.id}`,
       pattern.name,
       catalogSection(m.nav_construction()),
       pattern.decals.map((entry) => entry.name).join(m.list_separator()),
     );
   },
   component: PatternRoute,
-  pendingComponent: () => <PendingDetail label={m.item_loading()} />,
+  pendingComponent: PatternLoading,
   errorComponent: () => <PageLoadError title={m.item_load_error()} />,
   notFoundComponent: () => (
     <PageNotFound
@@ -50,6 +54,11 @@ export const Route = createFileRoute("/construction_/$kind/$id")({
     />
   ),
 });
+function PatternLoading() {
+  const view = Route.useMatch({ select: ({ params }) => patternRoute(params.kind).view });
+  return <DetailPageLoading label={m.item_loading()} imageAspect={patternImageAspect(view)} />;
+}
+
 function ReturnLink(props: Omit<ComponentProps<"a">, "href">) {
   const view = Route.useMatch({
     shouldThrow: false,

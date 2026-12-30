@@ -14,6 +14,7 @@ import type { SupplementalAdmissions } from "../extraction/source/catalog/admiss
 import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyFlowerStages } from "./flower-stages.ts";
+import { verifyConstruction } from "./construction.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
 import { verifyGiftBoxes } from "./gift-boxes.ts";
@@ -59,7 +60,7 @@ export function verifyCatalogSources(
     outfits,
   );
   verifyItemTags(dataset, tables, tags);
-  const directIngredientIds = verifyDropsAndRecipes(dataset, tables, tags);
+  const directIngredientIds = verifyRecipes(dataset, tables, tags);
   verifyNeighborGifts(dataset, tables);
   verifyReferenceItems(dataset, tables, tags, formal, availableDyeingGroups, directIngredientIds);
   const { appearance } = base;
@@ -92,6 +93,13 @@ function verifyCatalogTags(
     const explicit = tagDisplay[tag.TagId]?.nameInGame?.textId;
     const name = tag.EnumName;
     const inferred = name === "FurnitureSize" ? name : `TagDisplayName_${name}`;
+    if (tag.TagId === 1730872725) {
+      assert.equal(name, "HandOrnaments", "手部饰品枚举变化，请复核修正");
+      assert.equal(explicit, "TagDisplayName_HandHeld", "手部饰品原始绑定变化，请复核修正");
+      assert.equal(tables.key(inferred), tag.TagName, "手部饰品枚举文本与内部名不符");
+      textKeys.set(tag.TagId, inferred);
+      continue;
+    }
     const candidates = [explicit, explicit?.trim()];
     if (
       name &&
@@ -486,44 +494,6 @@ function verifyFormalAdmissions(
   return expectedFormal;
 }
 
-function verifyConstruction(dataset: Dataset, tables: Tables) {
-  const ids: number[] = [];
-  const config = profile.construction;
-  for (const key of ["roads", "decalGroups", "decals"] as const) {
-    const rows = tables.rows(config[key].table);
-    const expected = rows.flatMap<{
-      id: number;
-      name: string | null;
-      groupId?: number | null;
-      unlockItemId?: number | null;
-    }>((row) => {
-      const id = tables.id(row);
-      const name = tables.text(row, 1);
-      if (key === "decals") return [{ id, name, groupId: tables.uint(row, 2) }];
-      const unlockItemId = tables.uint(row, key === "roads" ? 5 : 3);
-      if (
-        unlockItemId === null &&
-        id !== (key === "roads" ? config.unlinkedRoad.id : config.unlinkedGroup.id)
-      )
-        return [];
-      if (unlockItemId !== null) {
-        ids.push(unlockItemId);
-        assert.equal(
-          dataset.catalog.items.find((item) => item.id === unlockItemId)?.kind,
-          key === "roads" ? "roadUnlock" : "decalGroupUnlock",
-        );
-      }
-      return [{ id, name, unlockItemId }];
-    });
-    assert.deepEqual(
-      dataset.construction[key].map(({ image: _image, ...entry }) => entry),
-      expected,
-      `Construction ${key}`,
-    );
-  }
-  return ids;
-}
-
 function verifyItemTags(dataset: Dataset, tables: Tables, { main, ui, byName }: CatalogSources) {
   const types = tables.byId(profile.roots.types, (row) =>
     tables.string(row, profile.fields.types.typetag),
@@ -566,33 +536,13 @@ function verifyItemTags(dataset: Dataset, tables: Tables, { main, ui, byName }: 
   }
 }
 
-function verifyDropsAndRecipes(
+function verifyRecipes(
   dataset: Dataset,
   tables: Tables,
   { main, ancestors, byName }: CatalogSources,
 ) {
   const directIngredientIds = new Set<number>();
   for (const item of dataset.catalog.items) {
-    if (item.kind === "plant") {
-      const treeRow = tables
-        .rows(profile.roots.treeGrowth)
-        .find((row) => tables.id(row) === item.id);
-      const fruit = tables.uint(treeRow, 1),
-        group = tables.uint(treeRow, 5);
-      const products = tables
-        .rows(profile.roots.randomPools)
-        .filter((row) => group !== null && tables.id(row) === group)
-        .map((row) => tables.uint(row, 2));
-      const expected = [
-        ...(fruit === null ? [] : [{ itemId: fruit, source: "fruit" }]),
-        ...[...new Set(products)].map((itemId) => ({ itemId, source: "felling" })),
-      ];
-      assert.deepEqual(
-        item.drops,
-        expected.length ? expected : null,
-        `Independent published plant drops ${item.id}`,
-      );
-    }
     if (item.kind === "dish" && item.cookingRecipe) {
       const row = tables.rows(profile.roots.recipes).find((row) => tables.uint(row, 4) === item.id);
       assert.ok(row);
@@ -751,7 +701,7 @@ function verifyReferenceItems(
     if (item.kind === "inspoCard")
       for (const material of item.craftingRecipe.craftingMaterials ?? [])
         references.add(material.itemId);
-    if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "plant" && item.fruitItemId !== null) references.add(item.fruitItemId);
     if (item.kind === "utilityItem" && item.giftBox)
       for (const source of item.giftBox.sources)
         if ("itemId" in source) references.add(source.itemId);

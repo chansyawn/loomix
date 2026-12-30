@@ -2,7 +2,7 @@ import type { GiftBoxSource } from "@loomix/schema/catalog";
 import type { CardReference } from "../cards/data";
 import { entrySummary, type EntrySummary } from "../data/entry";
 import type { OmnidexIndexes } from "../data/indexes";
-import { rewardProbabilities } from "../data/reward-probabilities";
+import { rewardProbabilities } from "@loomix/game/rewards";
 
 type BoxSource = { kind: GiftBoxSource["kind"]; name: string };
 

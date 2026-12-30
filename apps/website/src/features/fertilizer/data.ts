@@ -1,7 +1,8 @@
 import { itemAliases } from "@/features/omnidex/data/listed-items";
 import { loadPageView } from "@/features/resources/page-view";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { hasCatalogItemDetail, type Catalog } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
+import type { Catalog } from "@loomix/schema/catalog";
 import type { FertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import {
   indexConceptImages,
@@ -11,7 +12,8 @@ import {
 import { defaultShopId } from "@/features/shops/location";
 import { indexItemSellQuotes } from "@/features/shops/quotes";
 import { baseSellAmount } from "@/features/shops/sell-price";
-import { fertilizerEffectDescriptions, indexFertilizer } from "./model";
+import { indexFertilizer } from "@loomix/game/fertilizer";
+import { fertilizerEffectDescriptions } from "./model";
 
 export function withFertilizerDescriptions(catalog: Catalog, blend: FertilizerBlend): Catalog {
   const descriptions = new Map(

@@ -46,6 +46,13 @@ export const BondUnlockSchema = z.strictObject({
   name: NullableTextSchema,
   description: NullableTextSchema,
 });
+export const CommonUnlockSchema = BondUnlockSchema.extend({
+  unlocksExclusiveTitles: z
+    .boolean()
+    .describe(
+      "Identifies the common bond unlock for each neighbor’s exclusive title parts, independently of clothing events.",
+    ),
+});
 export const AbilitySchema = BondUnlockSchema.extend({
   additionalRequirement: z
     .strictObject({ description: z.string().min(1), taskId: IdSchema })
@@ -82,19 +89,35 @@ export const KeepsakeSchema = z.strictObject({
   reward: RewardSchema,
 });
 
-// 全部友邻共用的事件与称号等级，提取时核对客户端的事件配置和解锁提示。
-export const neighborRewardLevels = {
-  inspoCard: 3,
-  recipe: 5,
-  clothing: 8,
-  title: 8,
-} as const;
+export const NeighborRewardEventSchema = z.strictObject({
+  id: IdSchema.describe("Client event ID. Separate events can offer the same rewards."),
+  kind: z
+    .enum(["inspoCard", "recipe", "clothing"])
+    .describe(
+      "Matches inspoCardIds, recipeItemId or clothingItemIds in each neighbor’s exclusiveRewards. Excludes general recipe pools.",
+    ),
+  minBondLevel: IdSchema.describe(
+    "Bond level required for the event. Reaching it does not guarantee a trigger, delivery or the earliest possible acquisition.",
+  ),
+});
+export type NeighborRewardEvent = z.infer<typeof NeighborRewardEventSchema>;
 
 export const ExclusiveRewardsSchema = z.strictObject({
-  furnitureCollectionId: IdSchema.nullable().describe("References catalog.collections[].id."),
-  recipeItemId: IdSchema.nullable().describe("References a cooking recipe in catalog.items[].id."),
-  clothingItemIds: IdSchema.array(),
-  titleIds: IdSchema.array().describe("Title parts in catalog.rewardDisplays[].id."),
+  furnitureCollectionId: IdSchema.nullable().describe(
+    "Companion furniture set in catalog.collections. Its members can have different acquisition paths.",
+  ),
+  inspoCardIds: IdSchema.array().describe(
+    "Inspiration cards in this neighbor’s shared event pool, sorted by item ID. Membership is independent of acquisitionHints and does not specify odds.",
+  ),
+  recipeItemId: IdSchema.nullable().describe(
+    "References a cookingRecipeItem in catalog.items by its own ID, separate from its dish.",
+  ),
+  clothingItemIds: IdSchema.array().describe(
+    "Friendship clothing and confirmed matching accessories. Actual delivery may involve a task or mail.",
+  ),
+  titleIds: IdSchema.array().describe(
+    "Title parts in catalog.rewardDisplays[].id. See the common unlock marked unlocksExclusiveTitles.",
+  ),
 });
 export type Keepsake = z.infer<typeof KeepsakeSchema>;
 export type ExclusiveRewards = z.infer<typeof ExclusiveRewardsSchema>;
@@ -157,7 +180,10 @@ export const NeighborSchema = z.strictObject({
 });
 
 export const NeighborsSchema = z.strictObject({
-  commonUnlocks: BondUnlockSchema.array(),
+  commonUnlocks: CommonUnlockSchema.array(),
+  rewardEvents: NeighborRewardEventSchema.array().describe(
+    "Shared event conditions for exclusive rewards, ordered by event ID. Only apply an event when the neighbor has the corresponding reward.",
+  ),
   neighbors: NeighborSchema.array(),
 });
 export type Neighbor = z.infer<typeof NeighborSchema>;

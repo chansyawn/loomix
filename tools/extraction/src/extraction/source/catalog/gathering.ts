@@ -43,18 +43,16 @@ function mineralSpawns(
   return spawns;
 }
 
-function probabilityBasis(
+// 目前核实过的池内，带标记的候选只有一种附加条件。空对象表示普通抽取，null 表示整组无法解释。
+function readDropCondition(
   activity: Gathering["activity"],
   { entries }: RandomPool,
   { tables, main }: Pick<ContentContext, "tables" | "main">,
   sources: EvidenceSource[],
-): Pick<Gathering, "probabilityReference"> & { weighted: boolean } {
-  if (entries.every(simpleEntry)) return { weighted: true };
-  const unresolved = { weighted: false };
-  if (!entries.some(simpleEntry) || entries.some((entry) => entry.quantity !== 1))
-    return unresolved;
+): Pick<GatheringReward, "dailyDropLimit" | "specialDrop"> | null {
+  if (entries.every(simpleEntry)) return {};
+  if (!entries.some(simpleEntry) || entries.some((entry) => entry.quantity !== 1)) return null;
 
-  // 只解释已核对的单一标记组合，其他限制可能改变整组的候选范围。
   const type = profile.fields.items.type;
   const candidates = entries.map((entry) => {
     const row = main.get(entry.itemId)!;
@@ -70,7 +68,7 @@ function probabilityBasis(
         simpleEntry({ ...entry, field6: null }),
     )
   )
-    return { weighted: true, probabilityReference: "mineralSpecialDrop" };
+    return { specialDrop: true };
 
   if (
     activity === "felling" &&
@@ -80,26 +78,39 @@ function probabilityBasis(
         : itemType === 19 && entry.limitCode === 1 && simpleEntry({ ...entry, limitCode: null }),
     )
   ) {
-    const limit = tables.byId(profile.roots.treeDrops).get(1);
-    assert.ok(
-      limit && tables.uint(limit, 1) === 2 && tables.uint(limit, 2) === 2,
-      "伐木创想卡限制需复核",
-    );
+    const limit = tables.byId(profile.roots.itemDropLimits).get(1);
+    const count = tables.uint(limit, 2);
+    // 仅按已核对的限制配置推断日上限，周期与计数范围尚未实测。
+    assert.ok(limit && tables.uint(limit, 1) === 2 && count === 2, "伐木创想卡限制需复核");
     sources.push(fieldSource(limit, [0, 1, 2]));
-    return { weighted: true, probabilityReference: "inspoCardLimit" };
+    return { dailyDropLimit: { groupId: tables.id(limit), count } };
   }
-  return unresolved;
+  return null;
 }
 
-function gatheringRewards(pool: RandomPool, weighted: boolean): GatheringReward[] {
+function gatheringRewards(
+  pool: RandomPool,
+  condition: ReturnType<typeof readDropCondition>,
+): GatheringReward[] {
   const results = new Map<string, GatheringReward>();
-  for (const { policy, itemId, quantity, weight } of pool.entries) {
+  for (const entry of pool.entries) {
+    const { policy, itemId, quantity, weight } = entry;
     assert.ok(policy === 2 && quantity && weight, `采集池 ${pool.id} 的策略、数量或权重需复核`);
-    // 同物不同数量仍是不同结果。存在未知条件时只保留可获得的物品与数量。
     const key = `${itemId}:${quantity}`;
     const existing = results.get(key);
-    if (!existing) results.set(key, { itemId, quantity, weight: weighted ? weight : null });
-    else if (existing.weight !== null) existing.weight += weight;
+    const extra = simpleEntry(entry) ? undefined : condition;
+    if (!existing) {
+      results.set(key, { itemId, quantity, weight: condition ? weight : null, ...extra });
+    } else if (existing.weight !== null) {
+      // 同物同量只有在掉落条件相同时才能合并权重。
+      const { dailyDropLimit, specialDrop } = existing;
+      assert.ok(
+        dailyDropLimit?.groupId === extra?.dailyDropLimit?.groupId &&
+          specialDrop === extra?.specialDrop,
+        `采集池 ${pool.id} 的同一奖励 ${key} 存在不同掉落条件`,
+      );
+      existing.weight += weight;
+    }
   }
   return [...results.values()];
 }
@@ -135,10 +146,10 @@ export function readGathering(
     }
     const pool = randomPools.get(ref.poolId);
     assert.ok(pool?.entries.length, `缺少采集奖励池 ${ref.poolId}`);
-    const { weighted, ...reference } = probabilityBasis(ref.kind, pool, context, sources);
-    const rewards = gatheringRewards(pool, weighted);
+    const condition = readDropCondition(ref.kind, pool, context, sources);
+    const rewards = gatheringRewards(pool, condition);
     const id = `${ref.kind}:${ref.kind === "digging" ? ref.ruleId : ref.itemId}`;
-    const group = { id, ...reference, rewards };
+    const group = { id, rewards };
     if (ref.kind === "digging") {
       const rule = diggingRules.find((entry) => entry.ruleId === ref.ruleId);
       assert.ok(

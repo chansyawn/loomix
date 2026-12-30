@@ -79,7 +79,7 @@ function setup(
       id: 52,
       name: "贝壳水壶",
       category: "工具",
-      acquisitionHints: ["活动奖励"],
+      acquisitionHints: [{ sourceId: 888, label: "活动奖励" }],
     },
     {
       kind: "flowerPlant",
@@ -309,7 +309,10 @@ test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标",
   expect(detailLoaderData(router)).toMatchObject({
     model: {
       category: "clothing",
-      detail: { kind: "item", record: { id: 52, acquisitionHints: ["活动奖励"] } },
+      detail: {
+        kind: "item",
+        record: { id: 52, acquisitionHints: [{ sourceId: 888, label: "活动奖励" }] },
+      },
     },
     defaultReturnLocation: { to: "/clothing", search: { view: "toolSkins" } },
   });

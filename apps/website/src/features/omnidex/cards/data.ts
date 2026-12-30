@@ -3,6 +3,7 @@ import { searchAliases } from "@loomix/schema/website-resources";
 import {
   catalogCardTarget,
   type Catalog,
+  type AcquisitionHint,
   type CatalogCardKind,
   type Item,
 } from "@loomix/schema/catalog";
@@ -19,7 +20,7 @@ export type CardView = CardReference & {
   id: number;
   name: string;
   description: string | null;
-  acquisitionHints: readonly string[] | null;
+  acquisitionHints: readonly AcquisitionHint[] | null;
 };
 
 export type InspoCardView = CardView & {

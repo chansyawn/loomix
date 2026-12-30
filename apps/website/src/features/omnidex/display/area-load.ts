@@ -10,6 +10,6 @@ export function areaLoadColumn<Row extends object>(label = m.area_load()) {
 }
 
 export function areaLoadSubtitle(value: number | null | undefined, sort: ListSort) {
-  if (value == null || !sort.startsWith("areaLoad-")) return null;
-  return m.load_value({ value: formatCount(value) });
+  if (!sort.startsWith("areaLoad-")) return null;
+  return value == null ? m.missing() : m.load_value({ value: formatCount(value) });
 }

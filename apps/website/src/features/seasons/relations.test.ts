@@ -48,7 +48,12 @@ function fixture() {
     { kind: "creature", id: 1, name: "白金龟" },
     { kind: "creature", id: 2, name: "同区域其他生物" },
     { kind: "furniture", id: 3, name: "双人椅" },
-    { kind: "furniture", id: 4, name: "日常赠礼", acquisitionHints: ["开启沐雪季旅行惊喜箱"] },
+    {
+      kind: "furniture",
+      id: 4,
+      name: "日常赠礼",
+      acquisitionHints: [{ sourceId: 251, label: "开启沐雪季旅行惊喜箱" }],
+    },
     { kind: "utilityItem", id: 5, name: "白色阿奇宝" },
     { kind: "utilityItem", id: 6, name: "雪泉阿奇宝" },
     { kind: "utilityItem", id: 7, name: "奇迹星铃" },
@@ -403,14 +408,24 @@ test("具体来源只替换对应的获取提示，保留制作方式及缺少�
   const construction = projectConstruction(dataset.construction, index);
   const data = createOmnidexDetailData(index, dataset.hairDyeing, construction);
   const box = buildOmnidexDetailDocument(data, 4, dataset);
-  box.entry.acquisitionHints = ["万象收藏奖励", "手工图桌制作"];
-  expect(acquisitionHints(box, 1)).toEqual(["手工图桌制作"]);
-  expect(acquisitionHints(box, 0)).toEqual(["万象收藏奖励", "手工图桌制作"]);
+  const reward = { sourceId: 163, label: "万象收藏奖励" };
+  const crafting = { sourceId: 150, label: "手工图桌制作" };
+  box.entry.acquisitionHints = [reward, crafting];
+  expect(acquisitionHints(box, 1)).toEqual([crafting]);
+  expect(acquisitionHints(box, 0)).toEqual([reward, crafting]);
+  box.entry.acquisitionHints = [reward, { ...crafting, label: reward.label }];
+  expect(acquisitionHints(box, 1)).toEqual([{ ...crafting, label: reward.label }]);
   for (const id of [11, 12]) {
     const fruit = buildOmnidexDetailDocument(data, id, dataset, rewards.byEntry.get(id));
-    fruit.entry.acquisitionHints = [id === 11 ? "星铃兑换奇遇纪念礼获得" : "友邻纪念礼获得"];
+    fruit.entry.acquisitionHints = [
+      id === 11
+        ? { sourceId: 195, label: "星铃兑换奇遇纪念礼获得" }
+        : { sourceId: 192, label: "友邻纪念礼获得" },
+    ];
     expect(acquisitionHints(fruit, 0)).toEqual([]);
-    expect(acquisitionHints({ ...fruit, rewards: undefined }, 0)).toEqual(["果实来源"]);
+    expect(acquisitionHints({ ...fruit, rewards: undefined }, 0)).toEqual([{ label: "果实来源" }]);
+    fruit.entry.acquisitionHints.push(crafting);
+    expect(acquisitionHints(fruit, 0)).toEqual([crafting]);
   }
 });
 

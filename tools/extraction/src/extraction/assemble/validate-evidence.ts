@@ -19,6 +19,7 @@ export const evidenceCollections = {
   "catalog.collections": (dataset: Dataset) => dataset.catalog.collections,
   "catalog.inspoBoxes": (dataset: Dataset) => dataset.catalog.inspoBoxes,
   "neighbors.neighbors": (dataset: Dataset) => dataset.neighbors.neighbors,
+  "neighbors.rewardEvents": (dataset: Dataset) => dataset.neighbors.rewardEvents,
   "neighbors.commonUnlocks": (dataset: Dataset) => dataset.neighbors.commonUnlocks,
   "gameplayTags.tags": (dataset: Dataset) => dataset.gameplayTags.tags,
   "starsea.regions": (dataset: Dataset) => dataset.starsea.regions,
@@ -46,6 +47,8 @@ export function evidenceEntity(
 ): object | undefined {
   if (collection === "fertilizerBlend" && id === "config") return dataset.fertilizerBlend;
   if (collection === "construction" && id === "config") return dataset.construction;
+  if (collection === "hairDyeing.flowerCosts")
+    return dataset.hairDyeing.flowerCosts.find((cost) => String(cost.rarity) === String(id));
   if (collection === "neighbors.commonUnlocks")
     return dataset.neighbors.commonUnlocks.find(
       (unlock) => String(unlock.unlockLevel) === String(id),

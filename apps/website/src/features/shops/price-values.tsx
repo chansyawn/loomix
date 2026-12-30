@@ -12,7 +12,8 @@ import {
 import { ResourceImage } from "@/features/resources/resource-image";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
-import { baseSellAmount, cookingMasteryRates, type SellDisplayPrice } from "./sell-price";
+import { cookingMasteryRates } from "@loomix/game/dish-prices";
+import { baseSellAmount, type SellDisplayPrice } from "./sell-price";
 
 const numbers = () => new Intl.NumberFormat(getLocale());
 const effectiveMultipliers = () =>

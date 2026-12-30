@@ -10,7 +10,6 @@ const fields: Record<string, string> = {
   "attributes.size": "size",
   "attributes.effects": "strength",
   "attributes.scientificName": "scientificName",
-  "detail.treeDrops": "drops",
   "detail.creatureSize": "size",
   "detail.dishEffects": "effects",
   "detail.flowerColors": "flowerColorTagIds",
@@ -175,7 +174,6 @@ export function buildDomainEvidence(
       "detail.creatureSize": "creature",
       "detail.dishEffects": "dish",
       "detail.flowerColors": "plant",
-      "detail.treeDrops": "plant",
     };
     const kind = requiredKind[proof.field];
     if (kind && Reflect.get(entity, "kind") !== kind) continue;

@@ -102,6 +102,7 @@ export function listSort(sorting: SortingState): ListSort {
 
 export function tableSortState(sort: ListSort, options: Record<string, string>) {
   return {
+    sort,
     value: tableSorting(sort),
     sortLabel: (id: string) =>
       id !== "original" && Object.hasOwn(options, id) ? options[id] : undefined,

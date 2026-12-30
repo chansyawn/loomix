@@ -7,11 +7,6 @@ export const ObservedCookingRecipeSchema = CookingRecipeSchema.extend({
   id: IdSchema,
   dishId: IdSchema,
 });
-export const ObservedDropSchema = z.strictObject({
-  itemId: IdSchema,
-  poolId: IdSchema.nullable(),
-  weight: z.number().nonnegative().nullable(),
-});
 
 export function createObservedGrowthSchema<I extends z.ZodType>(image: I) {
   const base = z.strictObject({
@@ -54,7 +49,6 @@ export function createObservedSeedSchema<I extends z.ZodType>(image: I) {
 }
 
 export type ObservedCookingRecipe = z.infer<typeof ObservedCookingRecipeSchema>;
-export type ObservedDrop = z.infer<typeof ObservedDropSchema>;
 
 type PlantingGrowth = {
   id: number;
