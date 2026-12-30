@@ -43,7 +43,7 @@ export function verifyTreeInvestigation(
       .rows(profile.roots.randomPools)
       .filter((row) => poolId !== null && tables.id(row) === poolId);
     const weights = rows.map((row) => tables.uint(row, 5));
-    const rules = tables.rows(profile.roots.treeDrops);
+    const rules = tables.rows(profile.roots.itemDropLimits);
     const source = (row: (typeof rows)[number], fields: number[]) => ({
       file: "prepared/ed.obb",
       table: row.root,

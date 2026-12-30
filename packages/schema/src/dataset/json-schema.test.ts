@@ -59,6 +59,25 @@ test("领域声明的说明随公开结构导出，奖励引用按实际目标�
     "properties.gathering.items.oneOf.0.properties.rewards.items.properties.itemId.description",
     expect.stringContaining("Different quantities"),
   );
+  const gathering = "properties.gathering.items.oneOf";
+  expect(properties?.catalog).toHaveProperty(
+    `${gathering}.1.properties.rewards.items.properties.dailyDropLimit.description`,
+    expect.stringMatching(/inferred.*unconfirmed/i),
+  );
+  expect(properties?.catalog).toHaveProperty(
+    `${gathering}.0.properties.rewards.items.properties.specialDrop.description`,
+    expect.stringContaining("effect on the draw is unknown"),
+  );
+  expect(properties?.catalog).not.toHaveProperty(
+    `${gathering}.0.properties.rewards.items.properties.dailyDropLimit`,
+  );
+  expect(properties?.catalog).not.toHaveProperty(
+    `${gathering}.1.properties.rewards.items.properties.specialDrop`,
+  );
+  for (const field of ["specialDrop", "dailyDropLimit"])
+    expect(properties?.catalog).not.toHaveProperty(
+      `${gathering}.2.properties.rewards.items.properties.${field}`,
+    );
   expect(season).toHaveProperty(
     "items.properties.milestones.items.properties.rewards.items.properties.itemId.description",
     expect.stringContaining("catalog.rewardDisplays[].id"),

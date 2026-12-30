@@ -175,7 +175,7 @@
   "handbook_mining_count": "Her maden yatağına {count} kez vurulabilir",
   "handbook_felling_count": "Her ağaca günde {count} kez vurulabilir",
   "handbook_mineral_chance_hint": "Tahmin, oyun verilerindeki ödül ağırlıklarına dayanır. Bazı madenlerde gerçek düşme olasılığını etkileyebilecek özel bir işaret bulunur.",
-  "handbook_card_chance_hint": "İlham Kartlarının hâlâ düşebildiği durumdaki ödül ağırlıkları kullanılır. Kart düşmesi kısıtlanırsa gruptaki tüm ödüllerin düşme olasılıkları değişebilir.",
+  "handbook_card_chance_hint": "Malzemeler ve İlham Kartları aynı ödül havuzundan çekilir. Kartlar için tahmini günlük sınır {count}. Hangi kaynakların bu sınırı paylaştığı bilinmiyor. Olasılıklar, kartlar hâlâ düşebilirken geçerli olan ödül ağırlıklarıyla hesaplanır. Sınıra ulaşınca tüm ödüllerin olasılıkları değişebilir.",
   "handbook_regular_mound": "Normal toprak yığınları",
   "handbook_regular_mound_condition": "Luca Ağacı {level}. seviyeye ulaştığında gezegeninde toprak yığınları belirmeye başlar.",
   "handbook_party_mound": "Meteor yağmuru partisi toprak yığınları",

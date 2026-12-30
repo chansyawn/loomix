@@ -175,7 +175,7 @@
   "handbook_mining_count": "광맥 한 곳당 {count}회 타격 가능",
   "handbook_felling_count": "나무 한 그루당 하루 {count}회 벌목 가능",
   "handbook_mineral_chance_hint": "게임 데이터의 보상 가중치로 추정한 값입니다. 일부 광물에는 특수 드롭 표시가 있어 실제 확률은 달라질 수 있습니다.",
-  "handbook_card_chance_hint": "아이디어 카드를 아직 획득할 수 있을 때의 보상 가중치로 계산해요. 카드 획득이 제한되면 그룹 내 모든 보상의 확률이 달라질 수 있어요.",
+  "handbook_card_chance_hint": "재료와 아이디어 카드는 같은 보상 목록에서 추첨돼요. 카드는 하루에 최대 {count}장까지 나오는 것으로 추정되지만 한도를 공유하는 범위는 아직 확인되지 않았어요. 확률은 카드가 나올 수 있을 때의 가중치로 계산했어요. 한도에 도달하면 재료를 포함한 모든 보상의 확률이 달라질 수 있어요.",
   "handbook_regular_mound": "일반 흙무더기",
   "handbook_regular_mound_condition": "루카 나무가 {level}레벨에 도달하면 행성에 흙무더기가 생기기 시작합니다.",
   "handbook_party_mound": "유성우 파티 흙무더기",

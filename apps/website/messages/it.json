@@ -175,7 +175,7 @@
   "handbook_mining_count": "Colpi per giacimento – {count}",
   "handbook_felling_count": "Colpi al giorno per albero – {count}",
   "handbook_mineral_chance_hint": "La stima si basa sui pesi delle ricompense nei dati di gioco. Alcuni minerali hanno un contrassegno speciale che potrebbe influire sulle probabilità effettive.",
-  "handbook_card_chance_hint": "Il calcolo usa i pesi delle ricompense finché è possibile ottenere carte ispirazione. Un limite al numero di carte ottenibili può cambiare le probabilità di tutte le ricompense del gruppo.",
+  "handbook_card_chance_hint": "I materiali e le carte ispirazione fanno parte della stessa estrazione. Il limite giornaliero stimato per le carte è di {count}. Non è chiaro quali fonti lo condividano. Le probabilità si basano sui pesi validi finché puoi ottenere le carte. Raggiunto il limite, possono cambiare per tutto il gruppo.",
   "handbook_regular_mound": "Cumuli di terra comuni",
   "handbook_regular_mound_condition": "Quando l’Albero di Lua raggiunge il livello {level}, sul pianeta iniziano a comparire cumuli di terra.",
   "handbook_party_mound": "Cumuli della festa delle stelle cadenti",

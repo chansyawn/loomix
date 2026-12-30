@@ -288,7 +288,7 @@ test("同树果实可同时出现在伐木池，保留每种数量与非千分�
   expect(() => verifyGathering(groups, records, proofs, tables, [])).toThrow(/采集奖励不完整/);
 });
 
-test("特殊矿物和受限创想卡附参考说明，复核次数和额外标记", ({ onTestFinished }) => {
+function markedGatheringRows() {
   const rows = fixtureRows();
   rows[327][0][2] = 8;
   rows[327][1][2] = 8;
@@ -303,6 +303,24 @@ test("特殊矿物和受限创想卡附参考说明，复核次数和额外标�
     [106, 2, 10, null, 1, 630],
     [106, 2, 17, null, 1, 19, null, null, null, null, null, null, null, null, null, 1],
   );
+  return rows;
+}
+
+test("砍树限制参数变化时需重新确认周期和数量", ({ onTestFinished }) => {
+  for (const config of [
+    [1, 1, 2],
+    [1, 2, 3],
+  ]) {
+    const fixture = createFixture({ ...markedGatheringRows(), 336: [config] });
+    onTestFinished(fixture.cleanup);
+    const { tables } = fixture.input;
+    const context = { tables, main: tables.byId(327), randomPools: readPoolIndex(tables) };
+    expect(() => readGathering(context, read(tables), [])).toThrow("限制需复核");
+  }
+});
+
+test("仅在对应奖励保留特殊掉落或创想卡限额，独立校验原始行和次数", ({ onTestFinished }) => {
+  const rows = markedGatheringRows();
   const fixture = createFixture(rows);
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
@@ -315,13 +333,11 @@ test("特殊矿物和受限创想卡附参考说明，复核次数和额外标�
   expect(groups).toMatchObject([
     {
       gatherCount: 3,
-      probabilityReference: "inspoCardLimit",
-      rewards: [{ weight: 630 }, { weight: 19 }],
+      rewards: [{ weight: 630 }, { weight: 19, dailyDropLimit: { groupId: 1, count: 2 } }],
     },
     {
       gatherCount: 5,
-      probabilityReference: "mineralSpecialDrop",
-      rewards: [{ weight: 75 }, { weight: 25 }],
+      rewards: [{ weight: 75 }, { weight: 25, specialDrop: true }],
     },
   ]);
   const mine = groups[1];
@@ -329,22 +345,50 @@ test("特殊矿物和受限创想卡附参考说明，复核次数和额外标�
   mine.gatherCount = 1;
   expect(verify).toThrow("常规采集次数");
   mine.gatherCount = 5;
-  delete mine.probabilityReference;
-  expect(verify).toThrow("单次概率");
+  delete mine.rewards[1].specialDrop;
+  expect(verify).toThrow("特殊掉落不符");
+  mine.rewards[1].specialDrop = true;
+  mine.rewards[0].specialDrop = true;
+  expect(verify).toThrow("特殊掉落不符");
+  delete mine.rewards[0].specialDrop;
+  const tree = groups[0];
+  if (tree.activity !== "felling") throw new Error("缺少砍树组");
+  const cardReward = tree.rewards[1];
+  cardReward.dailyDropLimit = { groupId: 2, count: 2 };
+  expect(verify).toThrow("每日掉落限制不符");
+  cardReward.dailyDropLimit = { groupId: 1, count: 3 };
+  expect(verify).toThrow("每日掉落限制不符");
+  delete cardReward.dailyDropLimit;
+  expect(verify).toThrow("每日掉落限制不符");
+  cardReward.dailyDropLimit = { groupId: 1, count: 2 };
+  verify();
   const card = randomPools.get(106)!.entries[1];
   const ore = randomPools.get(105)!.entries[1];
+  randomPools.get(106)!.entries[1] = { ...card, limitCode: null };
+  expect(project().groups[0].rewards[1]).toEqual({ itemId: 17, quantity: 1, weight: 19 });
   for (const change of [{ limitCode: 5 }, { trackerId: 35 }, { itemId: 11 }, { field6: 1 }]) {
     randomPools.get(106)!.entries[1] = { ...card, ...change };
     const tree = project().groups[0];
-    expect(tree.probabilityReference).toBeUndefined();
+    expect(tree.rewards[1]).not.toHaveProperty("dailyDropLimit");
     expect(tree.rewards.map((reward) => reward.weight)).toEqual([null, null]);
   }
   for (const change of [{ field6: 2 }, { field7: 1 }, { limitCode: 1 }]) {
     randomPools.get(105)!.entries[1] = { ...ore, ...change };
     const updated = project().groups[1];
-    expect(updated.probabilityReference).toBeUndefined();
+    expect(updated.rewards[1]).not.toHaveProperty("specialDrop");
     expect(updated.rewards.map(({ weight }) => weight)).toEqual([null, null]);
   }
+  const minerals = randomPools.get(105)!.entries;
+  minerals[1] = ore;
+  minerals.push({ ...ore, weight: 5 });
+  expect(project().groups[1].rewards[1]).toEqual({
+    itemId: 11,
+    quantity: 1,
+    weight: 30,
+    specialDrop: true,
+  });
+  minerals.push({ ...ore, field6: null });
+  expect(project).toThrow("存在不同掉落条件");
 });
 
 test("按比赛结果完整提取奖励，挖宝直接交付，拒绝附加条件和非必得的独立判定", ({

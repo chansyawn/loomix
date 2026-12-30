@@ -18,18 +18,29 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
         probability,
       };
     });
-    const common = { probabilityReference: group.probabilityReference, rewards };
     if (group.activity === "digging")
-      return { ...common, activity: group.activity, id: group.ruleId, trigger: group.trigger };
+      return { rewards, activity: group.activity, id: group.ruleId, trigger: group.trigger };
     if (!target) throw new Error(`缺少采集对象 ${group.id}`);
-    return {
-      ...common,
-      activity: group.activity,
+    const common = {
+      rewards,
       id: group.itemId,
       name: target.name,
       image: image(target.image),
       gatherCount: group.gatherCount,
     };
+    // 在按产物拆分来源前看完整奖池。碎木和碎石也受同组其他候选的影响。
+    if (group.activity === "mining")
+      return {
+        ...common,
+        activity: group.activity,
+        hasSpecialDrops: group.rewards.some((reward) => reward.specialDrop) || undefined,
+      };
+    const limits = new Set(
+      group.rewards.flatMap(({ dailyDropLimit }) => (dailyDropLimit ? [dailyDropLimit.count] : [])),
+    );
+    if (limits.size > 1) throw new Error(`同一砍树池存在不同的创想卡限额，需复核说明 ${group.id}`);
+    const [dailyCardLimit] = limits;
+    return { ...common, activity: group.activity, dailyCardLimit };
   });
   const byTree = new Map<number, GatheringGroup>();
   const byReward = new Map<number, GatheringSource[]>();

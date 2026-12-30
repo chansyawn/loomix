@@ -164,7 +164,7 @@ export const profile = {
     flowerGroups: 248,
     plantStageLinks: 723,
     treeGrowth: 722,
-    treeDrops: 336,
+    itemDropLimits: 336,
     furniture: 266,
     furnitureTypes: 269,
     clothing: 531,

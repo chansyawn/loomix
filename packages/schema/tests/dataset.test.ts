@@ -148,14 +148,13 @@ test("采集奖励允许同物不同数量，拒绝部分权重、未收录的�
   catalog.items = [reference(1), material(2), plant(3)];
   catalog.gathering = [{ ...group, rewards: [reward, { ...reward, quantity: 2, weight: 20 }] }];
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
-  catalog.gathering = [{ ...group, probabilityReference: "mineralSpecialDrop" }];
+  const mine = catalog.gathering[0];
+  if (mine.activity !== "mining") throw new Error("缺少矿点");
+  mine.rewards[1].specialDrop = true;
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
-  catalog.gathering[0].probabilityReference = "inspoCardLimit";
-  expect(() => parseDataset(dataset)).toThrow("probability reason");
-  catalog.gathering[0].probabilityReference = "mineralSpecialDrop";
-  catalog.gathering[0].rewards = [{ ...reward, weight: null }];
+  mine.rewards = [{ ...reward, specialDrop: true, weight: null }];
   expect(() => parseDataset(dataset)).toThrow("Missing weight");
-  delete catalog.gathering[0].probabilityReference;
+  delete mine.rewards[0].specialDrop;
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
   for (const entry of [
     reward,
@@ -169,6 +168,66 @@ test("采集奖励允许同物不同数量，拒绝部分权重、未收录的�
   expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
   catalog.gathering = [{ ...group, id: "felling:2", activity: "felling", itemId: 2 }];
   expect(() => parseDataset(dataset)).toThrow("Invalid gathering target");
+});
+
+test("限制跟随砍树创想卡，多个树种引用同一限制时数量必须一致", () => {
+  const dataset = datasetFixture();
+  const { catalog } = dataset;
+  catalog.items = [
+    plant(1),
+    plant(2),
+    material(3),
+    reference(4),
+    {
+      ...material(5),
+      kind: "inspoCard",
+      inspoBoxId: null,
+      front: { background: null },
+      craftingRecipe: { productItemId: 6, craftingMaterials: null },
+    },
+    {
+      ...material(6),
+      kind: "furniture",
+      areaLoad: null,
+      size: null,
+      furnitureType: null,
+      image: { assetId: "product", variant: "icon" },
+    },
+  ];
+  const card = { itemId: 5, quantity: 1, weight: 19 };
+  const wood = { itemId: 3, quantity: 1, weight: 630 };
+  const tree = (itemId: number, count: number) => ({
+    id: `felling:${itemId}`,
+    activity: "felling" as const,
+    itemId,
+    gatherCount: 3,
+    rewards: [wood, { ...card, dailyDropLimit: { groupId: 1, count } }],
+  });
+  catalog.gathering = [tree(1, 2), tree(2, 2)];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  const translated = parseDataset(dataset);
+  translated.context.locale = "en";
+  const translatedTree = translated.catalog.gathering[0];
+  if (translatedTree.activity !== "felling") throw new Error("缺少树木");
+  delete translatedTree.rewards[1].dailyDropLimit;
+  expect(() => assertDatasetLocale(translated, "en", dataset)).toThrow("采集组");
+  catalog.gathering[1] = tree(2, 3);
+  expect(() => parseDataset(dataset)).toThrow("Conflicting drop limit");
+  catalog.gathering = [tree(1, 0)];
+  expect(() => parseDataset(dataset)).toThrow();
+  const dailyDropLimit = { groupId: 1, count: 2 };
+  catalog.gathering[0].rewards = [{ ...wood, dailyDropLimit }];
+  expect(() => parseDataset(dataset)).toThrow("Inspo Card");
+  catalog.gathering[0].rewards = [{ ...wood, specialDrop: true }];
+  expect(() => parseDataset(dataset)).toThrow("specialDrop");
+  catalog.gathering[0].rewards = [{ ...card, weight: null, dailyDropLimit }];
+  expect(() => parseDataset(dataset)).toThrow("Missing weight");
+  const mine = { id: "mining:4", activity: "mining" as const, itemId: 4, gatherCount: 5 };
+  catalog.gathering = [{ ...mine, rewards: [{ ...card, specialDrop: true }] }];
+  expect(() => parseDataset(dataset)).toThrow("mining material");
+  const markedCard = { ...card, dailyDropLimit };
+  catalog.gathering = [{ ...mine, rewards: [markedCard] }];
+  expect(() => parseDataset(dataset)).toThrow("dailyDropLimit");
 });
 
 test("树木可独立配置果实和砍树组，只有采集组决定砍树产物和数量", () => {

@@ -175,7 +175,7 @@
   "handbook_mining_count": "Setiap titik tambang bisa dipukul {count} kali",
   "handbook_felling_count": "Setiap pohon bisa ditebas {count} kali sehari",
   "handbook_mineral_chance_hint": "Perkiraan ini dihitung dari bobot hadiah dalam data game. Beberapa mineral memiliki penanda khusus yang bisa memengaruhi peluang sebenarnya.",
-  "handbook_card_chance_hint": "Perhitungan memakai bobot hadiah selama Inspo Card masih bisa diperoleh. Jika perolehan kartu dibatasi, peluang mendapatkan setiap hadiah dalam grup bisa berubah.",
+  "handbook_card_chance_hint": "Material dan Inspo Card diundi dari kelompok hadiah yang sama. Batas harian kartu diperkirakan {count}. Belum diketahui sumber mana saja yang berbagi batas ini. Peluang dihitung dari bobot hadiah selama kartu masih bisa diperoleh. Setelah batas tercapai, peluang semua hadiah dalam kelompok bisa berubah.",
   "handbook_regular_mound": "Dirt Mound biasa",
   "handbook_regular_mound_condition": "Dirt Mound mulai muncul di planetmu saat Luca Arbor mencapai level {level}.",
   "handbook_party_mound": "Dirt Mound pesta hujan meteor",

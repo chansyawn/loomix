@@ -14,8 +14,6 @@ import {
   CatchOutcomeSchema,
   CookingMasterySchema,
   DiggingTriggerSchema,
-  GatheringProbabilityReferenceSchema,
-  matchesGatheringActivity,
   PlantCultivationSchema,
   RaritySchema,
   SellPriceSchema,
@@ -34,7 +32,7 @@ import {
   omnidexTabSchemas,
 } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 101;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 102;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -224,38 +222,55 @@ const gatheringReward = hangoutReward.extend({
   aliases: z.string().array().optional(),
   card: cardReferenceSchema.optional(),
 });
-const gatheringBase = z.strictObject({
+const gatheringTarget = z.strictObject({
   id: IdSchema,
-  probabilityReference: GatheringProbabilityReferenceSchema,
-});
-const gatheringTarget = gatheringBase.extend({
-  activity: z.enum(["mining", "felling"]),
   name: z.string().min(1),
   image: z.string().nullable(),
   gatherCount: IdSchema,
 });
-const diggingRule = gatheringBase.extend({
+// 物品反查只带当前产物，仍需保留可能影响整个奖池的条件。
+const miningTarget = gatheringTarget.extend({
+  activity: z.literal("mining"),
+  hasSpecialDrops: z.literal(true).optional(),
+});
+const fellingTarget = gatheringTarget.extend({
+  activity: z.literal("felling"),
+  dailyCardLimit: IdSchema.optional(),
+});
+const diggingRule = z.strictObject({
+  id: IdSchema,
   activity: z.literal("digging"),
   trigger: DiggingTriggerSchema,
 });
+function hasDropCondition(
+  group: z.infer<typeof miningTarget | typeof fellingTarget | typeof diggingRule>,
+) {
+  if (group.activity === "mining") return group.hasSpecialDrops;
+  return group.activity === "felling" && group.dailyCardLimit !== undefined;
+}
 const rewardList = { rewards: gatheringReward.array().min(1) };
 const gatheringGroup = z
   .discriminatedUnion("activity", [
-    gatheringTarget.extend(rewardList),
+    miningTarget.extend(rewardList),
+    fellingTarget.extend(rewardList),
     diggingRule.extend(rewardList),
   ])
-  .refine(matchesGatheringActivity)
   .refine(
-    ({ rewards, probabilityReference }) =>
-      (!probabilityReference && rewards.every(({ probability }) => probability === null)) ||
-      (rewards.every(({ probability }) => probability !== null) && completeRewardChances(rewards)),
-    "采集概率应整组留空或合计为 1，有参考说明时必须提供概率",
+    (group) =>
+      (!hasDropCondition(group) &&
+        group.rewards.every(({ probability }) => probability === null)) ||
+      (group.rewards.every(({ probability }) => probability !== null) &&
+        completeRewardChances(group.rewards)),
+    "采集概率应整组留空或合计为 1，带掉落条件时必须提供概率",
   );
 const outcome = { quantity: IdSchema, probability: probability.nullable() };
 const gatheringSource = z
-  .discriminatedUnion("activity", [gatheringTarget.extend(outcome), diggingRule.extend(outcome)])
-  .refine(matchesGatheringActivity)
-  .refine((source) => !source.probabilityReference || source.probability !== null);
+  .discriminatedUnion("activity", [
+    miningTarget.extend(outcome),
+    fellingTarget.extend(outcome),
+    diggingRule.extend(outcome),
+  ])
+  .refine((source) => !hasDropCondition(source) || source.probability !== null);
 const gatheringSources = gatheringSource.array().min(1).optional();
 export type GatheringGroup = z.infer<typeof gatheringGroup>;
 export type GatheringSource = z.infer<typeof gatheringSource>;

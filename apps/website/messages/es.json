@@ -175,7 +175,7 @@
   "handbook_mining_count": "Golpes por yacimiento – {count}",
   "handbook_felling_count": "Golpes diarios por árbol – {count}",
   "handbook_mineral_chance_hint": "La estimación se basa en el peso de cada recompensa en los datos del juego. Algunos minerales tienen una marca especial que podría afectar a las probabilidades reales.",
-  "handbook_card_chance_hint": "El cálculo usa los pesos de las recompensas mientras aún puedas conseguir inspotarjetas. Si se limita la obtención de tarjetas, podrían cambiar las probabilidades de todas las recompensas del grupo.",
+  "handbook_card_chance_hint": "Los materiales y las inspotarjetas se sortean en el mismo grupo. El límite diario estimado de tarjetas es de {count}. No se sabe qué fuentes lo comparten. Las probabilidades se calculan con los pesos vigentes mientras puedan salir tarjetas. Al alcanzar el límite, pueden cambiar para todo el grupo.",
   "handbook_regular_mound": "Montículos de tierra normales",
   "handbook_regular_mound_condition": "Cuando el Árbol Luca alcanza el nivel {level}, empiezan a aparecer montículos de tierra en tu planeta.",
   "handbook_party_mound": "Montículos de la fiesta de lluvia de estrellas",

@@ -175,7 +175,7 @@
   "handbook_mining_count": "Coups par gisement – {count}",
   "handbook_felling_count": "Coups par arbre et par jour – {count}",
   "handbook_mineral_chance_hint": "Les probabilités sont estimées à partir du poids de chaque récompense dans les données du jeu. Certains minerais portent une marque spéciale qui peut modifier leurs chances d’obtention.",
-  "handbook_card_chance_hint": "Le calcul utilise les poids des récompenses tant que des cartes d’inspi peuvent encore tomber. Une limite sur le nombre de cartes obtenues pourrait modifier les chances de gagner chaque récompense du groupe.",
+  "handbook_card_chance_hint": "Les matériaux et les cartes d’inspi font partie du même tirage. La limite quotidienne est estimée à {count} pour les cartes. On ignore quelles sources partagent cette limite. Les probabilités sont calculées à partir des poids tant que les cartes peuvent tomber. Une fois la limite atteinte, elles peuvent changer pour toutes les récompenses.",
   "handbook_regular_mound": "Monticules de terre ordinaires",
   "handbook_regular_mound_condition": "Des monticules de terre commencent à apparaître sur la planète quand l’Arbre de Luca atteint le niveau {level}.",
   "handbook_party_mound": "Monticules de la soirée d’observation des météores",

@@ -175,7 +175,7 @@
   "handbook_mining_count": "每個礦點可敲擊 {count} 次",
   "handbook_felling_count": "每棵樹每天能砍 {count} 次",
   "handbook_mineral_chance_hint": "依遊戲設定的獎勵權重推算。部分礦物有特殊掉落標記，實際機率可能有所差異。",
-  "handbook_card_chance_hint": "依仍可取得創想卡時的獎勵權重計算。若創想卡的取得受到限制，整組獎勵的機率都可能改變。",
+  "handbook_card_chance_hint": "素材與創想卡會從同一個獎池抽出。推估創想卡每天最多掉落 {count} 張，計數範圍尚未確認。機率依仍可取得卡片時的權重估算。達到上限後，整組獎勵的機率都可能改變。",
   "handbook_regular_mound": "一般土丘",
   "handbook_regular_mound_condition": "露卡樹升到 {level} 級後，星球上就會開始出現土丘。",
   "handbook_party_mound": "流星雨聚會土丘",

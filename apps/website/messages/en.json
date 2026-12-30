@@ -175,7 +175,7 @@
   "handbook_mining_count": "Hits per deposit – {count}",
   "handbook_felling_count": "Daily chops per tree – {count}",
   "handbook_mineral_chance_hint": "These estimates use the reward weights in the game data. Some minerals have a special drop flag that may affect the actual chances.",
-  "handbook_card_chance_hint": "The calculation uses reward weights while Inspo Cards can still drop. A limit on card drops could change the chances for every reward in the group.",
+  "handbook_card_chance_hint": "Materials and Inspo Cards share a drop pool. We estimate a daily card limit of {count}, but it’s unclear which drops count toward it. These odds use the reward weights while cards can still drop. Reaching the limit may change the odds for every reward.",
   "handbook_regular_mound": "Regular dirt mounds",
   "handbook_regular_mound_condition": "Dirt mounds start appearing on your planet once the Luca Arbor reaches level {level}.",
   "handbook_party_mound": "Meteor shower party mounds",

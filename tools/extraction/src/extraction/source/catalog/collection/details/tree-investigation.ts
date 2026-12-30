@@ -14,7 +14,7 @@ function treePoolSources(pool: RandomPool): CollectionSource[] {
 }
 
 export function treeInvestigation({ tables, randomPools }: ContentContext) {
-  const rules = tables.rows(profile.roots.treeDrops);
+  const rules = tables.rows(profile.roots.itemDropLimits);
   return tables.rows(profile.roots.treeGrowth).map((tree) => {
     const poolId = tables.uint(tree, 5);
     const pool = poolId === null ? undefined : randomPools.get(poolId);

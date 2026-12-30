@@ -175,7 +175,7 @@
   "handbook_mining_count": "採掘ポイント1か所につき{count}回まで",
   "handbook_felling_count": "木1本につき1日{count}回まで伐採可能",
   "handbook_mineral_chance_hint": "ゲーム内の報酬の抽選比率から推定しています。一部の鉱物には特殊なドロップ設定があり、実際の確率は異なる場合があります。",
-  "handbook_card_chance_hint": "クリエイトカードを入手できる場合の抽選比率で計算しています。カードの入手が制限されると、グループ内のすべての報酬の確率が変わる可能性があります。",
+  "handbook_card_chance_hint": "材料とクリエイトカードは同じ抽選枠に含まれます。カードは1日最大{count}枚と推定されますが、上限を共有する範囲は未確認です。確率はカードが出る間の抽選比率から算出しています。上限に達すると、材料も含めて確率が変わる可能性があります。",
   "handbook_regular_mound": "通常の盛り上がった土",
   "handbook_regular_mound_condition": "ルカの樹がレベル{level}に達すると、星に盛り上がった土が出現するようになります。",
   "handbook_party_mound": "流星群鑑賞会の盛り上がった土",
