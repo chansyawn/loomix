@@ -2,19 +2,14 @@ import { ServerSwitch } from "@/features/game-server/server-switch";
 import type { ReactNode } from "react";
 import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
 import type { MarketBoard } from "@loomix/schema/market";
+import { useMinuteTime } from "@/lib/use-minute-time";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
 import { Button } from "@/ui/components/button";
+import { HintTooltip } from "@/ui/components/tooltip";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
-import { gameServers, type GameServer } from "@/features/game-server/servers";
+import { serverZone } from "@/features/game-server/servers";
 import { useGameServer } from "@/features/game-server/use-game-server";
-
-export function marketTime(server: GameServer, value: string) {
-  return new Date(Date.parse(value) + gameServers[server].utcOffset * 3600000).toLocaleTimeString(
-    getLocale(),
-    { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
-  );
-}
+import { marketCountdown, marketTime, updateLabel } from "./time";
 
 export function MarketToolbar({ children }: { children: ReactNode }) {
   const server = useGameServer();
@@ -44,42 +39,62 @@ export function ContactDeadline({ until }: { until: string }) {
     <span className="inline-flex items-center gap-1 type-caption text-muted-foreground">
       <ClockIcon aria-hidden className="size-3.5 shrink-0" />
       <time className="wrap-anywhere tabular-nums" dateTime={until}>
-        {m.market_until({ time: marketTime(server, until) })}
+        {m.market_until({ time: marketTime(server, Date.parse(until)) })}
       </time>
     </span>
   );
 }
 
-export function MarketStamp({
-  board,
-  demo,
-  countdownAt,
-}: {
-  board: MarketBoard;
-  demo: boolean;
-  countdownAt?: number;
-}) {
+export function useMarketStamp(board: MarketBoard, kind: "crops" | "shop") {
   const server = useGameServer();
-  const minutes =
-    board.refreshEndAt && countdownAt
-      ? Math.max(0, Math.ceil((Date.parse(board.refreshEndAt) - countdownAt) / 60000))
-      : 0;
+  const { asOf, refreshEndAt } = board;
+  const sampled = asOf ? Date.parse(asOf) : 0;
+  const end = refreshEndAt ? Date.parse(refreshEndAt) : 0;
+  const sampleTime = useMinuteTime({ anchor: sampled });
+  const now = useMinuteTime({ anchor: end });
+  const change = marketCountdown(server, kind, end, now);
+  if (!asOf || !Number.isFinite(sampled)) return null;
+  const updated =
+    board.status === "delayed"
+      ? m.market_sample({ time: marketTime(server, sampled) })
+      : updateLabel(sampled, sampleTime);
+  return {
+    updated,
+    sample: <time dateTime={asOf}>{updated}</time>,
+    change:
+      refreshEndAt && change
+        ? {
+            label: change.label,
+            detail: (
+              <span className="block text-center tabular-nums">
+                <time dateTime={refreshEndAt}>{change.exact}</time>
+                <span className="block">
+                  {m.server_time()} {serverZone(server)}
+                </span>
+              </span>
+            ),
+          }
+        : null,
+  };
+}
+
+export function MarketStamp({ board, kind }: { board: MarketBoard; kind: "crops" | "shop" }) {
+  const stamp = useMarketStamp(board, kind);
+  if (!stamp) return null;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 type-caption text-muted-foreground tabular-nums">
-      {demo && <strong>{m.market_demo()}</strong>}
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption text-muted-foreground tabular-nums">
       {board.status === "delayed" && <span>{m.market_delayed()}</span>}
-      {board.asOf && <span>{m.market_sample({ time: marketTime(server, board.asOf) })}</span>}
-      {board.refreshEndAt && (
-        <time dateTime={board.refreshEndAt}>
-          {m.market_refresh({ time: marketTime(server, board.refreshEndAt) })}
-          {minutes > 0 &&
-            " · " +
-              m.server_reset_countdown({
-                hours: Math.floor(minutes / 60),
-                minutes: String(minutes % 60).padStart(2, "0"),
-              })}
-        </time>
-      )}
+      <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-4 overflow-x-clip px-1">
+        {stamp.sample}
+        {stamp.change && (
+          <span className="relative inline-flex min-w-0 items-center">
+            <span aria-hidden className="absolute inset-e-full w-4 text-center">
+              ·
+            </span>
+            <HintTooltip label={stamp.change.label} content={stamp.change.detail} />
+          </span>
+        )}
+      </div>
     </div>
   );
 }

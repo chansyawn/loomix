@@ -56,7 +56,6 @@ function MarketLine({ item }: Props) {
     <>
       <div className="@container/market-line flex flex-wrap items-center gap-x-1.5 gap-y-0.5 type-caption text-muted-foreground">
         <span>{label}</span>
-        {market.demo && <span>{m.market_demo()}</span>}
         <button
           type="button"
           className="flex max-w-[calc(100%-2.25rem)] min-w-0 flex-wrap items-center gap-x-1 rounded-sm py-0.5 text-start wrap-anywhere tabular-nums focus-visible:control-focus enabled:cursor-pointer enabled:text-link enabled:hover:underline"

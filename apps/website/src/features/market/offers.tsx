@@ -24,7 +24,6 @@ import { CropPrice, OfferMeta, RangeValue } from "./prices";
 import styles from "./offers.module.css";
 
 type Props = OfferSource & {
-  demo: boolean;
   close: () => void;
   fromDetail?: boolean;
   initialCodes?: boolean;
@@ -71,7 +70,7 @@ function OfferLink({
 }
 
 function OfferList(props: Props) {
-  const { item, server, board, demo } = props;
+  const { item, server, board } = props;
   const [codes, setCodes] = useState(!!props.initialCodes);
   const [ascending, setAscending] = useState(false);
   const list = useOfferList(props, codes, ascending);
@@ -92,7 +91,6 @@ function OfferList(props: Props) {
             <DialogDescription>
               <span className="type-caption tabular-nums">
                 {serverNames[server]()} · <OfferMeta item={item} count={list.count} />
-                {demo && " · " + m.market_demo()}
               </span>
             </DialogDescription>
           </DialogHeader>

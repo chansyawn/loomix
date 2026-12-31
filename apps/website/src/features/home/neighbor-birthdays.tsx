@@ -27,9 +27,7 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
   }
 
   return (
-    <section
-      className={`${styles.birthdayCard} journal-stitch relative grid min-w-0 card-panel shadow-paper`}
-    >
+    <section className={`${styles.summaryCard} ${styles.birthdayCard}`}>
       <h2 className="px-2 type-title wrap-anywhere hyphens-auto">
         <span className="journal-marker">{m.neighbor_birthdays()}</span>
       </h2>
@@ -61,7 +59,7 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
                   image={avatar}
                   alt=""
                   variant="sticker"
-                  className="w-(--avatar-size) shrink-0"
+                  className="w-(--entry-size) shrink-0"
                 />
                 <span className="max-w-full flex-1 type-name wrap-anywhere hyphens-auto link-label">
                   {name}

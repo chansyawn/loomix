@@ -4,7 +4,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { dailyCurrency, publisherHint, shopMarketCategory, type SelectedItem } from "./format";
 import type { ShopRow } from "@/features/shops/data";
-import { useMarketBoard, type MarketData } from "./data";
+import { useMarketBoard } from "./data";
 import { MarketStamp, MarketEmpty, MarketToolbar } from "./display";
 import { RefreshOffer } from "./refresh";
 import { OfferDialog } from "./offers";
@@ -42,11 +42,11 @@ export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: 
             data.furniture.status === data.clothing.status &&
             data.furniture.asOf?.slice(0, 16) === data.clothing.asOf?.slice(0, 16) &&
             data.furniture.refreshEndAt === data.clothing.refreshEndAt ? (
-              <MarketStamp board={data.furniture} demo={market.demo} />
+              <MarketStamp board={data.furniture} kind="shop" />
             ) : (
               <>
-                <CategoryStamp label={m.nav_furniture()} board={data.furniture} market={market} />
-                <CategoryStamp label={m.nav_clothing()} board={data.clothing} market={market} />
+                <CategoryStamp label={m.nav_furniture()} board={data.furniture} />
+                <CategoryStamp label={m.nav_clothing()} board={data.clothing} />
               </>
             )
           ) : (
@@ -71,19 +71,11 @@ export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: 
   );
 }
 
-function CategoryStamp({
-  label,
-  board,
-  market,
-}: {
-  label: string;
-  board: ShopBoard;
-  market: MarketData<"shop">;
-}) {
+function CategoryStamp({ label, board }: { label: string; board: ShopBoard }) {
   return (
     <div className="flex flex-wrap items-center gap-x-1.5 type-caption text-muted-foreground">
       <span>{label}</span>
-      {board.asOf ? <MarketStamp board={board} demo={market.demo} /> : m.market_down()}
+      {board.asOf ? <MarketStamp board={board} kind="shop" /> : m.market_down()}
     </div>
   );
 }

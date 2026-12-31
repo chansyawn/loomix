@@ -72,13 +72,16 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
 }
 
 export function CropMarket(props: SearchProps) {
-  const { server, data, demo } = useMarketBoard("crops");
+  const market = useMarketBoard("crops");
+  const { server, data } = market;
   return (
     <section className="flex min-w-0 flex-col gap-3">
       <MarketToolbar>
-        {data?.crops.asOf && <MarketStamp board={data.crops} demo={demo} />}
+        {data?.crops.asOf && <MarketStamp board={data.crops} kind="crops" />}
       </MarketToolbar>
-      <CropContent key={server}>{(content) => <CropTable {...props} {...content} />}</CropContent>
+      <CropContent key={server} market={market}>
+        {(content) => <CropTable {...props} {...content} />}
+      </CropContent>
     </section>
   );
 }

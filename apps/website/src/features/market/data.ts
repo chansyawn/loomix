@@ -14,16 +14,17 @@ import {
   type ShopOverview,
 } from "@loomix/schema/market";
 
-type Board = "crops" | "shop";
 type ResultMap = { crops: CropOverview; shop: ShopOverview };
-type Result<T> = { data: T; demo: boolean } | null | undefined;
+type Board = keyof ResultMap;
+type Result<K extends Board = Board> = ResultMap[K] | null | undefined;
+
 export function marketUrl(server: GameServer, path: string) {
   return marketPrefix + server + "/" + path;
 }
 
-function createStore<T extends CropOverview | ShopOverview>(server: GameServer, kind: Board) {
+function createStore(server: GameServer, kind: Board) {
   const listeners = new Set<() => void>();
-  let state: Result<T>;
+  let state: Result;
   let refreshAt = 0;
   let expires = 0;
   let timeout: number | undefined;
@@ -31,7 +32,7 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
   let bypass = false;
   let rejectedVersion: string | undefined;
 
-  function publish(next: Result<T>) {
+  function publish(next: Result) {
     state = next;
     for (const update of listeners) update();
   }
@@ -53,7 +54,7 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
         signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) throw new Error();
-      const data = (await response.json()) as T;
+      const data = (await response.json()) as ResultMap[Board];
       // 补采或版本冲突已要求重新读取，忽略此前发出的旧汇总。
       if (bypass) return;
       if (data.server !== server || (kind === "crops") !== "crops" in data) throw new Error();
@@ -62,7 +63,7 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
       const timing = boardTiming(boards, now, expires > 0 && now >= expires);
       expires = timing.expires;
       refreshAt = timing.refreshAt;
-      publish({ data, demo: response.headers.get("X-Loomix-Sample") === "demo" });
+      publish(data);
     } catch {
       if (bypass) return;
       refreshAt = Date.now() + 30_000;
@@ -106,17 +107,18 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
     },
     update: (page: RefreshedOffers) => {
       if (!state || expires <= Date.now()) return;
-      const next = updateOverview(state.data, page);
+      const next = updateOverview(state, page);
       if (!next) return;
       if (pending) bypass = true;
-      publish({ ...state, data: next as T });
+      publish(next);
     },
     reload: () => void refresh(true),
     mismatch: () => {
       if (!state) return;
-      const { data } = state;
       const version =
-        "crops" in data ? data.crops.version : data.furniture.version + "/" + data.clothing.version;
+        "crops" in state
+          ? state.crops.version
+          : state.furniture.version + "/" + state.clothing.version;
       if (!version || version === rejectedVersion) return;
       rejectedVersion = version;
       publish(undefined);
@@ -126,7 +128,7 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
 }
 
 // 每服只共享匿名板块。含身份的页面永不进入此缓存。
-const stores = new Map<string, ReturnType<typeof createStore<CropOverview | ShopOverview>>>();
+const stores = new Map<string, ReturnType<typeof createStore>>();
 const serverSnapshot = () => undefined;
 const disabledSubscribe = () => () => {};
 export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
@@ -140,12 +142,11 @@ export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
     active ? store.subscribe : disabledSubscribe,
     active ? store.read : serverSnapshot,
     serverSnapshot,
-  ) as Result<ResultMap[K]>;
+  ) as Result<K>;
   return {
     server,
-    data: result?.data,
+    data: result ?? undefined,
     loading: result === undefined,
-    demo: result?.demo ?? false,
     reload: store.reload,
     mismatch: store.mismatch,
   };

@@ -1,4 +1,4 @@
-import { serverIds, type GameServer } from "@loomix/schema/game-servers";
+import { gameServers, serverIds, type GameServer } from "@loomix/schema/game-servers";
 import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
 import { marketCatalog, type MarketCatalog } from "./catalog.ts";
 import { marketQuery, type RefreshQuery } from "./request.ts";
@@ -24,8 +24,18 @@ const catalog = marketCatalog({
   ],
 });
 
+// 仅演示数据按区服模拟常规换批，真实行情始终以上游返回的截止时间为准。
+function demoBatchEnd(server: GameServer, category: MarketCategory, now: number) {
+  const offset = gameServers[server].utcOffset * 3_600_000;
+  const local = new Date(now + offset);
+  const hours = category === "crops" ? [12, 20] : [6];
+  const next = hours.find((hour) => hour > local.getUTCHours()) ?? hours[0] + 24;
+  return (local.setUTCHours(next, 0, 0, 0) - offset) / 1000;
+}
+
 export function demoCollection(server: GameServer, category: MarketCategory, now: number) {
   const slot = Math.floor(now / marketInterval);
+  const batchEnd = demoBatchEnd(server, category, now);
   const offset = serverIds.indexOf(server);
   const items =
     category === "crops"
@@ -34,8 +44,8 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
         ? [60618, 60274]
         : [1489, 1128, 1149, 25050];
   const list: SourceList = {
-    cur_batch_id: slot,
-    cur_refresh_end_time: String(Math.floor(((slot + 1) * marketInterval) / 1000)),
+    cur_batch_id: batchEnd,
+    cur_refresh_end_time: String(batchEnd),
     entries: [],
   };
   let seq = 0;
@@ -46,7 +56,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
       const number = ++seq;
       list.entries.push({
         stale_period: false,
-        batch_id: slot,
+        batch_id: batchEnd,
         publish_id: "test-" + number,
         item: {
           item_id: goods ? goods.goodsIds[i % goods.goodsIds.length] : id,

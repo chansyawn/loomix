@@ -32,6 +32,35 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+test("演示数据每五分钟替换样本和联系方式，保留同一调价时段", () => {
+  const time = Date.parse("2026-12-31T21:07:00+08:00");
+  const first = demoCollection("cn", "crops", time).snapshot.board;
+  const next = demoCollection("cn", "crops", time + marketInterval).snapshot.board;
+  expect(first.refreshEndAt).toBe("2027-01-01T04:00:00.000Z");
+  expect(first.contactUntil).toBe("2026-12-31T13:10:00.000Z");
+  expect(next.contactUntil).toBe("2026-12-31T13:15:00.000Z");
+  expect(next.version).not.toBe(first.version);
+  expect(next.batchId).toBe(first.batchId);
+  expect(next.refreshEndAt).toBe(first.refreshEndAt);
+});
+
+test("演示菜市在服务器时间 12 点和 20 点换批，家具和服饰在 6 点换批", () => {
+  for (const [server, category, boundary, hours] of [
+    ["cn", "crops", "2026-12-31T12:00:00+08:00", 8],
+    ["europe", "crops", "2026-12-31T20:00:00+01:00", 16],
+    ["america", "furniture", "2026-12-31T06:00:00-05:00", 24],
+    ["asia", "clothing", "2026-12-31T06:00:00+08:00", 24],
+  ] as const) {
+    const time = Date.parse(boundary);
+    const before = demoCollection(server, category, time - 1).snapshot.board;
+    const after = demoCollection(server, category, time).snapshot.board;
+    expect(before.refreshEndAt).toBe(new Date(time).toISOString());
+    expect(before.validUntil).toBe(before.refreshEndAt);
+    expect(after.batchId).not.toBe(before.batchId);
+    expect(after.refreshEndAt).toBe(new Date(time + hours * 3_600_000).toISOString());
+  }
+});
+
 test("按五服读取匿名样本、整页报价和单品明细，版本过期后停止读取", async () => {
   for (const server of serverIds) {
     const root = server + "/crops";
@@ -221,9 +250,16 @@ test("缓存不跨有效期，停发联系信息时同时清除带码统计", as
   expect(await ttl()).toContain("max-age=9");
   vi.setSystemTime(now + marketInterval);
   expect(await ttl()).toBe("private, no-store");
-  const delayed = await (await serveMarket(shop, store)).json();
-  expect(delayed).toMatchObject({
-    furniture: { status: "unavailable", contactUntil: null },
+  expect(await (await serveMarket(shop, store)).json()).toMatchObject({
+    furniture: {
+      status: "delayed",
+      contactUntil: null,
+      items: board.items.map(() => ({ withCodeCount: null })),
+    },
+  });
+  vi.setSystemTime(Date.parse(board.validUntil!));
+  expect(await (await serveMarket(shop, store)).json()).toMatchObject({
+    furniture: { status: "unavailable", contactUntil: null, items: [] },
   });
   expect(await (await serveMarket(shop, { ...store, supported: false })).json()).toMatchObject({
     furniture: { status: "unsupported" },

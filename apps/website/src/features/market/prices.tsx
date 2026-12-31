@@ -4,6 +4,7 @@ import { CurrencyIcon } from "@/features/shops/price-values";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { HintTooltip } from "@/ui/components/tooltip";
+import { cn } from "@/ui/lib/utils";
 import { priceChange, type SelectedItem } from "./format";
 
 type CropPrice = Pick<MarketCrop, "regular">;
@@ -12,16 +13,20 @@ export function CropPrice({
   crop,
   amount,
   coin = false,
+  className,
 }: {
   crop: CropPrice;
   amount: number;
   coin?: boolean;
+  className?: string;
 }) {
   const regular = crop.regular;
   const change = priceChange(amount, regular?.amount);
   const locale = getLocale();
   return (
-    <span className="inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums">
+    <span
+      className={cn("inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums", className)}
+    >
       {coin && regular && (
         <span className="inline-flex self-center">
           <CurrencyIcon currency={regular.currency} />
