@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import type { ShopBoard, ShopCategory } from "@loomix/schema/market";
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { publisherHint, shopMarketCategory } from "./format";
+import { dailyCurrency, publisherHint, shopMarketCategory, type SelectedItem } from "./format";
 import type { ShopRow } from "@/features/shops/data";
 import { useMarketBoard, type MarketData } from "./data";
 import { MarketStamp, MarketEmpty, MarketToolbar } from "./display";
 import { RefreshOffer } from "./refresh";
-import { OfferDialog, type SelectedItem } from "./offers";
+import { OfferDialog } from "./offers";
 
 type Selection = SelectedItem & { category: ShopCategory };
 
@@ -32,7 +32,7 @@ export function useShopMarket(enabled: boolean) {
 
 export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
 
-export function ShopMarketPanel({ market }: { market: ShopMarket }) {
+export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: boolean }) {
   const { item, select, data } = market;
   return (
     <>
@@ -62,6 +62,7 @@ export function ShopMarketPanel({ market }: { market: ShopMarket }) {
         <OfferDialog
           {...market}
           item={item}
+          initialCodes={codes}
           board={data[item.category]}
           close={() => select(undefined)}
         />
@@ -106,20 +107,39 @@ export function ShopMarketCell({
       </span>
     );
   const item = market.items.get(row.id);
-  const selected = { id: row.id, name: row.name, category };
+  const selected = {
+    id: row.id,
+    name: row.name,
+    image: row.image,
+    category,
+    currency: dailyCurrency(row.purchase),
+  };
   const text = publisherHint(item);
   if (!board.contactUntil) return <div className="type-caption text-muted-foreground">{text}</div>;
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-1 md:gap-x-1.5">
-      <button
-        type="button"
-        className="inline-flex max-w-[calc(100%-2.25rem)] min-w-0 cursor-pointer items-center inline-link rounded-sm text-center type-caption focus-visible:control-focus"
-        aria-label={[row.name, m.market_shops(), text].join(" · ")}
-        onClick={() => market.select(selected)}
-      >
-        <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
-        {!compact && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
-      </button>
+      {item ? (
+        <button
+          type="button"
+          className="inline-flex max-w-[calc(100%-2.25rem)] min-w-0 cursor-pointer items-center inline-link rounded-sm text-center type-caption focus-visible:control-focus"
+          aria-label={[row.name, m.market_shops(), text].join(" · ")}
+          onClick={() => market.select(selected)}
+        >
+          <span className="grid min-w-0 text-balance wrap-anywhere whitespace-normal">
+            <strong>{m.market_players({ count: item.publisherCount })}</strong>
+            {item.withCodeCount !== null && (
+              <span className="text-muted-foreground">
+                {item.withCodeCount
+                  ? m.market_codes({ count: item.withCodeCount })
+                  : m.market_no_code()}
+              </span>
+            )}
+          </span>
+          {!compact && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
+        </button>
+      ) : (
+        <span className="type-caption text-muted-foreground">{text}</span>
+      )}
       <RefreshOffer
         server={market.server}
         board={board}

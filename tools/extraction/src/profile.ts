@@ -151,6 +151,7 @@ export const profile = {
     habits: 137,
     habitats: 138,
     crops: 147,
+    cropMarketPrices: 151,
     buffs: 73,
     clothingParts: 89,
     acquisitionHints: 631,

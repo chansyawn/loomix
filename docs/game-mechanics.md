@@ -54,6 +54,8 @@
 
 同批次重复取得的列表可能只部分重合。人数按物品和游戏 UID 去重，最高价只代表当前样本。作物直接关联物品，商店商品按[格连购买报价](../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts)关联交付物。更新活动或客户端时核对当期作物、区服、批次和一物多商品的处理。
 
+菜市涨跌幅用该品相作物的格连常规售价作基准，按「（收购价 − 常规售价）÷ 常规售价」四舍五入到整数百分比。理论区间取自[客户端作物价格表](../tools/extraction/src/extraction/source/catalog/plants/market.ts)，按物品 ID 匹配。国服 1.0.0 数据修订 1911420 中，奇异水稻常规售价为 25，区间为 12–48，不能按常规售价的固定倍数补齐缺项。生活指南「收购市场」说明价格随产量变化，区间端点未经游戏内结算验证。更新时按品相复核上下限与实际收购价。
+
 ## 奇季
 
 **奇季**是主题活动季。季标按活动归属、友邻名单、当季专属道具、星海区域或明确的奖品关系确认。生物和系列各查自身归属。仅在当季区域出现、带有惊喜箱提示或属于友邻日常赠礼，都不足以确认当季归属。[奇季读取](../tools/extraction/src/extraction/source/seasons/read.ts) · [季标关联](../apps/website/src/features/seasons/relations.ts)

@@ -37,6 +37,12 @@ function detailEntry({
     rarity,
     category,
     acquisitionHints: record.acquisitionHints,
+    ...("kind" in record &&
+      record.kind === "plant" &&
+      record.plantType === "crop" && {
+        crop: true as const,
+        marketPriceRange: record.marketPriceRange,
+      }),
     kind: "kind" in record ? record.kind : undefined,
     memberKind: "memberKind" in record ? record.memberKind : undefined,
     initiallyAvailable:

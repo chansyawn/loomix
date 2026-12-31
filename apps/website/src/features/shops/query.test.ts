@@ -876,15 +876,22 @@ test("商店 URL 校验与默认参数压缩", () => {
   ).toBe(`/shops/neighbor-wardrobe?q=${encodeURIComponent("露草农服")}`);
   const crop = router.buildLocation({
     ...shopLocation(defaultShopId),
-    search: { view: "crops", market: "coded", codes: true, crop: 120027, page: 2, q: "old" },
+    search: {
+      view: "crops",
+      market: "coded",
+      codes: true,
+      crop: 120027,
+      priceOrder: "asc",
+      q: "old",
+    },
     _includeValidateSearch: true,
   });
-  expect(crop.search).toEqual({ view: "crops", crop: 120027, codes: true, page: 2 });
+  expect(crop.search).toEqual({ view: "crops", crop: 120027, codes: true, priceOrder: "asc" });
   expect(
     shopSearchSchema.parse({
       view: "crops",
       market: "coded",
-      page: 1,
+      page: 2,
       priceOrder: "desc",
       crop: -3,
     }),

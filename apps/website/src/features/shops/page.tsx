@@ -148,7 +148,7 @@ function ShopPrices({
 
   return (
     <>
-      {market && <ShopMarketPanel market={market} />}
+      {market && <ShopMarketPanel market={market} codes={selection.market === "coded"} />}
       <GuideDialog header pages={shopGuides(data.shop.id, selection.category)} />
       <ListToolbar
         summary={{

@@ -7,6 +7,7 @@ import {
   CatchActivitySchema,
   CatchOutcomeSchema,
   CookingMasterySchema,
+  CropMarketRangeSchema,
   DiggingTriggerSchema,
   GatheringProbabilityReferenceSchema,
   hasCatalogItemDetail,
@@ -23,7 +24,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 98;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 99;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -60,6 +61,7 @@ export const shopSlugs = {
 
 export const staticViewPaths = [
   "home/birthdays",
+  "market/crops",
   "seasons/index",
   "omnidex/rewards",
   "omnidex/index",
@@ -129,6 +131,17 @@ const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
+const marketCrop = namedRecord.extend({
+  image: z.string().nullable(),
+  range: CropMarketRangeSchema.optional(),
+  regular: z
+    .strictObject({
+      amount: IdSchema,
+      currency: z.strictObject({ name: z.string(), image: z.string().nullable() }),
+    })
+    .optional(),
+});
+export type MarketCrop = z.infer<typeof marketCrop>;
 const probability = z.number().positive().max(1);
 // 只校验同一组完整候选。反向来源中的占比可能来自多个不同的池。
 function isCompleteDistribution(values: number[]) {
@@ -344,7 +357,10 @@ export type PlantCultivation = z.infer<typeof plantCultivation>;
 
 const detailSchemas = {
   omnidex: detailRecord.extend({
-    entry: detailEntry,
+    entry: detailEntry.extend({
+      crop: z.literal(true).optional(),
+      marketPriceRange: CropMarketRangeSchema.optional(),
+    }),
     areaLoad: z
       .strictObject({
         value: AreaLoadSchema.unwrap(),
@@ -448,6 +464,7 @@ const shop = z.object({
 const rewardCollections = namedRecord.extend({ rewards: list, members: list }).array();
 const staticViewSchemas = {
   "home/birthdays": list,
+  "market/crops": marketCrop.array(),
   "seasons/index": z.object({
     ordinaryCurrencies: list,
     seasons: namedRecord

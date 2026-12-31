@@ -22,6 +22,10 @@ const acquisitionHints = z
 
 export const RaritySchema = z.number().int().min(0).max(4);
 export const AreaLoadSchema = z.number().int().nonnegative().nullable();
+export const CropMarketRangeSchema = z
+  .strictObject({ min: IdSchema, max: IdSchema })
+  .refine(({ min, max }) => min <= max, "Invalid crop market price range");
+export type CropMarketRange = z.infer<typeof CropMarketRangeSchema>;
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
 export const DropSchema = z.strictObject({
   itemId: IdSchema,
@@ -129,6 +133,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     kind: z.literal("plant"),
     areaLoad: AreaLoadSchema.optional(),
     plantType: z.enum(["flower", "crop"]).optional(),
+    marketPriceRange: CropMarketRangeSchema.optional(),
     omnidexTab: tab,
     flowerColorTagIds: IdSchema.array().min(1).nullable(),
     drops: DropSchema.array().min(1).nullable(),

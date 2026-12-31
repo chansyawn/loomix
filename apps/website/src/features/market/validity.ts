@@ -41,6 +41,10 @@ export function validOfferPage(
     pathname === marketPrefix + data.server + "/" + suffix &&
     data.version === searchParams.get("version") &&
     data.page === Number(searchParams.get("page") ?? 1) &&
+    (!searchParams.has("all") ||
+      ("matchedPublisherCount" in data &&
+        !data.hasMore &&
+        data.matchedPublisherCount === data.offers.length)) &&
     data.contactUntil === deadline &&
     Date.parse(deadline) > now
   );
@@ -49,6 +53,27 @@ export function codeDeadline({ visitCodeExpiresAt }: MarketOffer, deadline: stri
   return visitCodeExpiresAt && Date.parse(visitCodeExpiresAt) < Date.parse(deadline)
     ? visitCodeExpiresAt
     : deadline;
+}
+
+// 一张表只安排一次最近到期的清理。星空码提前到期时 UID 仍可用。
+export function activeOffers(page: ItemOffers, codes: boolean, now: number) {
+  let expires = Date.parse(page.contactUntil);
+  const offers: MarketOffer[] = [];
+  if (!(expires > now)) return { offers, expires };
+  for (const offer of page.offers) {
+    if (!offer.visitCode) {
+      if (!codes) offers.push(offer);
+      continue;
+    }
+    const until = Date.parse(codeDeadline(offer, page.contactUntil));
+    if (until > now) {
+      expires = Math.min(expires, until);
+      offers.push(offer);
+    } else if (!codes) {
+      offers.push({ ...offer, visitCode: null, visitCodeExpiresAt: null });
+    }
+  }
+  return { offers, expires };
 }
 export function retryTime(response: Response, now: number) {
   const value = response.headers.get("Retry-After") ?? "";

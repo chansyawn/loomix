@@ -1,12 +1,13 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import type { MarketBoard } from "@loomix/schema/market";
+import type { CropBoard, ShopBoard } from "@loomix/schema/market";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { m } from "@/paraglide/messages.js";
-import { cropHint, publisherHint } from "./format";
+import { publisherHint, type SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
 import { RefreshOffer } from "./refresh";
-import { OfferDialog, type SelectedItem } from "./offers";
+import { OfferDialog } from "./offers";
+import { CodePrice, CropPrice } from "./prices";
 
 type Props = { item: SelectedItem };
 export function InlineMarket({ item }: Props) {
@@ -21,41 +22,51 @@ function MarketLine({ item }: Props) {
   const { category, id } = item;
   const market = useMarketBoard(category === "crops" ? "crops" : "shop");
   const data = market.data;
-  let board: MarketBoard;
-  let text: string;
+  let board: CropBoard | ShopBoard;
+  let content: ReactNode;
   if (!data) return null;
   if (category === "crops" && "crops" in data) {
     const quote = data.crops.items.find((row) => row.itemId === id);
     if (!quote && !data.crops.filterItemIds?.includes(id)) return null;
     board = data.crops;
-    text = quote
-      ? [m.market_max({ price: quote.maxPrice }), cropHint(quote)].filter(Boolean).join(" · ")
-      : m.market_no_offer();
+    content = quote && (
+      <>
+        <span className="inline-flex items-baseline gap-1">
+          {m.market_max()} <CropPrice crop={item} amount={quote.maxPrice} />
+        </span>
+        {quote.withCodeCount !== null && (
+          <span className="inline-flex flex-wrap items-baseline gap-x-1">
+            <span aria-hidden className="hidden @min-[17rem]/market-line:inline">
+              ·
+            </span>
+            <CodePrice crop={item} quote={quote} />
+          </span>
+        )}
+      </>
+    );
   } else if (category !== "crops" && "furniture" in data) {
     board = data[category];
-    const item = data[category].items.find((row) => row.itemId === id);
-    text = publisherHint(item);
+    const quote = board.items.find((row) => row.itemId === id);
+    content = quote && publisherHint(quote);
   } else return null;
   if (!board.asOf) return null;
   const label = category === "crops" ? m.market_crops() : m.market_shops();
-  const interactive = !!board.contactUntil;
+  const interactive = !!board.contactUntil && !!content;
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      <div className="@container/market-line flex flex-wrap items-center gap-x-1.5 gap-y-0.5 type-caption text-muted-foreground">
+        <span>{label}</span>
+        {market.demo && <span>{m.market_demo()}</span>}
         <button
           type="button"
-          className="group flex max-w-full min-w-0 flex-wrap items-center gap-x-2 rounded-sm py-0.5 text-start type-caption wrap-anywhere text-muted-foreground tabular-nums focus-visible:control-focus enabled:max-w-[calc(100%-2.25rem)] enabled:cursor-pointer enabled:hover:text-foreground"
+          className="flex max-w-[calc(100%-2.25rem)] min-w-0 flex-wrap items-center gap-x-1 rounded-sm py-0.5 text-start wrap-anywhere tabular-nums focus-visible:control-focus enabled:cursor-pointer enabled:text-link enabled:hover:underline"
           disabled={!interactive}
           onClick={() => setOpen(true)}
         >
-          <span>{label}</span>
-          {market.demo && <span>{m.market_demo()}</span>}
-          <span className="inline-flex min-w-0 items-center group-enabled:inline-link">
-            {text}
-            {interactive && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
-          </span>
-          {board.status === "delayed" && <span>{m.market_delayed()}</span>}
+          {content ?? m.market_no_offer()}
+          {interactive && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
         </button>
+        {board.status === "delayed" && <span>{m.market_delayed()}</span>}
         <RefreshOffer
           server={market.server}
           board={board}
@@ -64,8 +75,14 @@ function MarketLine({ item }: Props) {
           entryChecked={entryChecked}
         />
       </div>
-      {open && interactive && (
-        <OfferDialog item={item} {...market} board={board} close={() => setOpen(false)} />
+      {open && board.contactUntil && (
+        <OfferDialog
+          fromDetail
+          item={item}
+          {...market}
+          board={board}
+          close={() => setOpen(false)}
+        />
       )}
     </>
   );

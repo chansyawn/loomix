@@ -1,13 +1,12 @@
 import { ServerSwitch } from "@/features/game-server/server-switch";
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "lucide-react";
-import type { MarketBoard, MarketOffer } from "@loomix/schema/market";
+import type { ReactNode } from "react";
+import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
+import type { MarketBoard } from "@loomix/schema/market";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { Button } from "@/ui/components/button";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { gameServers, type GameServer } from "@/features/game-server/servers";
-import { codeDeadline } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
 
 export function marketTime(server: GameServer, value: string) {
@@ -36,6 +35,18 @@ export function OfficialLink() {
       {m.starmigo_market()}
       <ArrowUpRightIcon aria-hidden className="size-3.5" />
     </a>
+  );
+}
+
+export function ContactDeadline({ until }: { until: string }) {
+  const server = useGameServer();
+  return (
+    <span className="inline-flex items-center gap-1 type-caption text-muted-foreground">
+      <ClockIcon aria-hidden className="size-3.5 shrink-0" />
+      <time className="wrap-anywhere tabular-nums" dateTime={until}>
+        {m.market_until({ time: marketTime(server, until) })}
+      </time>
+    </span>
   );
 }
 
@@ -99,78 +110,6 @@ export function MarketEmpty({
           )}
           <OfficialLink />
         </>
-      )}
-    </div>
-  );
-}
-
-function CopyValue({
-  value,
-  label,
-  deadline,
-  inline,
-}: {
-  value: string;
-  label: string;
-  deadline: string;
-  inline: boolean;
-}) {
-  const [status, setStatus] = useState<"copied" | "error">();
-  const [expired, setExpired] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(
-      () => setExpired(true),
-      Math.max(0, Date.parse(deadline) - Date.now()),
-    );
-    return () => window.clearTimeout(timer);
-  }, [deadline]);
-  useEffect(() => {
-    if (status !== "copied") return;
-    const timer = window.setTimeout(() => setStatus(undefined), 1800);
-    return () => window.clearTimeout(timer);
-  }, [status]);
-  if (expired || !(Date.now() < Date.parse(deadline))) return null;
-  async function copy() {
-    if (document.hidden || !(Date.now() < Date.parse(deadline))) return;
-    try {
-      await navigator.clipboard.writeText(value);
-      setStatus("copied");
-    } catch {
-      setStatus("error");
-    }
-  }
-  return (
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5">
-      {(!inline || status === "error") && (
-        <code className="text-xs wrap-anywhere select-all">{value}</code>
-      )}
-      <Button size="sm" onClick={copy} aria-label={m.market_copy({ label })}>
-        {status === "copied" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-        {status === "copied" ? m.market_copied() : label}
-      </Button>
-      {status === "error" && <small role="status">{m.market_copy_error()}</small>}
-    </div>
-  );
-}
-export function ContactActions({
-  offer,
-  deadline,
-  inline = false,
-}: {
-  offer: MarketOffer;
-  deadline: string;
-  inline?: boolean;
-}) {
-  return (
-    <div className={inline ? "flex flex-wrap justify-end gap-1.5" : "grid gap-1"}>
-      <CopyValue label="UID" value={offer.uid} deadline={deadline} inline={inline} />
-      {offer.visitCode && (
-        <CopyValue
-          label={m.market_visit_code()}
-          value={offer.visitCode}
-          deadline={codeDeadline(offer, deadline)}
-          inline={inline}
-        />
       )}
     </div>
   );

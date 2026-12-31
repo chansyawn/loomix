@@ -5,8 +5,13 @@ import { marketQuery, type RefreshQuery } from "./request.ts";
 import { serveMarket } from "./serve.ts";
 import { collect, regions, type Collection, type SourceList } from "./snapshot.ts";
 
+const cropPrices = new Map([
+  [120027, 18],
+  [120054, 32],
+  [120152, 48],
+]);
 const catalog = marketCatalog({
-  crops: [120027, 120054, 120152],
+  crops: [...cropPrices.keys()],
   goods: [
     [301325, 60618, "clothing"],
     [301425, 60618, "clothing"],
@@ -35,7 +40,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
   };
   let seq = 0;
   for (const id of items) {
-    const price = id === 120027 ? 18 : id === 120054 ? 32 : id === 120152 ? 24 : 100;
+    const price = cropPrices.get(id) ?? 100;
     const goods = catalog.byItem.get(id);
     for (let i = 0; i < (category === "crops" ? 9 : id === 60618 ? 12 : 2); i++) {
       const number = ++seq;
@@ -45,7 +50,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
         publish_id: "test-" + number,
         item: {
           item_id: goods ? goods.goodsIds[i % goods.goodsIds.length] : id,
-          price: goods ? price : price - i + offset,
+          price: goods ? price : price - (i === 8 ? 9 : i),
           category_l1: category === "crops" ? 0 : category === "clothing" ? 5 : 4,
           category_l2: goods ? 1 : 0,
         },
@@ -54,7 +59,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
           nickname: `Demo ${number}`,
           region_name: regions[server],
         },
-        visit_code: i % 3 ? `DEMO-${number}` : "",
+        visit_code: (i + (id === 120054 ? 1 : 0)) % 3 ? `DEMO-${number}` : "",
       });
     }
   }
@@ -80,8 +85,8 @@ export function demoItem(q: RefreshQuery, index: MarketCatalog) {
     categoryL2Id: null,
     uid: ["DEMO", server, itemId, i].join("-"),
     nickname: "Demo " + (i + 1),
-    price: category === "crops" ? 50 + seed - i : 80 + seed + i,
-    visitCode: i === 0 ? null : "DEMO-" + (i + 1),
+    price: category === "crops" ? (cropPrices.get(itemId) ?? 18) - (seed % 3) - i : 80 + seed + i,
+    visitCode: i === 0 && itemId !== 120054 ? null : "DEMO-" + (i + 1),
     visitCodeExpiresAt: null,
   }));
 }

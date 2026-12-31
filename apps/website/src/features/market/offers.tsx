@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import type { GameServer } from "@loomix/schema/game-servers";
-import type { ItemOffers, MarketCategory, MarketBoard, MarketOffer } from "@loomix/schema/market";
-import { Button } from "@/ui/components/button";
-import { CheckboxField } from "@/ui/components/checkbox";
+import { ChevronRightIcon } from "lucide-react";
+import { m } from "@/paraglide/messages.js";
 import {
   Dialog,
   DialogOverlay,
@@ -13,133 +11,131 @@ import {
   DialogHeader,
   DialogDescription,
 } from "@/ui/components/dialog";
+import { HintTooltip } from "@/ui/components/tooltip";
 import { belowMd, useMediaQuery } from "@/ui/hooks/use-media-query";
-import { m } from "@/paraglide/messages.js";
+import { serverNames } from "@/features/game-server/servers";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { RefreshOffer } from "./refresh";
-import { marketUrl, useOffers } from "./data";
-import { ContactActions, OfficialLink, marketTime } from "./display";
+import { defaultShopId, shopLocation } from "@/features/shops/location";
+import { useOfferList, type OfferSource } from "./data";
+import { ContactDeadline, OfficialLink } from "./display";
+import { OfferControls, OfferTable, offerSlots } from "./offer-table";
+import { CropPrice, OfferMeta, RangeValue } from "./prices";
+import styles from "./offers.module.css";
 
-export type SelectedItem = { category: MarketCategory; id: number; name: string };
-
-type Props = {
-  item: SelectedItem;
-  server: GameServer;
-  board: MarketBoard;
+type Props = OfferSource & {
   demo: boolean;
-  mismatch: () => void;
   close: () => void;
-  publisher?: MarketOffer;
+  fromDetail?: boolean;
+  initialCodes?: boolean;
 };
 
-export function OfferStatus({
-  result,
-}: {
-  result?: { status: number; retry: () => void; limited: boolean };
+function OfferLink({
+  item,
+  fromDetail,
+  close,
+  codes,
+  ascending,
+}: Pick<Props, "item" | "fromDetail" | "close"> & {
+  codes: boolean;
+  ascending: boolean;
 }) {
+  const crop = item.category === "crops";
+  const location = !fromDetail
+    ? omnidexEntryLocation(item)
+    : {
+        ...shopLocation(defaultShopId),
+        search: crop
+          ? {
+              view: "crops" as const,
+              crop: item.id,
+              codes: codes || undefined,
+              priceOrder: ascending ? ("asc" as const) : undefined,
+            }
+          : {
+              q: item.name,
+              quote: "dailyRefresh" as const,
+              market: codes ? ("coded" as const) : undefined,
+            },
+      };
   return (
-    <div role="status" className="flex flex-wrap items-center gap-2 type-body">
-      {!result ? m.loading() : result.status === 429 ? m.market_slow() : m.market_down()}
-      {result && (result.status === 429 || result.status >= 500) && (
-        <Button size="sm" onClick={result.retry} disabled={result.limited}>
-          {m.retry()}
-        </Button>
-      )}
+    <Link
+      {...location}
+      onClick={close}
+      className="inline-flex items-center inline-link type-caption"
+    >
+      {!fromDetail ? m.market_detail() : crop ? m.market_open() : m.market_open_shop()}
+      <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
+    </Link>
+  );
+}
+
+function OfferList(props: Props) {
+  const { item, server, board, demo } = props;
+  const [codes, setCodes] = useState(!!props.initialCodes);
+  const [ascending, setAscending] = useState(false);
+  const list = useOfferList(props, codes, ascending);
+  // 只按打开时的发布人数预留行数，刷新、筛选和重试均不改变弹窗尺寸。
+  const [slots] = useState(() => offerSlots(list.count));
+  return (
+    <div className={styles.dialog}>
+      <div className={styles.header}>
+        <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+          <ResourceImage image={item.image} variant="sticker" alt="" className="size-11 shrink-0" />
+          <DialogHeader>
+            <DialogTitle>
+              <span className="flex flex-wrap items-center gap-x-2">
+                {item.name}
+                <OfferLink {...props} codes={codes} ascending={ascending} />
+              </span>
+            </DialogTitle>
+            <DialogDescription>
+              <span className="type-caption tabular-nums">
+                {serverNames[server]()} · <OfferMeta item={item} count={list.count} />
+                {demo && " · " + m.market_demo()}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+        {item.category === "crops" && (
+          <dl className={styles.summary}>
+            <div>
+              <dt className={styles.bestLabel}>
+                <span aria-hidden={codes}>{m.market_max()}</span>
+                <span aria-hidden={!codes}>{m.market_code_max()}</span>
+              </dt>
+              <dd>
+                {list.price !== null ? <CropPrice crop={item} amount={list.price} coin /> : "—"}
+              </dd>
+            </div>
+            {item.range && (
+              <div>
+                <dt>
+                  <HintTooltip label={m.market_range()} content={m.market_range_hint()} />
+                </dt>
+                <dd>
+                  <RangeValue range={item.range} />
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+      <OfferControls source={props} codes={codes} onCodes={setCodes} />
+      <OfferTable
+        list={list}
+        slots={slots}
+        onSort={() => setAscending(!ascending)}
+        showAll={() => setCodes(false)}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <ContactDeadline until={board.contactUntil!} />
+        <OfficialLink />
+      </div>
     </div>
   );
 }
 
-function OfferList({ item, server, board, mismatch, close, demo, publisher }: Props) {
-  const [codes, setCodes] = useState(false);
-  const stamp = board.checkedAt[item.id];
-  const [pagination, paginate] = useState({ stamp, page: 1 });
-  const page = pagination.stamp === stamp ? pagination.page : 1;
-  const setPage = (page: number) => paginate({ stamp, page });
-  const path = marketUrl(server, `${item.category}/${item.id}/`);
-  const params = new URLSearchParams({ version: board.version!, onlyWithCode: String(codes) });
-  const result = useOffers<ItemOffers>(
-    publisher ? null : path + "offers?" + params + "&page=" + page,
-    board.contactUntil,
-    mismatch,
-    stamp,
-  );
-  const data = publisher
-    ? {
-        offers: [publisher],
-        contactUntil: board.contactUntil!,
-        hasMore: false,
-        matchedPublisherCount: 1,
-      }
-    : result?.data;
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle>{item.name}</DialogTitle>
-        <DialogDescription>
-          {demo && m.market_demo() + " · "}
-          {item.category === "crops" ? m.market_crops() : m.market_shops()}
-        </DialogDescription>
-      </DialogHeader>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {!publisher && (
-          <CheckboxField
-            className="w-auto"
-            inline
-            checked={codes}
-            onCheckedChange={(checked) => {
-              setCodes(checked);
-              setPage(1);
-            }}
-          >
-            {m.market_only_code()}
-          </CheckboxField>
-        )}
-        <RefreshOffer labelled server={server} board={board} item={item} mismatch={mismatch} />
-      </div>
-      <div className="grid min-h-0 gap-2 overflow-y-auto p-0.5" aria-live="polite">
-        {!data ? (
-          <OfferStatus result={result} />
-        ) : (
-          <>
-            {data.offers.length === 0 && <p>{m.market_no_offer()}</p>}
-            {data.offers.map((offer) => (
-              <article
-                className="grid min-w-0 gap-1 rounded-lg border border-border p-2.5"
-                key={offer.uid}
-              >
-                <div className="flex items-baseline justify-between gap-2 type-name">
-                  <bdi className="wrap-anywhere">{offer.nickname}</bdi>
-                  <strong className="shrink-0 tabular-nums">{offer.price}</strong>
-                </div>
-                <ContactActions offer={offer} deadline={data.contactUntil} />
-              </article>
-            ))}
-            {(page > 1 || data.hasMore) && (
-              <div className="flex items-center justify-center gap-2">
-                <Button size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>
-                  {m.market_prev()}
-                </Button>
-                <span className="type-caption tabular-nums">{page}</span>
-                <Button size="sm" disabled={!data.hasMore} onClick={() => setPage(page + 1)}>
-                  {m.market_more()}
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-      <div className="grid gap-1 type-caption text-muted-foreground">
-        <p>{m.market_until({ time: marketTime(server, board.contactUntil!) })}</p>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link {...omnidexEntryLocation(item)} onClick={close} className="inline-link">
-            {m.detail()}
-          </Link>
-          <OfficialLink />
-        </div>
-      </div>
-    </>
-  );
-}
 export function OfferDialog(props: Props) {
   const mobile = useMediaQuery(belowMd);
   if (!props.board.contactUntil || !props.board.version) return null;
@@ -152,10 +148,11 @@ export function OfferDialog(props: Props) {
     >
       <DialogPortal>
         <DialogOverlay />
-        <DialogPopup side={mobile ? "bottom" : undefined} className="md:max-w-md">
-          <div className="grid max-h-[min(90dvh,44rem)] grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-3 p-4">
-            <OfferList key={props.board.version + "/" + props.item.id} {...props} />
-          </div>
+        <DialogPopup side={mobile ? "bottom" : undefined} className="md:max-w-184">
+          <OfferList
+            key={props.server + "/" + props.board.version + "/" + props.item.id}
+            {...props}
+          />
         </DialogPopup>
       </DialogPortal>
     </Dialog>

@@ -57,6 +57,17 @@ test("按五服读取匿名样本、整页报价和单品明细，版本过期�
     ).json()) as ItemOffers;
     expect(item.offers).toHaveLength(3);
     expect(item.offers.every((offer) => offer.visitCode && offer.uid && offer.nickname)).toBe(true);
+    const all = await demoResponse(
+      request(root + "/120027/offers?all=true&version=" + crops.version),
+    );
+    expect(all.headers.get("Cache-Control")).toBe("private, no-store");
+    const full = (await all.json()) as ItemOffers;
+    expect(full).toMatchObject({ page: 1, hasMore: false, matchedPublisherCount: 9 });
+    expect(full.offers).toHaveLength(9);
+    expect(full.offers.map((row) => row.price)).toEqual([18, 17, 16, 15, 14, 13, 12, 11, 9]);
+    expect((await demoResponse(request(root + "/120027/offers?all=true&version=old"))).status).toBe(
+      409,
+    );
     expect((await demoResponse(request(root + "/offers?version=outdated"))).status).toBe(409);
   }
 });
@@ -84,6 +95,20 @@ test("独立预览对未采样商品提供空列表和补采，真实服务仍�
   expect((await demoResponse(request("asia/furniture/60618/offers" + suffix))).status).toBe(404);
 });
 
+test("星友商店的完整列表按发布者去重，先列有星空码的报价", async () => {
+  const { snapshot } = demoCollection("cn", "clothing", now);
+  const path = "cn/clothing/60618/offers?all=true&version=" + snapshot.board.version;
+  const full = (await (await demoResponse(request(path))).json()) as ItemOffers;
+  const coded = (await (
+    await demoResponse(request(path + "&onlyWithCode=true"))
+  ).json()) as ItemOffers;
+  expect(full).toMatchObject({ category: "clothing", matchedPublisherCount: 12, hasMore: false });
+  expect(new Set(full.offers.map((offer) => offer.uid)).size).toBe(12);
+  expect(coded).toMatchObject({ matchedPublisherCount: 8, hasMore: false });
+  expect(coded.offers).toEqual(full.offers.slice(0, 8));
+  expect(full.offers.slice(8).every((offer) => offer.visitCode === null)).toBe(true);
+});
+
 test("请求只接受业务参数，不接受重复键、上游 ID、错误方法与未知区服", () => {
   for (const path of [
     "asia/crops?refresh=1",
@@ -96,6 +121,10 @@ test("请求只接受业务参数，不接受重复键、上游 ID、错误方�
     "asia/crops/-3/offers?version=a",
     "cn/crops/offers?version=v&page=0",
     "cn/crops/offers?version=v&priceOrder=cost",
+    "cn/crops/offers?version=v&all=true",
+    "cn/crops/4/offers?version=v&all=true&page=1",
+    "cn/clothing/4/offers?version=v&all=1",
+    "cn/clothing/4/offers?version=v&all=true&all=true",
     "cn/furniture/4/offers?version=v&goodsId=1",
     "cn/clothing/3/refresh?version=v",
   ]) {
@@ -106,6 +135,7 @@ test("请求只接受业务参数，不接受重复键、上游 ID、错误方�
     "cn/crops/offers?version=v",
     "cn/furniture/4/offers?version=v&page=2",
     "cn/furniture/4/offers?version=v&ifEmpty=1",
+    "cn/furniture/4/offers?version=v&all=true",
   ]) {
     expect(marketQuery(request(path, "POST"))).toBeInstanceOf(Response);
   }

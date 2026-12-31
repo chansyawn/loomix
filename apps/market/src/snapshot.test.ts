@@ -137,6 +137,9 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
   expect(page.offers.map((x) => x.uid)).toEqual(["A", "D", "B"]);
   expect(page.offers[0]).toMatchObject({ price: 40, visitCode: null });
   expect(page.hasMore).toBe(true);
+  const full = offerPage({ ...request, all: true }, candidates, "start", "end");
+  expect(full).toMatchObject({ hasMore: false, matchedPublisherCount: 4 });
+  expect(full.offers.map((x) => x.price)).toEqual([40, 39, 38, 37]);
   expect(
     offerPage({ ...request, page: 2 }, candidates, "start", "end").offers.map((x) => x.uid),
   ).toEqual(["C"]);
@@ -145,6 +148,9 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
     ["D", 37, "D"],
     ["A", 36, "A"],
   ]);
+  expect(
+    offerPage({ ...request, all: true, onlyWithCode: true }, candidates, "start", "end"),
+  ).toEqual(coded);
   const table = offerPage(
     { ...selection, kind: "quotes", asc: true, category: "crops" },
     candidates,

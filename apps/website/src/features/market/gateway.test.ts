@@ -72,6 +72,20 @@ test("补采仅接受同源无正文 POST，明细和补采分别限流，绑定
   expect(await bad.json()).toEqual({ code: "unavailable" });
   expect(bad.headers.get("Cache-Control")).toBe("private, no-store");
 });
+
+test("完整单品报价只经过明细限流，保留筛选且不进入匿名缓存", async () => {
+  const { env, fetch, allow, demand } = service();
+  const cache = { match: vi.fn(), put: vi.fn() };
+  const path = offers + "&all=true&onlyWithCode=true";
+  expect((await marketGateway(api(path), env, cache)).status).toBe(200);
+  expect(fetch.mock.calls[0][0].url).toBe("https://market.internal/api/market/v1/" + path);
+  allow.mockResolvedValueOnce({ success: false });
+  expect((await marketGateway(api(path), env, cache)).status).toBe(429);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(demand).not.toHaveBeenCalled();
+  expect(cache.match).not.toHaveBeenCalled();
+  expect(cache.put).not.toHaveBeenCalled();
+});
 test("PR 预览独立使用演示数据，本地与正式站都通过绑定发起补采", async () => {
   const { env, fetch, demand } = service();
   const preview = await marketGateway(

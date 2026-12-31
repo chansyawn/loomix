@@ -4,7 +4,7 @@ import {
   GatheringProbabilityReferenceSchema,
   GatheringRewardSchema,
 } from "../catalog/gathering.ts";
-import { AreaLoadSchema, GiftBoxSchema } from "../catalog/items.ts";
+import { AreaLoadSchema, CropMarketRangeSchema, GiftBoxSchema } from "../catalog/items.ts";
 import { HangoutGameSchema, HangoutRewardsSchema } from "../catalog/hangouts.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
 import { DatasetSchema, type Dataset } from "./index.ts";
@@ -38,6 +38,10 @@ export function datasetJsonSchema() {
       "Base area load of this placed or growing entity. Null means no matching configuration. For plants this field applies only to growth stages.",
   });
   const guidePage = DatasetSchema.shape.lifeGuide.shape.pages.element.shape;
+  metadata.add(CropMarketRangeSchema, {
+    description:
+      "Configured reference range of buyback prices for this crop variant in the daily crop market. Values are in the same currency as Glenn's regular sell price. An absent range means no configuration was found. It does not indicate current availability.",
+  });
   metadata.add(guidePage.categoryId, { description: "References lifeGuide.categories[].id." });
   metadata.add(guidePage.groupId, { description: "Identifies an article within its category." });
   metadata.add(guidePage.page, { description: "One-based page number within this article." });

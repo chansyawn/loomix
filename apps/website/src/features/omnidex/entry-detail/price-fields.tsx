@@ -1,4 +1,6 @@
-import { dailyMarketCategory } from "@/features/market/format";
+import { dailyCurrency, dailyMarketCategory } from "@/features/market/format";
+import { regularCropPrice } from "@/features/market/catalog";
+import { RangeValue } from "@/features/market/prices";
 import { InlineMarket } from "@/features/market/inline";
 import type { OmnidexDetailDocument } from "./document";
 import { m } from "@/paraglide/messages.js";
@@ -9,7 +11,7 @@ import type { ReactNode } from "react";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { purchaseShopLocation, shopLocation } from "@/features/shops/location";
-import { SellValue } from "@/features/shops/price-values";
+import { CurrencyIcon, SellValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
 import type { ShopSellQuote } from "@/features/shops/quotes";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
@@ -123,14 +125,16 @@ export function ItemSellPrices({
 }
 
 export function priceFields(
-  { name, id, category, kind }: OmnidexDetailDocument["entry"],
+  { name, id, category, crop, marketPriceRange }: OmnidexDetailDocument["entry"],
   quotes: readonly ShopPurchaseQuotes[] | undefined,
   sell: readonly ShopSellQuote[] | undefined,
+  image: string | null,
 ): DetailField[] {
   const fields: DetailField[] = [];
   if (quotes?.length) {
     const prices = quotes[0].prices;
-    const market = quotes.some(hasMarketLink) ? dailyMarketCategory(category) : undefined;
+    const daily = quotes.find(hasMarketLink);
+    const market = daily && dailyMarketCategory(category);
     fields.push({
       kind: "content",
       label: m.purchase_offer(),
@@ -145,11 +149,16 @@ export function priceFields(
       value: (
         <div className="min-w-0">
           <ItemPurchasePrices name={name} quotes={quotes} />
-          {market && <InlineMarket item={{ id, name, category: market }} />}
+          {market && (
+            <InlineMarket
+              item={{ id, name, image, category: market, currency: dailyCurrency(daily.prices) }}
+            />
+          )}
         </div>
       ),
     });
   }
+  const regular = crop ? regularCropPrice(sell) : undefined;
   if (sell?.length) {
     fields.push({
       kind: "content",
@@ -160,8 +169,25 @@ export function priceFields(
       value: (
         <div className="min-w-0">
           <ItemSellPrices name={name} quotes={sell} />
-          {kind === "plant" && <InlineMarket item={{ id, name, category: "crops" }} />}
+          {crop && (
+            <InlineMarket
+              item={{ id, name, image, category: "crops", regular, range: marketPriceRange }}
+            />
+          )}
         </div>
+      ),
+    });
+  }
+  if (marketPriceRange) {
+    fields.push({
+      kind: "content",
+      label: m.market_crop_range(),
+      hint: m.market_range_hint(),
+      value: (
+        <span className="inline-flex items-center gap-1">
+          {regular && <CurrencyIcon currency={regular.currency} />}
+          <RangeValue range={marketPriceRange} />
+        </span>
       ),
     });
   }

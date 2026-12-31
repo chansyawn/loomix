@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Catalog } from "@loomix/schema/catalog";
 import { profile } from "../profile.ts";
 import type { CollectionObservations } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -7,6 +8,30 @@ import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
 import type { ObservedGrowth } from "../extraction/source/catalog/plants/schema.ts";
+
+export function verifyCropMarketRanges(
+  items: Catalog["items"],
+  tables: Tables,
+  evidence: readonly FieldProvenance[],
+) {
+  const rows = tables.byId(profile.roots.cropMarketPrices);
+  assert.ok(rows.size, "Missing crop market configuration");
+  for (const item of items) {
+    const row = rows.get(item.id);
+    if (item.kind !== "plant" || item.plantType !== "crop") continue;
+    assert.deepEqual(
+      item.marketPriceRange,
+      row && { min: tables.uint(row, 1), max: tables.uint(row, 2) },
+      `Independent crop market range ${item.id}`,
+    );
+    if (!row) continue;
+    verifyFieldSources(evidence, "catalog.items", item.id, "marketPriceRange", [
+      fieldSource(row, [0, 1, 2]),
+    ]);
+    rows.delete(item.id);
+  }
+  assert.deepEqual([...rows.keys()], [], "Market price ranges without a listed crop");
+}
 
 export function verifyPlantings(
   catalog: CollectionObservations,

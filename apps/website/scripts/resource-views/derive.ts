@@ -10,6 +10,7 @@ import {
 import { indexSeasons } from "@/features/seasons/relations";
 import { indexRewards } from "@/features/entry-relations/reward-index";
 import { projectBirthdays } from "@/features/neighbors/birthdays";
+import { projectMarketCrops } from "@/features/market/catalog";
 import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/features/starsea/view";
@@ -86,6 +87,7 @@ export function* deriveWebsiteViews({
   yield ["seasons/index", rewards.seasons];
   yield ["omnidex/rewards", rewards.rewards];
   yield ["home/birthdays", projectBirthdays(neighbors.neighbors, image)];
+  yield ["market/crops", projectMarketCrops(catalog, image)];
   yield ["omnidex/index", projectOmnidexBrowse(index, houses)];
   yield [
     "furniture/index",

@@ -1,121 +1,160 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { CropItem, CropBoard } from "@loomix/schema/market";
-import { ChevronRightIcon } from "lucide-react";
+import type { MarketCrop } from "@loomix/schema/website-resources";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { readWebsiteView } from "@/features/resources/views";
 import { useResource } from "@/features/resources/use-resource";
 import { useGameServer } from "@/features/game-server/use-game-server";
-import type { PlantsTab } from "@/features/plants/data";
 import { defaultShopId, shopLocation } from "@/features/shops/location";
+import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import { useMarketBoard, type MarketData } from "./data";
-import { cropHint, publisherHint } from "./format";
+import { cropSummary } from "./format";
 import { MarketStamp, MarketEmpty } from "./display";
-import { RefreshOffer } from "./refresh";
-import { OfferDialog, type SelectedItem } from "./offers";
+import { CodePrice, CropPrice, RangeValue } from "./prices";
+import { OfferDialog } from "./offers";
+import styles from "./crops.module.css";
 
+export type Crop = MarketCrop & { category: "crops"; quote?: CropItem };
 export type CropContentProps = { board: CropBoard; market: MarketData<"crops">; crops: Crop[] };
-async function plantRows() {
-  const { rows } = await readWebsiteView<PlantsTab<"items">>("plants/items");
-  return new Map(rows.map((row) => [row.id, row]));
+
+async function cropRecords() {
+  const crops = await readWebsiteView<MarketCrop[]>("market/crops");
+  return new Map(crops.map((crop) => [crop.id, crop]));
 }
-export type Crop = { id: number; name: string; image: string | null; quote?: CropItem };
-export function CropContent({
-  children,
-  countdownAt,
-}: {
-  children?: (props: CropContentProps) => ReactNode;
-  countdownAt?: number;
-}) {
+
+export function CropContent({ children }: { children: (props: CropContentProps) => ReactNode }) {
   const market = useMarketBoard("crops");
   const board = market.data?.crops;
-  const plants = useResource(board?.asOf ? plantRows : undefined);
-  const [item, setItem] = useState<SelectedItem>();
-  if (!board?.asOf || plants?.status !== "ready")
+  const records = useResource(board?.asOf ? cropRecords : undefined);
+  if (!board?.asOf || records?.status !== "ready")
     return (
       <MarketEmpty
         unsupported={board?.status === "unsupported"}
-        loading={market.loading || plants?.status === "loading"}
-        reload={plants?.status === "error" ? plants.retry : market.reload}
+        loading={market.loading || records?.status === "loading"}
+        reload={records?.status === "error" ? records.retry : market.reload}
       />
     );
-  const ids = new Set([...(board.filterItemIds ?? []), ...board.items.map((row) => row.itemId)]);
-  const crops = [...ids].flatMap((id) => {
-    const record = plants.value.get(id);
-    return record
-      ? [
-          {
-            id,
-            name: record.name,
-            image: record.image,
-            quote: board.items.find((row) => row.itemId === id),
-          },
-        ]
-      : [];
-  });
+  const quotes = new Map(board.items.map((row) => [row.itemId, row]));
+  const ids = new Set([...(board.filterItemIds ?? []), ...quotes.keys()]);
+  const crops: Crop[] = [];
+  for (const id of ids) {
+    const record = records.value.get(id);
+    if (record) crops.push({ ...record, category: "crops", quote: quotes.get(id) });
+  }
+  if (!crops.length)
+    return (
+      <p role="status" className="type-caption">
+        {m.market_no_offer()}
+      </p>
+    );
+  return children({ board, market, crops });
+}
+
+function CardContent({ crop, codes, home }: { crop: Crop; codes: boolean; home?: boolean }) {
+  const { quote, range } = crop;
+  const { price, count } = cropSummary(quote, codes);
   return (
     <>
-      {crops.length ? (
-        <div
-          data-list-toolbar={children ? "" : undefined}
-          className="grid grid-cols-[repeat(auto-fit,minmax(min(4.5rem,100%),1fr))] gap-1.5"
+      <ResourceImage image={crop.image} alt="" variant="sticker" className={styles.image} />
+      <span className={styles.stats}>
+        <span className="type-name text-balance">{crop.name}</span>
+        <span className={styles.best}>
+          {price !== null ? (
+            <>
+              <span className="type-caption text-muted-foreground">{m.market_max()}</span>
+              <CropPrice crop={crop} amount={price} />
+            </>
+          ) : (
+            "—"
+          )}
+        </span>
+        <span className={styles.hint}>
+          {!quote ? (
+            m.market_no_offer()
+          ) : codes ? (
+            m.market_codes({ count })
+          ) : (
+            <CodePrice crop={crop} quote={quote} />
+          )}
+        </span>
+        {!home && range && (
+          <span className={styles.range}>
+            <span>{m.market_range()}</span> <RangeValue range={range} />
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
+function cardColumns(crops: Crop[]) {
+  return { gridTemplateColumns: `repeat(${Math.min(3, crops.length)}, minmax(0, 1fr))` };
+}
+
+export function CropPicker({
+  crops,
+  selected,
+  codes,
+  select,
+}: {
+  crops: Crop[];
+  selected: number;
+  codes: boolean;
+  select: (id: number) => void;
+}) {
+  return (
+    <RadioGroup
+      data-list-toolbar=""
+      aria-label={m.market_crops()}
+      value={selected}
+      onValueChange={select}
+      className={styles.cards}
+      style={cardColumns(crops)}
+    >
+      {crops.map((crop) => (
+        <label
+          key={crop.id}
+          className={styles.card}
+          data-active={selected === crop.id || undefined}
         >
-          {crops.map(({ id, name, image, quote }) => (
-            <div
-              key={id}
-              className="@container/market-card flex min-w-0 flex-wrap content-start items-center justify-center rounded-xl bg-muted/50 text-center"
-            >
-              <button
-                type="button"
-                disabled={!board.contactUntil}
-                className="@container/crop grid w-full min-w-0 items-center self-stretch rounded-xl text-center wrap-anywhere tabular-nums focus-visible:control-focus enabled:cursor-pointer enabled:hover:bg-muted @min-[21rem]/market-card:flex-1"
-                onClick={() => setItem({ id, name, category: "crops" })}
-              >
-                <div className="grid items-center justify-items-center gap-0.5 px-1 py-2 @min-[18rem]/crop:grid-cols-[auto_1fr_auto] @min-[18rem]/crop:gap-2 @min-[18rem]/crop:p-3">
-                  <ResourceImage
-                    image={image}
-                    alt=""
-                    variant="sticker"
-                    className={children ? "size-12" : "size-9"}
-                  />
-                  <span className="grid gap-0.5 @min-[18rem]/crop:justify-self-start @min-[18rem]/crop:text-start">
-                    <span className="type-name">{name}</span>
-                    {children && quote && (
-                      <span className="hidden type-caption text-muted-foreground @min-[18rem]/crop:block">
-                        {publisherHint(quote)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="grid gap-0.5 @min-[18rem]/crop:text-end">
-                    <strong className="font-heading text-lg">
-                      {quote ? m.market_max({ price: quote.maxPrice }) : "—"}
-                    </strong>
-                    <span className="type-caption text-muted-foreground">
-                      {quote ? cropHint(quote) : m.market_no_offer()}
-                    </span>
-                  </span>
-                </div>
-              </button>
-              {children && (
-                <RefreshOffer
-                  className="mb-1.5 @min-[21rem]/market-card:me-2 @min-[21rem]/market-card:mb-0"
-                  server={market.server}
-                  item={{ id, name, category: "crops" }}
-                  board={board}
-                  mismatch={market.mismatch}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="type-caption">{m.market_no_offer()}</p>
-      )}
-      {!children && <MarketStamp board={board} demo={market.demo} countdownAt={countdownAt} />}
-      {children?.({ board, market, crops })}
+          <span className="sr-only">
+            <RadioGroupItem value={crop.id} aria-label={crop.name} />
+          </span>
+          <CardContent crop={crop} codes={codes} />
+          {selected === crop.id && <CheckIcon aria-hidden className={styles.check} />}
+        </label>
+      ))}
+    </RadioGroup>
+  );
+}
+
+function HomeQuotes({ board, market, crops, now }: CropContentProps & { now: number }) {
+  const [selected, select] = useState<number>();
+  const item = crops.find((crop) => crop.id === selected);
+  return (
+    <>
+      <div className={styles.cards} data-home="" style={cardColumns(crops)}>
+        {crops.map((crop) => (
+          <button
+            type="button"
+            key={crop.id}
+            className={styles.card}
+            disabled={!board.contactUntil}
+            onClick={() => select(crop.id)}
+          >
+            <CardContent crop={crop} codes={false} home />
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 type-caption text-muted-foreground">
+        <MarketStamp board={board} demo={market.demo} countdownAt={now} />
+        {crops.some((crop) => crop.regular) && <span>{m.market_baseline()}</span>}
+      </div>
       {item && (
-        <OfferDialog item={item} {...market} board={board} close={() => setItem(undefined)} />
+        <OfferDialog item={item} {...market} board={board} close={() => select(undefined)} />
       )}
     </>
   );
@@ -138,7 +177,7 @@ export function HomeMarket({ now }: { now: number }) {
           <ChevronRightIcon className="size-3.5" aria-hidden />
         </Link>
       </div>
-      <CropContent key={server} countdownAt={now} />
+      <CropContent key={server}>{(content) => <HomeQuotes {...content} now={now} />}</CropContent>
     </section>
   );
 }

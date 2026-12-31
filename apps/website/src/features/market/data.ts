@@ -1,14 +1,16 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@tanstack/react-router";
-import { updateOverview, boardTiming, retryTime, validOfferPage } from "./validity";
+import { activeOffers, updateOverview, boardTiming, retryTime, validOfferPage } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import type { GameServer } from "@loomix/schema/game-servers";
+import { cropSummary, sortCropOffers, type SelectedItem } from "./format";
 import {
   marketPrefix,
   type CropOverview,
   type RefreshedOffers,
-  type CropQuotes,
   type ItemOffers,
+  type CropBoard,
+  type ShopBoard,
   type ShopOverview,
 } from "@loomix/schema/market";
 
@@ -150,7 +152,7 @@ export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
 }
 export type MarketData<K extends Board> = ReturnType<typeof useMarketBoard<K>>;
 
-// 只保留限流截止时间。禁用、换页、切服或隐藏时立刻放弃旧请求与身份数据。
+// 只保留限流截止时间。换物品、切服或隐藏时立刻放弃旧请求与身份数据。
 let readAfter = 0;
 let refreshAfter = 0;
 const inFlight = new Map<string, Promise<number>>();
@@ -184,13 +186,19 @@ async function submitRefresh(url: string, deadline: string, automatic: boolean) 
   }
 }
 
-export function useOffers<T extends ItemOffers | CropQuotes>(
-  url: string | null,
-  deadline: string | null,
+function useOffers(
+  url: string,
+  deadline: string,
+  codes: boolean,
   onMismatch: () => void,
   stamp = "",
 ) {
-  const [value, setValue] = useState<{ url: string; stamp: string; data?: T; status: number }>();
+  const [value, setValue] = useState<{
+    url: string;
+    stamp: string;
+    data?: ItemOffers;
+    status: number;
+  }>();
   const [attempt, setAttempt] = useState(0);
   const [limited, setLimited] = useState(false);
   useEffect(() => {
@@ -209,15 +217,23 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
     setAttempt((i) => i + 1);
   }
   useEffect(() => {
-    if (!url || !deadline) return;
     const end = Date.parse(deadline);
     let pending: AbortController | undefined;
+    let expiry: number | undefined;
     const clear = () => {
       pending?.abort();
       pending = undefined;
+      window.clearTimeout(expiry);
       setValue(undefined);
     };
-    const timer = window.setTimeout(clear, Math.max(0, end - Date.now()));
+    function publish(page: ItemOffers) {
+      const now = Date.now();
+      if (document.hidden || now >= end) return clear();
+      const { offers, expires } = activeOffers(page, codes, now);
+      const data = { ...page, offers, matchedPublisherCount: offers.length };
+      setValue({ url, stamp, status: 200, data });
+      expiry = window.setTimeout(expires < end ? () => publish(data) : clear, expires - now);
+    }
     async function read(path: string, until: string, signal: AbortSignal) {
       if (Date.now() < readAfter) {
         setValue({ url: path, stamp, status: 429 });
@@ -229,7 +245,7 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
           signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
         });
         if (signal.aborted) return;
-        const data = response.ok ? ((await response.json()) as T) : undefined;
+        const data = response.ok ? ((await response.json()) as ItemOffers) : undefined;
         if (signal.aborted) return;
         if (response.status === 429) readAfter = retryTime(response, Date.now());
         if (response.status === 409 || (data && !validOfferPage(path, data, until, Date.now()))) {
@@ -237,7 +253,8 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
           onMismatch();
           return;
         }
-        setValue({ url: path, stamp, status: response.status, data });
+        if (data) publish(data);
+        else setValue({ url: path, stamp, status: response.status });
       } catch {
         if (!signal.aborted) setValue({ url: path, stamp, status: 503 });
       }
@@ -259,19 +276,60 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("pagehide", clear);
     window.addEventListener("pageshow", visible);
+    setValue(undefined);
     visible();
     return () => {
       pending?.abort();
-      window.clearTimeout(timer);
+      window.clearTimeout(expiry);
       document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("pagehide", clear);
       window.removeEventListener("pageshow", visible);
     };
-  }, [url, deadline, onMismatch, attempt, stamp]);
+  }, [url, deadline, codes, onMismatch, attempt, stamp]);
   return value?.url === url &&
     value.stamp === stamp &&
     deadline &&
     Date.parse(deadline) > Date.now()
     ? { ...value, retry, limited }
     : undefined;
+}
+
+export type OfferSource = {
+  server: GameServer;
+  board: CropBoard | ShopBoard;
+  item: SelectedItem;
+  mismatch: () => void;
+};
+
+export function useOfferList(
+  { server, board, item, mismatch }: OfferSource,
+  codes: boolean,
+  ascending: boolean,
+) {
+  const params = new URLSearchParams({
+    version: board.version!,
+    all: "true",
+    onlyWithCode: String(codes),
+  });
+  const url = marketUrl(server, `${item.category}/${item.id}/offers?${params}`);
+  const stamp = board.checkedAt[item.id];
+  const result = useOffers(url, board.contactUntil!, codes, mismatch, stamp);
+  const quote = board.items.find((row) => row.itemId === item.id);
+  const rows = result?.data?.offers;
+  const crop = item.category === "crops";
+  const offers = crop && rows ? sortCropOffers(rows, ascending) : rows;
+  const summary = cropSummary(quote && "maxPriceWithCode" in quote ? quote : undefined, codes);
+  const count = (codes ? quote?.withCodeCount : quote?.publisherCount) ?? 0;
+  const best = ascending ? offers?.at(-1) : offers?.[0];
+  return {
+    item,
+    codes,
+    ascending,
+    result,
+    offers,
+    key: url + "/" + (stamp ?? ""),
+    count: offers?.length ?? count,
+    price: offers ? (best?.price ?? null) : summary.price,
+    hasOffers: !!quote,
+  };
 }

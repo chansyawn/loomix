@@ -8,7 +8,7 @@ import {
 type Selection = { server: GameServer; version: string; onlyWithCode: boolean };
 export type OfferQuery = Selection & { page: number } & (
     | { kind: "quotes"; category: "crops"; itemId?: number; asc: boolean }
-    | { kind: "offers"; category: MarketCategory; itemId: number }
+    | { kind: "offers"; category: MarketCategory; itemId: number; all?: boolean }
   );
 export type RefreshQuery = Selection & {
   kind: "refresh";
@@ -67,7 +67,7 @@ export function marketQuery(req: Request): MarketQuery | Response {
     "onlyWithCode",
     "version",
     refresh ? "ifEmpty" : "page",
-    ...(quotes ? ["itemId", "priceOrder"] : []),
+    ...(quotes ? ["itemId", "priceOrder"] : refresh ? [] : ["all"]),
   ];
   if (
     (refresh ? quotes : req.method !== "GET") ||
@@ -84,6 +84,7 @@ export function marketQuery(req: Request): MarketQuery | Response {
     !/^[A-Za-z0-9_-]{1,128}$/.test(version) ||
     !["true", "false"].includes(flag) ||
     !["true", "false"].includes(ifEmpty) ||
+    (params.has("all") && (params.get("all") !== "true" || params.has("page"))) ||
     !page ||
     page > 10000
   )
@@ -99,5 +100,5 @@ export function marketQuery(req: Request): MarketQuery | Response {
   const itemId = positive(third);
   if (!itemId) return problem("not_found");
   if (refresh) return { ...base, kind: "refresh", category, itemId, ifEmpty: ifEmpty === "true" };
-  return { ...base, kind: "offers", category, itemId, page };
+  return { ...base, kind: "offers", category, itemId, page, all: params.has("all") };
 }

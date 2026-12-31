@@ -64,8 +64,8 @@ export function offerPage(
         .map((row) => ({ ...publicOffer(row), itemId: row.itemId, goodsId: null })),
     };
   }
-  // 先确定整份推荐顺序，再切页，避免在每页重复插入有码最高价。
-  if (crop && !distinct[0]?.visitCode) {
+  // 分页推荐保留第二位的星空码报价，完整列表保持价格顺序。
+  if (!query.all && crop && !distinct[0]?.visitCode) {
     const index = distinct.findIndex((row) => row.visitCode);
     if (index > 1) distinct.splice(1, 0, ...distinct.splice(index, 1));
   }
@@ -74,8 +74,8 @@ export function offerPage(
     ...base,
     itemId: query.itemId,
     category,
-    hasMore: distinct.length > end,
+    hasMore: !query.all && distinct.length > end,
     matchedPublisherCount: distinct.length,
-    offers: distinct.slice(end - offerPageSize, end).map(publicOffer),
+    offers: (query.all ? distinct : distinct.slice(end - offerPageSize, end)).map(publicOffer),
   };
 }

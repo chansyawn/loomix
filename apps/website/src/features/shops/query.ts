@@ -46,7 +46,6 @@ export type PriceSortOption = { sort: PriceSort; label: string; currency?: Price
 const searchFields = z.object({
   view: z.literal("crops").optional().catch(undefined),
   crop: z.uint32().positive().optional().catch(undefined),
-  page: z.int().min(2).max(10000).optional().catch(undefined),
   codes: z.literal(true).optional().catch(undefined),
   priceOrder: z.literal("asc").optional().catch(undefined),
   market: z.enum(["posted", "coded"]).optional().catch(undefined),
@@ -65,14 +64,13 @@ const searchFields = z.object({
 });
 export type ShopSearch = Omit<z.output<typeof searchFields>, "sort"> & { sort: PriceSort };
 export const shopSearchSchema = searchFields.transform(
-  ({ view, crop, page, codes, priceOrder, market, sort, direction, ...filters }): ShopSearch => {
+  ({ view, crop, codes, priceOrder, market, sort, direction, ...filters }): ShopSearch => {
     const parsed = priceSort.safeParse(sort);
     if (view)
       return {
         view,
         market: undefined,
         crop,
-        page,
         codes,
         priceOrder,
         q: "",
@@ -89,7 +87,6 @@ export const shopSearchSchema = searchFields.transform(
       crop: undefined,
       codes: undefined,
       priceOrder: undefined,
-      page: undefined,
       market,
       sort: parsed.success ? parsed.data : "name",
       direction: parsed.success ? direction : "asc",

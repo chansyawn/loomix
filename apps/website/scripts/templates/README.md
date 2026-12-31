@@ -39,6 +39,8 @@ Match records by ID across languages within a release. Names can repeat. Verify 
 
 ### Prices and drops
 
+- For crops, `marketPriceRange` gives the theoretical Greenmarket buyback range for that specific item. Omit it when absent. Compare live prices with the same item's regular sell price at Glenn’s Goods.
+
 - For dishes priced by `ingredients`, sum the ingredient sell prices at Glenn’s Goods, accounting for creature star ratings. Multiply by `1 + saleBonusBasisPoints / 10000` from `catalog.cookingMastery` and round the total to the nearest integer. Treat a null base bonus as zero. Use only priced combinations for ranges. Omit the range if any slot has no priced candidates.
 - For a single draw, divide each weight by the total for that gathering group or gift box. In `catalog.hangoutGames`, calculate chances separately for each match outcome. Keep different quantities of the same item separate. Omit chances for null weights. If `probabilityReference` is present, state the assumption behind the estimate.
 - Treasure hunting awards a box. Opening it is a separate draw. A card in `giftBox.rewards` has its own ID, distinct from the furniture it teaches.

@@ -1,7 +1,19 @@
-import type { CropItem, MarketItem } from "@loomix/schema/market";
+import type { CropItem, MarketItem, MarketOffer, ShopCategory } from "@loomix/schema/market";
+import type { MarketCrop } from "@loomix/schema/website-resources";
 import type { OmnidexCategory } from "@/features/omnidex/category";
 import type { ShopRow } from "@/features/shops/data";
+import type { PriceCurrency, PurchaseQuote } from "@/features/shops/quotes";
 import { m } from "@/paraglide/messages.js";
+
+export type SelectedItem =
+  | (MarketCrop & { category: "crops" })
+  | {
+      category: ShopCategory;
+      id: number;
+      name: string;
+      image: string | null;
+      currency?: PriceCurrency;
+    };
 
 // 格连每日刷新的道路解锁和创想礼盒，在活动中都归到家具。
 export function dailyMarketCategory(category: OmnidexCategory) {
@@ -10,16 +22,32 @@ export function dailyMarketCategory(category: OmnidexCategory) {
 }
 
 export function shopMarketCategory(row: ShopRow) {
-  if (row.purchase.some((q) => q.sources.some((source) => source.kind === "dailyRefresh")))
-    return dailyMarketCategory(row.category);
+  if (dailyCurrency(row.purchase)) return dailyMarketCategory(row.category);
 }
 
-export function cropHint(quote: CropItem) {
-  return quote.maxPriceWithCode !== null
-    ? m.market_code_max({ price: quote.maxPriceWithCode })
-    : quote.withCodeCount === 0
-      ? m.market_no_code()
-      : null;
+export function dailyCurrency(quotes: readonly PurchaseQuote[]) {
+  return quotes.find((quote) => quote.sources.some((source) => source.kind === "dailyRefresh"))
+    ?.currency;
+}
+
+export function priceChange(price: number, regular: number | undefined) {
+  if (!regular || regular <= 0) return;
+  const difference = price - regular;
+  // 正负半个百分点对称取整，避免把小幅下跌显示成 -0%。
+  return Math.sign(difference) * Math.round((Math.abs(difference) * 100) / regular) || 0;
+}
+
+export function cropSummary(quote: CropItem | undefined, codes: boolean) {
+  const price = codes ? quote?.maxPriceWithCode : quote?.maxPrice;
+  const count = codes ? quote?.withCodeCount : quote?.publisherCount;
+  return { price: price ?? null, count: count ?? 0 };
+}
+
+export function sortCropOffers(rows: readonly MarketOffer[], ascending: boolean) {
+  const direction = ascending ? 1 : -1;
+  return [...rows].sort(
+    (a, b) => direction * (a.price - b.price) || Number(!!b.visitCode) - Number(!!a.visitCode),
+  );
 }
 
 export function publisherHint(item: MarketItem | undefined) {

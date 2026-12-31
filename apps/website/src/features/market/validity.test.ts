@@ -6,7 +6,14 @@ import type {
   ShopOverview,
 } from "@loomix/schema/market";
 import { expect, test } from "vite-plus/test";
-import { boardTiming, codeDeadline, retryTime, updateOverview, validOfferPage } from "./validity";
+import {
+  activeOffers,
+  boardTiming,
+  codeDeadline,
+  retryTime,
+  updateOverview,
+  validOfferPage,
+} from "./validity";
 
 const now = Date.UTC(2026, 11, 30);
 const end = new Date(now + 120_000).toISOString();
@@ -63,6 +70,11 @@ test("作废不同服、物品、版本或页码的晚到响应，联系方式�
     expect(validOfferPage(path, { ...page, ...invalid }, end, now)).toBe(false);
   }
   expect(validOfferPage(path, page, end, Date.parse(end))).toBe(false);
+  const fullPath = path.replace("page=2", "all=true");
+  const full = { ...page, page: 1 };
+  expect(validOfferPage(fullPath, full, end, now)).toBe(true);
+  expect(validOfferPage(fullPath, { ...full, hasMore: true }, end, now)).toBe(false);
+  expect(validOfferPage(fullPath, { ...full, matchedPublisherCount: 1 }, end, now)).toBe(false);
   const table = {
     server: page.server,
     page: 1,
@@ -90,6 +102,14 @@ test("码的独立期限只能缩短展示窗口，等待时间遵从数字和�
   expect(codeDeadline(offer, end)).toBe(end);
   expect(codeDeadline({ ...offer, visitCodeExpiresAt: early }, end)).toBe(early);
   expect(codeDeadline({ ...offer, visitCodeExpiresAt: end }, early)).toBe(early);
+  const sample = { ...page, offers: [{ ...offer, visitCodeExpiresAt: early }] };
+  expect(activeOffers(sample, false, now)).toEqual({ offers: sample.offers, expires: now + 1000 });
+  expect(activeOffers(sample, false, now + 1000)).toEqual({
+    offers: [{ ...offer, visitCode: null }],
+    expires: Date.parse(end),
+  });
+  expect(activeOffers(sample, true, now + 1000).offers).toEqual([]);
+  expect(activeOffers(sample, false, Date.parse(end)).offers).toEqual([]);
   const wait = (value: string) =>
     retryTime(new Response(null, { headers: { "Retry-After": value } }), now);
   expect(wait("7")).toBe(now + 7000);

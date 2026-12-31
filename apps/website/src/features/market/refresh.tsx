@@ -5,12 +5,12 @@ import { emptyRefreshCooldown, refreshCooldown, type MarketBoard } from "@loomix
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { marketUrl, refreshOffers } from "./data";
-import type { SelectedItem } from "./offers";
+import type { SelectedItem } from "./format";
 
 type Props = {
   server: GameServer;
   board: MarketBoard;
-  item: SelectedItem;
+  item: Pick<SelectedItem, "id" | "name" | "category">;
   mismatch: () => void;
   entryChecked?: RefObject<boolean>;
   labelled?: boolean;
@@ -44,13 +44,18 @@ function RefreshButton({
   const [status, setStatus] = useState<number>();
   const checked = Date.parse(board.checkedAt[item.id] ?? "");
   const until = checked + refreshCooldown;
-  const [cooled, setCooled] = useState(0);
-  const cooling = until > cooled && until > Date.now();
+  const [now, setNow] = useState(Date.now);
+  const seconds = Math.ceil((until - now) / 1000);
+  const cooling = seconds > 0;
   useEffect(() => {
     if (!cooling) return;
-    const timer = window.setTimeout(() => setCooled(until), Math.max(0, until - Date.now()));
+    const delay = Math.max(0, until - Date.now());
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      labelled ? Math.min(1000, delay) : delay,
+    );
     return () => window.clearTimeout(timer);
-  }, [cooling, until]);
+  }, [cooling, until, labelled, now]);
 
   async function submit(automatic: boolean) {
     if (entryChecked) entryChecked.current = true;
@@ -75,7 +80,13 @@ function RefreshButton({
     return () => document.removeEventListener("visibilitychange", visible);
   }, [entryChecked]);
   const pending = status === 0;
-  const label = pending ? m.loading() : cooling ? m.market_checked() : m.market_check();
+  const label = pending
+    ? m.loading()
+    : cooling
+      ? labelled
+        ? m.market_cooldown({ seconds })
+        : m.market_checked()
+      : m.market_check();
   const title = [item.name, label].join(" · ");
   const error =
     status && status !== 200 && status !== 409
