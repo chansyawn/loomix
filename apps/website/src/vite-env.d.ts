@@ -26,4 +26,3 @@ declare const __WEBSITE_RESOURCE_BINDING__: import("../scripts/resource-address-
 interface CacheStorage {
   readonly default?: Cache;
 }
-declare const __MARKET_LOCAL__: "worker" | "demo" | undefined;

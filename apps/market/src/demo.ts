@@ -1,8 +1,8 @@
 import { serverIds, type GameServer } from "@loomix/schema/game-servers";
 import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
-import { marketCatalog } from "./catalog.ts";
-import { marketQuery } from "./request.ts";
-import { serveMarket, addLookup, type Lookup } from "./serve.ts";
+import { marketCatalog, type MarketCatalog } from "./catalog.ts";
+import { marketQuery, type RefreshQuery } from "./request.ts";
+import { serveMarket } from "./serve.ts";
 import { collect, regions, type Collection, type SourceList } from "./snapshot.ts";
 
 const catalog = marketCatalog({
@@ -64,11 +64,26 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
     [list],
     catalog,
     slot * marketInterval,
-    true,
     category === "crops" ? [...items] : null,
   );
   result.snapshot.board.version = `demo-${server}-${category}-${slot}`;
   return result;
+}
+
+export function demoItem(q: RefreshQuery, index: MarketCatalog) {
+  const { itemId, category, server } = q;
+  const goodsId = index.byItem.get(itemId)?.goodsIds[0] ?? null;
+  const seed = Math.floor(Date.now() / 30000) % 10;
+  return Array.from({ length: category === "crops" ? 10 : 4 }, (_, i) => ({
+    itemId,
+    goodsId,
+    categoryL2Id: null,
+    uid: ["DEMO", server, itemId, i].join("-"),
+    nickname: "Demo " + (i + 1),
+    price: category === "crops" ? 50 + seed - i : 80 + seed + i,
+    visitCode: i === 0 ? null : "DEMO-" + (i + 1),
+    visitCodeExpiresAt: null,
+  }));
 }
 
 // 预览无持久化、无账号、无网络访问。用固定版本让翻页和切服可重复验证。
@@ -79,11 +94,10 @@ export async function demoResponse(req: Request) {
   const pages = new Map<MarketCategory, Collection>(
     marketCategories.map((c) => [c, demoCollection(q.server, c, now)]),
   );
-  const queue: Lookup[] = [];
-  // 独立预览只内置有报价的商品，其他格连商品也应能体验空报价和补查。
+  // 独立预览只内置有报价的商品，其他格连商品也应能体验空报价和补采。
   const byItem = new Map(catalog.byItem);
   if (
-    (q.kind === "offers" || q.kind === "lookup") &&
+    (q.kind === "offers" || q.kind === "refresh") &&
     q.category !== "crops" &&
     !byItem.has(q.itemId) &&
     !catalog.crops.has(q.itemId)
@@ -93,13 +107,17 @@ export async function demoResponse(req: Request) {
     q,
     {
       supported: true,
-      contacts: true,
-      lookup: true,
+      available: () => true,
       catalog: { ...catalog, byItem },
       snapshot: (c) => pages.get(c)?.snapshot,
       categories: () => null,
       candidates: async (c) => pages.get(c)?.candidates ?? [],
-      enqueue: (request, batch, expires) => addLookup(queue, request, batch, expires),
+      refresh: async (query) => {
+        const page = pages.get(query.category)!;
+        // PR 预览没有存储，使用同一份样本以保证补采后重新打开和翻页时一致。
+        page.snapshot.board.checkedAt[query.itemId] = new Date(now).toISOString();
+        return undefined;
+      },
     },
     now,
   );

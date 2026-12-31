@@ -4,23 +4,22 @@ import {
   type CropOverview,
   type ShopBoard,
   type ShopCategories,
-  type ShopCategory,
   type ShopItem,
   type ShopOverview,
   type MarketCategory,
+  type MarketProblem,
 } from "@loomix/schema/market";
 import type { MarketCatalog } from "./catalog.ts";
 import { offerPage } from "./offers.ts";
-import { json, problem, type LookupQuery, type MarketQuery } from "./request.ts";
+import { json, problem, type RefreshQuery, type MarketQuery } from "./request.ts";
 import { currentSnapshot, emptySnapshot, type Candidate, type Snapshot } from "./snapshot.ts";
 
 export type BoardStore = {
   snapshot: (category: MarketCategory) => Snapshot | undefined;
   categories: () => ShopCategories | null;
   candidates: (category: MarketCategory, version: string) => Promise<Candidate[]>;
-  enqueue: (query: LookupQuery, batch: string, expires: number) => Response;
-  contacts: boolean;
-  lookup: boolean;
+  refresh: (query: RefreshQuery) => Promise<MarketProblem | undefined>;
+  available: () => boolean;
   supported: boolean;
   catalog: MarketCatalog;
 };
@@ -40,7 +39,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   function snapshot(category: MarketCategory) {
     const data = store.supported ? store.snapshot(category) : undefined;
     return data
-      ? currentSnapshot(data, now, store.contacts)
+      ? currentSnapshot(data, now, store.available())
       : emptySnapshot(category, !store.supported);
   }
   if (q.kind === "crops") {
@@ -61,7 +60,6 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     const section = ({ board }: Snapshot): ShopBoard => ({
       ...board,
       items: board.items as ShopItem[],
-      lookupEnabled: !!board.contactUntil && store.lookup,
     });
     const result: ShopOverview = {
       server,
@@ -71,7 +69,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     };
     return json(result, 200, ttl([furniture, clothing], now));
   }
-  if (!store.contacts || !store.supported) return problem("disabled");
+  if (!store.available() || !store.supported) return problem("disabled");
   const { category, itemId } = q;
   if (
     itemId &&
@@ -80,7 +78,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
       : store.catalog.byItem.get(itemId)?.category !== category)
   )
     return problem("not_found");
-  const { board } = snapshot(category);
+  const { board, filterItemIds } = snapshot(category);
   if (
     board.version !== q.version ||
     !board.contactUntil ||
@@ -89,55 +87,38 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     !board.refreshEndAt
   )
     return problem("refresh_required");
-  if (q.kind === "lookup") {
-    const item = board.items.find((x) => x.itemId === itemId);
-    if (
-      !store.lookup ||
-      (q.onlyWithCode ? (item?.withCodeCount ?? 0) > 0 : (item?.publisherCount ?? 0) >= 3)
-    )
-      return problem("disabled");
-    return store.enqueue(
-      q,
-      board.batchId,
-      Math.min(now + 2 * marketInterval, Date.parse(board.refreshEndAt)),
-    );
+  if (q.kind === "refresh") {
+    const posted = board.items.some((item) => item.itemId === q.itemId);
+    if (category === "crops" && !posted && !filterItemIds?.includes(q.itemId))
+      return problem("not_found");
+    if (!q.ifEmpty || !posted) {
+      const error = await store.refresh(q);
+      if (error) return problem(error);
+    }
   }
+  const current = store.snapshot(category)?.board;
+  if (current?.version !== q.version || !current.contactUntil || !current.asOf)
+    return problem("refresh_required");
   const rows = await store.candidates(category, q.version);
-  // 解密期间可能已经完成换批、凭据轮换或撤回。
+  // 解密期间可能已经完成单品刷新、换批、凭据轮换或撤回。
   const latest = store.snapshot(category)?.board;
   if (
+    !store.available() ||
     latest?.version !== q.version ||
     !latest.contactUntil ||
-    Date.parse(latest.contactUntil) <= Date.now()
+    Date.parse(latest.contactUntil) <= Date.now() ||
+    (itemId
+      ? latest.checkedAt[itemId] !== current.checkedAt[itemId]
+      : JSON.stringify(latest.checkedAt) !== JSON.stringify(current.checkedAt))
   )
     return problem("refresh_required");
-  return json(offerPage(q, rows, board.asOf, board.contactUntil));
-}
-
-export type Lookup = {
-  server: string;
-  category: ShopCategory;
-  itemId: number;
-  batch: string;
-  expires: number;
-  done: number;
-};
-export function addLookup(queue: Lookup[], q: LookupQuery, batch: string, expires: number) {
-  const { server, category, itemId } = q;
-  const same = queue.find(
-    (x) =>
-      x.server === server && x.category === category && x.itemId === itemId && x.batch === batch,
-  );
-  if (same?.done) return problem("rate_limited");
-  if (!same) {
-    if (queue.filter((x) => !x.done).length >= 20) return problem("rate_limited");
-    queue.push({ server, category, itemId, batch, expires, done: 0 });
-  }
-  return json(
-    {
-      state: same ? "merged" : "queued",
-      expiresAt: new Date(same?.expires ?? expires).toISOString(),
-    },
-    202,
-  );
+  const read = q.kind === "refresh" ? { ...q, kind: "offers" as const, page: 1 } : q;
+  const asOf = itemId ? (current.checkedAt[itemId] ?? current.asOf) : current.asOf;
+  const page = offerPage(read, rows, asOf, current.contactUntil);
+  if (q.kind === "refresh")
+    return json({
+      ...page,
+      item: current.items.find((item) => item.itemId === q.itemId) ?? null,
+    });
+  return json(page);
 }

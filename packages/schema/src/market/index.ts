@@ -26,9 +26,10 @@ export type MarketBoard<T extends MarketItem = MarketItem> = {
   refreshEndAt: string | null;
   sample: SampleStats | null;
   items: T[];
+  checkedAt: Record<number, string>;
 };
 export type CropBoard = MarketBoard<CropItem> & { filterItemIds: number[] | null };
-export type ShopBoard = MarketBoard<ShopItem> & { lookupEnabled: boolean };
+export type ShopBoard = MarketBoard<ShopItem>;
 export type ShopCategories = {
   id: 4 | 5;
   name: string;
@@ -64,8 +65,8 @@ export type ItemOffers = OfferPage<MarketOffer> & {
   itemId: number;
   matchedPublisherCount: number;
 };
+export type RefreshedOffers = ItemOffers & { item: CropItem | ShopItem | null };
 export type CropQuotes = OfferPage<CropQuote> & { matchedOfferCount: number };
-export type LookupResult = { state: "queued" | "merged"; expiresAt: string };
 export type MarketProblem =
   | "invalid_request"
   | "not_found"
@@ -78,5 +79,7 @@ export const marketPrefix = "/api/market/v1/";
 export const offerPageSize = 3;
 export const cropPageSize = 20;
 export const marketInterval = 5 * 60_000;
+export const refreshCooldown = 30_000;
+export const emptyRefreshCooldown = 2 * 60_000;
 export const marketCron = "*/5 * * * *";
 export const categoryNumber = { furniture: 4, clothing: 5 } as const;

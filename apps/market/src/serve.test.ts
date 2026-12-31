@@ -8,19 +8,20 @@ import {
 } from "@loomix/schema/market";
 import { demoCollection, demoResponse } from "./demo.ts";
 import { marketCatalog } from "./catalog.ts";
-import { marketQuery, type LookupQuery } from "./request.ts";
-import { addLookup, serveMarket, type BoardStore, type Lookup } from "./serve.ts";
+import { marketQuery, type RefreshQuery } from "./request.ts";
+import { serveMarket, type BoardStore } from "./serve.ts";
 
 const now = Date.UTC(2026, 11, 30, 15, 0, 5);
 const url = "https://market.internal/api/market/v1/";
 const request = (path: string, method = "GET") => new Request(url + path, { method });
-const lookup: LookupQuery = {
-  kind: "lookup",
+const refresh: RefreshQuery = {
+  kind: "refresh",
   server: "asia",
   category: "furniture",
   itemId: 1489,
   version: "v",
   onlyWithCode: false,
+  ifEmpty: false,
 };
 
 beforeEach(() => {
@@ -59,15 +60,26 @@ test("按五服读取匿名样本、整页报价和单品明细，版本过期�
     expect((await demoResponse(request(root + "/offers?version=outdated"))).status).toBe(409);
   }
 });
-test("独立预览对未采样商品提供空列表和补查，真实服务仍拒绝未映射的物品", async () => {
+test("独立预览对未采样商品提供空列表和补采，真实服务仍拒绝未映射的物品", async () => {
   const { board, store } = fixture();
   const prefix = "asia/furniture/12345/";
   const suffix = "?version=" + board.version;
   const empty = await demoResponse(request(prefix + "offers" + suffix));
   expect(await empty.json()).toMatchObject({ offers: [], matchedPublisherCount: 0 });
-  expect((await demoResponse(request(prefix + "lookup" + suffix, "POST"))).status).toBe(202);
+  const fresh = await demoResponse(request(prefix + "offers" + suffix, "POST"));
+  expect(fresh.status).toBe(200);
+  expect(await fresh.json()).toMatchObject({
+    itemId: 12345,
+    page: 1,
+    matchedPublisherCount: 0,
+    item: null,
+  });
+  const path = "asia/furniture/1489/offers" + suffix;
+  const checked = (await (await demoResponse(request(path, "POST"))).json()) as ItemOffers;
+  const reopened = (await (await demoResponse(request(path))).json()) as ItemOffers;
+  expect(checked.offers).toEqual(reopened.offers);
   expect(
-    (await serveMarket({ ...lookup, itemId: 12345, version: board.version! }, store)).status,
+    (await serveMarket({ ...refresh, itemId: 12345, version: board.version! }, store)).status,
   ).toBe(404);
   expect((await demoResponse(request("asia/furniture/60618/offers" + suffix))).status).toBe(404);
 });
@@ -85,43 +97,37 @@ test("请求只接受业务参数，不接受重复键、上游 ID、错误方�
     "cn/crops/offers?version=v&page=0",
     "cn/crops/offers?version=v&priceOrder=cost",
     "cn/furniture/4/offers?version=v&goodsId=1",
-    "cn/clothing/3/lookup?version=v",
+    "cn/clothing/3/refresh?version=v",
   ]) {
     expect(marketQuery(request(path)), path).toBeInstanceOf(Response);
   }
-  expect(marketQuery(request("cn/crops/4/lookup?version=v", "POST"))).toBeInstanceOf(Response);
+  for (const path of [
+    "cn/furniture/4/lookup?version=v",
+    "cn/crops/offers?version=v",
+    "cn/furniture/4/offers?version=v&page=2",
+    "cn/furniture/4/offers?version=v&ifEmpty=1",
+  ]) {
+    expect(marketQuery(request(path, "POST"))).toBeInstanceOf(Response);
+  }
   expect(
     marketQuery(
-      new Request(url + "cn/furniture/4/lookup?version=v", { method: "POST", body: "x" }),
+      new Request(url + "cn/furniture/4/offers?version=v", { method: "POST", body: "x" }),
     ),
   ).toBeInstanceOf(Response);
-  expect(marketQuery(request("cn/furniture/4/lookup?version=v", "POST"))).toMatchObject({
-    kind: "lookup",
+  expect(marketQuery(request("cn/crops/4/offers?version=v&ifEmpty=true", "POST"))).toMatchObject({
+    kind: "refresh",
     server: "cn",
+    category: "crops",
     itemId: 4,
+    ifEmpty: true,
   });
-});
-test("补查按区服、品类、物品和批次合并，先合并再检查容量与冷却", async () => {
-  const queue: Lookup[] = [];
-  for (let itemId = 1; itemId <= 20; itemId++)
-    expect(addLookup(queue, { ...lookup, itemId }, "batch", now + 1).status).toBe(202);
-  expect(
-    await addLookup(queue, { ...lookup, itemId: 1, onlyWithCode: true }, "batch", now + 2).json(),
-  ).toMatchObject({ state: "merged", expiresAt: new Date(now + 1).toISOString() });
-  const full = addLookup(queue, lookup, "batch", now + 1);
-  expect(full.status).toBe(429);
-  expect(full.headers.get("Retry-After")).toBe("60");
-  queue[0].done = now;
-  expect(addLookup(queue, { ...lookup, itemId: 1 }, "batch", now + 1).status).toBe(429);
-  expect(addLookup(queue, { ...lookup, itemId: 1 }, "different", now + 2).status).toBe(202);
 });
 function fixture() {
   const pages = demoCollection("asia", "furniture", now);
   const { board } = pages.snapshot;
   const store: BoardStore = {
     supported: true,
-    contacts: true,
-    lookup: true,
+    available: () => true,
     catalog: marketCatalog({
       crops: [1],
       goods: [
@@ -132,18 +138,22 @@ function fixture() {
     snapshot: () => pages.snapshot,
     categories: () => null,
     candidates: async () => pages.candidates,
-    enqueue: () => new Response(null, { status: 202 }),
+    refresh: vi.fn(async () => undefined),
   };
   return { board, store };
 }
-test("权限与快照状态决定明细和补查，解密过程中到期或切版也拒绝访问", async () => {
+test("账号与快照状态决定明细和补采，解密过程中到期或切版也拒绝访问", async () => {
   const { board, store } = fixture();
-  const q = { ...lookup, version: board.version! };
+  const q = { ...refresh, version: board.version! };
   const get = { ...q, kind: "offers", page: 1 } as const;
-  expect((await serveMarket(q, store)).status).toBe(202);
-  expect((await serveMarket({ ...q, onlyWithCode: true }, store)).status).toBe(403);
-  expect((await serveMarket(q, { ...store, lookup: false })).status).toBe(403);
-  expect((await serveMarket(get, { ...store, contacts: false })).status).toBe(403);
+  expect((await serveMarket(q, store)).status).toBe(200);
+  expect(store.refresh).toHaveBeenCalledOnce();
+  expect((await serveMarket({ ...q, ifEmpty: true }, store)).status).toBe(200);
+  expect(store.refresh).toHaveBeenCalledOnce();
+  expect((await serveMarket({ ...q, itemId: 7, ifEmpty: true }, store)).status).toBe(200);
+  expect(store.refresh).toHaveBeenCalledTimes(2);
+  expect((await serveMarket(q, { ...store, available: () => false })).status).toBe(403);
+  expect((await serveMarket(get, { ...store, available: () => false })).status).toBe(403);
   expect((await serveMarket({ ...get, itemId: 999 }, store)).status).toBe(404);
   expect(await (await serveMarket({ ...get, itemId: 7 }, store)).json()).toMatchObject({
     offers: [],
@@ -183,9 +193,47 @@ test("缓存不跨有效期，停发联系信息时同时清除带码统计", as
   expect(await ttl()).toBe("private, no-store");
   const delayed = await (await serveMarket(shop, store)).json();
   expect(delayed).toMatchObject({
-    furniture: { status: "unavailable", lookupEnabled: false, contactUntil: null },
+    furniture: { status: "unavailable", contactUntil: null },
   });
   expect(await (await serveMarket(shop, { ...store, supported: false })).json()).toMatchObject({
     furniture: { status: "unsupported" },
   });
+});
+
+test("只允许补采当期作物，返回所选筛选条件的第一页和未筛选的匿名统计", async () => {
+  const { store } = fixture();
+  const { snapshot, candidates } = demoCollection("asia", "crops", now);
+  const board = snapshot.board;
+  const call = vi.fn(async () => {
+    board.checkedAt[120027] = new Date(Date.now()).toISOString();
+    return undefined;
+  });
+  const crops: BoardStore = {
+    ...store,
+    catalog: marketCatalog({ crops: [120027, 1], goods: [] }),
+    snapshot: () => snapshot,
+    candidates: async () => candidates,
+    refresh: call,
+  };
+  const q = {
+    ...refresh,
+    category: "crops",
+    itemId: 120027,
+    version: board.version!,
+    onlyWithCode: true,
+  } as const;
+  expect((await serveMarket({ ...q, itemId: 1 }, crops)).status).toBe(404);
+  expect((await serveMarket({ ...q, version: "old" }, crops)).status).toBe(409);
+  expect(call).not.toHaveBeenCalled();
+  const result = await serveMarket(q, crops);
+  expect(result.headers.get("Cache-Control")).toBe("private, no-store");
+  expect(await result.json()).toMatchObject({
+    page: 1,
+    matchedPublisherCount: 6,
+    asOf: new Date(now).toISOString(),
+    item: { itemId: 120027, publisherCount: 9, withCodeCount: 6 },
+  });
+  vi.setSystemTime(Date.parse(board.contactUntil!));
+  expect((await serveMarket(q, crops)).status).toBe(409);
+  expect(call).toHaveBeenCalledOnce();
 });

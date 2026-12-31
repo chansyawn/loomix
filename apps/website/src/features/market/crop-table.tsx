@@ -38,11 +38,21 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
     board.contactUntil ? path : null,
     board.contactUntil,
     market.mismatch,
+    selected ? board.checkedAt[selected.id] : JSON.stringify(board.checkedAt),
   );
   const data = result?.data;
-  const [selectedRow, selectRow] = useState<{ path: string; index: number }>();
-  const selectedOffer = selectedRow?.path === path ? data?.offers[selectedRow.index] : undefined;
-  const selectedCrop = crops.find((crop) => crop.id === selectedOffer?.itemId);
+  const [selectedRow, selectRow] = useState<{
+    path: string;
+    index: number;
+    itemId: number;
+    stamp: string;
+  }>();
+  const selectedCrop =
+    selectedRow?.path === path ? crops.find((crop) => crop.id === selectedRow.itemId) : undefined;
+  const selectedOffer =
+    selectedRow?.path === path && selectedRow.stamp === JSON.stringify(board.checkedAt)
+      ? data?.offers[selectedRow.index]
+      : undefined;
   const ascending = search.priceOrder === "asc";
   const SortIcon = ascending ? ArrowUpIcon : ArrowDownIcon;
   if (!board.contactUntil) return null;
@@ -139,7 +149,14 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
                     <button
                       type="button"
                       className="grid max-w-full cursor-pointer rounded-sm text-start focus-visible:control-focus"
-                      onClick={() => selectRow({ path, index })}
+                      onClick={() =>
+                        selectRow({
+                          path,
+                          index,
+                          itemId: row.itemId,
+                          stamp: JSON.stringify(board.checkedAt),
+                        })
+                      }
                     >
                       <bdi className="inline-link wrap-anywhere">{row.nickname}</bdi>
                       {compact && (
@@ -160,7 +177,7 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
           </TableBody>
         </ResultsTable>
       )}
-      {selectedOffer && selectedCrop && (
+      {selectedCrop && (
         <OfferDialog
           item={{ id: selectedCrop.id, name: selectedCrop.name, category: "crops" }}
           {...market}

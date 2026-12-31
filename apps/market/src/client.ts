@@ -6,6 +6,7 @@ import { regions, upstreamList } from "./snapshot.ts";
 
 const envelope = z.object({ retcode: z.int(), data: z.unknown() });
 const role = z.object({ region: z.string(), game_uid: z.string().min(1), game_biz: z.string() });
+const activityRole = role.extend({ game: z.string().optional() });
 const roles = z.object({
   list: role
     .extend({ is_banned: z.boolean().optional(), is_chosen: z.boolean().optional() })
@@ -33,11 +34,12 @@ export type Failure =
   | "cancelled";
 
 export class CollectionError extends Error {
-  constructor(
-    readonly reason: Failure,
-    readonly retryAt = 0,
-  ) {
+  readonly reason: Failure;
+  readonly retryAt: number;
+  constructor(reason: Failure, retryAt = 0) {
     super(reason);
+    this.reason = reason;
+    this.retryAt = retryAt;
   }
 }
 export function failure(err: unknown) {
@@ -53,22 +55,26 @@ export class MarketClient {
   readonly session: Session;
   private readonly request: typeof fetch;
   private readonly active: () => boolean;
+  private readonly deadline: number;
   private restored = false;
   private selected?: z.output<typeof role>;
   constructor(
     account: Account,
     session: Session,
     active: () => boolean,
-    request: typeof fetch = (url, init) => fetch(url, init),
+    options: { request?: typeof fetch; deadline?: number } = {},
   ) {
     this.account = account;
     this.session = session;
-    this.request = request;
+    this.request = options.request ?? ((url, init) => fetch(url, init));
+    this.deadline = options.deadline ?? Infinity;
     this.active = active;
   }
 
   private async call(path: string, query: Record<string, string> = {}) {
     if (!this.active()) throw new CollectionError("cancelled");
+    const remaining = Math.min(8000, this.deadline - Date.now());
+    if (remaining <= 0) throw new CollectionError("upstream");
     const platform = platforms[this.account];
     const host = path === rolesPath ? platform.roles : platform.api;
     const url = new URL("https://" + host + path);
@@ -87,7 +93,7 @@ export class MarketClient {
         headers,
         body: login ? JSON.stringify(args) : undefined,
         redirect: "manual",
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(remaining),
       });
     } catch {
       throw new CollectionError("upstream");
@@ -123,7 +129,7 @@ export class MarketClient {
     return result.data;
   }
 
-  private async target(server: GameServer) {
+  async target(server: GameServer) {
     if (gameServers[server].region !== this.account) throw new CollectionError("wrong_role");
     const region = regions[server];
     const available = roles
@@ -137,11 +143,13 @@ export class MarketClient {
   }
 
   private async matches(target: z.output<typeof role>) {
-    const current = role.parse(await this.call(infoPath));
+    const current = activityRole.parse(await this.call(infoPath));
+    // 两端的 login/info 都可能返回空 game_biz。仅在游戏标识、区服和 UID 均匹配时接受。
+    if (current.game !== undefined && current.game !== "hyg") return false;
     return (
       current.region === target.region &&
       current.game_uid === target.game_uid &&
-      current.game_biz === target.game_biz
+      (current.game_biz === target.game_biz || (current.game_biz === "" && current.game === "hyg"))
     );
   }
 

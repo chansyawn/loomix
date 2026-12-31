@@ -12,6 +12,7 @@ import { defaultShopId, shopLocation } from "@/features/shops/location";
 import { useMarketBoard, type MarketData } from "./data";
 import { cropHint, publisherHint } from "./format";
 import { MarketStamp, MarketEmpty } from "./display";
+import { RefreshOffer } from "./refresh";
 import { OfferDialog, type SelectedItem } from "./offers";
 
 export type CropContentProps = { board: CropBoard; market: MarketData<"crops">; crops: Crop[] };
@@ -61,38 +62,51 @@ export function CropContent({
           className="grid grid-cols-[repeat(auto-fit,minmax(min(4.5rem,100%),1fr))] gap-1.5"
         >
           {crops.map(({ id, name, image, quote }) => (
-            <button
+            <div
               key={id}
-              type="button"
-              disabled={!quote || !board.contactUntil}
-              className="@container/crop grid min-w-0 items-center rounded-xl bg-muted/50 text-center wrap-anywhere tabular-nums focus-visible:control-focus enabled:cursor-pointer enabled:hover:bg-muted"
-              onClick={() => setItem({ id, name, category: "crops" })}
+              className="@container/market-card flex min-w-0 flex-wrap content-start items-center justify-center rounded-xl bg-muted/50 text-center"
             >
-              <div className="grid items-center justify-items-center gap-0.5 px-1 py-2 @min-[18rem]/crop:grid-cols-[auto_1fr_auto] @min-[18rem]/crop:gap-2 @min-[18rem]/crop:p-3">
-                <ResourceImage
-                  image={image}
-                  alt=""
-                  variant="sticker"
-                  className={children ? "size-12" : "size-9"}
-                />
-                <span className="grid gap-0.5 @min-[18rem]/crop:justify-self-start @min-[18rem]/crop:text-start">
-                  <span className="type-name">{name}</span>
-                  {children && quote && (
-                    <span className="hidden type-caption text-muted-foreground @min-[18rem]/crop:block">
-                      {publisherHint(quote)}
-                    </span>
-                  )}
-                </span>
-                <span className="grid gap-0.5 @min-[18rem]/crop:text-end">
-                  <strong className="font-heading text-lg">
-                    {quote ? m.market_max({ price: quote.maxPrice }) : "—"}
-                  </strong>
-                  <span className="type-caption text-muted-foreground">
-                    {quote ? cropHint(quote) : m.market_no_offer()}
+              <button
+                type="button"
+                disabled={!board.contactUntil}
+                className="@container/crop grid w-full min-w-0 items-center self-stretch rounded-xl text-center wrap-anywhere tabular-nums focus-visible:control-focus enabled:cursor-pointer enabled:hover:bg-muted @min-[21rem]/market-card:flex-1"
+                onClick={() => setItem({ id, name, category: "crops" })}
+              >
+                <div className="grid items-center justify-items-center gap-0.5 px-1 py-2 @min-[18rem]/crop:grid-cols-[auto_1fr_auto] @min-[18rem]/crop:gap-2 @min-[18rem]/crop:p-3">
+                  <ResourceImage
+                    image={image}
+                    alt=""
+                    variant="sticker"
+                    className={children ? "size-12" : "size-9"}
+                  />
+                  <span className="grid gap-0.5 @min-[18rem]/crop:justify-self-start @min-[18rem]/crop:text-start">
+                    <span className="type-name">{name}</span>
+                    {children && quote && (
+                      <span className="hidden type-caption text-muted-foreground @min-[18rem]/crop:block">
+                        {publisherHint(quote)}
+                      </span>
+                    )}
                   </span>
-                </span>
-              </div>
-            </button>
+                  <span className="grid gap-0.5 @min-[18rem]/crop:text-end">
+                    <strong className="font-heading text-lg">
+                      {quote ? m.market_max({ price: quote.maxPrice }) : "—"}
+                    </strong>
+                    <span className="type-caption text-muted-foreground">
+                      {quote ? cropHint(quote) : m.market_no_offer()}
+                    </span>
+                  </span>
+                </div>
+              </button>
+              {children && (
+                <RefreshOffer
+                  className="mb-1.5 @min-[21rem]/market-card:me-2 @min-[21rem]/market-card:mb-0"
+                  server={market.server}
+                  item={{ id, name, category: "crops" }}
+                  board={board}
+                  mismatch={market.mismatch}
+                />
+              )}
+            </div>
           ))}
         </div>
       ) : (

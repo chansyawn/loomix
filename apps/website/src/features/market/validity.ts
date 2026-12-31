@@ -5,6 +5,9 @@ import {
   type CropQuotes,
   type ItemOffers,
   type MarketOffer,
+  type CropOverview,
+  type ShopOverview,
+  type RefreshedOffers,
 } from "@loomix/schema/market";
 
 type Timing = Pick<MarketBoard, "status" | "asOf" | "validUntil" | "contactUntil">;
@@ -51,4 +54,37 @@ export function retryTime(response: Response, now: number) {
   const value = response.headers.get("Retry-After") ?? "";
   const retry = /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value);
   return Number.isFinite(retry) && retry > now ? retry : now + 60_000;
+}
+
+// 只更新匿名汇总，发布者身份始终不进入共享缓存。
+export function updateOverview(data: CropOverview | ShopOverview, page: RefreshedOffers) {
+  const { category, itemId, item, asOf, version } = page;
+  if (data.server !== page.server || (item && item.itemId !== itemId)) return;
+  const board =
+    "crops" in data
+      ? category === "crops"
+        ? data.crops
+        : undefined
+      : category !== "crops"
+        ? data[category]
+        : undefined;
+  if (
+    !board ||
+    board.version !== version ||
+    board.contactUntil !== page.contactUntil ||
+    !board.asOf ||
+    asOf < (board.checkedAt[itemId] ?? board.asOf)
+  )
+    return;
+  const items = board.items.filter((row) => row.itemId !== itemId);
+  if (item) items.push(item);
+  items.sort((a, b) => a.itemId - b.itemId);
+  return {
+    ...data,
+    [category]: {
+      ...board,
+      items,
+      checkedAt: { ...board.checkedAt, [itemId]: asOf },
+    },
+  };
 }

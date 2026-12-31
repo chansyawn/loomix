@@ -22,10 +22,7 @@ export default createServerEntry({
     const url = new URL(request.url);
     const { pathname } = url;
     if (pathname.startsWith("/api/market/"))
-      return withSiteHeaders(
-        request,
-        await marketGateway(request, env, __MARKET_LOCAL__, caches.default),
-      );
+      return withSiteHeaders(request, await marketGateway(request, env, caches.default));
     if (pathname.startsWith("/datasets/"))
       return withSiteHeaders(
         request,

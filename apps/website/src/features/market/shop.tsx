@@ -6,6 +6,7 @@ import { publisherHint, shopMarketCategory } from "./format";
 import type { ShopRow } from "@/features/shops/data";
 import { useMarketBoard, type MarketData } from "./data";
 import { MarketStamp, MarketEmpty, MarketToolbar } from "./display";
+import { RefreshOffer } from "./refresh";
 import { OfferDialog, type SelectedItem } from "./offers";
 
 type Selection = SelectedItem & { category: ShopCategory };
@@ -62,7 +63,6 @@ export function ShopMarketPanel({ market }: { market: ShopMarket }) {
           {...market}
           item={item}
           board={data[item.category]}
-          lookup={data[item.category].lookupEnabled}
           close={() => select(undefined)}
         />
       )}
@@ -106,18 +106,26 @@ export function ShopMarketCell({
       </span>
     );
   const item = market.items.get(row.id);
-  const interactive = !!board.contactUntil && (!!item || board.lookupEnabled);
+  const selected = { id: row.id, name: row.name, category };
   const text = publisherHint(item);
-  if (!interactive) return <div className="type-caption text-muted-foreground">{text}</div>;
+  if (!board.contactUntil) return <div className="type-caption text-muted-foreground">{text}</div>;
   return (
-    <button
-      type="button"
-      className="inline-flex max-w-full cursor-pointer items-center inline-link rounded-sm type-caption focus-visible:control-focus"
-      aria-label={[row.name, m.market_shops(), text].join(" · ")}
-      onClick={() => market.select({ id: row.id, name: row.name, category })}
-    >
-      <span className="min-w-0 wrap-anywhere whitespace-normal">{text}</span>
-      <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
-    </button>
+    <div className="flex flex-wrap items-center justify-center gap-x-0.5 gap-y-1 md:gap-x-1.5">
+      <button
+        type="button"
+        className="inline-flex max-w-[calc(100%-2.25rem)] min-w-0 cursor-pointer items-center inline-link rounded-sm text-center type-caption focus-visible:control-focus"
+        aria-label={[row.name, m.market_shops(), text].join(" · ")}
+        onClick={() => market.select(selected)}
+      >
+        <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
+        {!compact && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
+      </button>
+      <RefreshOffer
+        server={market.server}
+        board={board}
+        item={selected}
+        mismatch={market.mismatch}
+      />
+    </div>
   );
 }

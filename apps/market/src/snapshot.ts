@@ -51,7 +51,7 @@ export type Snapshot = {
 };
 export type Collection = { snapshot: Snapshot; candidates: Candidate[]; unmapped: number };
 
-export function aggregate(category: MarketCategory, rows: Candidate[], contacts: boolean) {
+export function aggregate(category: MarketCategory, rows: Candidate[]) {
   const grouped = new Map<number, Candidate[]>();
   for (const row of rows) {
     const group = grouped.get(row.itemId) ?? [];
@@ -59,14 +59,14 @@ export function aggregate(category: MarketCategory, rows: Candidate[], contacts:
     grouped.set(row.itemId, group);
   }
   return Array.from(grouped, ([itemId, values]): CropItem | ShopItem => {
-    const coded = contacts ? values.filter((v) => v.visitCode) : [];
+    const coded = values.filter((v) => v.visitCode);
     const prices = values.map((v) => v.price);
     const base = {
       itemId,
       minPrice: Math.min(...prices),
       maxPrice: Math.max(...prices),
       publisherCount: new Set(values.map((v) => v.uid)).size,
-      withCodeCount: contacts ? new Set(coded.map((v) => v.uid)).size : null,
+      withCodeCount: new Set(coded.map((v) => v.uid)).size,
     };
     if (category === "crops")
       return {
@@ -86,7 +86,6 @@ export function collect(
   lists: SourceList[],
   catalog: MarketCatalog,
   asOf: number,
-  contacts: boolean,
   filterItemIds: number[] | null = null,
 ): Collection {
   const first = lists[0];
@@ -138,7 +137,7 @@ export function collect(
         price: item.price,
         uid: publisher.uid,
         nickname: publisher.nickname,
-        visitCode: contacts ? row.visit_code.trim() || null : null,
+        visitCode: row.visit_code.trim() || null,
         visitCodeExpiresAt: null,
       });
     }
@@ -153,13 +152,14 @@ export function collect(
     refreshEndAt: new Date(end).toISOString(),
     asOf: new Date(asOf).toISOString(),
     validUntil: until(3 * marketInterval),
-    contactUntil: contacts ? until(marketInterval) : null,
+    contactUntil: until(marketInterval),
     sample: { received, expired, included: candidates.length },
-    items: aggregate(category, candidates, contacts),
+    items: aggregate(category, candidates),
+    checkedAt: {},
   };
   return {
     snapshot: { board, category, filterItemIds },
-    candidates: contacts ? candidates : [],
+    candidates,
     unmapped,
   };
 }
@@ -172,6 +172,7 @@ export function emptySnapshot(category: MarketCategory, unsupported = false): Sn
       status: unsupported ? "unsupported" : "unavailable",
       coverage: "sample",
       items: [],
+      checkedAt: {},
       version: null,
       asOf: null,
       contactUntil: null,

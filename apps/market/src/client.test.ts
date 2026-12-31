@@ -12,14 +12,12 @@ function profile(server: GameServer) {
   return { region: regions[server], game_biz: biz, game_uid: "fake-" + server };
 }
 const list = { entries: [], cur_batch_id: 41, cur_refresh_end_time: "1900000000" };
-function clientFor(server: GameServer, replies: Response[]) {
+function clientFor(server: GameServer, replies: Response[], deadline?: number) {
   const calls: { url: URL; method: string; headers: Headers; body: unknown }[] = [];
   const account = gameServers[server].region;
-  const client = new MarketClient(
-    account,
-    [],
-    () => true,
-    async (input, init) => {
+  const client = new MarketClient(account, [], () => true, {
+    deadline,
+    request: async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input);
       calls.push({
         url,
@@ -31,9 +29,14 @@ function clientFor(server: GameServer, replies: Response[]) {
       if (!response) throw new Error("额外请求");
       return response;
     },
-  );
+  });
   return { client, calls };
 }
+test("超过单品请求的总时限后不再向上游发出请求", async () => {
+  const { client, calls } = clientFor("asia", [], Date.now() - 1);
+  await expect(client.start("asia")).rejects.toMatchObject({ reason: "upstream" });
+  expect(calls).toHaveLength(0);
+});
 
 for (const server of serverIds) {
   test(server + " 只使用本平台角色，并在切换后核对实际 UID 和区服", async () => {
@@ -43,7 +46,7 @@ for (const server of serverIds) {
       reply({ list: [target] }),
       reply({ ...target, game_uid: "old" }),
       reply({}, 0, { "Set-Cookie": "e_hyg_token=example; Path=/; Max-Age=90" }),
-      reply(target),
+      reply({ ...target, game: "hyg", game_biz: "" }),
       reply(list),
     ]);
     await client.start(server);
@@ -63,6 +66,31 @@ for (const server of serverIds) {
     expect(sessionHeader(client.session, calls[3].url, Date.now() + 91000)).toBe("");
   });
 }
+test("活动复核仅在明确为本游戏且区服、UID 一致时接受空业务标识", async () => {
+  const target = profile("asia");
+  const current = { ...target, game: "hyg", game_biz: "" };
+  const existing = clientFor("asia", [reply({ list: [target] }), reply(current)]);
+  await existing.client.start("asia");
+  expect(existing.calls).toHaveLength(2);
+  for (const mismatch of [
+    { game: undefined },
+    { game: "other" },
+    { game_biz: "hyg_cn" },
+    { region: regions.europe },
+    { game_uid: "other" },
+    { game: "other", game_biz: target.game_biz },
+  ]) {
+    const bad = { ...current, ...mismatch };
+    const { client } = clientFor("asia", [
+      reply({ list: [target] }),
+      reply(bad),
+      reply(target),
+      reply(bad),
+    ]);
+    await expect(client.start("asia")).rejects.toMatchObject({ reason: "wrong_role" });
+    await expect(client.list("asia", "crops")).rejects.toMatchObject({ reason: "wrong_role" });
+  }
+});
 test("角色列表需匹配账号和目标服，缺角色、被禁、选中错误或跨平台均不得继续取样", async () => {
   const target = profile("asia");
   const absent = clientFor("asia", [

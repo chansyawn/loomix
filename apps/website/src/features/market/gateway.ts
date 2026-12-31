@@ -6,21 +6,20 @@ type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boo
 export type MarketBindings = {
   MARKET?: { fetch: (req: Request) => Promise<Response> };
   MARKET_READ_LIMIT?: RateLimiter;
-  MARKET_LOOKUP_LIMIT?: RateLimiter;
+  MARKET_REFRESH_LIMIT?: RateLimiter;
 };
 
 export async function marketGateway(
   request: Request,
   env: MarketBindings,
-  local: "demo" | "worker" | undefined,
-  cache?: Pick<Cache, "match" | "put">,
+  cache?: Pick<Cache, "match" | "put"> & Partial<Pick<Cache, "delete">>,
 ) {
   const url = new URL(request.url);
   const query = marketQuery(request);
   if (query instanceof Response) return query;
-  const lookup = query.kind === "lookup";
+  const refresh = query.kind === "refresh";
   if (
-    lookup &&
+    refresh &&
     (request.headers.get("Origin") !== url.origin ||
       request.headers.get("Sec-Fetch-Site") === "cross-site")
   )
@@ -28,23 +27,11 @@ export async function marketGateway(
   const route = url.pathname + url.search;
   const internal = new Request("https://market.internal" + route, {
     method: request.method,
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(refresh ? 35_000 : 8000),
   });
   try {
     // 预览仅使用样例，不依赖 Cloudflare 是否继承了某个生产绑定。
-    if (local === "demo" || isPreviewHostname(url.hostname)) return await demoResponse(internal);
-    if (local === "worker") {
-      const response = await fetch("http://127.0.0.1:8787" + route, {
-        method: request.method,
-        redirect: "manual",
-        signal: internal.signal,
-      });
-      if (response.status >= 300 && response.status < 400) {
-        await response.body?.cancel();
-        return problem("unavailable");
-      }
-      return response;
-    }
+    if (isPreviewHostname(url.hostname)) return await demoResponse(internal);
     if (!env.MARKET) return problem("unavailable");
     if (query.kind === "shop" || query.kind === "crops") {
       const key = new Request(url.origin + url.pathname);
@@ -65,11 +52,17 @@ export async function marketGateway(
         await cache.put(key, board.clone()).catch(() => undefined);
       return board;
     }
-    const limiter = lookup ? env.MARKET_LOOKUP_LIMIT : env.MARKET_READ_LIMIT;
+    const limiter = refresh ? env.MARKET_REFRESH_LIMIT : env.MARKET_READ_LIMIT;
     if (!limiter) return problem("disabled");
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
     if (!(await limiter.limit({ key: ip })).success) return problem("rate_limited");
-    return await env.MARKET.fetch(internal);
+    const result = await env.MARKET.fetch(internal);
+    if (query.kind === "refresh" && result.ok && cache?.delete) {
+      const path = query.category === "crops" ? "crops" : "shop";
+      const summary = new URL("../../" + path, url);
+      await cache.delete(new Request(summary)).catch(() => false);
+    }
+    return result;
   } catch {
     return problem("unavailable");
   }

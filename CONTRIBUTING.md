@@ -15,14 +15,14 @@ vp run dev
 
 ## 环境配置
 
-本地仅从当前 worktree 根目录的 `.env` 读取项目配置，修改后重启开发服务器。CI 单独注入变量。`LOOMIX_DEV_RESOURCES` 选择开发服务器的资源来源。
+本地从当前 worktree 根目录的 `.env` 读取项目配置，修改后重启开发服务器。市集测试账号凭据单独管理。CI 单独注入变量。`LOOMIX_DEV_RESOURCES` 选择开发服务器的资源来源。
 
 - `published`（默认）通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料、图片和视频。
 - `local` 读取当前工作区的 `resources/website/`。按[客户端资源提取](tools/extraction/README.md#首次配置)准备快照并安装资源包。
 
 默认生产构建读取工作区的 [resource-address.json](apps/website/resource-address.json)，独立于开发服务器的资源选择。
 
-网站市集默认使用演示样本。联调独立 Worker 和本地 Durable Objects 时，按[好星友市集](apps/market/README.md#本地联调)配置 `LOOMIX_DEV_MARKET`，无需生产凭据。
+在根目录 `.env` 设置 `LOOMIX_DEV_MARKET=demo`（演示）或 `live`（专用测试账号）。两种模式都由 `vp run dev` 启动网站、市集 Worker 和本地定时采集。测试账号配置见[好星友市集](apps/market/README.md#本地联调)。
 
 ### T3 Worktree
 

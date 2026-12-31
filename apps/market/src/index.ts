@@ -1,71 +1,30 @@
 import { DurableObject } from "cloudflare:workers";
-import { z } from "zod";
-import { gameServers, serverIds, type GameServer } from "@loomix/schema/game-servers";
-import { marketCategories, marketCron, marketInterval } from "@loomix/schema/market";
-import generated from "../.wrangler/catalog.market.json";
+import { gameServers } from "@loomix/schema/game-servers";
+import { marketCron } from "@loomix/schema/market";
+import generated from "../generated/catalog.market.json";
+import { accountSettings, type AccountEnv } from "./account.ts";
 import { marketCatalog } from "./catalog.ts";
-import { MarketClient } from "./client.ts";
 import { Collector } from "./collector.ts";
-import { demoCollection } from "./demo.ts";
 import { marketQuery, problem } from "./request.ts";
 import { serveMarket } from "./serve.ts";
-import { initialSession, sessionKey, type Account } from "./session.ts";
+import type { Account } from "./session.ts";
 import { MarketStorage } from "./storage.ts";
+import { AccountTasks } from "./tasks.ts";
 
-type Env = {
-  ACCOUNTS: DurableObjectNamespace<MarketAccount>;
-  MARKET_CN?: string;
-  MARKET_GLOBAL?: string;
-  MARKET_KEY?: string;
-  MARKET_MODE?: string;
-};
-const servers = z.array(z.enum(serverIds));
-const permission = z.union([z.boolean(), servers]).default(false);
-const configSchema = z.strictObject({
-  servers: servers.optional(),
-  revision: z.string().min(1),
-  cookie: z.string().min(1),
-  contacts: permission,
-  lookup: permission,
-});
+type Env = AccountEnv & { ACCOUNTS: DurableObjectNamespace<MarketAccount> };
 const catalog = marketCatalog(generated);
 
-function settings(env: Env, account: Account) {
-  const secret = account === "cn" ? env.MARKET_CN : env.MARKET_GLOBAL;
-  if (env.MARKET_MODE === "demo")
-    return { revision: "demo", contacts: true, lookup: true, cookie: "", servers: undefined };
-  if (!secret || !env.MARKET_KEY) return;
-  try {
-    return configSchema.parse(JSON.parse(secret));
-  } catch {
-    // JSON 和校验错误都可能包含原始凭据，不能被运行时日志记录。
-    throw new Error("市集账号配置无效");
-  }
-}
-function access(config: z.output<typeof configSchema> | undefined, server: GameServer) {
-  if (!config || (config.servers && !config.servers.includes(server))) return;
-  const allowed = (grant: boolean | GameServer[]) =>
-    typeof grant === "boolean" ? grant : grant.includes(server);
-  const contacts = allowed(config.contacts);
-  return { contacts, lookup: contacts && allowed(config.lookup) };
-}
-function keyFor(env: Env) {
-  if (env.MARKET_MODE === "demo") return sessionKey(btoa("0".repeat(32)));
-  return sessionKey(env.MARKET_KEY!);
-}
-
 export class MarketAccount extends DurableObject<Env> {
-  private store: MarketStorage;
+  private readonly store: MarketStorage;
+  private readonly tasks = new AccountTasks();
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.store = new MarketStorage(ctx.storage);
   }
-
   async alarm() {
     this.store.expire(Date.now());
     await this.scheduleCleanup();
   }
-
   private async scheduleCleanup() {
     const [result] = this.ctx.storage.sql
       .exec<{ due: number | null }>(
@@ -76,32 +35,15 @@ export class MarketAccount extends DurableObject<Env> {
   }
 
   async update(account: Account, scheduled: number) {
-    const cfg = settings(this.env, account);
-    if (!cfg) return;
-    const store = this.store;
-    const run = store.start(Math.floor(scheduled / marketInterval), cfg.revision, Date.now());
-    if (!run) return;
+    const cfg = await accountSettings(this.env, account);
+    if (!cfg) {
+      if (this.store.db.kv.get("fingerprint") || this.store.db.kv.get("revision"))
+        this.store.reset();
+      return;
+    }
     try {
-      const key = await keyFor(this.env);
-      if (this.env.MARKET_MODE === "demo") {
-        for (const server of serverIds.filter((id) => gameServers[id].region === account)) {
-          for (const category of marketCategories)
-            await store.save(run, server, demoCollection(server, category, Date.now()), key);
-        }
-        return;
-      }
-      const session =
-        (await store.session(key, cfg.revision)) ?? initialSession(account, cfg.cookie);
-      const client = new MarketClient(account, session, () => store.active(run));
-      try {
-        await new Collector(store, run, client, catalog, key, (server) =>
-          access(cfg, server),
-        ).runAll();
-      } finally {
-        await store.saveSession(run, key, cfg.revision, session);
-      }
+      await new Collector(this.store, cfg, catalog, this.tasks).runAll(scheduled);
     } finally {
-      store.finish(run);
       await this.scheduleCleanup();
     }
   }
@@ -109,31 +51,21 @@ export class MarketAccount extends DurableObject<Env> {
   async fetch(request: Request) {
     const q = marketQuery(request);
     if (q instanceof Response) return q;
-    const server = q.server;
-    const account = gameServers[server].region;
-    const cfg = settings(this.env, account);
+    const { server } = q;
+    const cfg = await accountSettings(this.env, gameServers[server].region);
     const store = this.store;
-    const permissions = access(cfg, server);
-    const enabled = !!cfg && !!permissions && cfg.revision === store.db.kv.get<string>("revision");
-    const live =
-      enabled &&
-      !store.db.kv.get<boolean>("paused") &&
-      (store.db.kv.get<number>("backoff") ?? 0) <= Date.now();
+    const enabled = () => !!cfg && store.matches(cfg.fingerprint);
     const response = await serveMarket(q, {
-      supported: !!permissions && !(enabled && store.db.kv.get<boolean>("missing/" + server)),
-      contacts: !!permissions?.contacts && live,
-      lookup: !!permissions?.lookup && live,
+      supported: !!cfg && !(enabled() && store.db.kv.get<boolean>("missing/" + server)),
+      available: () =>
+        enabled() && store.available() && !store.db.kv.get<boolean>("missing/" + server),
       catalog,
-      snapshot: (c) =>
-        enabled && cfg?.revision === store.db.kv.get<string>("revision")
-          ? store.snapshot(server, c)
-          : undefined,
-      categories: () => (enabled ? store.categories(server) : null),
-      candidates: async (c, version) =>
-        store.candidates(server, c, version, await keyFor(this.env)),
-      enqueue: (query, batch, expires) => store.enqueue(query, batch, expires),
+      snapshot: (c) => (enabled() ? store.snapshot(server, c) : undefined),
+      categories: () => (enabled() ? store.categories(server) : null),
+      candidates: (c, version) => store.candidates(server, c, version, cfg!.key),
+      refresh: (query) => new Collector(store, cfg!, catalog, this.tasks).refresh(query),
     });
-    if (this.env.MARKET_MODE === "demo") response.headers.set("X-Loomix-Sample", "demo");
+    if (cfg?.demo) response.headers.set("X-Loomix-Sample", "demo");
     return response;
   }
 }

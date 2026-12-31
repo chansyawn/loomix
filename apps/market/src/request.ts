@@ -4,17 +4,21 @@ import {
   marketCategories,
   type MarketCategory,
   type MarketProblem,
-  type ShopCategory,
 } from "@loomix/schema/market";
 type Selection = { server: GameServer; version: string; onlyWithCode: boolean };
 export type OfferQuery = Selection & { page: number } & (
     | { kind: "quotes"; category: "crops"; itemId?: number; asc: boolean }
     | { kind: "offers"; category: MarketCategory; itemId: number }
   );
-export type LookupQuery = Selection & { kind: "lookup"; category: ShopCategory; itemId: number };
+export type RefreshQuery = Selection & {
+  kind: "refresh";
+  category: MarketCategory;
+  itemId: number;
+  ifEmpty: boolean;
+};
 export type MarketQuery =
   | OfferQuery
-  | LookupQuery
+  | RefreshQuery
   | { kind: "crops"; server: GameServer }
   | { kind: "shop"; server: GameServer };
 
@@ -57,28 +61,29 @@ export function marketQuery(req: Request): MarketQuery | Response {
   }
   const category = marketCategories.find((c) => c === part);
   const quotes = category === "crops" && third === "offers" && last === undefined;
-  const lookup = last === "lookup";
-  if (!category || (!quotes && !lookup && last !== "offers") || (lookup && category === "crops"))
-    return problem("not_found");
+  const refresh = req.method === "POST";
+  if (!category || (!quotes && last !== "offers")) return problem("not_found");
   const allowed = [
     "onlyWithCode",
     "version",
-    ...(!lookup ? ["page"] : []),
+    refresh ? "ifEmpty" : "page",
     ...(quotes ? ["itemId", "priceOrder"] : []),
   ];
   if (
-    req.method !== (lookup ? "POST" : "GET") ||
+    (refresh ? quotes : req.method !== "GET") ||
     (req.body && req.headers.get("content-length") !== "0") ||
     [...params.keys()].some((key) => !allowed.includes(key) || params.getAll(key).length > 1)
   )
     return problem("invalid_request");
   const version = params.get("version");
   const flag = params.get("onlyWithCode") ?? "false";
+  const ifEmpty = params.get("ifEmpty") ?? "false";
   const page = positive(params.get("page") ?? "1");
   if (
     !version ||
     !/^[A-Za-z0-9_-]{1,128}$/.test(version) ||
     !["true", "false"].includes(flag) ||
+    !["true", "false"].includes(ifEmpty) ||
     !page ||
     page > 10000
   )
@@ -93,6 +98,6 @@ export function marketQuery(req: Request): MarketQuery | Response {
   }
   const itemId = positive(third);
   if (!itemId) return problem("not_found");
-  if (lookup && category !== "crops") return { ...base, kind: "lookup", category, itemId };
+  if (refresh) return { ...base, kind: "refresh", category, itemId, ifEmpty: ifEmpty === "true" };
   return { ...base, kind: "offers", category, itemId, page };
 }

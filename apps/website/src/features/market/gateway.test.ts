@@ -17,11 +17,11 @@ function service() {
   const env: MarketBindings = {
     MARKET: { fetch },
     MARKET_READ_LIMIT: { limit: allow },
-    MARKET_LOOKUP_LIMIT: { limit: demand },
+    MARKET_REFRESH_LIMIT: { limit: demand },
   };
   return { fetch, allow, demand, env };
 }
-const lookup = "america/furniture/9/lookup?version=v";
+const refresh = "america/furniture/9/offers?version=v";
 const offers = "asia/crops/1/offers?version=v";
 test("按白名单构造内部请求，浏览器标识、Cookie 与认证头不进入市集服务", async () => {
   const { env, fetch, allow, demand } = service();
@@ -35,7 +35,6 @@ test("按白名单构造内部请求，浏览器标识、Cookie 与认证头不�
       },
     }),
     env,
-    undefined,
   );
   expect(response.status).toBe(200);
   expect(allow).toHaveBeenCalledWith({ key: "192.0.2.9" });
@@ -44,76 +43,60 @@ test("按白名单构造内部请求，浏览器标识、Cookie 与认证头不�
   expect(internal.url).toBe("https://market.internal/api/market/v1/" + offers);
   expect([...internal.headers.keys()]).toEqual([]);
   expect(internal.body).toBeNull();
-  expect((await marketGateway(api("asia/crops?url=other"), env, undefined)).status).toBe(400);
+  expect((await marketGateway(api("asia/crops?url=other"), env)).status).toBe(400);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
-test("登记仅接受同源无正文 POST，明细和补查分别限流，绑定缺失时拒绝", async () => {
+test("补采仅接受同源无正文 POST，明细和补采分别限流，绑定缺失时拒绝", async () => {
   const { env, fetch, allow, demand } = service();
   for (const headers of [
     new Headers(),
     new Headers({ Origin: "https://example.com" }),
     new Headers({ Origin: origin, "Sec-Fetch-Site": "cross-site" }),
   ]) {
-    expect(
-      (await marketGateway(api(lookup, { method: "POST", headers }), env, undefined)).status,
-    ).toBe(403);
+    expect((await marketGateway(api(refresh, { method: "POST", headers }), env)).status).toBe(403);
   }
   expect(demand).not.toHaveBeenCalled();
   demand.mockResolvedValue({ success: false });
   const response = await marketGateway(
-    api(lookup, { method: "POST", headers: { Origin: origin } }),
+    api(refresh, { method: "POST", headers: { Origin: origin } }),
     env,
-    undefined,
   );
   expect(response.status).toBe(429);
   expect(response.headers.get("Retry-After")).toBe("60");
   expect(allow).not.toHaveBeenCalled();
-  expect((await marketGateway(api(offers), { MARKET: env.MARKET }, undefined)).status).toBe(403);
+  expect((await marketGateway(api(offers), { MARKET: env.MARKET })).status).toBe(403);
   expect(fetch).not.toHaveBeenCalled();
-  expect((await marketGateway(api("cn/shop"), {}, undefined)).status).toBe(503);
+  expect((await marketGateway(api("cn/shop"), {})).status).toBe(503);
   fetch.mockRejectedValueOnce(new Error("sensitive upstream failure"));
-  const bad = await marketGateway(api("cn/crops"), env, undefined);
+  const bad = await marketGateway(api("cn/crops"), env);
   expect(await bad.json()).toEqual({ code: "unavailable" });
   expect(bad.headers.get("Cache-Control")).toBe("private, no-store");
 });
-test("PR 与本地演示不访问生产绑定，五服示例不混用", async () => {
-  const { env, fetch } = service();
+test("PR 预览独立使用演示数据，本地与正式站都通过绑定发起补采", async () => {
+  const { env, fetch, demand } = service();
   const preview = await marketGateway(
     api("asia/crops", undefined, "https://pr-123.preview.loomix.fun"),
     env,
-    undefined,
   );
-  const local = await marketGateway(api("europe/crops"), env, "demo");
   expect(preview.headers.get("X-Loomix-Sample")).toBe("demo");
   expect(await preview.json()).toMatchObject({ server: "asia" });
-  expect(await local.json()).toMatchObject({ server: "europe" });
   expect(fetch).not.toHaveBeenCalled();
-});
-test("本地联调使用固定回环地址，不转发访客请求头，也不跟随重定向", async () => {
-  const { env, fetch: binding } = service();
-  const local = vi
-    .spyOn(globalThis, "fetch")
-    .mockResolvedValueOnce(Response.json({ state: "queued" }, { status: 202 }))
-    .mockResolvedValueOnce(Response.redirect("https://example.com", 307));
-  try {
-    const response = await marketGateway(
-      api(lookup, { method: "POST", headers: { Origin: origin, Authorization: "Bearer example" } }),
+  for (const base of ["http://localhost:3250", origin]) {
+    const result = await marketGateway(
+      api(
+        refresh,
+        { method: "POST", headers: { Origin: base, Authorization: "Bearer dummy" } },
+        base,
+      ),
       env,
-      "worker",
     );
-    expect(response.status).toBe(202);
-    const [url, init] = local.mock.calls[0];
-    expect(url).toBe("http://127.0.0.1:8787/api/market/v1/" + lookup);
-    expect(init).toMatchObject({ method: "POST", redirect: "manual" });
-    expect(init?.headers).toBeUndefined();
-    const redirect = await marketGateway(api(offers), env, "worker");
-    expect(redirect.status).toBe(503);
-    expect(redirect.headers.has("Location")).toBe(false);
-    expect(local).toHaveBeenCalledTimes(2);
-    expect(binding).not.toHaveBeenCalled();
-  } finally {
-    local.mockRestore();
+    expect(result.status).toBe(200);
+    const internal = fetch.mock.calls.at(-1)![0];
+    expect(internal.method).toBe("POST");
+    expect([...internal.headers.keys()]).toEqual([]);
+    expect(internal.url).toBe("https://market.internal/api/market/v1/" + refresh);
   }
+  expect(demand).toHaveBeenCalledTimes(2);
 });
 
 test("只短缓存匿名汇总，强制刷新绕过缓存，缓存异常、不可用响应和明细均不写入", async () => {
@@ -122,7 +105,7 @@ test("只短缓存匿名汇总，强制刷新绕过缓存，缓存异常、不�
   const match = vi.fn(async (): Promise<Response | undefined> => undefined);
   const cache = { put, match };
   const read = (path: string, headers?: HeadersInit) =>
-    marketGateway(api(path, { headers }), env, undefined, cache);
+    marketGateway(api(path, { headers }), env, cache);
   await read("cn/crops");
   expect(put).toHaveBeenCalledTimes(1);
   match.mockResolvedValueOnce(Response.json({ cached: true }));
@@ -139,4 +122,22 @@ test("只短缓存匿名汇总，强制刷新绕过缓存，缓存异常、不�
   );
   expect((await read("asia/shop")).status).toBe(200);
   expect(put).toHaveBeenCalledTimes(2);
+});
+
+test("补采成功只清理对应区服和板块的匿名汇总，失败沿用旧缓存", async () => {
+  const { env, fetch } = service();
+  const deleted = vi.fn(async (_key: RequestInfo | URL) => true);
+  const cache = { match: vi.fn(), put: vi.fn(), delete: deleted };
+  const post = (path: string) =>
+    marketGateway(api(path, { method: "POST", headers: { Origin: origin } }), env, cache);
+  await post(refresh);
+  await post(offers + "&ifEmpty=true");
+  fetch.mockResolvedValueOnce(new Response(null, { status: 409 }));
+  await post(refresh);
+  expect(deleted.mock.calls.map(([key]) => (key as Request).url)).toEqual([
+    origin + "/api/market/v1/america/shop",
+    origin + "/api/market/v1/asia/crops",
+  ]);
+  expect(cache.match).not.toHaveBeenCalled();
+  expect(cache.put).not.toHaveBeenCalled();
 });

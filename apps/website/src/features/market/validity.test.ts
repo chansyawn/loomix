@@ -1,6 +1,12 @@
-import type { ItemOffers, MarketOffer } from "@loomix/schema/market";
+import type {
+  ItemOffers,
+  MarketOffer,
+  RefreshedOffers,
+  ShopBoard,
+  ShopOverview,
+} from "@loomix/schema/market";
 import { expect, test } from "vite-plus/test";
-import { boardTiming, codeDeadline, retryTime, validOfferPage } from "./validity";
+import { boardTiming, codeDeadline, retryTime, updateOverview, validOfferPage } from "./validity";
 
 const now = Date.UTC(2026, 11, 30);
 const end = new Date(now + 120_000).toISOString();
@@ -89,4 +95,73 @@ test("码的独立期限只能缩短展示窗口，等待时间遵从数字和�
   expect(wait("7")).toBe(now + 7000);
   expect(wait(new Date(now + 20000).toUTCString())).toBe(now + 20000);
   expect(wait("unknown")).toBe(now + 60_000);
+});
+
+test("补采只替换同服同版的指定物品，保留其他时间和品类，匿名汇总不含发布者", () => {
+  const item = {
+    itemId: page.itemId,
+    minPrice: 10,
+    maxPrice: 11,
+    withCodeCount: 1,
+    publisherCount: 2,
+    sources: [{ goodsId: 123, categoryL2Id: null }],
+  };
+  const board: ShopBoard = {
+    status: "fresh",
+    coverage: "sample",
+    validUntil: end,
+    contactUntil: end,
+    asOf: page.asOf,
+    version: page.version,
+    batchId: "a",
+    refreshEndAt: end,
+    sample: null,
+    items: [{ ...item, itemId: 20 }],
+    checkedAt: { 20: page.asOf },
+  };
+  const data: ShopOverview = {
+    server: page.server,
+    clothing: board,
+    furniture: board,
+    categories: null,
+  };
+  const checked = new Date(now + 1000).toISOString();
+  const result: RefreshedOffers = {
+    ...page,
+    item,
+    asOf: checked,
+    page: 1,
+    offers: [
+      {
+        nickname: "private",
+        uid: "demo",
+        visitCode: "hidden",
+        price: 10,
+        goodsId: 123,
+        visitCodeExpiresAt: null,
+      },
+    ],
+  };
+  const next = updateOverview(data, result)!;
+  expect(next).toMatchObject({
+    clothing: {
+      items: [board.items[0], item],
+      checkedAt: { 20: page.asOf, [item.itemId]: checked },
+    },
+  });
+  expect("furniture" in next && next.furniture).toBe(board);
+  expect(board.items).toHaveLength(1);
+  expect(JSON.stringify(next)).not.toMatch(/nickname|uid|visitCode|private|hidden/);
+  for (const patch of [
+    { server: "asia" },
+    { category: "crops" },
+    { version: "old" },
+    { contactUntil: "other" },
+    { asOf: page.asOf },
+    { itemId: 20 },
+  ] as const)
+    expect(updateOverview(next, { ...result, ...patch })).toBeUndefined();
+  expect(updateOverview(next, { ...result, item: null })).toMatchObject({
+    clothing: { items: board.items },
+  });
 });

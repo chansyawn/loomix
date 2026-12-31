@@ -23,8 +23,8 @@
 [Deploy website](.github/workflows/deploy-website.yml) 在推送到 `master` 时按[受影响路径](.github/deploy-targets.sh)选择发布任务。仅修改采集逻辑时只运行 [Deploy market](.github/workflows/deploy-market.yml)，仅修改界面时只发布网站。两端都受影响时，按市集、网站的顺序发布。手动运行各工作流只发对应端。预览使用虚构样例，[预览配置](apps/website/wrangler.jsonc)不绑定生产市集。
 
 1. 在同一个 Cloudflare 账户配置私有 Worker `loomix-market`。GitHub 环境 `market-production-publisher` 只允许 `master`，配置独立的 `MARKET_DEPLOY_TOKEN`，使用已有的 `CLOUDFLARE_ACCOUNT_ID`。核查所有可编辑 Worker 脚本的令牌和分支权限，网站与预览的发布者可能仍有权限更改采集代码。
-2. 首次先运行 **Deploy market**，按 [Wrangler 配置](apps/market/wrangler.jsonc)创建 SQLite Durable Object 命名空间和定时触发器。无需公网路由。按[好星友市集](apps/market/README.md#维护账号)配置运行时凭据。先检查单区汇总，再逐服验证连续切换、过期清理和授权范围。回滚代码前核对存储迁移兼容性。
-3. 确认网站的限流命名空间在账户内独立，部署网站并检查同源汇总、明细限流和官方入口。只有网站通过 [Service Binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) 访问市集。旧页面仍可能打开，改变接口含义时保留旧版本并行服务。
+2. 首次先运行 **Deploy market**，按 [Wrangler 配置](apps/market/wrangler.jsonc)创建 SQLite Durable Object 命名空间和定时触发器。无需公网路由。按[好星友市集](apps/market/README.md#维护账号)运行 `vp run market:account` 配置生产账号。所有已绑定角色的区服都会启用明细和补采，添加账号前核对许可范围。若仍使用旧版 JSON 凭据，发布市集后须替换为单行 Cookie，再验证各服汇总、连续切换与过期清理。回滚前核对凭据格式与存储兼容性。
+3. 确认网站的限流命名空间在账户内独立，部署网站并检查同源汇总、明细与补采限流、官方入口。只有网站通过 [Service Binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) 访问市集。旧页面仍可能打开，改变已发布接口的含义时保留旧版本并行服务。
 
 ### 回滚与旧标签页
 

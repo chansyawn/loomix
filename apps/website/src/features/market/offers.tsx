@@ -16,7 +16,8 @@ import {
 import { belowMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { m } from "@/paraglide/messages.js";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { marketUrl, requestLookup, useOffers } from "./data";
+import { RefreshOffer } from "./refresh";
+import { marketUrl, useOffers } from "./data";
 import { ContactActions, OfficialLink, marketTime } from "./display";
 
 export type SelectedItem = { category: MarketCategory; id: number; name: string };
@@ -28,42 +29,8 @@ type Props = {
   demo: boolean;
   mismatch: () => void;
   close: () => void;
-  lookup?: boolean;
   publisher?: MarketOffer;
 };
-
-function Lookup({
-  url,
-  mismatch,
-  deadline,
-}: {
-  url: string;
-  mismatch: () => void;
-  deadline: string;
-}) {
-  const [state, setState] = useState<number>();
-  async function submit() {
-    setState(0);
-    try {
-      const status = await requestLookup(url, deadline);
-      if (status === 409) mismatch();
-      setState(status);
-    } catch {
-      setState(503);
-    }
-  }
-  if (state)
-    return (
-      <p role="status" className="type-caption">
-        {state === 202 ? m.market_queued() : state === 429 ? m.market_slow() : m.market_down()}
-      </p>
-    );
-  return (
-    <Button size="sm" disabled={state === 0} onClick={submit}>
-      {m.market_lookup()}
-    </Button>
-  );
-}
 
 export function OfferStatus({
   result,
@@ -82,15 +49,19 @@ export function OfferStatus({
   );
 }
 
-function OfferList({ item, server, board, mismatch, lookup, close, demo, publisher }: Props) {
+function OfferList({ item, server, board, mismatch, close, demo, publisher }: Props) {
   const [codes, setCodes] = useState(false);
-  const [page, setPage] = useState(1);
+  const stamp = board.checkedAt[item.id];
+  const [pagination, paginate] = useState({ stamp, page: 1 });
+  const page = pagination.stamp === stamp ? pagination.page : 1;
+  const setPage = (page: number) => paginate({ stamp, page });
   const path = marketUrl(server, `${item.category}/${item.id}/`);
   const params = new URLSearchParams({ version: board.version!, onlyWithCode: String(codes) });
   const result = useOffers<ItemOffers>(
     publisher ? null : path + "offers?" + params + "&page=" + page,
     board.contactUntil,
     mismatch,
+    stamp,
   );
   const data = publisher
     ? {
@@ -109,20 +80,22 @@ function OfferList({ item, server, board, mismatch, lookup, close, demo, publish
           {item.category === "crops" ? m.market_crops() : m.market_shops()}
         </DialogDescription>
       </DialogHeader>
-      {publisher ? (
-        <div />
-      ) : (
-        <CheckboxField
-          inline
-          checked={codes}
-          onCheckedChange={(checked) => {
-            setCodes(checked);
-            setPage(1);
-          }}
-        >
-          {m.market_only_code()}
-        </CheckboxField>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {!publisher && (
+          <CheckboxField
+            className="w-auto"
+            inline
+            checked={codes}
+            onCheckedChange={(checked) => {
+              setCodes(checked);
+              setPage(1);
+            }}
+          >
+            {m.market_only_code()}
+          </CheckboxField>
+        )}
+        <RefreshOffer labelled server={server} board={board} item={item} mismatch={mismatch} />
+      </div>
       <div className="grid min-h-0 gap-2 overflow-y-auto p-0.5" aria-live="polite">
         {!data ? (
           <OfferStatus result={result} />
@@ -152,16 +125,6 @@ function OfferList({ item, server, board, mismatch, lookup, close, demo, publish
                 </Button>
               </div>
             )}
-            {lookup &&
-              !publisher &&
-              (codes ? data.matchedPublisherCount === 0 : data.matchedPublisherCount < 3) && (
-                <Lookup
-                  key={String(codes)}
-                  url={path + "lookup?" + params}
-                  mismatch={mismatch}
-                  deadline={data.contactUntil}
-                />
-              )}
           </>
         )}
       </div>
@@ -191,7 +154,7 @@ export function OfferDialog(props: Props) {
         <DialogOverlay />
         <DialogPopup side={mobile ? "bottom" : undefined} className="md:max-w-md">
           <div className="grid max-h-[min(90dvh,44rem)] grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-3 p-4">
-            <OfferList key={props.board.version} {...props} />
+            <OfferList key={props.board.version + "/" + props.item.id} {...props} />
           </div>
         </DialogPopup>
       </DialogPortal>

@@ -1,11 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@tanstack/react-router";
-import { boardTiming, retryTime, validOfferPage } from "./validity";
+import { updateOverview, boardTiming, retryTime, validOfferPage } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import type { GameServer } from "@loomix/schema/game-servers";
 import {
   marketPrefix,
   type CropOverview,
+  type RefreshedOffers,
   type CropQuotes,
   type ItemOffers,
   type ShopOverview,
@@ -25,6 +26,7 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
   let expires = 0;
   let timeout: number | undefined;
   let pending = false;
+  let bypass = false;
   let rejectedVersion: string | undefined;
 
   function publish(next: Result<T>) {
@@ -37,7 +39,10 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
     timeout = window.setTimeout(tick, Math.max(1, refreshAt - Date.now()));
   }
   async function refresh(force = false) {
-    if (pending) return;
+    if (pending) {
+      if (force) bypass = true;
+      return;
+    }
     pending = true;
     try {
       const response = await fetch(marketUrl(server, kind), {
@@ -47,6 +52,8 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
       });
       if (!response.ok) throw new Error();
       const data = (await response.json()) as T;
+      // 补采或版本冲突已要求重新读取，忽略此前发出的旧汇总。
+      if (bypass) return;
       if (data.server !== server || (kind === "crops") !== "crops" in data) throw new Error();
       const boards = "crops" in data ? [data.crops] : [data.clothing, data.furniture];
       const now = Date.now();
@@ -55,12 +62,16 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
       refreshAt = timing.refreshAt;
       publish({ data, demo: response.headers.get("X-Loomix-Sample") === "demo" });
     } catch {
+      if (bypass) return;
       refreshAt = Date.now() + 30_000;
       expires = Infinity;
       publish(null);
     } finally {
       pending = false;
-      schedule();
+      if (bypass) {
+        bypass = false;
+        void refresh(true);
+      } else schedule();
     }
   }
   function tick() {
@@ -90,6 +101,13 @@ function createStore<T extends CropOverview | ShopOverview>(server: GameServer, 
           if (Date.now() >= expires) state = undefined;
         }
       };
+    },
+    update: (page: RefreshedOffers) => {
+      if (!state || expires <= Date.now()) return;
+      const next = updateOverview(state.data, page);
+      if (!next) return;
+      if (pending) bypass = true;
+      publish({ ...state, data: next as T });
     },
     reload: () => void refresh(true),
     mismatch: () => {
@@ -134,24 +152,45 @@ export type MarketData<K extends Board> = ReturnType<typeof useMarketBoard<K>>;
 
 // 只保留限流截止时间。禁用、换页、切服或隐藏时立刻放弃旧请求与身份数据。
 let readAfter = 0;
-let lookupAfter = 0;
-export async function requestLookup(url: string, deadline: string) {
-  if (Date.now() >= Date.parse(deadline)) return 409;
-  if (Date.now() < lookupAfter) return 429;
-  const response = await fetch(url, {
-    method: "POST",
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (response.status === 429) lookupAfter = retryTime(response, Date.now());
-  return response.status;
+let refreshAfter = 0;
+const inFlight = new Map<string, Promise<number>>();
+
+export function refreshOffers(url: string, deadline: string, automatic: boolean) {
+  const running = inFlight.get(url);
+  if (running) return running;
+  const task = submitRefresh(url, deadline, automatic).finally(() => inFlight.delete(url));
+  inFlight.set(url, task);
+  return task;
 }
+
+async function submitRefresh(url: string, deadline: string, automatic: boolean) {
+  if (Date.now() >= Date.parse(deadline)) return 409;
+  if (Date.now() < refreshAfter) return 429;
+  try {
+    const response = await fetch(url + (automatic ? "&ifEmpty=true" : ""), {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(37_000),
+    });
+    if (response.status === 429) refreshAfter = retryTime(response, Date.now());
+    if (!response.ok) return response.status;
+    const page = (await response.json()) as RefreshedOffers;
+    if (!validOfferPage(url, page, deadline, Date.now())) return 409;
+    const kind = page.category === "crops" ? "crops" : "shop";
+    stores.get(marketUrl(page.server, kind))?.update(page);
+    return 200;
+  } catch {
+    return 503;
+  }
+}
+
 export function useOffers<T extends ItemOffers | CropQuotes>(
   url: string | null,
   deadline: string | null,
   onMismatch: () => void,
+  stamp = "",
 ) {
-  const [value, setValue] = useState<{ url: string; data?: T; status: number }>();
+  const [value, setValue] = useState<{ url: string; stamp: string; data?: T; status: number }>();
   const [attempt, setAttempt] = useState(0);
   const [limited, setLimited] = useState(false);
   useEffect(() => {
@@ -181,7 +220,7 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
     const timer = window.setTimeout(clear, Math.max(0, end - Date.now()));
     async function read(path: string, until: string, signal: AbortSignal) {
       if (Date.now() < readAfter) {
-        setValue({ url: path, status: 429 });
+        setValue({ url: path, stamp, status: 429 });
         return;
       }
       try {
@@ -194,13 +233,13 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
         if (signal.aborted) return;
         if (response.status === 429) readAfter = retryTime(response, Date.now());
         if (response.status === 409 || (data && !validOfferPage(path, data, until, Date.now()))) {
-          setValue({ url: path, status: 409 });
+          setValue({ url: path, stamp, status: 409 });
           onMismatch();
           return;
         }
-        setValue({ url: path, status: response.status, data });
+        setValue({ url: path, stamp, status: response.status, data });
       } catch {
-        if (!signal.aborted) setValue({ url: path, status: 503 });
+        if (!signal.aborted) setValue({ url: path, stamp, status: 503 });
       }
     }
     const visible = () => {
@@ -228,8 +267,11 @@ export function useOffers<T extends ItemOffers | CropQuotes>(
       window.removeEventListener("pagehide", clear);
       window.removeEventListener("pageshow", visible);
     };
-  }, [url, deadline, onMismatch, attempt]);
-  return value?.url === url && deadline && Date.parse(deadline) > Date.now()
+  }, [url, deadline, onMismatch, attempt, stamp]);
+  return value?.url === url &&
+    value.stamp === stamp &&
+    deadline &&
+    Date.parse(deadline) > Date.now()
     ? { ...value, retry, limited }
     : undefined;
 }

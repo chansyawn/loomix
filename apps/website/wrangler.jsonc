@@ -20,7 +20,7 @@
       "simple": { "limit": 60, "period": 60 },
     },
     {
-      "name": "MARKET_LOOKUP_LIMIT",
+      "name": "MARKET_REFRESH_LIMIT",
       "namespace_id": "61302",
       "simple": { "limit": 6, "period": 60 },
     },

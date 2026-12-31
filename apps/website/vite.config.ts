@@ -1,4 +1,4 @@
-import { readEnvironment } from "@loomix/resources/environment";
+import { marketDevelopment } from "./scripts/market-development.ts";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -124,6 +124,10 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         existsSync(path.join(output, "resources")) &&
         !existsSync(path.join(output, builtResourceBindingFile));
       const resources = resolveResourceConfig(localPreview ? "local-resources" : mode);
+      const market =
+        command === "serve" && !isPreview && mode !== "test"
+          ? await marketDevelopment()
+          : undefined;
       const indexes = command === "build" ? await buildSiteIndex(resources) : undefined;
       const proxy =
         command === "serve" && resources.source === "remote"
@@ -160,12 +164,6 @@ const config = defineConfig(({ mode, command, isPreview }) => {
           config: () => ({
             environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
             define: {
-              __MARKET_LOCAL__:
-                command === "serve" && !isPreview
-                  ? JSON.stringify(
-                      readEnvironment().LOOMIX_DEV_MARKET === "worker" ? "worker" : "demo",
-                    )
-                  : "undefined",
               __WEBSITE_RESOURCE_BINDING__: JSON.stringify(binding),
               __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
               "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(
@@ -191,7 +189,8 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         paraglideVitePlugin(paraglide),
         excludeDevPages,
         tailwindcss(),
-        mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
+        mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" }, ...market?.config }),
+        market?.schedule,
         tanstackStart({
           pages: indexes?.pages.flatMap(prerenderPages) ?? [],
           prerender: {

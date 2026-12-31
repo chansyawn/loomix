@@ -43,7 +43,6 @@ test("同一发布可含多件物品，同物品多商品只计一位发布者",
     [list(one, two), list(one, row(102, 50, "B"))],
     catalog,
     now,
-    true,
   );
   expect(sample.snapshot.board.sample).toEqual({ received: 4, included: 3, expired: 0 });
   expect(sample.snapshot.board.items).toEqual([
@@ -89,7 +88,6 @@ test("去掉旧记录及重复项后区分空样本、无映射和部分缺失",
     [list({ ...old, stale_period: true }, { ...old, batch_id: 41 })],
     catalog,
     now,
-    true,
   );
   expect(sample.snapshot.board).toMatchObject({
     status: "fresh",
@@ -97,23 +95,16 @@ test("去掉旧记录及重复项后区分空样本、无映射和部分缺失",
     sample: { received: 2, expired: 2, included: 0 },
   });
   const missing = row(109, 20, "M");
-  expect(() => collect("asia", "clothing", [list(missing)], catalog, now, true)).toThrow();
+  expect(() => collect("asia", "clothing", [list(missing)], catalog, now)).toThrow();
   expect(
-    collect(
-      "asia",
-      "clothing",
-      [list(missing, row(102, 30, "X"), row(102, 40, "Y"))],
-      catalog,
-      now,
-      true,
-    ).unmapped,
+    collect("asia", "clothing", [list(missing, row(102, 30, "X"), row(102, 40, "Y"))], catalog, now)
+      .unmapped,
   ).toBe(1);
 });
 test("混服、串品类、跨批、无效时间和缺失身份拒绝发布", () => {
   const entry = row(1, 30, "A");
   const sample = list(entry);
-  const parse = (input: SourceList) =>
-    collect("asia", "crops", [sample, input], catalog, now, true);
+  const parse = (input: SourceList) => collect("asia", "crops", [sample, input], catalog, now);
   expect(() =>
     parse(list({ ...entry, publisher: { ...entry.publisher, region_name: regions.europe } })),
   ).toThrow();
@@ -134,7 +125,7 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
     row(1, 36, "A", "A", "another"),
     row(2, 95, "A"),
   );
-  const { candidates, snapshot } = collect("asia", "crops", [rows], catalog, now, true);
+  const { candidates, snapshot } = collect("asia", "crops", [rows], catalog, now);
   expect(snapshot.board.items[0]).toMatchObject({
     publisherCount: 4,
     withCodeCount: 2,
@@ -164,7 +155,7 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
 });
 test("联系信息、价格、官方批次按最早截止时间分级失效", () => {
   const rows = list(row(1, 12, "A", "demo"));
-  const { snapshot } = collect("asia", "crops", [rows], catalog, now, true);
+  const { snapshot } = collect("asia", "crops", [rows], catalog, now);
   const delayed = currentSnapshot(snapshot, now + marketInterval, true);
   expect(delayed.board).toMatchObject({
     status: "delayed",
@@ -175,10 +166,8 @@ test("联系信息、价格、官方批次按最早截止时间分级失效", ()
     status: "unavailable",
     items: [],
   });
-  const summary = collect("asia", "crops", [rows], catalog, now, false);
-  expect(summary.candidates).toEqual([]);
-  expect(summary.snapshot.board).toMatchObject({
-    status: "fresh",
+  const summary = currentSnapshot(snapshot, now, false);
+  expect(summary.board).toMatchObject({
     contactUntil: null,
     items: [{ withCodeCount: null, maxPriceWithCode: null }],
   });
@@ -188,7 +177,6 @@ test("联系信息、价格、官方批次按最早截止时间分级失效", ()
     [{ ...rows, cur_refresh_end_time: String(now / 1000 + 20) }],
     catalog,
     now,
-    true,
   );
   expect(short.snapshot.board.contactUntil).toBe(short.snapshot.board.validUntil);
   expect(currentSnapshot(short.snapshot, now + 20_000, true).board.status).toBe("unavailable");
