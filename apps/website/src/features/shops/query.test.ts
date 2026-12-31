@@ -1,3 +1,4 @@
+import { shopMarketCategory } from "@/features/market/format";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { shopGuides } from "./guides";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
@@ -576,6 +577,42 @@ test("支持拼音和物品名查询，无匹配报价时返回空结果，当�
   ).toMatchObject({ sort: "name", direction: "asc" });
 });
 
+test("格连每日刷新的礼盒、道路解锁沿用市集家具分类，固定品和非市集分类不参与", () => {
+  const { glenns } = fixture();
+  const daily = glenns.rowsByItemId.get(1)!;
+  for (const category of ["construction", "miscellaneous", "furniture"] as const)
+    expect(shopMarketCategory({ ...daily, category })).toBe("furniture");
+  expect(shopMarketCategory({ ...daily, category: "clothing" })).toBe("clothing");
+  expect(shopMarketCategory({ ...daily, category: "plants" })).toBeUndefined();
+  expect(shopMarketCategory({ ...daily, category: "miscellaneous", purchase: [] })).toBeUndefined();
+});
+
+test("市集筛选只匹配格连每日刷新商品，并与搜索和来源计数联动", () => {
+  const { glenns, data } = fixture();
+  const market = new Map([
+    [1, { publisherCount: 2, withCodeCount: 0 }],
+    [2, { publisherCount: 2, withCodeCount: 1 }],
+    [3, { publisherCount: 4, withCodeCount: 3 }],
+  ]);
+  const posted = shopSearchSchema.parse({ market: "posted" });
+  const coded = shopSearchSchema.parse({ market: "coded" });
+  const result = queryShopPrices(glenns, posted, market);
+  expect(result.rows.map((r) => r.id)).toEqual([1]);
+  expect(result.counts.quote.get("")).toBe(1);
+  expect(result.counts.category.get("furniture")).toBe(1);
+  expect(queryShopPrices(glenns, coded, market).rows).toHaveLength(0);
+  market.set(1, { publisherCount: 2, withCodeCount: 1 });
+  expect(
+    queryShopPrices(glenns, { ...coded, q: "fb", position: "display" }, market).rows.map(
+      (r) => r.id,
+    ),
+  ).toEqual([1]);
+  expect(queryShopPrices(glenns, { ...coded, q: "露草" }, market).rows).toHaveLength(0);
+  expect(
+    queryShopPrices(selectShop(data, "neighborWardrobe")!, coded, market).rows,
+  ).not.toHaveLength(0);
+});
+
 test("格连仅提供在售表中出现的类别，条件叠加后保留完整报价", () => {
   const { glenns } = fixture();
   const filters = shopFilterOptions(glenns);
@@ -837,6 +874,24 @@ test("商店 URL 校验与默认参数压缩", () => {
       _includeValidateSearch: true,
     }).href,
   ).toBe(`/shops/neighbor-wardrobe?q=${encodeURIComponent("露草农服")}`);
+  const crop = router.buildLocation({
+    ...shopLocation(defaultShopId),
+    search: { view: "crops", market: "coded", codes: true, crop: 120027, page: 2, q: "old" },
+    _includeValidateSearch: true,
+  });
+  expect(crop.search).toEqual({ view: "crops", crop: 120027, codes: true, page: 2 });
+  expect(
+    shopSearchSchema.parse({
+      view: "crops",
+      market: "coded",
+      page: 1,
+      priceOrder: "desc",
+      crop: -3,
+    }),
+  ).toEqual({ ...shopSearchSchema.parse({}), view: "crops" });
+  expect(
+    shopSearchSchema.parse({ priceOrder: "asc", codes: true, market: "posted", crop: 100 }),
+  ).toEqual({ ...shopSearchSchema.parse({}), market: "posted" });
   const filtered = router.buildLocation({
     ...shopLocation(defaultShopId),
     search: { category: "furniture", quote: "purchase" },

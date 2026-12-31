@@ -6,6 +6,7 @@
   "exports": {
     "./gameplay-tags": "./src/gameplay-tags/index.ts",
     "./game-servers": "./src/common/game-servers.ts",
+    "./market": "./src/market/index.ts",
     "./life-guide": "./src/life-guide/index.ts",
     "./catalog": "./src/catalog/index.ts",
     "./neighbors": "./src/neighbors/index.ts",

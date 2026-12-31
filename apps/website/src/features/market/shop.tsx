@@ -1,0 +1,123 @@
+import { useMemo, useState } from "react";
+import type { ShopBoard, ShopCategory } from "@loomix/schema/market";
+import { ChevronRightIcon } from "lucide-react";
+import { m } from "@/paraglide/messages.js";
+import { publisherHint, shopMarketCategory } from "./format";
+import type { ShopRow } from "@/features/shops/data";
+import { useMarketBoard, type MarketData } from "./data";
+import { MarketStamp, MarketEmpty, MarketToolbar } from "./display";
+import { OfferDialog, type SelectedItem } from "./offers";
+
+type Selection = SelectedItem & { category: ShopCategory };
+
+export function useShopMarket(enabled: boolean) {
+  const market = useMarketBoard("shop", enabled);
+  const items = useMemo(
+    () =>
+      new Map(
+        market.data
+          ? [...market.data.clothing.items, ...market.data.furniture.items].map((item) => [
+              item.itemId,
+              item,
+            ])
+          : [],
+      ),
+    [market.data],
+  );
+  const [item, select] = useState<Selection>();
+  if (!enabled) return;
+  return { ...market, items, item, select };
+}
+
+export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
+
+export function ShopMarketPanel({ market }: { market: ShopMarket }) {
+  const { item, select, data } = market;
+  return (
+    <>
+      <MarketToolbar>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          {data && (data.furniture.asOf || data.clothing.asOf) ? (
+            data.furniture.status === data.clothing.status &&
+            data.furniture.asOf?.slice(0, 16) === data.clothing.asOf?.slice(0, 16) &&
+            data.furniture.refreshEndAt === data.clothing.refreshEndAt ? (
+              <MarketStamp board={data.furniture} demo={market.demo} />
+            ) : (
+              <>
+                <CategoryStamp label={m.nav_furniture()} board={data.furniture} market={market} />
+                <CategoryStamp label={m.nav_clothing()} board={data.clothing} market={market} />
+              </>
+            )
+          ) : (
+            <MarketEmpty
+              loading={market.loading}
+              reload={market.reload}
+              unsupported={data?.furniture.status === "unsupported"}
+            />
+          )}
+        </div>
+      </MarketToolbar>
+      {item && data && (
+        <OfferDialog
+          {...market}
+          item={item}
+          board={data[item.category]}
+          lookup={data[item.category].lookupEnabled}
+          close={() => select(undefined)}
+        />
+      )}
+    </>
+  );
+}
+
+function CategoryStamp({
+  label,
+  board,
+  market,
+}: {
+  label: string;
+  board: ShopBoard;
+  market: MarketData<"shop">;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-1.5 type-caption text-muted-foreground">
+      <span>{label}</span>
+      {board.asOf ? <MarketStamp board={board} demo={market.demo} /> : m.market_down()}
+    </div>
+  );
+}
+
+export function ShopMarketCell({
+  market,
+  row,
+  compact = false,
+}: {
+  market: ShopMarket;
+  row: ShopRow;
+  compact?: boolean;
+}) {
+  const category = shopMarketCategory(row);
+  if (!category) return compact ? null : "—";
+  const board = market.data?.[category];
+  if (!board?.asOf)
+    return compact ? null : (
+      <span className="type-caption text-muted-foreground">
+        {market.loading ? m.loading() : board?.status === "unsupported" ? "—" : m.market_down()}
+      </span>
+    );
+  const item = market.items.get(row.id);
+  const interactive = !!board.contactUntil && (!!item || board.lookupEnabled);
+  const text = publisherHint(item);
+  if (!interactive) return <div className="type-caption text-muted-foreground">{text}</div>;
+  return (
+    <button
+      type="button"
+      className="inline-flex max-w-full cursor-pointer items-center inline-link rounded-sm type-caption focus-visible:control-focus"
+      aria-label={[row.name, m.market_shops(), text].join(" · ")}
+      onClick={() => market.select({ id: row.id, name: row.name, category })}
+    >
+      <span className="min-w-0 wrap-anywhere whitespace-normal">{text}</span>
+      <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
+    </button>
+  );
+}

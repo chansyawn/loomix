@@ -48,6 +48,12 @@
 
 价格区间只覆盖有报价的用料。任一槽完全缺价时只说明售价随用料变化。计价配置、槽位条件或实测结果变化时，改变用料、星级和熟练度，记录用量、单价、加成、成品品质与结算价。优先选总价出现半整数、逐项取整与总价取整结果不同的组合。
 
+### 好星友市集
+
+[国服市集](https://act.mihoyo.com/planet/event/e20261204market-r3pqf8/index.html)和[国际服市集](https://act.hoyoverse.com/planet/event/e20261204market-r3pqf8/index.html)按区服与时段展示星友分享。今日菜市比较同种作物的收购价。星友商店展示格连每日刷新的购买机会。活动的家具分类包括「道路解锁」，国服和国际服的家具报价也包含图鉴「杂物」分类中的创想礼盒。星空码只对应发布者当次分享，是否仍能拜访或购买以游戏内为准。
+
+同批次重复取得的列表可能只部分重合。人数按物品和游戏 UID 去重，最高价只代表当前样本。作物直接关联物品，商店商品按[格连购买报价](../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts)关联交付物。更新活动或客户端时核对当期作物、区服、批次和一物多商品的处理。
+
 ## 奇季
 
 **奇季**是主题活动季。季标按活动归属、友邻名单、当季专属道具、星海区域或明确的奖品关系确认。生物和系列各查自身归属。仅在当季区域出现、带有惊喜箱提示或属于友邻日常赠礼，都不足以确认当季归属。[奇季读取](../tools/extraction/src/extraction/source/seasons/read.ts) · [季标关联](../apps/website/src/features/seasons/relations.ts)

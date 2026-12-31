@@ -15,10 +15,44 @@ permissions:
 concurrency:
   group: deploy-website-production
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  deploy:
+  changes:
     if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      website: ${{ steps.targets.outputs.website }}
+      market: ${{ steps.targets.outputs.market }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select affected workers
+        id: targets
+        shell: bash
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "website=true" >> "$GITHUB_OUTPUT"
+          elif git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git diff --no-renames --name-only -z "$BASE" HEAD | bash .github/deploy-targets.sh >> "$GITHUB_OUTPUT"
+          else
+            printf 'website=true\nmarket=true\n' >> "$GITHUB_OUTPUT"
+          fi
+
+  market:
+    needs: changes
+    if: needs.changes.outputs.market == 'true'
+    uses: ./.github/workflows/deploy-market.yml
+
+  deploy:
+    needs: [changes, market]
+    if: >-
+      !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.website == 'true' &&
+      (needs.market.result == 'success' || needs.market.result == 'skipped')
     environment: web-production-publisher
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -66,8 +100,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           vp exec node apps/website/scripts/retain-production-assets.ts
-          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
-          if [[ "$current" != "$GITHUB_SHA" ]]; then
+          gh auth setup-git --hostname github.com
+          git fetch --depth=1 origin refs/heads/master
+          targets=$(git diff --no-renames --name-only -z HEAD FETCH_HEAD | bash .github/deploy-targets.sh)
+          if grep -qx website=true <<< "$targets"; then
             echo "跳过已被更新提交取代的构建"
             exit 0
           fi

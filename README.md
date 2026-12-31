@@ -42,6 +42,7 @@ jq '.hairDyeing' dataset.json > hair-dyeing.json
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 判断收录范围、处理修正或修改验收逻辑       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源     |
 | [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则                 |
+| [好星友市集](apps/market/README.md)                                | 联调动态行情、查询样本或维护采集账号       |
 | [网站应用](apps/website/README.md)                                 | 接入页面、翻译文案、读取资料或检查发布契约 |
 | [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面           |
 | [首页应用图标](.agents/skills/home-app-icons/SKILL.md)             | 生成、调整和接入首页应用图标               |

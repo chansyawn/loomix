@@ -1,3 +1,4 @@
+import { readEnvironment } from "@loomix/resources/environment";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -159,6 +160,12 @@ const config = defineConfig(({ mode, command, isPreview }) => {
           config: () => ({
             environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
             define: {
+              __MARKET_LOCAL__:
+                command === "serve" && !isPreview
+                  ? JSON.stringify(
+                      readEnvironment().LOOMIX_DEV_MARKET === "worker" ? "worker" : "demo",
+                    )
+                  : "undefined",
               __WEBSITE_RESOURCE_BINDING__: JSON.stringify(binding),
               __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
               "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(

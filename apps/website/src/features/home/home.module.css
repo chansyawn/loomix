@@ -180,7 +180,7 @@
   .content {
     grid-template-columns: minmax(0, 1fr) max(18rem, 34%);
     /* 末行吸收两栏的高度差，左侧换行时右侧卡片仍按内容排列。 */
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     row-gap: 1.125rem;
   }
 

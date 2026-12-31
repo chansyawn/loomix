@@ -1,3 +1,4 @@
+import { marketGateway } from "./features/market/gateway";
 import { appManifestLocale } from "./features/install-app/manifest";
 import { appManifestResponse } from "./features/install-app/manifest-response";
 import { paraglideMiddleware } from "@/paraglide/server.js";
@@ -20,6 +21,11 @@ export default createServerEntry({
   async fetch(request, options) {
     const url = new URL(request.url);
     const { pathname } = url;
+    if (pathname.startsWith("/api/market/"))
+      return withSiteHeaders(
+        request,
+        await marketGateway(request, env, __MARKET_LOCAL__, caches.default),
+      );
     if (pathname.startsWith("/datasets/"))
       return withSiteHeaders(
         request,

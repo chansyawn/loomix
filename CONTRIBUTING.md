@@ -22,6 +22,8 @@ vp run dev
 
 默认生产构建读取工作区的 [resource-address.json](apps/website/resource-address.json)，独立于开发服务器的资源选择。
 
+网站市集默认使用演示样本。联调独立 Worker 和本地 Durable Objects 时，按[好星友市集](apps/market/README.md#本地联调)配置 `LOOMIX_DEV_MARKET`，无需生产凭据。
+
 ### T3 Worktree
 
 在 T3 的 **Settings → Projects → Actions** 导入 [t3.json](t3.json)。「初始化 Worktree」会为缺少 `.env` 的工作区复制主 checkout 的整份配置（含凭证）。仅在可信工作区使用，轮换凭证时同步更新已有副本。

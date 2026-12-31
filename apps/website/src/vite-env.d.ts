@@ -7,7 +7,9 @@ declare const __SEASON_NAVIGATION__: ReturnType<
 >;
 
 declare module "cloudflare:workers" {
-  export const env: { ASSETS: { fetch(request: Request): Promise<Response> } };
+  export const env: import("./features/market/gateway").MarketBindings & {
+    ASSETS: { fetch(request: Request): Promise<Response> };
+  };
 }
 
 declare const __WEBSITE_MONITORING__: {
@@ -20,3 +22,8 @@ declare const __WEBSITE_MONITORING__: {
 } | null;
 
 declare const __WEBSITE_RESOURCE_BINDING__: import("../scripts/resource-address-config").ResourceBinding;
+
+interface CacheStorage {
+  readonly default?: Cache;
+}
+declare const __MARKET_LOCAL__: "worker" | "demo" | undefined;

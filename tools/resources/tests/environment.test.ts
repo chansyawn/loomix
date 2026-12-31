@@ -26,6 +26,7 @@ test("环境模板列出本地和 CI 手填项，凭证留空", async () => {
   const template = new URL("../../../.env.example", import.meta.url);
   expect(readEnvironment(template)).toEqual({
     LOOMIX_DEV_RESOURCES: "published",
+    LOOMIX_DEV_MARKET: "demo",
     LOOMIX_DATA_ROOT: "",
     CLOUDFLARE_ACCOUNT_ID: "",
     CLOUDFLARE_ZONE_ID: "",

@@ -41,6 +41,8 @@ jobs:
             exit 1
           fi
           vp run --no-cache website#verify
+      - name: Check private market worker without secrets
+        run: vp run --no-cache market#build
       - name: Record build identity
         id: build
         env:

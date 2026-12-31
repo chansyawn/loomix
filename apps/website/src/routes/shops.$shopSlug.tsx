@@ -5,6 +5,7 @@ import { shopHead } from "@/features/site-seo/head";
 import { loadShop } from "@/features/shops/data";
 import { shopColumns } from "@/features/shops/table-columns";
 import {
+  defaultShopId,
   shopIdFromPath,
   shopIdFromSlug,
   shopCanonicalPath,
@@ -75,7 +76,11 @@ function ShopRoute() {
       shops={view.visibleShops}
       search={search}
       onChange={(next, replace) => void navigate({ search: next, replace, resetScroll: false })}
-      onShopChange={(id) => void navigate(shopLocation(id))}
+      onShopChange={(id) =>
+        id === "crops"
+          ? void navigate({ ...shopLocation(defaultShopId), search: { view: "crops" } })
+          : void navigate(shopLocation(id))
+      }
     />
   );
 }

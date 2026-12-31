@@ -7,6 +7,7 @@ import { SiteNoticeFooter } from "@/features/site-info/site-notice";
 import { DesktopGrid } from "./desktop-grid";
 import { NeighborBirthdays } from "./neighbor-birthdays";
 import { ServerPanel } from "./server-panel";
+import { HomeMarket } from "@/features/market/crops";
 import { useServerClock } from "./use-server-clock";
 import styles from "./home.module.css";
 
@@ -40,6 +41,7 @@ export function HomePage() {
       </header>
       <div className={styles.content}>
         <ServerPanel server={server} clock={clock} />
+        <HomeMarket now={Date.parse(clock.dateTime)} />
         <DesktopGrid server={server} />
         <NeighborBirthdays today={clock.today} />
       </div>

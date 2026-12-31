@@ -1,3 +1,6 @@
+import { dailyMarketCategory } from "@/features/market/format";
+import { InlineMarket } from "@/features/market/inline";
+import type { OmnidexDetailDocument } from "./document";
 import { m } from "@/paraglide/messages.js";
 import { Link, useHydrated } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
@@ -120,13 +123,14 @@ export function ItemSellPrices({
 }
 
 export function priceFields(
-  name: string,
+  { name, id, category, kind }: OmnidexDetailDocument["entry"],
   quotes: readonly ShopPurchaseQuotes[] | undefined,
   sell: readonly ShopSellQuote[] | undefined,
 ): DetailField[] {
   const fields: DetailField[] = [];
   if (quotes?.length) {
     const prices = quotes[0].prices;
+    const market = quotes.some(hasMarketLink) ? dailyMarketCategory(category) : undefined;
     fields.push({
       kind: "content",
       label: m.purchase_offer(),
@@ -138,7 +142,12 @@ export function priceFields(
         prices.length > 1 ||
         prices[0]?.price.kind !== "fixed" ||
         Boolean(prices[0]?.note),
-      value: <ItemPurchasePrices name={name} quotes={quotes} />,
+      value: (
+        <div className="min-w-0">
+          <ItemPurchasePrices name={name} quotes={quotes} />
+          {market && <InlineMarket item={{ id, name, category: market }} />}
+        </div>
+      ),
     });
   }
   if (sell?.length) {
@@ -148,7 +157,12 @@ export function priceFields(
       anchor: sellPricesAnchor,
       highlightAnchor: true,
       wide: sell.length > 1 || sell[0].price.kind !== "base",
-      value: <ItemSellPrices name={name} quotes={sell} />,
+      value: (
+        <div className="min-w-0">
+          <ItemSellPrices name={name} quotes={sell} />
+          {kind === "plant" && <InlineMarket item={{ id, name, category: "crops" }} />}
+        </div>
+      ),
     });
   }
   return fields;

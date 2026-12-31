@@ -8,6 +8,10 @@
 - 从属资料内嵌在所属实体中，关系只存一个方向，消费方按需反查。玩法标签只存直接引用，祖先由[标签树](src/gameplay-tags/index.ts)推导。
 - `dataset.catalog` 包含仅供引用物品。跨语言关联使用稳定标识。数值保留可计算的形式，单位由展示层处理。按字段语义区分未知、确认缺失和空集合。
 
+## 市集行情
+
+[市集类型](src/market/index.ts)仅供网站与独立采集服务交换运行时样本。区服沿用 [GameServer](src/common/game-servers.ts)。动态行情和联系方式不进入资料集、网站资源或公开下载。请求与时效约束见[好星友市集](../../apps/market/README.md#查询)。
+
 ## 资料集、图片与发布
 
 [网站资源清单](src/website-resources/index.ts)覆盖全部[资源语言](src/website-resources/views.ts)。各语言共用提取结果 ID 和客户端来源，`context.locale` 与目录一致。[搜索索引](src/website-resources/search-index.ts)与页面文档对应同语言的资料集。
