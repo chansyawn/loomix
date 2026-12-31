@@ -3,7 +3,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { activeOffers, updateOverview, boardTiming, retryTime, validOfferPage } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import type { GameServer } from "@loomix/schema/game-servers";
-import { cropSummary, sortCropOffers, type SelectedItem } from "./format";
+import { offerSummary, sortCropOffers, type SelectedItem } from "./format";
 import {
   marketPrefix,
   type CropOverview,
@@ -317,13 +317,13 @@ export function useOfferList(
   });
   const url = marketUrl(server, `${item.category}/${item.id}/offers?${params}`);
   const stamp = board.checkedAt[item.id];
-  const result = useOffers(url, board.contactUntil!, codes, mismatch, stamp);
+  const until = board.contactUntil!;
+  const result = useOffers(url, until, codes, mismatch, stamp);
   const quote = board.items.find((row) => row.itemId === item.id);
   const rows = result?.data?.offers;
   const crop = item.category === "crops";
   const offers = crop && rows ? sortCropOffers(rows, ascending) : rows;
-  const summary = cropSummary(quote && "maxPriceWithCode" in quote ? quote : undefined, codes);
-  const count = (codes ? quote?.withCodeCount : quote?.publisherCount) ?? 0;
+  const summary = offerSummary(quote, codes);
   const best = ascending ? offers?.at(-1) : offers?.[0];
   return {
     item,
@@ -331,8 +331,9 @@ export function useOfferList(
     ascending,
     result,
     offers,
+    until,
     key: url + "/" + (stamp ?? ""),
-    count: offers?.length ?? count,
+    count: offers?.length ?? summary.count,
     price: offers ? (best?.price ?? null) : summary.price,
     hasOffers: !!quote,
   };

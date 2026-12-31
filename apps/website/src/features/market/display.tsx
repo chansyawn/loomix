@@ -1,5 +1,3 @@
-import { ServerSwitch } from "@/features/game-server/server-switch";
-import type { ReactNode } from "react";
 import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
 import type { MarketBoard } from "@loomix/schema/market";
 import { useMinuteTime } from "@/lib/use-minute-time";
@@ -10,18 +8,6 @@ import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { serverZone } from "@/features/game-server/servers";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { marketCountdown, marketTime, updateLabel } from "./time";
-
-export function MarketToolbar({ children }: { children: ReactNode }) {
-  const server = useGameServer();
-  return (
-    <div data-list-toolbar="" className="flex flex-wrap items-center justify-between gap-2">
-      {children}
-      <div className="@container/server ms-auto grid w-60 max-w-full shrink-0">
-        <ServerSwitch server={server} />
-      </div>
-    </div>
-  );
-}
 
 export function OfficialLink() {
   const market = starmigoMarket(useGameServer());
@@ -35,13 +21,13 @@ export function OfficialLink() {
 
 export function ContactDeadline({ until }: { until: string }) {
   const server = useGameServer();
+  const label = m.market_until({ time: marketTime(server, Date.parse(until)) });
   return (
-    <span className="inline-flex items-center gap-1 type-caption text-muted-foreground">
-      <ClockIcon aria-hidden className="size-3.5 shrink-0" />
-      <time className="wrap-anywhere tabular-nums" dateTime={until}>
-        {m.market_until({ time: marketTime(server, Date.parse(until)) })}
-      </time>
-    </span>
+    <HintTooltip label={label} content={<time dateTime={until}>{label}</time>}>
+      <span className="flex size-6 items-center justify-center">
+        <ClockIcon aria-hidden className="size-3.5" />
+      </span>
+    </HintTooltip>
   );
 }
 

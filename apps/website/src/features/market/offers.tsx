@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { CheckboxField } from "@/ui/components/checkbox";
 import {
   Dialog,
   DialogOverlay,
@@ -18,8 +19,9 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopLocation } from "@/features/shops/location";
 import { useOfferList, type OfferSource } from "./data";
-import { ContactDeadline, OfficialLink } from "./display";
-import { OfferControls, OfferTable, offerSlots } from "./offer-table";
+import { OfficialLink } from "./display";
+import { RefreshOffer } from "./refresh";
+import { OfferTable, offerSlots } from "./offer-table";
 import { CropPrice, OfferMeta, RangeValue } from "./prices";
 import styles from "./offers.module.css";
 
@@ -70,7 +72,7 @@ function OfferLink({
 }
 
 function OfferList(props: Props) {
-  const { item, server, board } = props;
+  const { item, server } = props;
   const [codes, setCodes] = useState(!!props.initialCodes);
   const [ascending, setAscending] = useState(false);
   const list = useOfferList(props, codes, ascending);
@@ -119,15 +121,19 @@ function OfferList(props: Props) {
           </dl>
         )}
       </div>
-      <OfferControls source={props} codes={codes} onCodes={setCodes} />
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <CheckboxField inline className="w-fit" checked={codes} onCheckedChange={setCodes}>
+          {m.market_only_code()}
+        </CheckboxField>
+        <RefreshOffer {...props} labelled />
+      </div>
       <OfferTable
         list={list}
         slots={slots}
         onSort={() => setAscending(!ascending)}
         showAll={() => setCodes(false)}
       />
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <ContactDeadline until={board.contactUntil!} />
+      <div className="flex justify-end">
         <OfficialLink />
       </div>
     </div>

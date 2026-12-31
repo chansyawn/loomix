@@ -86,12 +86,6 @@
   max-height: 100%;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  & .table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--background);
-  }
 }
 
 .table {
@@ -112,10 +106,17 @@
     overflow-wrap: anywhere;
   }
   & th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--background);
     height: 2.5rem;
   }
   & td {
     height: 3.25rem;
+  }
+  & td button {
+    scroll-margin-top: calc(var(--table-heading-height, 2.75rem) + 0.25rem);
   }
 }
 
@@ -163,6 +164,10 @@
   th.compact {
     display: table-cell;
     text-align: center;
+    &::before {
+      border-start-end-radius: var(--radius-lg);
+      border-end-end-radius: var(--radius-xl);
+    }
   }
   span.compact {
     display: inline;

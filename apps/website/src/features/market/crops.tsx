@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 import type { CropItem, CropBoard } from "@loomix/schema/market";
 import type { MarketCrop } from "@loomix/schema/website-resources";
-import { CheckIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { readWebsiteView } from "@/features/resources/views";
 import { useResource } from "@/features/resources/use-resource";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import type { MarketData } from "./data";
-import { cropSummary } from "./format";
+import { offerSummary } from "./format";
 import { MarketEmpty } from "./display";
-import { CodePrice, CropPrice, RangeValue } from "./prices";
+import { CropPrice, RangeValue } from "./prices";
 import styles from "./crops.module.css";
 
 export type Crop = MarketCrop & { category: "crops"; quote?: CropItem };
@@ -60,37 +59,35 @@ export function CropContent({
 
 function CardContent({ crop, codes }: { crop: Crop; codes: boolean }) {
   const { quote, range } = crop;
-  const { price, count } = cropSummary(quote, codes);
+  const { price } = offerSummary(quote, codes);
   return (
     <>
       <ResourceImage image={crop.image} alt="" variant="sticker" className={styles.image} />
-      <span className={styles.stats}>
-        <span className="type-name text-balance">{crop.name}</span>
-        <span className={styles.best}>
-          {price !== null ? (
-            <>
-              <span className="type-caption text-muted-foreground">{m.market_max()}</span>
-              <CropPrice crop={crop} amount={price} />
-            </>
-          ) : (
-            "—"
-          )}
-        </span>
-        <span className={styles.hint}>
-          {!quote ? (
-            m.market_no_offer()
-          ) : codes ? (
-            m.market_codes({ count })
-          ) : (
-            <CodePrice crop={crop} quote={quote} />
-          )}
-        </span>
-        {range && (
-          <span className={styles.range}>
-            <span>{m.market_range()}</span> <RangeValue range={range} />
-          </span>
+      <span className="type-name text-balance">{crop.name}</span>
+      <span className={styles.best}>
+        {price !== null ? (
+          <>
+            <span className="sr-only">{codes ? m.market_code_max() : m.market_max()} </span>
+            <CropPrice
+              crop={crop}
+              amount={price}
+              className="max-w-full flex-wrap justify-center gap-y-0"
+            />
+          </>
+        ) : (
+          <>
+            <span aria-hidden>—</span>
+            <span className="sr-only">
+              {codes && quote ? m.market_no_code_offer() : m.market_no_offer()}
+            </span>
+          </>
         )}
       </span>
+      {range && (
+        <span className={styles.range}>
+          <span>{m.market_range()}</span> <RangeValue range={range} />
+        </span>
+      )}
     </>
   );
 }
@@ -126,10 +123,9 @@ export function CropPicker({
           data-active={selected === crop.id || undefined}
         >
           <span className="sr-only">
-            <RadioGroupItem value={crop.id} aria-label={crop.name} />
+            <RadioGroupItem value={crop.id} />
           </span>
           <CardContent crop={crop} codes={codes} />
-          {selected === crop.id && <CheckIcon aria-hidden className={styles.check} />}
         </label>
       ))}
     </RadioGroup>

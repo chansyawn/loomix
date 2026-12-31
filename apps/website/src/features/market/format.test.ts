@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import type { CropItem, MarketOffer } from "@loomix/schema/market";
-import { cropSummary, priceChange, sortCropOffers } from "./format";
+import type { CropItem, MarketOffer, ShopItem } from "@loomix/schema/market";
+import { offerSummary, priceChange, sortCropOffers } from "./format";
 
 test("菜市涨跌幅按同品相常规售价取整，半个百分点远离零，缺价不显示", () => {
   expect(priceChange(18, 12)).toBe(50);
@@ -25,13 +25,27 @@ test("仅看有星空码时，最高价与人数都只取有星空码的报价",
     maxPrice: 18,
     maxPriceWithCode: 17,
   };
-  expect(cropSummary(quote, false)).toEqual({ price: 18, count: 3 });
-  expect(cropSummary(quote, true)).toEqual({ price: 17, count: 2 });
-  expect(cropSummary({ ...quote, withCodeCount: 0, maxPriceWithCode: null }, true)).toEqual({
+  expect(offerSummary(quote, false)).toEqual({ price: 18, count: 3 });
+  expect(offerSummary(quote, true)).toEqual({ price: 17, count: 2 });
+  expect(offerSummary({ ...quote, withCodeCount: 0, maxPriceWithCode: null }, true)).toEqual({
     price: null,
     count: 0,
   });
-  expect(cropSummary(undefined, false)).toEqual({ price: null, count: 0 });
+  expect(offerSummary(undefined, false)).toEqual({ price: null, count: 0 });
+});
+
+test("商店分享按同一筛选条件统计人数，不展示作物最高收购价", () => {
+  const item: ShopItem = {
+    itemId: 2,
+    publisherCount: 5,
+    withCodeCount: 2,
+    minPrice: 60,
+    maxPrice: 60,
+    sources: [],
+  };
+  expect(offerSummary(item, false)).toEqual({ price: null, count: 5 });
+  expect(offerSummary(item, true)).toEqual({ price: null, count: 2 });
+  expect(offerSummary({ ...item, withCodeCount: null }, true)).toEqual({ price: null, count: 0 });
 });
 
 test("反转收购价排序时仍然同价优先展示星空码，保持原始顺序可复用", () => {

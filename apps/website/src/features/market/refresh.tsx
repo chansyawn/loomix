@@ -113,7 +113,7 @@ function RefreshButton({
         ) : (
           <RefreshCwIcon aria-hidden className={pending ? "motion-safe:animate-spin" : undefined} />
         )}
-        {labelled && label}
+        {labelled && <span>{label}</span>}
       </Button>
       {error && (
         <span

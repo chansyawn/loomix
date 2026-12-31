@@ -37,8 +37,9 @@ export function priceChange(price: number, regular: number | undefined) {
   return Math.sign(difference) * Math.round((Math.abs(difference) * 100) / regular) || 0;
 }
 
-export function cropSummary(quote: CropItem | undefined, codes: boolean) {
-  const price = codes ? quote?.maxPriceWithCode : quote?.maxPrice;
+export function offerSummary(quote: CropItem | ShopItem | undefined, codes: boolean) {
+  const crop = quote && "maxPriceWithCode" in quote ? quote : undefined;
+  const price = codes ? crop?.maxPriceWithCode : crop?.maxPrice;
   const count = codes ? quote?.withCodeCount : quote?.publisherCount;
   return { price: price ?? null, count: count ?? 0 };
 }
