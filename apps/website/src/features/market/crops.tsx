@@ -23,18 +23,22 @@ async function cropRecords() {
 
 export function CropContent({
   market,
+  fallback,
   children,
 }: {
   market: MarketData<"crops">;
+  fallback?: ReactNode;
   children: (props: CropContentProps) => ReactNode;
 }) {
   const board = market.data?.crops;
   const records = useResource(board?.asOf ? cropRecords : undefined);
+  const loading = market.loading || records?.status === "loading";
+  if (loading && fallback) return fallback;
   if (!board?.asOf || records?.status !== "ready")
     return (
       <MarketEmpty
         unsupported={board?.status === "unsupported"}
-        loading={market.loading || records?.status === "loading"}
+        loading={loading}
         reload={records?.status === "error" ? records.retry : market.reload}
       />
     );

@@ -6,9 +6,9 @@ import { resourcePublication } from "@/features/site-info/site-notice";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/")({
-  loader: async () => ({
+  loader: () => ({
     publication: resourcePublication(),
-    birthdays: await loadBirthdays().catch(() => null),
+    birthdays: loadBirthdays().catch(() => null),
     now: Date.now(),
   }),
   head: ({ match }) => staticPageHead(match.fullPath),

@@ -5,6 +5,7 @@ import { EntryIconLink } from "@/features/entry-relations/links";
 import { useMarketStamp } from "@/features/market/display";
 import { defaultShopId, shopLocation } from "@/features/shops/location";
 import { m } from "@/paraglide/messages.js";
+import { Skeleton } from "@/ui/components/skeleton";
 import { HintTooltip } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 
@@ -75,7 +76,7 @@ function MarketTime({
   );
 }
 
-export function HomeMarketHeader({ board }: { board?: CropBoard }) {
+export function HomeMarketHeader({ board, loading }: { board?: CropBoard; loading: boolean }) {
   const { areaRef, textRef, compact } = useCompactTime(!!board?.asOf);
   return (
     <div
@@ -87,6 +88,7 @@ export function HomeMarketHeader({ board }: { board?: CropBoard }) {
       <h2 className="min-w-0 type-title wrap-anywhere hyphens-auto">
         <span className="journal-marker">{m.market_crops()}</span>
       </h2>
+      {loading && <Skeleton aria-hidden className="h-2.5 max-w-24 min-w-6 flex-1" />}
       {board?.asOf && (
         <div
           ref={areaRef}

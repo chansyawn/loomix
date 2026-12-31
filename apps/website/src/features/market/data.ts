@@ -86,6 +86,10 @@ function createStore(server: GameServer, kind: Board) {
     if (Date.now() >= refreshAt) void refresh();
     else schedule();
   }
+  function reload() {
+    publish(undefined);
+    void refresh(true);
+  }
   return {
     read: () => (Date.now() >= expires ? undefined : state),
     subscribe: (update: () => void) => {
@@ -112,7 +116,7 @@ function createStore(server: GameServer, kind: Board) {
       if (pending) bypass = true;
       publish(next);
     },
-    reload: () => void refresh(true),
+    reload,
     mismatch: () => {
       if (!state) return;
       const version =
@@ -121,8 +125,7 @@ function createStore(server: GameServer, kind: Board) {
           : state.furniture.version + "/" + state.clothing.version;
       if (!version || version === rejectedVersion) return;
       rejectedVersion = version;
-      publish(undefined);
-      void refresh(true);
+      reload();
     },
   };
 }
