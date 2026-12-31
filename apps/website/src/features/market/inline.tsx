@@ -3,7 +3,7 @@ import { ChevronRightIcon } from "lucide-react";
 import type { CropBoard, ShopBoard } from "@loomix/schema/market";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { m } from "@/paraglide/messages.js";
-import { publisherHint, type SelectedItem } from "./format";
+import { shopShareHint, type SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
 import { RefreshOffer } from "./refresh";
 import { OfferDialog } from "./offers";
@@ -47,7 +47,7 @@ function MarketLine({ item }: Props) {
   } else if (category !== "crops" && "furniture" in data) {
     board = data[category];
     const quote = board.items.find((row) => row.itemId === id);
-    content = quote && publisherHint(quote);
+    content = quote && shopShareHint(quote);
   } else return null;
   if (!board.asOf) return null;
   const label = category === "crops" ? m.market_crops() : m.market_shops();
@@ -62,7 +62,7 @@ function MarketLine({ item }: Props) {
           disabled={!interactive}
           onClick={() => setOpen(true)}
         >
-          {content ?? m.market_no_offer()}
+          {content ?? (category === "crops" ? m.market_no_offer() : m.market_no_shares())}
           {interactive && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
         </button>
         {board.status === "delayed" && <span>{m.market_delayed()}</span>}

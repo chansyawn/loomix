@@ -26,7 +26,7 @@ import {
 } from "./query";
 import { defaultShopId } from "./location";
 import { CropMarket } from "@/features/market/crop-table";
-import { ShopMarketPanel, useShopMarket } from "@/features/market/shop";
+import { ShopMarketPanel, ShopMarketServer, useShopMarket } from "@/features/market/shop";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { ShopPriceTable } from "./table";
 
@@ -162,16 +162,19 @@ function ShopPrices({
         query={selection.q}
         onQueryChange={(q, replace) => change({ q }, replace)}
         filters={
-          <ShopFilters
-            options={filters}
-            showMarket={!!market}
-            counts={counts}
-            selection={selection}
-            total={rows.length}
-            selectedCount={chips.length}
-            onChange={change}
-            onClear={clearFilters}
-          />
+          <>
+            <ShopFilters
+              options={filters}
+              showMarket={!!market}
+              counts={counts}
+              selection={selection}
+              total={rows.length}
+              selectedCount={chips.length}
+              onChange={change}
+              onClear={clearFilters}
+            />
+            {market?.desktop && <ShopMarketServer market={market} />}
+          </>
         }
       />
       {waiting ? null : unavailable ? (

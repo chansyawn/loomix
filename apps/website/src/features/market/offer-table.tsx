@@ -103,6 +103,10 @@ function OfferRow({
 function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
   const { result, codes, hasOffers } = list;
   const filtered = codes && hasOffers;
+  const crop = list.item.category === "crops";
+  const empty = crop ? m.market_no_offer : m.market_no_shares;
+  const noCode = crop ? m.market_no_code_offer : m.market_no_code_shares;
+  const error = crop ? m.market_offers_error : m.market_shares_error;
   return (
     <div
       role="status"
@@ -110,7 +114,7 @@ function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
     >
       {result?.data ? (
         <>
-          <span>{filtered ? m.market_no_code_offer() : m.market_no_offer()}</span>
+          <span>{filtered ? noCode() : empty()}</span>
           {filtered && (
             <Button size="sm" onClick={showAll}>
               {m.market_all()}
@@ -119,7 +123,7 @@ function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
         </>
       ) : (
         <>
-          {result?.status === 429 ? m.market_slow() : m.market_offers_error()}
+          {result?.status === 429 ? m.market_slow() : error()}
           {result && (result.status === 429 || result.status >= 500) && (
             <Button size="sm" onClick={result.retry} disabled={result.limited}>
               {m.retry()}

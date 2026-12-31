@@ -86,7 +86,9 @@ function RefreshButton({
       ? labelled
         ? m.market_cooldown({ seconds })
         : m.market_checked()
-      : m.market_check();
+      : item.category === "crops"
+        ? m.market_check()
+        : m.market_refresh_shares();
   const title = [item.name, label].join(" · ");
   const error =
     status && status !== 200 && status !== 409
@@ -116,7 +118,7 @@ function RefreshButton({
       {error && (
         <span
           role="status"
-          className="basis-full px-1 pb-1 type-caption wrap-anywhere hyphens-auto text-muted-foreground"
+          className="col-span-full basis-full px-1 pb-1 type-caption wrap-anywhere hyphens-auto text-muted-foreground"
         >
           {error}
         </span>

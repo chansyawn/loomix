@@ -75,7 +75,9 @@ export function RangeValue({ range }: { range: NonNullable<MarketCrop["range"]> 
 export function OfferMeta({ item, count }: { item: SelectedItem; count: number }) {
   return (
     <>
-      <span>{m.market_players({ count })}</span>
+      <span>
+        {item.category === "crops" ? m.market_players({ count }) : m.market_shared_by({ count })}
+      </span>
       {item.category === "crops" && item.regular && (
         <>
           <span aria-hidden> · </span>

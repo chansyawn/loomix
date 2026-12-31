@@ -1,4 +1,4 @@
-import type { CropItem, MarketItem, MarketOffer, ShopCategory } from "@loomix/schema/market";
+import type { CropItem, MarketOffer, ShopCategory, ShopItem } from "@loomix/schema/market";
 import type { MarketCrop } from "@loomix/schema/website-resources";
 import type { OmnidexCategory } from "@/features/omnidex/category";
 import type { ShopRow } from "@/features/shops/data";
@@ -50,9 +50,8 @@ export function sortCropOffers(rows: readonly MarketOffer[], ascending: boolean)
   );
 }
 
-export function publisherHint(item: MarketItem | undefined) {
-  if (!item) return m.market_no_offer();
-  const posted = m.market_players({ count: item.publisherCount });
+export function shopShareHint(item: ShopItem) {
+  const posted = m.market_shared_by({ count: item.publisherCount });
   return item.withCodeCount === null
     ? posted
     : posted +

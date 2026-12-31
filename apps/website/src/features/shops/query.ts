@@ -100,7 +100,7 @@ export type ShopFilterSelection = Pick<
 >;
 export function shopMarketFilters() {
   return [
-    { value: "posted", label: m.market_with_quotes() },
+    { value: "posted", label: m.market_with_shares() },
     { value: "coded", label: m.market_only_code() },
   ] as const;
 }

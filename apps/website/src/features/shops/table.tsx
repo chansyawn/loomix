@@ -4,8 +4,8 @@ import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
 import { ResultsTable } from "@/features/wiki-pages/list-page/results-table";
 import { VirtualTableBody } from "@/features/wiki-pages/list-page/virtual-table-body";
+import { MarketHeading } from "@/features/market/heading";
 import { ShopMarketCell, type ShopMarket } from "@/features/market/shop";
-import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { TableHead, TableCell, TableRow } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
 import { CompactSellValue, MissingPrice, SellValue } from "./price-values";
@@ -51,12 +51,11 @@ export function ShopPriceTable({
   market?: ShopMarket;
 }) {
   const { hasPurchase, hasSell } = data;
-  const desktop = useMediaQuery(fromMd);
   // 用整家商店的报价确定列宽，避免切换购买来源时表格跳动。
   const columns = shopColumns({
     hasPurchase,
     hasSell,
-    market: !!market && desktop,
+    market: market?.desktop,
     multipleOffers: Array.from(data.rowsByItemId.values()).some((row) => row.purchase.length > 1),
   });
   return (
@@ -78,7 +77,18 @@ export function ShopPriceTable({
               onSort={onSort}
             />
           )}
-          {market && desktop && <TableHead className="text-center">{m.market_shops()}</TableHead>}
+          {market?.desktop && (
+            <TableHead scope="col" className="text-center">
+              <MarketHeading
+                kind="shop"
+                board={market.stamp}
+                loading={market.loading}
+                className="justify-center"
+              >
+                {m.market_shops()}
+              </MarketHeading>
+            </TableHead>
+          )}
           {hasSell && (
             <ToggleSortHeader
               label={m.shop_sell_price()}
@@ -108,14 +118,14 @@ export function ShopPriceTable({
             {hasPurchase && (
               <TableCell className="text-center wrap-anywhere whitespace-normal">
                 <ShopOffers quotes={row.purchase} shop={data.shop} />
-                {market && !desktop && (
+                {market && !market.desktop && (
                   <div>
                     <ShopMarketCell market={market} row={data.rowsByItemId.get(row.id)!} compact />
                   </div>
                 )}
               </TableCell>
             )}
-            {market && desktop && (
+            {market?.desktop && (
               <TableCell className="text-center wrap-anywhere whitespace-normal">
                 <ShopMarketCell market={market} row={data.rowsByItemId.get(row.id)!} />
               </TableCell>

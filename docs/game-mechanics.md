@@ -50,7 +50,7 @@
 
 ### 好星友市集
 
-[国服市集](https://act.mihoyo.com/planet/event/e20261204market-r3pqf8/index.html)和[国际服市集](https://act.hoyoverse.com/planet/event/e20261204market-r3pqf8/index.html)按区服与时段展示星友分享。今日菜市比较同种作物的收购价。星友商店展示格连每日刷新的购买机会。活动的家具分类包括「道路解锁」，国服和国际服的家具报价也包含图鉴「杂物」分类中的创想礼盒。星空码只对应发布者当次分享，是否仍能拜访或购买以游戏内为准。
+[国服市集](https://act.mihoyo.com/planet/event/e20261204market-r3pqf8/index.html)和[国际服市集](https://act.hoyoverse.com/planet/event/e20261204market-r3pqf8/index.html)按区服与时段展示星友分享。今日菜市比较同种作物的收购价。[商店看板](https://www.miyoushe.com/planet/article/80511362)展示星友分享的格连商店每日上架商品。活动的家具分类包括「道路解锁」，国服和国际服的家具分享也包含图鉴「杂物」分类中的创想礼盒。星空码只对应发布者当次分享，是否仍能拜访或购买以游戏内为准。
 
 国服与国际服市集说明（2026 年 12 月 31 日核对）均按服务器时间列出常规时刻，菜市每日 12:00 和 20:00 调价，格连商店每日 06:00 上新。实际倒计时以市集返回的当批截止时间为准，同一批次可以多次更新报价样本。
 

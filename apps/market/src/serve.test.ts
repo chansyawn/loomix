@@ -124,7 +124,7 @@ test("独立预览对未采样商品提供空列表和补采，真实服务仍�
   expect((await demoResponse(request("asia/furniture/60618/offers" + suffix))).status).toBe(404);
 });
 
-test("星友商店的完整列表按发布者去重，先列有星空码的报价", async () => {
+test("商店看板的完整列表按发布者去重，先列有星空码的分享", async () => {
   const { snapshot } = demoCollection("cn", "clothing", now);
   const path = "cn/clothing/60618/offers?all=true&version=" + snapshot.board.version;
   const full = (await (await demoResponse(request(path))).json()) as ItemOffers;

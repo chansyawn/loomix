@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
-import { marketCountdown, marketTime, updateLabel } from "./time";
+import { hasSharedShopTime, marketCountdown, marketTime, updateLabel } from "./time";
 
 beforeEach(() => {
   const original = getLocale;
@@ -9,6 +9,21 @@ beforeEach(() => {
 });
 
 const now = Date.parse("2026-12-31T21:07:00+08:00");
+
+test("商店看板只合并状态相同、同一分钟采集且同时上新的家具和服饰", () => {
+  const board = {
+    asOf: "2026-12-31T13:07:01.000Z",
+    refreshEndAt: "2026-12-31T22:00:00.000Z",
+    status: "fresh",
+  } as const;
+  expect(hasSharedShopTime(board, { ...board, asOf: "2026-12-31T13:07:59.000Z" })).toBe(true);
+  expect(hasSharedShopTime(board, { ...board, asOf: "2026-12-31T13:08:00.000Z" })).toBe(false);
+  expect(hasSharedShopTime(board, { ...board, refreshEndAt: null })).toBe(false);
+  expect(hasSharedShopTime(board, { ...board, status: "delayed" })).toBe(false);
+  expect(hasSharedShopTime(board, { ...board, asOf: null })).toBe(false);
+  const missing = { ...board, asOf: null };
+  expect(hasSharedShopTime(missing, missing)).toBe(false);
+});
 
 test("从实际采集时刻算满一分钟才改变更新时间，容忍设备时钟偏差", () => {
   const sampled = now + 23_456;

@@ -18,6 +18,7 @@ import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { compactShopSearch, shopFilterFields, shopSearchSchema } from "@/features/shops/query";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
+import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 
 export const Route = createFileRoute("/shops/$shopSlug")({
   staticData: {
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
 });
 
 function ShopLoading() {
+  const desktop = useMediaQuery(fromMd);
   const location = useRouterState({ select: (state) => state.location });
   const search = shopSearchSchema.parse(location.search);
   const id = shopIdFromPath(location.pathname);
@@ -57,6 +59,7 @@ function ShopLoading() {
       }}
       selectedCount={selectedCount}
       columns={shopColumns({
+        market: desktop && id === defaultShopId && !search.view,
         hasPurchase: true,
         hasSell: id === "glennsGoods" || id === "neighborWardrobe",
         multipleOffers: id === "glennsGoods",

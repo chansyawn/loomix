@@ -1,3 +1,4 @@
+import type { ShopBoard } from "@loomix/schema/market";
 import { gameServers, type GameServer } from "@/features/game-server/servers";
 import { minutesLabel } from "@/features/localization/duration";
 import { m } from "@/paraglide/messages.js";
@@ -5,6 +6,17 @@ import { getLocale } from "@/paraglide/runtime.js";
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
+
+type ShopTiming = Pick<ShopBoard, "asOf" | "refreshEndAt" | "status">;
+
+export function hasSharedShopTime(furniture: ShopTiming, clothing: ShopTiming) {
+  return (
+    !!furniture.asOf &&
+    furniture.status === clothing.status &&
+    furniture.asOf.slice(0, 16) === clothing.asOf?.slice(0, 16) &&
+    furniture.refreshEndAt === clothing.refreshEndAt
+  );
+}
 
 function serverTime(server: GameServer, time: number) {
   return time + gameServers[server].utcOffset * 3_600_000;
