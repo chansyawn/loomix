@@ -1,50 +1,60 @@
-import { gameServers, serverIds } from "@loomix/schema/game-servers";
-import { initialSession, sessionKey, type Account } from "./session.ts";
+import { gameServers, serverIds, type GameServer } from "@loomix/schema/game-servers";
+import type { Platform, AccountView } from "./admin.ts";
+import { initialSession, sessionKey } from "./session.ts";
 
 export type AccountEnv = {
   MARKET_MODE: string;
-  MARKET_CN?: string;
-  MARKET_GLOBAL?: string;
   MARKET_KEY?: string;
 };
 
-export function accountServers(account: Account) {
-  return serverIds.filter((server) => gameServers[server].region === account);
+export function accountServers(platform: Platform) {
+  return serverIds.filter((server) => gameServers[server].region === platform);
 }
 
-export function accountCookie(account: Account, raw: string) {
+export function accountSession(platform: Platform, raw: string) {
   if (/[^\x20-\x7e]|^\s*(?:Cookie:|\{)/i.test(raw)) throw new Error("请填写单行 Cookie 值");
-  const cookies = initialSession(account, raw);
+  const cookies = initialSession(platform, raw);
   if (!cookies.some(({ name }) => /^(cookie_token|ltoken)(_v2)?$/.test(name)))
     throw new Error("缺少主账号登录凭据");
-  // 同一组凭据的请求头顺序和无关字段变化不应触发重置。
-  return cookies
-    .map(({ name, value }) => name + "=" + value)
-    .sort()
-    .join("; ");
+  return cookies;
 }
 
-export async function accountSettings(env: AccountEnv, account: Account) {
-  if (env.MARKET_MODE === "demo")
-    return {
-      account,
-      demo: true,
-      key: await sessionKey(btoa("0".repeat(32))),
-      // 演示 UID 规则变更后重建本地样本，避免热更新时新旧发布者在同一批次重复计数。
-      fingerprint: "demo-v2",
-      cookie: "",
-    };
-  if (env.MARKET_MODE !== "live") throw new Error("市集数据来源必须为 demo 或 live");
-  const raw = account === "cn" ? env.MARKET_CN : env.MARKET_GLOBAL;
-  if (!raw) return;
-  if (!env.MARKET_KEY) throw new Error("缺少 MARKET_KEY");
-  const cookie = accountCookie(account, raw);
-  const key = await sessionKey(env.MARKET_KEY);
-  // 只比较维护者提供的初始值。正常的 Set-Cookie 更新不触发会话重置。
-  const source = new TextEncoder().encode(JSON.stringify([account, env.MARKET_KEY, cookie]));
-  const digest = await crypto.subtle.digest("SHA-256", source);
-  const fingerprint = btoa(String.fromCharCode(...new Uint8Array(digest)));
-  return { account, demo: false, key, fingerprint, cookie };
+export async function marketKey(env: AccountEnv) {
+  if (env.MARKET_MODE === "demo") return sessionKey(btoa("0".repeat(32)));
+  if (env.MARKET_MODE !== "live" || !env.MARKET_KEY) throw new Error("缺少市集运行模式或存储密钥");
+  return sessionKey(env.MARKET_KEY);
 }
 
-export type AccountSettings = NonNullable<Awaited<ReturnType<typeof accountSettings>>>;
+// 先分配可选账号少的区服，再按负载和添加顺序选主账号。相同角色集合总是得到相同结果。
+export function assignments(
+  accounts: Pick<AccountView, "id" | "servers" | "enabled" | "paused">[],
+  servers: GameServer[],
+) {
+  const eligible = servers
+    .map((server) => ({
+      server,
+      candidates: accounts.filter((a) => a.enabled && !a.paused && a.servers.includes(server)),
+    }))
+    .sort((a, b) => a.candidates.length - b.candidates.length);
+  const load = new Map<string, number>();
+  const result = new Map<GameServer, string>();
+  for (const { server, candidates } of eligible) {
+    if (!candidates.length) continue;
+    const owner = candidates.reduce((first, next) =>
+      (load.get(next.id) ?? 0) < (load.get(first.id) ?? 0) ? next : first,
+    );
+    load.set(owner.id, (load.get(owner.id) ?? 0) + 1);
+    result.set(server, owner.id);
+  }
+  return result;
+}
+
+export function uncovered(
+  servers: GameServer[],
+  accounts: Pick<AccountView, "id" | "enabled" | "servers">[],
+  exclude?: string,
+) {
+  return servers.filter(
+    (server) => !accounts.some((a) => a.id !== exclude && a.enabled && a.servers.includes(server)),
+  );
+}

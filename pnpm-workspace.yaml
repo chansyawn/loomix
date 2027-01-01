@@ -14,6 +14,7 @@ catalog:
   "@aws-sdk/client-s3": ^3.1153.0
   "@cloudflare/vite-plugin": ^1.70.1
   "@cloudflare/workers-types": ^5.20261119.1
+  jose: ^6.3.1
   cookie-es: 3.1.1
   wrangler: ^4.164.0
   "@base-ui/react": ^1.8.0

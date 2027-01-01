@@ -1,0 +1,241 @@
+import { expect, test, vi } from "vite-plus/test";
+import { marketInterval } from "@loomix/schema/market";
+import { assignments } from "./account.ts";
+import { AccountPool } from "./account-pool.ts";
+import { CollectionError, MarketClient } from "./client.ts";
+import { decrypt, type Session } from "./session.ts";
+import { store, key, now, prepare, refreshQuery } from "./market-fixtures.ts";
+
+test("按角色覆盖和负载分配，国服主备、国际服均分", async () => {
+  const { pool, add } = await prepare();
+  expect(await add("second")).toEqual({ ok: true });
+  const [first, second] = pool.view().accounts;
+  expect(first.assigned).toHaveLength(2);
+  expect(second.assigned).toHaveLength(2);
+  expect(new Set([...first.assigned, ...second.assigned]).size).toBe(4);
+  expect(
+    assignments(
+      [
+        { ...first, servers: ["cn"] },
+        { ...second, servers: ["cn"] },
+      ],
+      ["cn"],
+    ).get("cn"),
+  ).toBe(first.id);
+  const plan = assignments([first, { ...second, servers: ["asia"] }], pool.servers);
+  expect(plan.get("asia")).toBe(second.id);
+});
+
+test("新会话验证通过才覆盖，失败和重复角色都不影响已有账号，列表不返回私有字段", async () => {
+  const { pool, add, target } = await prepare("cn");
+  const before = pool.view();
+  const { id } = before.accounts[0];
+  expect(before.accounts[0].exclusive).toEqual(["cn"]);
+  const name = "credentials/cn/" + id;
+  const encrypted = store.db.kv.get<ArrayBuffer>(name)!;
+  expect(new TextDecoder().decode(encrypted)).not.toContain("cookie_token");
+  expect(JSON.stringify(before)).not.toMatch(/cookie|token|roles|game_uid|session|credentials/i);
+  expect(await add("primary")).toEqual({ ok: false, error: "duplicate" });
+  target.mockRejectedValueOnce(new CollectionError("no_role"));
+  expect(await add("other")).toEqual({ ok: false, error: "no_role" });
+  target.mockRejectedValueOnce(new CollectionError("login"));
+  expect(
+    await pool.change({ action: "edit", id, data: { label: "改名", cookie: "ltoken=invalid" } }),
+  ).toEqual({ ok: false, error: "login" });
+  expect(pool.view()).toEqual(before);
+  expect(store.db.kv.get(name)).toEqual(encrypted);
+  expect(await pool.change({ action: "edit", id, data: { label: "新备注" } })).toEqual({
+    ok: true,
+  });
+  expect(store.db.kv.get(name)).toEqual(encrypted);
+  expect(await pool.change({ action: "delete", id })).toEqual({ ok: true });
+  expect(pool.view().accounts).toEqual([]);
+  expect(store.db.kv.get(name)).toBeUndefined();
+  expect(await pool.change({ action: "verify", id })).toEqual({ ok: false, error: "not_found" });
+});
+
+test("并行添加同一角色时只保存一份，备用账号按天检查，暂停或停用后不再自动重试", async () => {
+  const { pool, add, target } = await prepare("cn");
+  const results = await Promise.all([add("secondary"), add("secondary")]);
+  expect(results.filter((x) => x.ok)).toHaveLength(1);
+  const [primary, secondary] = pool.view().accounts;
+  await pool.change({ action: "edit", id: primary.id, data: { enabled: false } });
+  target.mockClear();
+  await pool.recheckRoles(Infinity);
+  expect(target).not.toHaveBeenCalled();
+  vi.setSystemTime(now + 86_400_000);
+  target.mockRejectedValueOnce(new CollectionError("login"));
+  await pool.recheckRoles(Infinity);
+  expect(target).toHaveBeenCalledOnce();
+  expect(pool.view().accounts[1].paused).toBe(true);
+  vi.setSystemTime(now + 2 * 86_400_000);
+  await pool.recheckRoles(Infinity);
+  expect(target).toHaveBeenCalledOnce();
+  expect(
+    await pool.change({
+      action: "edit",
+      id: secondary.id,
+      data: { cookie: "cookie_token=restored" },
+    }),
+  ).toEqual({ ok: true });
+  expect(pool.plan().get("cn")).toBe(secondary.id);
+});
+
+test("国服主账号中途失效，只切到备用账号续采剩余品类，接管成功也留下失效日志", async () => {
+  const { pool, collector, add, list, start, summaries } = await prepare("cn");
+  await add("backup");
+  const original = list.getMockImplementation()!;
+  list.mockImplementation(async function (this: MarketClient, server, category, id) {
+    if (category === "furniture" && this.session[0].value === "primary")
+      throw new CollectionError("login");
+    return original(server, category, id);
+  });
+  await collector.runAll(now);
+  expect(start).toHaveBeenCalledTimes(2);
+  expect(list.mock.calls.map(([, category]) => category)).toEqual([
+    "crops",
+    "furniture",
+    "furniture",
+    "clothing",
+  ]);
+  const [primary, backup] = pool.view().accounts;
+  expect(primary.exclusive).toEqual([]);
+  expect(primary).toMatchObject({ paused: true, error: "login", assigned: [] });
+  expect(backup).toMatchObject({ assigned: ["cn"], lastSuccessAt: now });
+  expect(summaries()).toMatchObject([{ succeeded: 3, failed: 0, status: "success" }]);
+  expect(console.error).toHaveBeenCalledWith({
+    message: "market.account cn paused",
+    id: primary.id,
+  });
+  expect(store.snapshot("cn", "crops")).toBeDefined();
+  await pool.change({ action: "delete", id: primary.id });
+  expect(store.snapshot("cn", "crops")).toBeDefined();
+});
+
+test("单品补采登录失效后接管只预留一次额度，同批合并，不再使用暂停账号", async () => {
+  const { pool, add, collector, start } = await prepare();
+  await add("standby");
+  await collector.runAll(now);
+  const q = refreshQuery();
+  start.mockClear().mockRejectedValueOnce(new CollectionError("session"));
+  const reserve = vi.spyOn(store, "reserve");
+  const refreshes = await Promise.all([collector.refresh(q), collector.refresh(q)]);
+  expect(refreshes).toEqual([undefined, undefined]);
+  expect(start).toHaveBeenCalledTimes(2);
+  expect(reserve).toHaveBeenCalledOnce();
+  expect(pool.view().accounts[0].paused).toBe(true);
+  expect(store.snapshot("asia", "furniture")?.board.version).toBe(q.version);
+  expect(store.db.kv.get("attempts")).toHaveLength(1);
+});
+
+test("任何上游限流都会停止整个平台的补采和验证，不能切号绕过", async () => {
+  const { pool, add, collector, start, target } = await prepare();
+  await add("standby");
+  await collector.runAll(now);
+  const until = now + 2 * marketInterval;
+  start.mockClear().mockRejectedValueOnce(new CollectionError("limited", until));
+  target.mockClear();
+  expect(await collector.refresh(refreshQuery())).toBe("rate_limited");
+  expect(await collector.refresh(refreshQuery("crops"))).toBe("unavailable");
+  expect(await add("third")).toEqual({ ok: false, error: "limited" });
+  expect(target).not.toHaveBeenCalled();
+  expect(start).toHaveBeenCalledOnce();
+  expect(pool.view().backoffUntil).toBe(until);
+  expect(pool.paused()).toBe(false);
+  vi.setSystemTime(until);
+  expect(pool.available("asia")).toBe(true);
+});
+
+test("不同账号可并行切服，各自串行并在重启后保留独立会话", async () => {
+  const { pool, collector, add, start } = await prepare();
+  await add("second");
+  const working = new Set<string>();
+  let overlapping = false,
+    parallel = false;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  start.mockImplementation(async function (this: MarketClient) {
+    const token = this.session[0].value;
+    if (working.has(token)) overlapping = true;
+    working.add(token);
+    if (working.size === 2) {
+      parallel = true;
+      release();
+    }
+    await gate;
+    this.session[0].value = token + "-updated";
+    working.delete(token);
+  });
+  await collector.runAll(now);
+  expect(parallel).toBe(true);
+  expect(overlapping).toBe(false);
+  expect(start).toHaveBeenCalledTimes(4);
+  const reopened = new AccountPool(store, "global", key);
+  expect(reopened.view()).toEqual(pool.view());
+  const [a, b] = reopened.view().accounts;
+  const first = "credentials/global/" + a.id;
+  const second = "credentials/global/" + b.id;
+  const cipher = store.db.kv.get<ArrayBuffer>(first)!;
+  expect((await decrypt<Session>(key, first, cipher))[0].value).toBe("primary-updated-updated");
+  expect(
+    (await decrypt<Session>(key, second, store.db.kv.get<ArrayBuffer>(second)!))[0].value,
+  ).toBe("second-updated-updated");
+  await expect(decrypt(key, second, cipher)).rejects.toThrow();
+});
+
+test("演示账号只读，未配置账号时不发起采集", async () => {
+  const pool = new AccountPool(store, "cn", key, true);
+  expect(await pool.change({ action: "delete", id: "demo" })).toEqual({ ok: false, error: "demo" });
+  const { pool: live, collector, start } = await prepare("cn");
+  await live.change({ action: "delete", id: live.view().accounts[0].id });
+  await collector.runAll(now);
+  expect(start).not.toHaveBeenCalled();
+  expect(live.available("cn")).toBe(false);
+});
+
+test("先采集再复查，复查异常不覆盖有效角色，也不会在下一轮立即重试", async () => {
+  const { collector, pool, add, target, start } = await prepare("cn");
+  await add("standby");
+  const [primary, standby] = pool.view().accounts;
+  vi.setSystemTime(now + 86_400_000);
+  target.mockClear().mockRejectedValueOnce(new CollectionError("upstream"));
+  await collector.runAll(Date.now());
+  expect(start.mock.invocationCallOrder[0]).toBeLessThan(target.mock.invocationCallOrder[0]);
+  expect(target).toHaveBeenCalledOnce();
+  expect(pool.view().accounts[0]).toMatchObject({
+    id: primary.id,
+    servers: ["cn"],
+    paused: false,
+    error: "unavailable",
+  });
+  vi.advanceTimersByTime(marketInterval);
+  await pool.recheckRoles(Date.now() + 29_999);
+  expect(target).toHaveBeenCalledOnce();
+  await pool.recheckRoles(Infinity);
+  expect(target).toHaveBeenCalledTimes(2);
+  expect(pool.view().accounts[1]).toMatchObject({ id: standby.id, verifiedAt: Date.now() });
+  await pool.recheckRoles(Infinity);
+  expect(target).toHaveBeenCalledTimes(2);
+});
+
+test("多账号同时采集时失效重排，已分配给其他账号的任务也能继续", async () => {
+  const { collector, pool, add, start, summaries } = await prepare();
+  await add("second");
+  await add("third");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  start.mockImplementation(async function (this: MarketClient) {
+    if (this.session[0].value === "primary") {
+      release();
+      throw new CollectionError("login");
+    }
+    await gate;
+  });
+  await collector.runAll(now);
+  expect(pool.view().accounts[0].paused).toBe(true);
+  expect(summaries()).toMatchObject([{ status: "success", succeeded: 12, failed: 0 }]);
+});

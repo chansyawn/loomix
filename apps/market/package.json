@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     "./request": "./src/request.ts",
-    "./demo": "./src/demo.ts"
+    "./demo": "./src/demo.ts",
+    "./admin": "./src/admin.ts"
   },
   "scripts": {
     "test": "vp test",

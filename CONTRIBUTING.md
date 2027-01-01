@@ -11,7 +11,7 @@ vp install
 vp run dev
 ```
 
-打开终端输出的网址。全仓测试和构建分别运行 `vp run test`、`vp run build`，单包任务使用 `vp run <包名>#<任务>`。
+打开[网站](http://localhost:3250)或[管理后台](http://localhost:3251)。全仓测试和构建分别运行 `vp run test`、`vp run build`，单包任务使用 `vp run <包名>#<任务>`。
 
 ## 环境配置
 
@@ -22,7 +22,7 @@ vp run dev
 
 默认生产构建读取工作区的 [resource-address.json](apps/website/resource-address.json)，独立于开发服务器的资源选择。
 
-在根目录 `.env` 设置 `LOOMIX_DEV_MARKET=demo`（演示）或 `live`（专用测试账号）。两种模式都由 `vp run dev` 启动网站、市集 Worker 和本地定时采集。测试账号配置见[好星友市集](apps/market/README.md#本地联调)。
+在根目录 `.env` 设置 `LOOMIX_DEV_MARKET=demo`（演示）或 `live`（专用测试账号）。两种模式都由 `vp run dev` 启动网站、管理后台、市集 Worker 和本地定时采集。测试账号配置见[好星友市集](apps/market/README.md#本地联调)。
 
 ### T3 Worktree
 

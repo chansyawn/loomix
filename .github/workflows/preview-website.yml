@@ -43,6 +43,8 @@ jobs:
           vp run --no-cache website#verify
       - name: Check private market worker without secrets
         run: vp run --no-cache market#build
+      - name: Check private admin worker without secrets
+        run: vp run --no-cache admin#build
       - name: Record build identity
         id: build
         env:

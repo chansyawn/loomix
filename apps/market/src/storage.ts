@@ -10,10 +10,8 @@ import {
 import type { RefreshQuery } from "./request.ts";
 import { BatchStorage } from "./batch-storage.ts";
 import type { Collection, OfferChanges } from "./snapshot.ts";
-import { decrypt, encrypt, type Session } from "./session.ts";
 
-export type Run = { slot: number; until: number; id: string; fingerprint: string };
-type StoredSession = { fingerprint: string; data: ArrayBuffer };
+export type Run = { slot: number; until: number; id: string };
 export type Dictionary = { until: number; batch: string; ids: number[] };
 type CategoryCache = { until: number; categories: ShopCategories };
 type Attempt = { key: string; time: number; automatic: boolean; empty?: boolean };
@@ -28,57 +26,31 @@ export class MarketStorage {
     this.db = db;
     this.batches = new BatchStorage(db);
   }
-  matches(fingerprint: string) {
-    return this.db.kv.get<string>("fingerprint") === fingerprint;
+  backoffUntil() {
+    const until = this.db.kv.get<number>("backoff");
+    return until && until > Date.now() ? until : undefined;
   }
-  blockedStatus() {
-    if (this.db.kv.get<boolean>("paused")) return "paused";
-    if ((this.db.kv.get<number>("backoff") ?? 0) > Date.now()) return "backoff";
+  backoff(until: number) {
+    this.db.kv.put("backoff", Math.max(this.backoffUntil() ?? 0, until));
   }
   canRefresh() {
-    return !this.blockedStatus();
+    return !this.backoffUntil();
   }
-  reset(fingerprint?: string) {
-    const state = this.db.kv;
-    this.db.transactionSync(() => {
-      // 清理旧版显式修订号和待补查列表，避免停用账号后仍保留旧状态。
-      for (const key of [
-        "session",
-        "paused",
-        "backoff",
-        "run",
-        "attempts",
-        "fingerprint",
-        "revision",
-        "lookups",
-      ])
-        state.delete(key);
-      for (const server of serverIds) {
-        state.delete("missing/" + server);
-        state.delete("categories/" + server);
-        state.delete("cropRetry/" + server);
-        for (const category of marketCategories) {
-          for (const prefix of ["dict/", "fail/", "last/"])
-            state.delete(prefix + keyFor(server, category));
-        }
-      }
-      if (fingerprint) state.put("fingerprint", fingerprint);
-      this.db.sql.exec("DELETE FROM batches");
-    });
+  clearServer(server: GameServer) {
+    this.db.kv.delete("categories/" + server);
+    this.cancelCropRetry(server);
+    for (const category of marketCategories) {
+      const id = keyFor(server, category);
+      this.db.kv.delete("dict/" + id);
+      this.db.kv.delete("fail/" + id);
+      this.db.sql.exec("DELETE FROM batches WHERE key=?", id);
+    }
   }
-  start(slot: number, fingerprint: string, now: number) {
+  start(slot: number, now: number) {
     const prev = this.db.kv.get<Run>("run");
-    if (prev && slot < prev.slot) return;
-    if (!this.matches(fingerprint)) this.reset(fingerprint);
     this.expire(now);
-    // 暂停和退避也领取时段，保证重复投递时只记一次账号状态。
-    if (prev && prev.fingerprint === fingerprint && (slot <= prev.slot || prev.until > now)) return;
-    const run = {
-      slot,
-      fingerprint,
-      id: crypto.randomUUID(),
-      until: now + marketInterval - 15_000,
-    };
+    if (prev && (slot <= prev.slot || prev.until > now)) return;
+    const run = { slot, id: crypto.randomUUID(), until: now + marketInterval - 15_000 };
     this.db.kv.put("run", run);
     return run;
   }
@@ -88,15 +60,6 @@ export class MarketStorage {
   }
   finish(run: Run) {
     if (this.db.kv.get<Run>("run")?.id === run.id) this.db.kv.put("run", { ...run, until: 0 });
-  }
-  async session(key: CryptoKey, fingerprint: string) {
-    const saved = this.db.kv.get<StoredSession>("session");
-    if (saved?.fingerprint === fingerprint)
-      return decrypt<Session>(key, "session/" + fingerprint, saved.data);
-  }
-  async saveSession(key: CryptoKey, fingerprint: string, session: Session, active: () => boolean) {
-    const data = await encrypt(key, "session/" + fingerprint, session);
-    if (active() && this.matches(fingerprint)) this.db.kv.put("session", { fingerprint, data });
   }
   snapshot(server: GameServer, c: MarketCategory) {
     return this.batches.snapshot(keyFor(server, c));
@@ -169,7 +132,7 @@ export class MarketStorage {
     return retry;
   }
 
-  // 冷却跨重启和同批次的常规采集。账号每分钟最多六次，留两次给手动刷新。
+  // 冷却跨重启和同批次的常规采集。同一平台每分钟最多六次，留两次给手动刷新。
   reserve(q: RefreshQuery, batch: string, automatic: boolean, now: number) {
     const key = [q.server, q.category, q.itemId, batch].join("/");
     const recent = (this.db.kv.get<Attempt[]>("attempts") ?? []).filter(
@@ -189,7 +152,13 @@ export class MarketStorage {
     return attempt;
   }
 
-  async mergeItem(q: RefreshQuery, changes: OfferChanges, key: CryptoKey, attempt: Attempt) {
+  async mergeItem(
+    q: RefreshQuery,
+    changes: OfferChanges,
+    key: CryptoKey,
+    attempt: Attempt,
+    active: () => boolean,
+  ) {
     const { server, category, version, itemId } = q;
     const snapshot = this.snapshot(server, category);
     if (snapshot?.board.version !== version) return false;
@@ -198,11 +167,7 @@ export class MarketStorage {
     board.checkedAt[itemId] = new Date(Date.now()).toISOString();
     const write = await this.batches.prepare(id, snapshot, snapshot, changes, key);
     const latest = this.snapshot(server, category)?.board;
-    if (
-      latest?.version !== version ||
-      !(Date.parse(latest.endsAt) > Date.now()) ||
-      !this.canRefresh()
-    )
+    if (latest?.version !== version || !(Date.parse(latest.endsAt) > Date.now()) || !active())
       return false;
     this.db.transactionSync(() => {
       write();

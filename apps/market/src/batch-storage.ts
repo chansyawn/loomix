@@ -34,8 +34,6 @@ export class BatchStorage {
 
   constructor(db: DurableObjectStorage) {
     this.sql = db.sql;
-    // 旧的五分钟快照没有发布编号，不能安全地延长其有效期。账号与会话另存。
-    this.sql.exec("DROP TABLE IF EXISTS snapshots");
     this.sql.exec(
       "CREATE TABLE IF NOT EXISTS batches (key TEXT PRIMARY KEY, summary TEXT NOT NULL, deadline INTEGER NOT NULL)",
     );

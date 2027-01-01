@@ -1,6 +1,6 @@
 import { parseCookie, parseSetCookie } from "cookie-es";
+import type { Platform } from "./admin.ts";
 
-export type Account = "cn" | "global";
 export const platforms = {
   cn: {
     domain: "mihoyo.com",
@@ -38,12 +38,12 @@ const allowed = new Set([
   "e_hyg_token",
 ]);
 
-export function initialSession(account: Account, raw: string): Session {
+export function initialSession(platform: Platform, raw: string): Session {
   const cookies = parseCookie(raw, {
     filter: (name) => allowed.has(name),
     decode: (value) => value,
   });
-  const { domain } = platforms[account];
+  const { domain } = platforms[platform];
   return Object.entries(cookies).flatMap(([name, value]) =>
     value && !/[;\r\n]/.test(value)
       ? [
@@ -78,13 +78,13 @@ export function sessionHeader(session: Session, url: URL, now: number) {
     .join("; ");
 }
 export function updateSession(
-  account: Account,
+  platform: Platform,
   session: Session,
   url: URL,
   headers: Headers,
   now: number,
 ) {
-  const { domain: root, api, roles } = platforms[account];
+  const { domain: root, api, roles } = platforms[platform];
   if (url.protocol !== "https:" || (url.hostname !== api && url.hostname !== roles)) return;
   for (let i = session.length - 1; i >= 0; i--) {
     const { until } = session[i];

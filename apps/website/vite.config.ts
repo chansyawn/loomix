@@ -1,3 +1,4 @@
+import { localDeny } from "../market/scripts/development.ts";
 import { marketDevelopment } from "./scripts/market-development.ts";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
@@ -59,6 +60,11 @@ const config = defineConfig(({ mode, command, isPreview }) => {
   const paraglide = command === "build" ? paraglideBuildOptions : paraglideOptions;
   return {
     envDir: false,
+    server: {
+      fs: {
+        deny: localDeny,
+      },
+    },
     envPrefix: [],
     environments: {
       client: {

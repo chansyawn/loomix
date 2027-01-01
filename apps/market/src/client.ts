@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
 import { categoryNumber, type MarketCategory, type ShopCategories } from "@loomix/schema/market";
-import { platforms, sessionHeader, updateSession, type Account, type Session } from "./session.ts";
+import type { Platform } from "./admin.ts";
+import { platforms, sessionHeader, updateSession, type Session } from "./session.ts";
 import { regions, upstreamList } from "./snapshot.ts";
 
 const envelope = z.object({ retcode: z.int(), data: z.unknown() });
@@ -51,7 +52,7 @@ const infoPath = "/common/badge/v1/login/info";
 const rolesPath = "/binding/api/getUserGameRolesByCookieToken";
 
 export class MarketClient {
-  readonly account: Account;
+  readonly platform: Platform;
   readonly session: Session;
   private readonly request: typeof fetch;
   private readonly active: () => boolean;
@@ -60,12 +61,12 @@ export class MarketClient {
   private server?: GameServer;
   private selected?: z.output<typeof role>;
   constructor(
-    account: Account,
+    platform: Platform,
     session: Session,
     active: () => boolean,
     options: { request?: typeof fetch; deadline?: number } = {},
   ) {
-    this.account = account;
+    this.platform = platform;
     this.session = session;
     this.request = options.request ?? ((url, init) => fetch(url, init));
     this.deadline = options.deadline ?? Infinity;
@@ -113,7 +114,7 @@ export class MarketClient {
   }
 
   private async call(path: string, query: Record<string, string> = {}) {
-    const platform = platforms[this.account];
+    const platform = platforms[this.platform];
     const host = path === rolesPath ? platform.roles : platform.api;
     const url = new URL("https://" + host + path);
     const args = { game_biz: platform.biz, ...(path !== rolesPath && { lang: "zh-cn" }), ...query };
@@ -134,7 +135,7 @@ export class MarketClient {
       if (!res.bodyUsed) await res.body?.cancel();
       throw new CollectionError("cancelled");
     }
-    updateSession(this.account, this.session, url, res.headers, Date.now());
+    updateSession(this.platform, this.session, url, res.headers, Date.now());
     if (!res.ok) {
       await res.body?.cancel();
       if (res.status === 429) {
@@ -156,13 +157,13 @@ export class MarketClient {
   }
 
   async target(server: GameServer) {
-    if (gameServers[server].region !== this.account) throw new CollectionError("wrong_role");
+    if (gameServers[server].region !== this.platform) throw new CollectionError("wrong_role");
     this.server = server;
     const region = regions[server];
     const available = roles
       .parse(await this.call(rolesPath, { region }))
       .list.filter(
-        (r) => r.region === region && r.game_biz === platforms[this.account].biz && !r.is_banned,
+        (r) => r.region === region && r.game_biz === platforms[this.platform].biz && !r.is_banned,
       );
     const target = available.find((r) => r.is_chosen) ?? available[0];
     if (!target) throw new CollectionError("no_role");

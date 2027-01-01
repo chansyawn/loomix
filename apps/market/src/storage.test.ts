@@ -1,81 +1,18 @@
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 import { marketInterval, marketUpdatedAt } from "@loomix/schema/market";
-import { marketCatalog } from "./catalog.ts";
-import { MarketClient, CollectionError } from "./client.ts";
-import { AccountTasks } from "./tasks.ts";
-import type { RefreshQuery } from "./request.ts";
-import { Collector } from "./collector.ts";
+import { CollectionError } from "./client.ts";
 import { demoCollection } from "./demo.ts";
-import { initialSession, sessionKey } from "./session.ts";
 import { collect, regions, type SourceList } from "./snapshot.ts";
 import { MarketStorage } from "./storage.ts";
-
-const now = Date.UTC(2026, 11, 30, 15, 10);
-const key = await sessionKey(btoa("K".repeat(32)));
-let db: DatabaseSync;
-let store: MarketStorage;
-
-beforeEach(() => {
-  vi.useFakeTimers();
-  vi.setSystemTime(now);
-  db = new DatabaseSync(":memory:");
-  const state = new Map<string, unknown>();
-  // 用 Node 自带 SQLite 执行真实 SQL，只适配 DO 的同步游标和二进制表示。
-  store = new MarketStorage({
-    setAlarm: vi.fn(),
-    kv: {
-      get: (k: string) => structuredClone(state.get(k)),
-      put: (k: string, value: unknown) => state.set(k, structuredClone(value)),
-      delete: (k: string) => state.delete(k),
-    },
-    transactionSync: (fn: () => void) => {
-      const previous = new Map(state);
-      db.exec("BEGIN");
-      try {
-        fn();
-        db.exec("COMMIT");
-      } catch (error) {
-        db.exec("ROLLBACK");
-        state.clear();
-        for (const [k, value] of previous) state.set(k, value);
-        throw error;
-      }
-    },
-    sql: {
-      exec: (query: string, ...args: (string | number | ArrayBuffer | null)[]) => {
-        const params: SQLInputValue[] = args.map((arg) =>
-          arg instanceof ArrayBuffer ? new Uint8Array(arg) : arg,
-        );
-        const rows = db.prepare(query).all(...params);
-        return {
-          toArray: () =>
-            rows.map((row) =>
-              Object.fromEntries(
-                Object.entries(row).map(([k, v]) => [
-                  k,
-                  v instanceof Uint8Array ? v.slice().buffer : v,
-                ]),
-              ),
-            ),
-        };
-      },
-    },
-  } as unknown as DurableObjectStorage);
-});
-afterEach(() => {
-  db.close();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-});
+import { db, store, catalog, key, now, prepare, refreshQuery } from "./market-fixtures.ts";
 
 test("同账号重复事件、租约内并发、旧时段与迟到结果都不覆盖当前任务", async () => {
-  const first = store.start(1, "v1", now)!;
+  const first = store.start(1, now)!;
   expect(store.active(first)).toBe(true);
-  expect(store.start(1, "v1", now)).toBeUndefined();
-  expect(store.start(2, "v1", now)).toBeUndefined();
+  expect(store.start(1, now)).toBeUndefined();
+  expect(store.start(2, now)).toBeUndefined();
   vi.setSystemTime(now + marketInterval);
-  const next = store.start(2, "v1", Date.now())!;
+  const next = store.start(2, Date.now())!;
   expect(store.active(first)).toBe(false);
   store.finish(first);
   expect(store.active(next)).toBe(true);
@@ -87,13 +24,13 @@ test("同账号重复事件、租约内并发、旧时段与迟到结果都不�
   ).toBe(false);
   store.finish(next);
   expect(store.active(next)).toBe(false);
-  expect(store.start(2, "v1", Date.now())).toBeUndefined();
-  expect(store.start(1, "older", Date.now())).toBeUndefined();
+  expect(store.start(2, Date.now())).toBeUndefined();
+  expect(store.start(1, Date.now())).toBeUndefined();
   expect(store.snapshot("asia", "crops")?.board.version).toBe(sample.snapshot.board.version);
 });
 
 test("整批过期时先拒绝读取，再由清理任务同时删除汇总和密文", async () => {
-  const run = store.start(1, "v1", now)!;
+  const run = store.start(1, now)!;
   const sample = demoCollection("asia", "clothing", now);
   const version = sample.snapshot.board.version;
   await store.save(() => store.active(run), "asia", sample, key);
@@ -120,28 +57,25 @@ test("整批过期时先拒绝读取，再由清理任务同时删除汇总和�
   expect(store.nextDeadline()).toBeNull();
   expect(db.prepare("SELECT * FROM offers").get()).toBeUndefined();
 });
-test("凭据指纹变更立即清除旧会话、退避、字典和冷却，阻止旧任务回写", async () => {
-  const run = store.start(3, "v1", now)!;
-  const session = initialSession("global", "e_hyg_token=dummy");
-  await store.saveSession(key, "v1", session, () => store.active(run));
-  expect(await store.session(key, "v1")).toEqual(session);
-  await store.save(() => store.active(run), "asia", demoCollection("asia", "crops", now), key);
-  store.setDictionary("asia", "crops", { ids: [1], batch: "b", until: now + 10000 });
-  store.db.kv.put("paused", true);
-  store.db.kv.put("backoff", now + 10 * marketInterval);
+test("更新 Cookie 保留本轮行情与冷却，停用最后一个授权账号即清理", async () => {
+  const { pool, collector } = await prepare();
+  await collector.runAll(now);
+  const [record] = pool.view().accounts;
+  const before = store.snapshot("asia", "furniture");
+  expect(before).toBeDefined();
   store.db.kv.put("attempts", [{ time: now }]);
-  const replaced = store.start(3, "v2", now)!;
-  expect(store.active(replaced)).toBe(true);
-  await store.saveSession(key, "v1", session, () => store.active(run));
-  expect(await store.session(key, "v1")).toBeUndefined();
-  expect(store.dictionary("asia", "crops")).toBeUndefined();
-  expect(store.snapshot("asia", "crops")).toBeUndefined();
+  expect(
+    await pool.change({ action: "edit", id: record.id, data: { cookie: "cookie_token=two" } }),
+  ).toEqual({ ok: true });
+  expect(store.snapshot("asia", "furniture")).toEqual(before);
+  expect(store.db.kv.get("attempts")).toEqual([{ time: now }]);
+  await pool.change({ action: "edit", id: record.id, data: { enabled: false } });
+  expect(pool.supported("asia")).toBe(false);
+  expect(store.snapshot("asia", "furniture")).toBeUndefined();
   expect(db.prepare("SELECT * FROM offers").get()).toBeUndefined();
-  expect(store.db.kv.get("attempts")).toBeUndefined();
 });
-
 test("单品跨块累积后可重启读取，分块写入失败时整笔回滚", async () => {
-  const run = store.start(1, "v1", now)!;
+  const run = store.start(1, now)!;
   const sample = (start: number) => {
     const list: SourceList = {
       cur_batch_id: 1,
@@ -179,81 +113,8 @@ test("单品跨块累积后可重启读取，分块写入失败时整笔回滚",
   expect(rows).toEqual([...first.candidates, ...second.candidates]);
 });
 
-const catalog = marketCatalog({
-  crops: [1],
-  goods: [
-    [101, 9, "furniture"],
-    [102, 9, "furniture"],
-    [103, 9, "furniture"],
-    [104, 10, "clothing"],
-  ],
-  names: { 9: "桌子", 10: "服饰" },
-});
-function prepare(account: "cn" | "global" = "global") {
-  const client = MarketClient.prototype;
-  const collector = new Collector(
-    store,
-    { key, cookie: "", account, fingerprint: "v1", demo: false },
-    catalog,
-    new AccountTasks(),
-  );
-  const start = vi.spyOn(client, "start").mockResolvedValue(undefined);
-  vi.spyOn(client, "categories").mockResolvedValue([]);
-  const options = vi
-    .spyOn(client, "options")
-    .mockImplementation(async (_server, category) =>
-      category === "crops" ? [1] : [101, 102, 103, 999],
-    );
-  const list = vi.spyOn(client, "list").mockImplementation(async (server, category, id) => {
-    const base: SourceList = {
-      cur_batch_id: 10,
-      cur_refresh_end_time: String(now / 1000 + 1800),
-      entries: [],
-    };
-    if (category === "furniture")
-      base.entries.push({
-        batch_id: 10,
-        publish_id: "example-" + (id || 0),
-        visit_code: "",
-        stale_period: false,
-        publisher: {
-          region_name: regions[server],
-          uid: "seller-" + (id || 0),
-          nickname: "Example",
-        },
-        item: { item_id: id || 101, price: 12, category_l1: 4, category_l2: 44 },
-      });
-    return base;
-  });
-  const logs = vi.spyOn(console, "log").mockImplementation(() => {});
-  vi.spyOn(console, "warn").mockImplementation(() => {});
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  const summaries = () =>
-    logs.mock.calls
-      .map(([entry]) => entry as unknown)
-      .filter(
-        (entry) =>
-          typeof entry === "object" &&
-          entry !== null &&
-          "event" in entry &&
-          entry.event === "market.collection",
-      );
-  return { collector, start, options, list, summaries };
-}
-function refreshQuery(category: RefreshQuery["category"] = "furniture"): RefreshQuery {
-  const version = store.snapshot("asia", category)!.board.version;
-  return {
-    server: "asia",
-    category,
-    itemId: category === "crops" ? 1 : category === "clothing" ? 10 : 9,
-    automatic: false,
-    kind: "refresh",
-    version,
-  };
-}
-
 test("定时与手动补采在批次内累积，空样本和采集失败不覆盖旧报价，换批只清本品类", async () => {
-  const { collector, list } = prepare();
+  const { collector, list } = await prepare();
   const original = list.getMockImplementation()!;
   let entries: SourceList["entries"] = [];
   let batch = 10;
@@ -327,7 +188,7 @@ test("定时与手动补采在批次内累积，空样本和采集失败不覆�
 });
 
 test("临近常规采集的补采在同批换版后继续冷却，单品更新时间取两次采集的较新值", async () => {
-  const { collector, options } = prepare();
+  const { collector, options } = await prepare();
   await collector.runAll(now);
   const current = () => store.snapshot("asia", "furniture")!.board;
   const original = current().updatedAt;
@@ -352,7 +213,7 @@ test("临近常规采集的补采在同批换版后继续冷却，单品更新�
 test("国际服每轮复查上次末服，连续四轮让每服各优先一次", async () => {
   const first = new Set<string>();
   let last: string | undefined;
-  const { collector, start } = prepare();
+  const { collector, start } = await prepare();
   for (let round = 0; round < 4; round++) {
     vi.setSystemTime(now + round * marketInterval);
     start.mockClear();
@@ -367,7 +228,7 @@ test("国际服每轮复查上次末服，连续四轮让每服各优先一次",
   expect(first.size).toBe(4);
 });
 test("主会话失效后仍可解密同批报价，禁止重新访问上游，到期后明细不可读", async () => {
-  const { collector, start } = prepare();
+  const { collector, pool, start } = await prepare();
   await collector.runAll(4 * marketInterval);
   const query = refreshQuery();
   const offers = () =>
@@ -378,7 +239,7 @@ test("主会话失效后仍可解密同批报价，禁止重新访问上游，�
   start.mockClear();
   start.mockRejectedValueOnce(new CollectionError("login"));
   expect(await collector.refresh(query)).toBe("unavailable");
-  expect(store.canRefresh()).toBe(false);
+  expect(pool.available("asia")).toBe(false);
   expect(await collector.refresh(query)).toBe("unavailable");
   expect(await collector.refresh({ ...query, automatic: true })).toBe("unavailable");
   expect(start).toHaveBeenCalledOnce();
@@ -388,7 +249,7 @@ test("主会话失效后仍可解密同批报价，禁止重新访问上游，�
 });
 
 test("同物品并发立即合并，只重查指定商品，保留当期版本与截止时间", async () => {
-  const { collector, list, options } = prepare();
+  const { collector, list, options } = await prepare();
   await collector.runAll(4 * marketInterval);
   list.mockClear();
   options.mockClear();
@@ -417,7 +278,7 @@ test("同物品并发立即合并，只重查指定商品，保留当期版本�
   expect(options).toHaveBeenCalledTimes(2);
 });
 test("作物直接按物品 ID 补采，自动空结果冷却两分钟，手动三十秒后允许重采", async () => {
-  const { collector, list, options } = prepare();
+  const { collector, list, options } = await prepare();
   await collector.runAll(4 * marketInterval);
   list.mockClear();
   options.mockClear();
@@ -435,7 +296,7 @@ test("作物直接按物品 ID 补采，自动空结果冷却两分钟，手动�
   expect(list).toHaveBeenCalledTimes(3);
 });
 test("字典未列出已知商品时合并其余商品，查询失败不误报刷新成功", async () => {
-  const { collector, options, list } = prepare();
+  const { collector, options, list } = await prepare();
   await collector.runAll(4 * marketInterval);
   const q = refreshQuery();
   list.mockClear();
@@ -456,7 +317,7 @@ test("字典未列出已知商品时合并其余商品，查询失败不误报�
   expect(list).toHaveBeenCalledTimes(3);
 });
 test("补采先发现新批次时停止提供对应旧版，其他品类和区服独立，限流暂停补采", async () => {
-  const { collector, list, start } = prepare();
+  const { collector, list, start } = await prepare();
   const original = list.getMockImplementation()!;
   list.mockImplementation(async (s, c, id) => {
     if (s === "europe" && c === "clothing") throw new CollectionError("upstream");
@@ -480,7 +341,7 @@ test("补采先发现新批次时停止提供对应旧版，其他品类和区�
   expect(store.canRefresh()).toBe(false);
 });
 test("无效截止时间、混服或品类不符的响应不能触发提前换批", async () => {
-  const { collector, list } = prepare();
+  const { collector, list } = await prepare();
   const original = list.getMockImplementation()!;
   await collector.runAll(4 * marketInterval);
   const q = refreshQuery();
@@ -498,15 +359,16 @@ test("无效截止时间、混服或品类不符的响应不能触发提前换�
     expect(await store.candidates("asia", "furniture", q.version, key, q.itemId)).toEqual(rows);
   }
 });
-test("缺角色只跳过该服，每轮重新发现角色，主会话失效和限流隔离到对应账号", async () => {
-  const { collector, start } = prepare();
+test("缺角色只跳过该服，验证时重新发现角色，主会话失效时暂停账号，限流时暂停平台", async () => {
+  const { collector, pool, start } = await prepare();
   start.mockRejectedValueOnce(new CollectionError("no_role"));
   await collector.runAll(4 * marketInterval);
-  expect(store.db.kv.get("missing/asia")).toBe(true);
+  expect(pool.supported("asia")).toBe(false);
   expect(store.snapshot("europe", "crops")?.board.status).toBe("fresh");
   vi.advanceTimersByTime(marketInterval);
   await collector.runAll(5 * marketInterval);
-  expect(store.db.kv.get("missing/asia")).toBeUndefined();
+  await pool.change({ action: "verify", id: pool.view().accounts[0].id });
+  expect(pool.supported("asia")).toBe(true);
   start.mockRejectedValueOnce(new CollectionError("limited", now + 900000));
   await collector.runAll(6 * marketInterval);
   expect(store.db.kv.get("backoff")).toBe(now + 900000);
@@ -516,13 +378,13 @@ test("缺角色只跳过该服，每轮重新发现角色，主会话失效和�
   vi.advanceTimersByTime(700_000);
   start.mockRejectedValueOnce(new CollectionError("login"));
   await collector.runAll(8 * marketInterval);
-  expect(store.db.kv.get("paused")).toBe(true);
+  expect(pool.paused()).toBe(true);
   start.mockClear();
   await collector.runAll(9 * marketInterval);
   expect(start).not.toHaveBeenCalled();
 });
-test("账号预算给手动操作预留容量，不同物品和区服共享额度", async () => {
-  const { collector } = prepare();
+test("平台预算给手动操作预留容量，不同物品和区服共享额度", async () => {
+  const { collector } = await prepare();
   await collector.runAll(4 * marketInterval);
   const q = refreshQuery();
   for (let itemId = 0; itemId < 4; itemId++)
@@ -537,7 +399,7 @@ test("账号预算给手动操作预留容量，不同物品和区服共享额�
 });
 
 test("换轮仅重试空菜市，跨三次闹钟后同批不重新排队，拿到字典立即停止", async () => {
-  const { collector, list, options } = prepare();
+  const { collector, list, options } = await prepare();
   options.mockResolvedValue([]);
   await collector.runAll(4 * marketInterval);
   const start = Date.now();
@@ -564,23 +426,24 @@ test("换轮仅重试空菜市，跨三次闹钟后同批不重新排队，拿�
   expect(store.nextDeadline()).toBeNull();
 });
 
-test("等待菜市换轮时暂停账号或重置凭据，旧闹钟都不能继续发起请求", async () => {
-  const { collector, start, options } = prepare();
+test("等待菜市换轮时停用或删除账号，旧闹钟都不能继续发起请求", async () => {
+  const { collector, pool, start, options } = await prepare();
   options.mockResolvedValue([]);
   await collector.runAll(4 * marketInterval);
   start.mockClear();
   vi.setSystemTime(Date.now() + 30000);
-  store.db.kv.put("paused", true);
+  const id = pool.view().accounts[0].id;
+  await pool.change({ action: "edit", id, data: { enabled: false } });
   await collector.retryCrops("asia");
   expect(store.dueCrops(Date.now())).not.toContain("asia");
-  store.reset("v2");
+  await pool.change({ action: "delete", id });
   await collector.retryCrops("europe");
   expect(start).not.toHaveBeenCalled();
   expect(store.nextDeadline()).toBeNull();
 });
 
-test("按账号汇总写入结果，单品补采、重试和重复定时事件不产生额外汇总", async () => {
-  const { collector, summaries, list } = prepare();
+test("按平台汇总写入结果，单品补采、重试和重复定时事件不产生额外汇总", async () => {
+  const { collector, summaries, list } = await prepare();
   await collector.runAll(now);
   await collector.runAll(now);
   await collector.refresh(refreshQuery());
@@ -589,7 +452,7 @@ test("按账号汇总写入结果，单品补采、重试和重复定时事件�
     {
       message: "market.collection global success",
       event: "market.collection",
-      account: "global",
+      platform: "global",
       status: "success",
       scheduledAt: new Date(now).toISOString(),
       durationMs: 0,
@@ -616,7 +479,7 @@ test("按账号汇总写入结果，单品补采、重试和重复定时事件�
   expect(JSON.stringify(summaries())).not.toContain("sensitive details");
 });
 test("暂停和退避持续按调度时段上报，无额外上游访问，退避结束后恢复", async () => {
-  const { collector, start, summaries } = prepare();
+  const { collector, start, summaries } = await prepare();
   start.mockRejectedValueOnce(new CollectionError("limited", now + 2 * marketInterval));
   await collector.runAll(now);
   expect(summaries()[0]).toMatchObject({
@@ -652,7 +515,7 @@ test("暂停和退避持续按调度时段上报，无额外上游访问，退�
 });
 
 test("国服中途登录失效保留已完成品类的计数，日志只含固定字段", async () => {
-  const { collector, list, summaries } = prepare("cn");
+  const { collector, list, summaries } = await prepare("cn");
   const original = list.getMockImplementation()!;
   list.mockImplementation(async (server, category, id) => {
     if (category === "furniture") throw new CollectionError("login");
@@ -664,7 +527,7 @@ test("国服中途登录失效保留已完成品类的计数，日志只含固�
     {
       event: "market.collection",
       message: "market.collection cn paused",
-      account: "cn",
+      platform: "cn",
       status: "paused",
       reason: "login_expired",
       durationMs: 250,

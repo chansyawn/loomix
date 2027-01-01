@@ -24,6 +24,7 @@ jobs:
     outputs:
       website: ${{ steps.targets.outputs.website }}
       market: ${{ steps.targets.outputs.market }}
+      admin: ${{ steps.targets.outputs.admin }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,13 +41,21 @@ jobs:
           elif git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             git diff --no-renames --name-only -z "$BASE" HEAD | bash .github/deploy-targets.sh >> "$GITHUB_OUTPUT"
           else
-            printf 'website=true\nmarket=true\n' >> "$GITHUB_OUTPUT"
+            printf 'website=true\nmarket=true\nadmin=true\n' >> "$GITHUB_OUTPUT"
           fi
 
   market:
     needs: changes
     if: needs.changes.outputs.market == 'true'
     uses: ./.github/workflows/deploy-market.yml
+
+  admin:
+    needs: [changes, market]
+    if: >-
+      !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.admin == 'true' &&
+      (needs.market.result == 'success' || needs.market.result == 'skipped') &&
+      vars.ACCESS_TEAM_DOMAIN != '' && vars.ACCESS_AUD != ''
+    uses: ./.github/workflows/deploy-admin.yml
 
   deploy:
     needs: [changes, market]

@@ -21,14 +21,17 @@ export default defineConfig({
         entryPoint: "src/app/styles.css",
       },
     },
-    rules: {
-      ...betterTailwindcss.configs.recommended.rules,
-      "better-tailwindcss/enforce-consistent-line-wrapping": "off",
-      "vite-plus/prefer-vite-plus-imports": "error",
-      "shadcn/no-restyle": ["error", { allow: ["layout"] }],
-      "shadcn/no-raw-colors": "warn",
-    },
+    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     overrides: [
+      {
+        files: ["apps/website/**"],
+        rules: {
+          ...betterTailwindcss.configs.recommended.rules,
+          "better-tailwindcss/enforce-consistent-line-wrapping": "off",
+          "shadcn/no-restyle": ["error", { allow: ["layout"] }],
+          "shadcn/no-raw-colors": "warn",
+        },
+      },
       {
         files: ["apps/website/src/ui/components/**"],
         rules: { "shadcn/no-restyle": "off" },

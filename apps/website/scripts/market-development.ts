@@ -5,18 +5,13 @@ import type { Plugin } from "vite-plus";
 import type { PluginConfig } from "@cloudflare/vite-plugin";
 import { marketCron, marketInterval } from "@loomix/schema/market";
 import { readEnvironment } from "@loomix/resources/environment";
-import { developmentMarket } from "../../market/scripts/credentials.ts";
+import { developmentMarket, registryPath } from "../../market/scripts/development.ts";
 import { buildMarketCatalog } from "../../market/scripts/catalog.ts";
 import { websiteRoot } from "./resource-config.ts";
 
 export async function marketDevelopment() {
-  const { mode, secrets, accounts } = await developmentMarket(readEnvironment().LOOMIX_DEV_MARKET);
-  // Local Explorer 默认在机器上查找同名 Worker，其他工作区的调度不能串到这里。
-  process.env.CLOUDFLARE_DEV_REGISTRY_PATH = path.join(
-    websiteRoot,
-    ".wrangler/dev-registry",
-    String(process.pid),
-  );
+  const { mode, secrets } = await developmentMarket(readEnvironment().LOOMIX_DEV_MARKET);
+  process.env.CLOUDFLARE_DEV_REGISTRY_PATH = registryPath;
   await buildMarketCatalog("development");
   // 并行开发服务器重载辅助 Worker 时，Vite 会替换其他进程仍在使用的预构建文件。
   const cacheDir = await mkdtemp(path.join(websiteRoot, "node_modules/.vite-loomix-"));
@@ -33,10 +28,10 @@ export async function marketDevelopment() {
       mode === "live" ? { path: path.join(websiteRoot, ".wrangler/state/live") } : false,
     remoteBindings: false,
   };
-  return { config, schedule: marketSchedule(mode, accounts, cacheDir) };
+  return { config, schedule: marketSchedule(mode, cacheDir) };
 }
 
-function marketSchedule(mode: string, accounts: string[], cacheDir: string): Plugin {
+function marketSchedule(mode: string, cacheDir: string): Plugin {
   return {
     name: "loomix-market-schedule",
     config: () => ({ cacheDir }),
@@ -71,7 +66,7 @@ function marketSchedule(mode: string, accounts: string[], cacheDir: string): Plu
           ":" +
           address.port +
           "/cdn-cgi/local/explorer/api/local/scheduled?worker=loomix-market";
-        logger.info("市集 " + mode + " · " + accounts.join(" / ") + " · 启动时及每 5 分钟运行采集");
+        logger.info("市集 " + mode + " · 启动时及每 5 分钟运行采集");
         async function tick() {
           try {
             // 通过本地 Cloudflare 运行时投递真实 scheduled 事件，无需添加公网触发路由。
