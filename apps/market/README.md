@@ -21,7 +21,9 @@
 
 同一测试账号只开一个联调进程，避免多个进程同时切换角色。请勿使用生产账号或向外网开放联调服务。PR 预览只使用独立的虚构样本，不绑定生产服务。
 
-运行 `vp run market#test` 验证采集、会话和接口。用 `vp run market#build:local` 或 `vp run market#build` 分别检查本地或已发布资料的映射，并执行 Wrangler 部署预演。构建使用与网站相同的资源绑定。若商品 ID 冲突或映射为空，先核对绑定和[格连购买报价](../../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts)，不要手改生成文件。
+运行 `vp run market#test` 验证采集、会话和接口。启动 `demo` 并完成首轮采集后，在另一终端运行 `vp run market#smoke`，通过本地 HTTP 验证调度、网站和后台绑定、补采及重读。该命令拒绝在 `live` 模式运行。
+
+用 `vp run market#build:local` 或 `vp run market#build` 分别检查本地或已发布资料的映射，并执行 Wrangler 部署预演。构建使用与网站相同的资源绑定。若商品 ID 冲突或映射为空，先核对绑定和[格连购买报价](../../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts)，不要手改生成文件。
 
 ## 查询与补采
 
@@ -34,12 +36,13 @@
 | GET  | `/{category}/{itemId}/offers`  | 单品的全部报价。可传 `onlyWithCode=true`，先筛选星空码，再按 UID 选优去重。      |
 | POST | `/{category}/{itemId}/refresh` | 同源空正文，立即补采单品。返回单品更新时间与匿名汇总 `item`，无报价时为 `null`。 |
 
-`category` 可取 `crops`、`furniture`、`clothing`，物品使用图鉴 ID。明细和补采均需通过查询参数传入对应品类的 `version`。补采只更新该物品，已打开的报价列表按需重读明细。收到 `409` 时丢弃旧结果，绕过缓存重读一次汇总。收到 `429` 时遵守 `Retry-After`。补采返回 `503` 时重读汇总，保留仍有效的本轮报价。
+`category` 可取 `crops`、`furniture`、`clothing`，物品使用图鉴 ID。明细和补采均需通过查询参数传入对应品类的 `version`。补采只更新该物品，已打开的报价列表按需重读明细。收到 `409` 时丢弃旧结果，绕过缓存重读一次汇总。收到 `429` 时按 `X-Loomix-Limit-Scope` 指定的 IP（`ip`）、平台（`platform`）或单品（`item`）范围遵守 `Retry-After`。补采返回 `503` 时重读汇总，保留仍有效的本轮报价。
 
 - `fresh` 和 `delayed` 均可读取明细，只有 `canRefresh` 为真时才允许补采。登录失效或上游限流期间，已采集的报价仍可查看，无法及时获知玩家撤回或修改。菜市缺少本轮作物字典且无有效报价时返回 `pending`，暂停采集且无有效行情或商店没有本轮数据时返回 `unavailable`，未启用的区服返回 `unsupported`。
 - 在今日菜市或报价弹窗中手动刷新单品。进入物品详情、打开报价弹窗或选中作物时，若本轮还没有该物品的报价，网站通过 `automatic=true` 请求补采。商店弹窗打开时，即使分类已有分享，本轮未单查也会补采一次。列表和详情只在单查后显示人数。服务端在入队前和执行时核对报价与单查时间。只允许查询当期作物和已映射的格连每日刷新物品。
-- 同服同版的同一物品合并并发请求。单品冷却 30 秒，自动补采遇到空结果时等待 2 分钟。每个平台每分钟最多补采 6 次，其中自动补采最多 4 次。常规采集在区服之间释放账号，手动请求优先于等待中的自动补采。
-- 常规采集与单品补采都在[当前批次](../../GLOSSARY.md#交易与价格)内合并。再次查到同一物品的同一 UID 时，用新报价、昵称和星空码更新记录，包括清除已取消的星空码。未查到时保留原记录，明确失效时移除对应发布。分享人数和最高价的口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)。
+- 同服同版的同一物品合并并发请求。每个账号最多容纳 8 个不同的补采任务，排队最多 12 秒，补采总预算 30 秒，接管沿用剩余预算。常规采集在区服之间释放账号，手动请求优先于等待中的自动补采。队列繁忙只影响当前单品，3 秒后可重试。
+- 单品成功后冷却 30 秒，自动补采遇到空结果时等待 2 分钟。每个平台按开始时间在 60 秒内最多补采 6 次，其中自动最多 4 次。自动额度用完时复用现有报价，保持真实的 `checkedAt`。网站网关另按 IP 分别限制明细和补采，见[绑定配置](../website/wrangler.jsonc)。
+- 常规采集与单品补采都在[当前批次](../../GLOSSARY.md#交易与价格)内合并。同一物品的同一 UID 重新发布时替换旧记录。同一发布只采到部分商品时，其他商品保留原价和原采集时间，已取消或更换的星空码不沿用。未查到时保留原记录，明确失效时移除对应商品。分享人数和最高价的口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)。
 - 汇总的 `updatedAt` 是最近一次常规采集时间，`items` 反映本批累计结果。`checkedAt[itemId]` 保存最近一次单品补采时间。补采响应单独返回实际的 `checkedAt`，未单查时为 `null`。单品响应的 `updatedAt` 取常规采集和补采中较新的时间，`lastSeenAt` 表示该条分享最后一次被采集到的时间。
 - 汇总和明细共用本轮截止时间 `endsAt`。已知星空码单独提前到期时按较早时间隐藏。换批或到期后清除对应区服和品类的汇总与加密明细。
 - 仅在边缘短暂缓存匿名汇总，浏览器每次重读都需重新校验，避免补采后跨页复用旧人数。禁止将发布者信息、访问凭据和原始响应写入 URL、日志、监控或静态资源。
@@ -49,7 +52,7 @@
 在[管理后台](https://admin.loomix.fun/market)按平台添加已获许可的专用账号。填写便于识别的备注，粘贴官方站登录请求中 Cookie 的单行值，省略 `Cookie:` 前缀。后台只回传备注、状态、可用和负责的区服及时间。验证失败时不会用新凭据覆盖原会话。
 
 - **分配区服**　优先安排可选账号少的区服，再按已分配的区服数和添加顺序选主账号。国服一主多备，国际服按实际角色分摊。每个账号内串行切服，账号间可以并行。常规采集后每轮最多复查一个账号，优先检查超过一天未验证且处于启用、未暂停状态的账号。新增角色后可手动「验证」立即识别。验证时间表示最近一次检查当前凭据的时间。
-- **登录失效**　活动会话失效时先尝试一次角色登录并复核。主登录失效时暂停该账号，备用账号接管未完成的采集和补采。重新登录官方站，在「编辑账号」中更新 Cookie。没有备用账号时，已采集的报价保留至本轮结束。上游限流时整个平台暂停请求，退避至少十分钟。
+- **登录失效**　活动会话失效时先尝试一次角色登录并复核。主登录失效时暂停该账号，备用账号接管未完成的采集和补采。重新登录官方站，在「编辑账号」中更新 Cookie。没有备用账号时，已采集的报价保留至本轮结束。未知业务错误及 HTTP 403 等待下一轮重试。上游限流时整个平台暂停请求，退避至少十分钟。
 - **停用与删除**　停用保留密文，重新启用时验证会话。删除同时移除会话。某服失去最后一个启用的授权来源时立即清除该服报价，边缘匿名汇总可能短暂缓存。换 Cookie、接管和更新代码保留仍有授权的当期数据和共享冷却。
 - **加密存储**　仅保存白名单内的会话字段，使用 `MARKET_KEY` 和 AES-GCM 加密，密文绑定到所属平台和账号。报价明细也用此密钥加密。备注、区服、角色查重摘要和运行状态用于调度，保持明文。不要在备注中填写凭据。密钥必须保持稳定，丢失或直接替换后无法读取现有密文。
 - **换轮等待**　空菜市按 30、60、120 秒间隔追加最多三次采集，复用到期清理闹钟，仅查询对应区服的作物。前端等待时按 8、15、30 秒间隔重读汇总，之后每 30 秒重读。GET 请求遇到临时网络错误或 502、503、504 时，在预算内重试一次，尊重 Retry-After。
@@ -58,7 +61,9 @@
 
 在 Cloudflare 的 Workers & Pages 中选择 `loomix-market`。通过 [Cron Events](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events) 核对调度是否触发，通过 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) 搜索 `market.collection` 核对实际采集结果。Cron 执行成功时账号也可能已暂停。
 
-每个有启用账号的平台在每个调度时段记录一条[采集汇总](src/collector.ts)。按 `platform` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为平台区服总数。`succeeded`、`failed`、`skipped` 按区服和品类计数。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。搜索 `market.account cn paused` 或 `market.account global paused` 可发现单个账号失效，`market.failover` 记录接管。即使本轮接管成功，也应更新失效账号。
+每个有启用账号的平台在每个调度时段记录一条[采集汇总](src/collector.ts)。按 `platform` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为平台区服总数。`supported` 和 `assigned` 分别统计启用账号授权的区服数和已有负责人的区服数。`unassigned` 列出仍有授权却没有可用账号的区服。`succeeded`、`failed`、`skipped` 按区服和品类计数。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。搜索 `market.account cn paused` 或 `market.account global paused` 可发现单个账号失效，`market.failover` 记录接管。即使本轮接管成功，也应更新失效账号。
+
+角色消失导致某服失去最后一个启用的授权来源时会记录 `market.coverage cn lost` 或 `market.coverage global lost`，主动停用或删除账号除外。搜索 `market.refresh` 可查单品补采结果和排队时间 `waitMs`，`reuse` 和 `automatic_limit` 均表示复用已有快照。
 
 | 状态                | 排查方式                                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -85,5 +90,7 @@ WHERE accountTag = '<ACCOUNT_TAG>'
 | 停止上报 | 20 分钟  | 保持示例                                                                                              | `< 1`  |
 | 登录失效 | 15 分钟  | `AND (message LIKE '%market.account cn paused%' OR message LIKE '%market.collection cn paused%')`     | `>= 1` |
 | 采集异常 | 20 分钟  | `AND (message LIKE '%market.collection cn partial%' OR message LIKE '%market.collection cn failed%')` | `>= 3` |
+| 失去授权 | 15 分钟  | `AND message LIKE '%market.coverage cn lost%'`                                                        | `>= 1` |
+| 持续退避 | 20 分钟  | `AND message LIKE '%market.collection cn backoff%'`                                                   | `>= 3` |
 
 保存前用预览确认正常时停采查询有计数，临时换成不存在的平台时返回一行数值 0。无返回行或查询失败不会触发零值告警。阈值统计窗口内的日志量，不能保证连续失败。停用整个平台前关闭对应监控。若停止上报但 Cron 正常，先检查账号配置、日志采样和账户日志额度。

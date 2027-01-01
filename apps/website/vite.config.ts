@@ -95,15 +95,17 @@ const config = defineConfig(({ mode, command, isPreview }) => {
           command: "node scripts/built-resource.ts && node scripts/deploy.ts",
           cache: false,
         },
-        verify: {
+        "verify-deployment": {
           command: [
-            "vp check",
-            "vp run website#check-i18n",
-            "vp run test",
             "vp run website#build",
             "vp run website#verify-build",
             "vp run website#deploy:check",
           ],
+          cwd: "../..",
+          cache: false,
+        },
+        verify: {
+          command: ["vp run validate", "vp run website#verify-deployment"],
           cwd: "../..",
           cache: false,
         },

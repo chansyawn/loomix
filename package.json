@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ready": "vp check && vp run website#check-i18n && vp run test && vp run build",
-    "ready:local": "vp check && vp run website#check-i18n && vp run test && vp run website#verify-contracts && vp run market#build:local && vp run admin#build && vp run website#build -- --mode local-resources",
+    "validate": "vp check && vp run website#check-i18n && vp run test && bash .github/deploy-targets.test.sh",
+    "ready": "vp run validate && vp run build",
+    "ready:local": "vp run validate && vp run website#verify-contracts && vp run market#build:local && vp run admin#build && vp run website#build -- --mode local-resources",
     "lint": "vp lint",
     "dev": "vp run --parallel -F website -F admin dev",
     "test": "vp run -r --concurrency-limit 1 test",

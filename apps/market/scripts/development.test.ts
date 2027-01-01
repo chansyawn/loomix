@@ -1,9 +1,69 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
+import { experimental_readRawConfig } from "wrangler";
+import { marketCron } from "@loomix/schema/market";
+import { readEnvironment } from "@loomix/resources/environment";
+import { setupWorktree } from "../../../scripts/t3-setup.ts";
 import { accountSession } from "../src/account.ts";
 import { developmentMarket } from "./development.ts";
+
+test("初始化只带入开发配置，保留已有工作区，不复制凭据或跟随软链", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "loomix-worktree-"));
+  const root = join(dir, "workspace");
+  const env = join(root, ".env");
+  const source = join(dir, ".env");
+  try {
+    await mkdir(root);
+    const defaults = "LOOMIX_DEV_RESOURCES=published\nLOOMIX_DEV_MARKET=demo\n";
+    await writeFile(join(root, ".env.example"), defaults);
+    await expect(setupWorktree(root, dir)).resolves.toBe("published");
+    const initial = await readFile(env, "utf8");
+    await writeFile(source, "LOOMIX_DEV_RESOURCES=local\n");
+    await setupWorktree(root, dir);
+    expect(await readFile(env, "utf8")).toBe(initial);
+    await rm(env);
+    await expect(setupWorktree(root, dir)).rejects.toThrow("LOOMIX_DEV_MARKET");
+    await writeFile(source, "LOOMIX_DEV_RESOURCES=local\nLOOMIX_DEV_MARKET=live\n");
+    await expect(setupWorktree(root, dir)).rejects.toThrow("MARKET_KEY");
+    await writeFile(
+      source,
+      defaults + "LOOMIX_DATA_ROOT='/tmp/test #data'\nSENTRY_AUTH_TOKEN=private\n",
+    );
+    await setupWorktree(root, dir);
+    expect(readEnvironment(env)).toEqual({
+      LOOMIX_DEV_RESOURCES: "published",
+      LOOMIX_DEV_MARKET: "demo",
+      LOOMIX_DATA_ROOT: "/tmp/test #data",
+    });
+    await rm(env);
+    await symlink(source, env);
+    await expect(setupWorktree(root, dir)).rejects.toThrow("普通文件");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("生产采集周期与本地调度一致，预览隔离生产绑定，网关等待时间覆盖限流窗口", () => {
+  function wrangler(app: string) {
+    const config = fileURLToPath(new URL(`../../${app}/wrangler.jsonc`, import.meta.url));
+    return experimental_readRawConfig({ config }).rawConfig;
+  }
+  expect(wrangler("market")).toMatchObject({
+    secrets: { required: ["MARKET_KEY"] },
+    triggers: { crons: [marketCron] },
+  });
+  expect(wrangler("website")).toMatchObject({
+    previews: { services: [], ratelimits: [] },
+    services: [{ binding: "MARKET", service: "loomix-market" }],
+    ratelimits: [
+      { name: "MARKET_READ_LIMIT", simple: { period: 60 } },
+      { name: "MARKET_REFRESH_LIMIT", simple: { period: 60 } },
+    ],
+  });
+});
 
 test("开发模式必须显式指定，真实模式只需要加密密钥", async () => {
   const dir = await mkdtemp(join(tmpdir(), "market-test-"));

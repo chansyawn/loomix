@@ -22,7 +22,10 @@ export async function developmentMarket(
   if (mode === "demo") return { mode, secrets: [] };
   if (mode !== "live") throw new Error("请在根目录 .env 中设置 LOOMIX_DEV_MARKET=demo 或 live");
   const { MARKET_KEY } = readEnvironment(file);
-  if (!MARKET_KEY) throw new Error("请在 apps/market/.dev.vars 中配置 MARKET_KEY");
+  if (!MARKET_KEY)
+    throw new Error(
+      "请按 apps/market/README.md 的本地联调说明，在 apps/market/.dev.vars 配置独立的 MARKET_KEY",
+    );
   await marketKey({ MARKET_MODE: mode, MARKET_KEY });
   return { mode, secrets: ["MARKET_KEY"] };
 }

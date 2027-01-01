@@ -1,16 +1,20 @@
-name: Deploy website
+name: Deploy production
 
 on:
   push:
     branches: [master]
-    paths-ignore:
-      - infra/cloudflare/**
-      - .github/workflows/cloudflare.yml
   workflow_dispatch:
+    inputs:
+      target:
+        description: 发布目标
+        type: choice
+        required: true
+        options: [market, admin, website]
 
 permissions:
   actions: read
   contents: read
+  deployments: read
 
 concurrency:
   group: deploy-website-production
@@ -21,6 +25,7 @@ jobs:
   changes:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       website: ${{ steps.targets.outputs.website }}
       market: ${{ steps.targets.outputs.market }}
@@ -32,51 +37,101 @@ jobs:
           persist-credentials: false
       - name: Select affected workers
         id: targets
-        shell: bash
         env:
-          BASE: ${{ github.event.before }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            echo "website=true" >> "$GITHUB_OUTPUT"
-          elif git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            git diff --no-renames --name-only -z "$BASE" HEAD | bash .github/deploy-targets.sh >> "$GITHUB_OUTPUT"
-          else
-            printf 'website=true\nmarket=true\nadmin=true\n' >> "$GITHUB_OUTPUT"
-          fi
+          GH_TOKEN: ${{ github.token }}
+          MARKET_READY: ${{ vars.MARKET_READY }}
+          TARGET: ${{ inputs.target }}
+        run: bash .github/deploy-plan.sh >> "$GITHUB_OUTPUT"
+
+  validate:
+    needs: changes
+    if: >-
+      needs.changes.outputs.market == 'true' || needs.changes.outputs.admin == 'true' ||
+      needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - &setup-vp
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          run-install: false
+          cache: false
+      - &install
+        run: vp install --frozen-lockfile
+      - run: vp run --no-cache validate
 
   market:
-    needs: changes
+    needs: [changes, validate]
     if: needs.changes.outputs.market == 'true'
-    uses: ./.github/workflows/deploy-market.yml
+    environment: market-production-publisher
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup-vp
+      - *install
+      - run: vp run --no-cache market#build
+      - name: Check current master
+        run: bash .github/deploy-plan.sh --check-current
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Deploy private worker
+        working-directory: apps/market
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}" "${CLOUDFLARE_ACCOUNT_ID:?}"
+          vp exec wrangler deploy --env-file /dev/null
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.MARKET_DEPLOY_TOKEN }}
 
   admin:
-    needs: [changes, market]
+    needs: [changes, validate, market]
     if: >-
-      !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.admin == 'true' &&
-      (needs.market.result == 'success' || needs.market.result == 'skipped') &&
-      vars.ACCESS_TEAM_DOMAIN != '' && vars.ACCESS_AUD != ''
-    uses: ./.github/workflows/deploy-admin.yml
+      !cancelled() && needs.validate.result == 'success' && needs.changes.outputs.admin == 'true' &&
+      (needs.market.result == 'success' || needs.market.result == 'skipped')
+    environment: admin-production-publisher
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup-vp
+      - *install
+      - run: vp run --no-cache admin#build
+      - name: Check current master
+        run: bash .github/deploy-plan.sh --check-current
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Deploy Access-protected admin
+        working-directory: apps/admin
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}" "${CLOUDFLARE_ACCOUNT_ID:?}"
+          : "${ACCESS_TEAM_DOMAIN:?}" "${ACCESS_AUD:?}"
+          vp exec wrangler deploy --env-file /dev/null \
+            --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" --var "ACCESS_AUD:$ACCESS_AUD"
+        env:
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ADMIN_DEPLOY_TOKEN }}
 
   deploy:
-    needs: [changes, market]
+    needs: [changes, validate, market]
     if: >-
-      !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.website == 'true' &&
+      !cancelled() && needs.validate.result == 'success' && needs.changes.outputs.website == 'true' &&
       (needs.market.result == 'success' || needs.market.result == 'skipped')
     environment: web-production-publisher
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          run-install: false
-          cache: false
-      - name: Install locked dependencies
-        run: vp install --frozen-lockfile
+      - *checkout
+      - *setup-vp
+      - *install
       - name: Verify website for deployment
-        run: vp run --no-cache website#verify
+        run: vp run --no-cache website#verify-deployment
         env:
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
       - name: Upload production source maps
@@ -103,22 +158,15 @@ jobs:
           path: ${{ runner.temp }}/production-assets
           if-no-files-found: error
           retention-days: 90
-      - name: Retain assets and check current master
-        id: current
+      - name: Retain assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          vp exec node apps/website/scripts/retain-production-assets.ts
-          gh auth setup-git --hostname github.com
-          git fetch --depth=1 origin refs/heads/master
-          targets=$(git diff --no-renames --name-only -z HEAD FETCH_HEAD | bash .github/deploy-targets.sh)
-          if grep -qx website=true <<< "$targets"; then
-            echo "跳过已被更新提交取代的构建"
-            exit 0
-          fi
-          echo "deploy=true" >> "$GITHUB_OUTPUT"
+        run: vp exec node apps/website/scripts/retain-production-assets.ts
+      - name: Check current master
+        run: bash .github/deploy-plan.sh --check-current
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Deploy website
-        if: steps.current.outputs.deploy == 'true'
         run: vp run --no-cache website#deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
