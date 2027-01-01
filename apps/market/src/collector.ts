@@ -86,7 +86,7 @@ export class Collector {
         const complete = new Set<MarketCategory>();
         try {
           await this.tasks.scheduled(async () => {
-            if (!this.store.active(run) || !this.store.available())
+            if (!this.store.active(run) || !this.store.canRefresh())
               throw new CollectionError("cancelled");
             if (this.settings.demo) return this.sampleServer(run, server, complete);
             await this.withRole(
@@ -143,7 +143,7 @@ export class Collector {
         ids = null;
     }
     const lists: SourceList[] = [];
-    const asOf = Date.now();
+    const updatedAt = Date.now();
     for (const id of ids ?? [0]) {
       const list = await client.list(server, category, id);
       if (dict && String(list.cur_batch_id) !== dict.batch) {
@@ -155,7 +155,7 @@ export class Collector {
       }
       lists.push(list);
     }
-    return collect(server, category, lists, this.catalog, asOf, ids);
+    return collect(server, category, lists, this.catalog, updatedAt, ids);
   }
 
   private async sampleServer(
@@ -170,19 +170,19 @@ export class Collector {
           ? await this.sample(run, client, server, category)
           : demoCollection(server, category, Date.now());
         if (!(await this.store.save(run, server, result, this.settings.key))) continue;
-        const { board, filterItemIds } = result.snapshot;
+        const { batchId, board, filterItemIds } = result.snapshot;
         if (filterItemIds)
           this.store.setDictionary(server, category, {
             ids: filterItemIds,
-            batch: board.batchId!,
-            until: Date.parse(board.refreshEndAt!),
+            batch: batchId,
+            until: Date.parse(board.endsAt),
           });
         console.log("市集更新", {
           server,
           category,
-          asOf: board.asOf,
+          updatedAt: board.updatedAt,
           unmapped: result.unmapped,
-          ...board.sample,
+          ...result.sample,
         });
       } catch (err) {
         const { reason } = failure(err);
@@ -211,14 +211,17 @@ export class Collector {
     const { server, category, itemId } = q;
     const { fingerprint, key, demo } = this.settings;
     const snapshot = this.store.snapshot(server, category);
+    if (!snapshot || snapshot.board.version !== q.version) return "refresh_required";
+    const endsAt = Date.parse(snapshot.board.endsAt);
     const active = () =>
       this.store.matches(fingerprint) &&
       this.store.snapshot(server, category)?.board.version === q.version &&
-      Date.parse(snapshot?.board.contactUntil ?? "") > Date.now();
-    if (!snapshot?.board.batchId || !active()) return "refresh_required";
-    if (!this.store.available() || this.store.db.kv.get("missing/" + server)) return "disabled";
+      endsAt > Date.now();
+    if (!active()) return "refresh_required";
+    if (this.store.db.kv.get("missing/" + server)) return "disabled";
+    if (!this.store.canRefresh()) return "unavailable";
     if (automatic && snapshot.board.items.some((item) => item.itemId === itemId)) return;
-    const attempt = this.store.reserve(q, snapshot.board.batchId, automatic, Date.now());
+    const attempt = this.store.reserve(q, snapshot.batchId, automatic, Date.now());
     if (attempt === "limited") return "rate_limited";
     if (attempt === "reuse") return;
     try {
@@ -228,7 +231,7 @@ export class Collector {
             server,
             active,
             (client) => this.itemRows(q, snapshot, client),
-            Math.min(deadline, Date.parse(snapshot.board.contactUntil!)),
+            Math.min(deadline, endsAt),
           );
       if (!active() || !(await this.store.mergeItem(q, changes, key, attempt)))
         return "refresh_required";
@@ -267,13 +270,13 @@ export class Collector {
     const lists: SourceList[] = [];
     for (const id of ids) {
       const list = await client.list(server, category, id);
-      if (String(list.cur_batch_id) !== snapshot.board.batchId) {
+      if (String(list.cur_batch_id) !== snapshot.batchId) {
         checkListScope(server, category, list, Date.now());
         if (this.store.snapshot(server, category)?.board.version === q.version)
-          this.store.discardBatch(server, category, snapshot.board.batchId!);
+          this.store.discardBatch(server, category, snapshot.batchId);
         throw new CollectionError("cancelled");
       }
-      if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.refreshEndAt!))
+      if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.endsAt))
         throw new CollectionError("cancelled");
       lists.push(list);
     }

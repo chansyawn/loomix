@@ -11,27 +11,26 @@ import {
 } from "react";
 import { RefreshCwIcon } from "lucide-react";
 import type { GameServer } from "@loomix/schema/game-servers";
-import { emptyRefreshCooldown, refreshCooldown, type MarketBoard } from "@loomix/schema/market";
+import { emptyRefreshCooldown, refreshCooldown, type ActiveBoard } from "@loomix/schema/market";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger, useHintTooltip } from "@/ui/components/tooltip";
-import { marketUrl, refreshOffers } from "./data";
+import { refreshOffers } from "./data";
 import type { SelectedItem } from "./format";
 
 type Props = {
   server: GameServer;
-  board: MarketBoard;
+  board: ActiveBoard;
   item: Pick<SelectedItem, "id" | "name" | "category">;
-  mismatch: () => void;
   entryChecked?: RefObject<boolean>;
   shareButton?: RefObject<HTMLButtonElement | null>;
 };
 
 export function RefreshOffer(props: Props) {
   const { board, server, item } = props;
-  if (!board.version || !board.contactUntil) return null;
-  const url = marketUrl(server, item.category + "/" + item.id + "/offers?version=" + board.version);
-  return <RefreshButton key={url} {...props} url={url} deadline={board.contactUntil} />;
+  return (
+    <RefreshButton key={[server, item.category, item.id, board.version].join("/")} {...props} />
+  );
 }
 
 function useCooldown(until: number, showSeconds: boolean) {
@@ -59,15 +58,7 @@ function useCooldown(until: number, showSeconds: boolean) {
   });
 }
 
-function RefreshButton({
-  board,
-  item,
-  entryChecked,
-  shareButton,
-  mismatch,
-  url,
-  deadline,
-}: Props & { url: string; deadline: string }) {
+function RefreshButton({ board, item, entryChecked, shareButton, server }: Props) {
   const { rootProps, triggerProps } = useHintTooltip();
   const tooltipId = useId();
   const stamp = board.checkedAt[item.id];
@@ -88,40 +79,42 @@ function RefreshButton({
   }, [shareButton]);
 
   async function submit(automatic: boolean) {
+    if (!board.canRefresh) return;
     if (entryChecked) entryChecked.current = true;
     const started = performance.now();
     setAttempt({ stamp, status: 0, started });
-    const code = await refreshOffers(url, deadline, automatic);
-    if (code === 409) mismatch();
+    const code = await refreshOffers(server, item, board, automatic);
     setAttempt({ stamp, status: code, started });
   }
 
   const checkEmpty = useEffectEvent(() => {
-    if (!entryChecked || document.hidden || entryChecked.current) return;
+    if (!entryChecked || !board.canRefresh || document.hidden || entryChecked.current) return;
     entryChecked.current = true;
     if (!(checked + emptyRefreshCooldown > Date.now())) void submit(true);
   });
   useEffect(() => {
-    if (!entryChecked) return;
+    if (!entryChecked || !board.canRefresh) return;
     checkEmpty();
     if (entryChecked.current) return;
     const visible = () => checkEmpty();
     document.addEventListener("visibilitychange", visible);
     return () => document.removeEventListener("visibilitychange", visible);
-  }, [entryChecked]);
+  }, [entryChecked, board.canRefresh]);
   const pending = status === 0;
   const label = item.category === "crops" ? m.market_check() : m.market_refresh_shares();
   const error =
-    status && status !== 200 && status !== 409
+    board.canRefresh && status && status !== 200 && status !== 409
       ? status === 429
         ? m.market_slow()
         : m.market_check_error()
       : null;
-  const hint = pending
-    ? m.market_refreshing()
-    : cooling
-      ? m.market_cooldown({ seconds })
-      : (error ?? label);
+  const hint = !board.canRefresh
+    ? m.market_refresh_unavailable()
+    : pending
+      ? m.market_refreshing()
+      : cooling
+        ? m.market_cooldown({ seconds })
+        : (error ?? label);
   return (
     <>
       <Tooltip {...rootProps}>
@@ -131,7 +124,7 @@ function RefreshButton({
           iconOnly
           aria-label={[item.name, label].join(" · ")}
           aria-describedby={rootProps.open ? tooltipId : undefined}
-          disabled={pending || cooling}
+          disabled={!board.canRefresh || pending || cooling}
           focusableWhenDisabled
           aria-busy={pending}
           className="aria-disabled:pointer-events-auto aria-disabled:cursor-not-allowed"

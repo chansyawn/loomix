@@ -29,7 +29,7 @@ export class MarketStorage {
   matches(fingerprint: string) {
     return this.db.kv.get<string>("fingerprint") === fingerprint;
   }
-  available() {
+  canRefresh() {
     return (
       !this.db.kv.get<boolean>("paused") && (this.db.kv.get<number>("backoff") ?? 0) <= Date.now()
     );
@@ -68,7 +68,7 @@ export class MarketStorage {
     this.expire(now);
     if (
       (prev && prev.fingerprint === fingerprint && (slot <= prev.slot || prev.until > now)) ||
-      !this.available()
+      !this.canRefresh()
     )
       return;
     const run = {
@@ -104,21 +104,21 @@ export class MarketStorage {
     c: MarketCategory,
     version: string,
     key: CryptoKey,
-    itemId?: number,
+    itemId: number,
   ) {
     const id = keyFor(server, c);
-    const board = this.batches.snapshot(id)?.board;
-    if (board?.version !== version || !board.batchId) return [];
-    return this.batches.read(id, board.batchId, key, itemId);
+    const snapshot = this.batches.snapshot(id);
+    if (snapshot?.board.version !== version) return [];
+    return this.batches.read(id, snapshot.batchId, key, itemId);
   }
   async save(run: Run, server: GameServer, collection: Collection, key: CryptoKey) {
     const { snapshot } = collection;
     const { category, board } = snapshot;
     const id = keyFor(server, category);
-    const deadline = Date.parse(board.refreshEndAt!);
+    const deadline = Date.parse(board.endsAt);
     if (!this.active(run) || !(deadline > Date.now())) return false;
     const previous = this.batches.snapshot(id);
-    if (previous?.board.asOf && previous.board.asOf >= board.asOf!) return false;
+    if (previous && previous.board.updatedAt >= board.updatedAt) return false;
     const write = await this.batches.prepare(id, previous, snapshot, collection, key);
     if (!this.active(run) || !(deadline > Date.now())) return false;
     this.db.transactionSync(write);
@@ -149,8 +149,7 @@ export class MarketStorage {
   async mergeItem(q: RefreshQuery, changes: OfferChanges, key: CryptoKey, attempt: Attempt) {
     const { server, category, version, itemId } = q;
     const snapshot = this.snapshot(server, category);
-    if (!snapshot || snapshot.board.version !== version || !snapshot.board.contactUntil)
-      return false;
+    if (snapshot?.board.version !== version) return false;
     const { board } = snapshot;
     const id = keyFor(server, category);
     board.checkedAt[itemId] = new Date(Date.now()).toISOString();
@@ -158,9 +157,8 @@ export class MarketStorage {
     const latest = this.snapshot(server, category)?.board;
     if (
       latest?.version !== version ||
-      !latest.contactUntil ||
-      !(Date.parse(latest.contactUntil) > Date.now()) ||
-      !this.available()
+      !(Date.parse(latest.endsAt) > Date.now()) ||
+      !this.canRefresh()
     )
       return false;
     this.db.transactionSync(() => {
@@ -204,7 +202,7 @@ export class MarketStorage {
     const id = keyFor(server, c);
     this.db.transactionSync(() => {
       if (this.dictionary(server, c)?.batch === batch) this.db.kv.delete("dict/" + id);
-      if (this.snapshot(server, c)?.board.batchId === batch)
+      if (this.snapshot(server, c)?.batchId === batch)
         this.db.sql.exec("DELETE FROM batches WHERE key=?", id);
     });
   }

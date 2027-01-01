@@ -5,17 +5,14 @@ import {
   type MarketCategory,
   type MarketProblem,
 } from "@loomix/schema/market";
-type Selection = { server: GameServer; version: string; onlyWithCode: boolean };
-export type OfferQuery = Selection & { page: number } & (
-    | { kind: "quotes"; category: "crops"; itemId?: number; asc: boolean }
-    | { kind: "offers"; category: MarketCategory; itemId: number; all?: boolean }
-  );
-export type RefreshQuery = Selection & {
-  kind: "refresh";
+type Selection = {
+  server: GameServer;
   category: MarketCategory;
   itemId: number;
-  ifEmpty: boolean;
+  version: string;
 };
+export type OfferQuery = Selection & { kind: "offers"; onlyWithCode: boolean };
+export type RefreshQuery = Selection & { kind: "refresh"; ifEmpty: boolean };
 export type MarketQuery =
   | OfferQuery
   | RefreshQuery
@@ -60,45 +57,26 @@ export function marketQuery(req: Request): MarketQuery | Response {
     return { server, kind: part };
   }
   const category = marketCategories.find((c) => c === part);
-  const quotes = category === "crops" && third === "offers" && last === undefined;
-  const refresh = req.method === "POST";
-  if (!category || (!quotes && last !== "offers")) return problem("not_found");
-  const allowed = [
-    "onlyWithCode",
-    "version",
-    refresh ? "ifEmpty" : "page",
-    ...(quotes ? ["itemId", "priceOrder"] : refresh ? [] : ["all"]),
-  ];
-  if (
-    (refresh ? quotes : req.method !== "GET") ||
-    (req.body && req.headers.get("content-length") !== "0") ||
-    [...params.keys()].some((key) => !allowed.includes(key) || params.getAll(key).length > 1)
-  )
-    return problem("invalid_request");
+  const itemId = positive(third);
+  if (!category || !itemId || (last !== "offers" && last !== "refresh"))
+    return problem("not_found");
+  const refresh = last === "refresh";
+  const option = refresh ? "ifEmpty" : "onlyWithCode";
   const version = params.get("version");
-  const flag = params.get("onlyWithCode") ?? "false";
-  const ifEmpty = params.get("ifEmpty") ?? "false";
-  const page = positive(params.get("page") ?? "1");
+  const flag = params.get(option) ?? "false";
   if (
+    req.method !== (refresh ? "POST" : "GET") ||
+    (req.body && req.headers.get("content-length") !== "0") ||
+    [...params.keys()].some(
+      (key) => (key !== "version" && key !== option) || params.getAll(key).length > 1,
+    ) ||
     !version ||
     !/^[A-Za-z0-9_-]{1,128}$/.test(version) ||
-    !["true", "false"].includes(flag) ||
-    !["true", "false"].includes(ifEmpty) ||
-    (params.has("all") && (params.get("all") !== "true" || params.has("page"))) ||
-    !page ||
-    page > 10000
+    (flag !== "true" && flag !== "false")
   )
     return problem("invalid_request");
-  const base = { server, version, onlyWithCode: flag === "true" };
-  if (quotes) {
-    const direction = params.get("priceOrder") ?? "desc";
-    const itemId = positive(params.get("itemId"));
-    if (!["asc", "desc"].includes(direction) || (params.has("itemId") && !itemId))
-      return problem("invalid_request");
-    return { ...base, kind: "quotes", category: "crops", itemId, page, asc: direction === "asc" };
-  }
-  const itemId = positive(third);
-  if (!itemId) return problem("not_found");
-  if (refresh) return { ...base, kind: "refresh", category, itemId, ifEmpty: ifEmpty === "true" };
-  return { ...base, kind: "offers", category, itemId, page, all: params.has("all") };
+  const base = { server, category, itemId, version };
+  return refresh
+    ? { ...base, kind: "refresh", ifEmpty: flag === "true" }
+    : { ...base, kind: "offers", onlyWithCode: flag === "true" };
 }

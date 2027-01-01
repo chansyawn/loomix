@@ -52,9 +52,8 @@ export class MarketAccount extends DurableObject<Env> {
     const store = this.store;
     const enabled = () => !!cfg && store.matches(cfg.fingerprint);
     const response = await serveMarket(q, {
-      supported: !!cfg && !(enabled() && store.db.kv.get<boolean>("missing/" + server)),
-      available: () =>
-        enabled() && store.available() && !store.db.kv.get<boolean>("missing/" + server),
+      supported: () => !!cfg && !(enabled() && store.db.kv.get<boolean>("missing/" + server)),
+      canRefresh: () => store.canRefresh(),
       catalog,
       snapshot: (c) => (enabled() ? store.snapshot(server, c) : undefined),
       categories: () => (enabled() ? store.categories(server) : null),

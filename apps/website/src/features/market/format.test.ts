@@ -45,7 +45,7 @@ test("商店分享按同一筛选条件统计人数，不展示作物最高收�
   };
   expect(offerSummary(item, false)).toEqual({ price: null, count: 5 });
   expect(offerSummary(item, true)).toEqual({ price: null, count: 2 });
-  expect(offerSummary({ ...item, withCodeCount: null }, true)).toEqual({ price: null, count: 0 });
+  expect(offerSummary({ ...item, withCodeCount: 0 }, true)).toEqual({ price: null, count: 0 });
 });
 
 test("菜市升降序和商店排序保留各自优先级，条件相同的最近采集排在前面", () => {
@@ -59,7 +59,6 @@ test("菜市升降序和商店排序保留各自优先级，条件相同的最�
     uid,
     lastSeenAt: new Date(time).toISOString(),
     price,
-    goodsId: null,
     visitCode,
     visitCodeExpiresAt: null,
   });

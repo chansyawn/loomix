@@ -1,14 +1,17 @@
 import { useMemo, useRef, useState } from "react";
-import type { ShopBoard, ShopCategory } from "@loomix/schema/market";
-import { ChevronRightIcon } from "lucide-react";
+import { hasMarketData, type ShopBoard, type ShopCategory } from "@loomix/schema/market";
+import { ChevronRightIcon, RefreshCwIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { Button } from "@/ui/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
+import { cn } from "@/ui/lib/utils";
 import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { dailyCurrency, shopMarketCategory, type SelectedItem } from "./format";
 import type { ShopRow } from "@/features/shops/data";
 import { useMarketBoard } from "./data";
 import { MarketEmpty } from "./display";
 import { MarketHeading } from "./heading";
-import { hasSharedShopTime } from "./time";
+import { hasSharedShopStatus } from "./time";
 import { RefreshOffer } from "./refresh";
 import { OfferDialog } from "./offers";
 
@@ -20,12 +23,9 @@ export function useShopMarket(enabled: boolean) {
   const items = useMemo(
     () =>
       new Map(
-        market.data
-          ? [...market.data.clothing.items, ...market.data.furniture.items].map((item) => [
-              item.itemId,
-              item,
-            ])
-          : [],
+        [market.data?.clothing, market.data?.furniture].flatMap((board) =>
+          hasMarketData(board) ? board.items.map((item) => [item.itemId, item] as const) : [],
+        ),
       ),
     [market.data],
   );
@@ -33,50 +33,74 @@ export function useShopMarket(enabled: boolean) {
   if (!enabled) return;
   const { data } = market;
   const stamp =
-    data && hasSharedShopTime(data.furniture, data.clothing) ? data.furniture : undefined;
+    data && hasSharedShopStatus(data.furniture, data.clothing) ? data.furniture : undefined;
   return { ...market, items, item, select, desktop, stamp };
 }
 
 export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
 
-export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: boolean }) {
+export function ShopMarketHeading({ market }: { market: ShopMarket }) {
+  return (
+    <div className="flex min-w-0 items-center justify-center gap-1">
+      <MarketHeading kind="shop" board={market.stamp} loading={market.loading}>
+        {m.market_shops()}
+      </MarketHeading>
+      {market.stamp?.status === "unavailable" && (
+        <Tooltip>
+          <TooltipTrigger
+            render={<Button size="sm" iconOnly />}
+            aria-label={m.retry()}
+            onClick={market.reload}
+          >
+            <RefreshCwIcon aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent>{m.retry()}</TooltipContent>
+        </Tooltip>
+      )}
+    </div>
+  );
+}
+
+export function ShopMarketPanel({
+  market,
+  codes,
+  hasRows,
+}: {
+  market: ShopMarket;
+  codes: boolean;
+  hasRows: boolean;
+}) {
   const { item, select, data, stamp, desktop, loading } = market;
+  // 筛选后可能没有表格可放列名，此时仍需提供异常说明和重试入口。
+  const noHeader = !hasRows && stamp?.status === "unavailable";
   return (
     <>
-      {!desktop && (stamp || loading) && (
-        <div data-list-toolbar="" className="pb-1.5 md:hidden">
-          <MarketHeading
-            kind="shop"
-            board={stamp}
-            loading={loading}
-            className="type-caption text-muted-foreground"
-          >
-            {m.market_shops()}
-          </MarketHeading>
+      {(!desktop || noHeader) && (stamp || loading) && (
+        <div
+          data-list-toolbar=""
+          className={cn("flex pb-1.5 type-caption text-muted-foreground", !noHeader && "md:hidden")}
+        >
+          <ShopMarketHeading market={market} />
         </div>
       )}
       {!loading && !stamp && (
         <div data-list-toolbar="" className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          {data && (data.furniture.asOf || data.clothing.asOf) ? (
+          {data && (hasMarketData(data.furniture) || hasMarketData(data.clothing)) ? (
             <>
               <CategoryStamp label={m.nav_furniture()} board={data.furniture} />
               <CategoryStamp label={m.nav_clothing()} board={data.clothing} />
             </>
           ) : (
-            <MarketEmpty
-              loading={loading}
-              reload={market.reload}
-              unsupported={data?.furniture.status === "unsupported"}
-            />
+            <MarketEmpty loading={loading} reload={market.reload} status={data?.furniture.status} />
           )}
         </div>
       )}
-      {item && data && (
+      {item && (
         <OfferDialog
           {...market}
           item={item}
           initialCodes={codes}
-          board={data[item.category]}
+          board={data?.[item.category]}
           close={() => select(undefined)}
         />
       )}
@@ -87,7 +111,7 @@ export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: 
 function CategoryStamp({ label, board }: { label: string; board: ShopBoard }) {
   return (
     <MarketHeading kind="shop" board={board} className="type-caption text-muted-foreground">
-      {board.asOf ? label : [label, m.market_down()].join(" · ")}
+      {label}
     </MarketHeading>
   );
 }
@@ -105,16 +129,10 @@ export function ShopMarketCell({
   const category = shopMarketCategory(row);
   if (!category) return compact ? null : "—";
   const board = market.data?.[category];
-  if (!board?.asOf)
-    return compact ? null : (
-      <span className="text-muted-foreground">
-        {market.loading ? m.loading() : board?.status === "unsupported" ? "—" : m.market_down()}
-      </span>
-    );
+  if (!hasMarketData(board)) return compact ? null : "—";
   const item = market.items.get(row.id);
   const text = item ? m.market_shared_by({ count: item.publisherCount }) : m.market_no_shares();
   const muted = <span className="text-muted-foreground tabular-nums">{text}</span>;
-  if (!board.contactUntil || !board.version) return muted;
   const selected = {
     id: row.id,
     name: row.name,
@@ -144,7 +162,6 @@ export function ShopMarketCell({
         server={market.server}
         board={board}
         item={selected}
-        mismatch={market.mismatch}
       />
     </div>
   );

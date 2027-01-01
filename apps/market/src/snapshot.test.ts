@@ -1,10 +1,10 @@
 import { expect, test } from "vite-plus/test";
 import { marketInterval } from "@loomix/schema/market";
 import { marketCatalog } from "./catalog.ts";
-import { offerPage } from "./offers.ts";
+import { itemOffers } from "./offers.ts";
 import {
   collect,
-  currentSnapshot,
+  currentBoard,
   mergeItemOffers,
   regions,
   upstreamList,
@@ -39,7 +39,7 @@ function row(
 function list(...entries: SourceList["entries"]): SourceList {
   return { cur_batch_id: 42, cur_refresh_end_time: String((now + 3600000) / 1000), entries };
 }
-const selection = { server: "asia", version: "version", onlyWithCode: false, page: 1 } as const;
+const selection = { server: "asia", version: "version", onlyWithCode: false } as const;
 
 test("同一发布可含多件物品，同物品多商品只计一位发布者", () => {
   const one = row(101, 200, "A");
@@ -51,7 +51,7 @@ test("同一发布可含多件物品，同物品多商品只计一位发布者",
     catalog,
     now,
   );
-  expect(sample.snapshot.board.sample).toEqual({ received: 4, included: 3, expired: 0 });
+  expect(sample.sample).toEqual({ received: 4, included: 3, expired: 0 });
   expect(sample.snapshot.board.items).toEqual([
     {
       itemId: 9,
@@ -65,16 +65,16 @@ test("同一发布可含多件物品，同物品多商品只计一位发布者",
       ],
     },
   ]);
-  const page = offerPage(
+  const offers = itemOffers(
     { ...selection, kind: "offers", category: "clothing", itemId: 9 },
     sample.candidates,
-    "start",
-    "end",
+    now,
   );
-  expect(page.offers.map((x) => [x.uid, x.price, x.goodsId])).toEqual([
-    ["A", 100, 102],
-    ["B", 50, 102],
+  expect(offers.map((x) => [x.uid, x.price])).toEqual([
+    ["A", 100],
+    ["B", 50],
   ]);
+  expect(offers[0]).not.toHaveProperty("goodsId");
   expect(JSON.stringify(sample.snapshot)).not.toContain("Example");
   expect(catalog.byItem.get(9)?.goodsIds).toEqual([101, 102]);
   expect(() =>
@@ -99,8 +99,8 @@ test("去掉旧记录及重复项后区分空样本、无映射和部分缺失",
   expect(sample.snapshot.board).toMatchObject({
     status: "fresh",
     items: [],
-    sample: { received: 2, expired: 2, included: 0 },
   });
+  expect(sample.sample).toEqual({ received: 2, expired: 2, included: 0 });
   const missing = row(109, 20, "M");
   expect(() => collect("asia", "clothing", [list(missing)], catalog, now)).toThrow();
   expect(
@@ -151,7 +151,7 @@ test("混服、串品类、跨批、无效时间和缺失身份拒绝发布", ()
       .success,
   ).toBe(false);
 });
-test("先筛选再按发布者选优，菜市第二位留给最高有码报价，跨页不重复", () => {
+test("单品完整列表先筛选再按发布者选优，不串入其他物品", () => {
   const rows = list(
     row(1, 40, "A"),
     row(1, 39, "B"),
@@ -168,84 +168,62 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
     maxPriceWithCode: 37,
   });
   const request = { ...selection, kind: "offers", category: "crops", itemId: 1 } as const;
-  const page = offerPage(request, candidates, "start", "end");
-  expect(page.offers.map((x) => x.uid)).toEqual(["A", "D", "B"]);
-  expect(page.offers[0]).toMatchObject({ price: 40, visitCode: null });
-  expect(page.hasMore).toBe(true);
-  const full = offerPage({ ...request, all: true }, candidates, "start", "end");
-  expect(full).toMatchObject({ hasMore: false, matchedPublisherCount: 4 });
-  expect(full.offers.map((x) => x.price)).toEqual([40, 39, 38, 37]);
-  expect(
-    offerPage({ ...request, page: 2 }, candidates, "start", "end").offers.map((x) => x.uid),
-  ).toEqual(["C"]);
-  const coded = offerPage({ ...request, onlyWithCode: true }, candidates, "start", "end");
-  expect(coded.offers.map((x) => [x.uid, x.price, x.visitCode])).toEqual([
+  const offers = itemOffers(request, candidates, now);
+  expect(offers.map((x) => x.price)).toEqual([40, 39, 38, 37]);
+  expect(offers[0]).toMatchObject({ uid: "A", price: 40, visitCode: null });
+  const coded = itemOffers({ ...request, onlyWithCode: true }, candidates, now);
+  expect(coded.map((x) => [x.uid, x.price, x.visitCode])).toEqual([
     ["D", 37, "D"],
     ["A", 36, "A"],
   ]);
-  expect(
-    offerPage({ ...request, all: true, onlyWithCode: true }, candidates, "start", "end"),
-  ).toEqual(coded);
-  const table = offerPage(
-    { ...selection, kind: "quotes", asc: true, category: "crops" },
-    candidates,
-    "start",
-    "end",
-  );
-  expect(table.offers.map((x) => x.price)).toEqual([37, 38, 39, 40, 95]);
 });
-test("同价且星空码条件相同时，按最近采集时间排序后再分页", () => {
-  const offers = (id: 1 | 101) => {
-    const category = id === 1 ? "crops" : "clothing";
-    const group = (time: number, ...uids: string[]) =>
-      collect(
-        "asia",
-        category,
-        [list(...uids.map((uid) => row(id, 12, uid, "code")))],
-        catalog,
-        time,
-      ).candidates;
-    return [...group(now, "A", "B"), ...group(now + 1000, "D", "C")];
-  };
-  for (const category of ["crops", "clothing"] as const) {
-    const crop = category === "crops";
-    const rows = offers(crop ? 1 : 101);
-    const q = { ...selection, kind: "offers", category, itemId: crop ? 1 : 9 } as const;
-    expect(offerPage(q, rows, "start", "end").offers.map((o) => o.uid)).toEqual(["C", "D", "A"]);
-    expect(offerPage({ ...q, page: 2 }, rows, "start", "end").offers.map((o) => o.uid)).toEqual([
-      "B",
-    ]);
-  }
-  const quotes = { ...selection, kind: "quotes", asc: true, category: "crops" } as const;
-  expect(offerPage(quotes, offers(1), "start", "end").offers.map((o) => o.uid)).toEqual([
-    "C",
-    "D",
-    "A",
-    "B",
+
+test("单条星空码到期后只隐藏该码，按更新后的条件筛选和选优", () => {
+  const { candidates } = collect(
+    "asia",
+    "crops",
+    [list(row(1, 40, "A", "old"), row(1, 39, "A", "new", "other"))],
+    catalog,
+    now,
+  );
+  candidates[0].visitCodeExpiresAt = new Date(now).toISOString();
+  const request = { ...selection, kind: "offers", category: "crops", itemId: 1 } as const;
+  expect(itemOffers(request, candidates, now - 1)).toMatchObject([{ visitCode: "old" }]);
+  expect(itemOffers(request, candidates, now)).toMatchObject([
+    { uid: "A", price: 40, visitCode: null, visitCodeExpiresAt: null },
+  ]);
+  expect(itemOffers({ ...request, onlyWithCode: true }, candidates, now)).toMatchObject([
+    { visitCode: "new", price: 39 },
   ]);
 });
 
-test("常规采集延迟不截断报价和联系方式，官方批次到期后全部失效", () => {
+test("相同价格和星空码条件下，同一发布者保留最近采集的报价", () => {
+  const group = (time: number, code: string) =>
+    collect("asia", "crops", [list(row(1, 12, "A", code))], catalog, time).candidates;
+  const q = { ...selection, kind: "offers", category: "crops", itemId: 1 } as const;
+  const offers = itemOffers(q, [...group(now, "old"), ...group(now + 1000, "new")], now + 2000);
+  expect(offers).toMatchObject([{ uid: "A", visitCode: "new" }]);
+});
+
+test("采集能力与新鲜度分别判断，本轮报价和星空码统计始终保留到截止时间", () => {
   const rows = list(row(1, 12, "A", "demo"));
   const { snapshot } = collect("asia", "crops", [rows], catalog, now);
-  const delayed = currentSnapshot(snapshot, now + marketInterval, true);
-  expect(delayed.board).toMatchObject({
-    status: "delayed",
-    contactUntil: snapshot.board.refreshEndAt,
-    items: [{ withCodeCount: 1, maxPriceWithCode: 12, maxPrice: 12 }],
-  });
-  expect(currentSnapshot(snapshot, now + 3 * marketInterval, true).board).toEqual(delayed.board);
-  expect(
-    currentSnapshot(snapshot, Date.parse(snapshot.board.refreshEndAt!), true).board,
-  ).toMatchObject({
-    status: "unavailable",
-    items: [],
-  });
-  const summary = currentSnapshot(snapshot, now, false);
-  expect(summary.board).toMatchObject({
-    contactUntil: null,
-    items: [{ withCodeCount: null, maxPriceWithCode: null }],
-  });
+  for (const canRefresh of [false, true]) {
+    expect(currentBoard(snapshot, now, canRefresh)).toMatchObject({
+      status: "fresh",
+      canRefresh,
+      items: [{ withCodeCount: 1, maxPriceWithCode: 12, maxPrice: 12 }],
+    });
+    const delayed = currentBoard(snapshot, now + marketInterval, canRefresh);
+    expect(delayed).toMatchObject({
+      status: "delayed",
+      canRefresh,
+      endsAt: snapshot.board.endsAt,
+      items: [{ withCodeCount: 1, maxPriceWithCode: 12, maxPrice: 12 }],
+    });
+    expect(currentBoard(snapshot, now + 3 * marketInterval, canRefresh)).toEqual(delayed);
+    expect(currentBoard(snapshot, Date.parse(snapshot.board.endsAt), canRefresh)).toBeUndefined();
+  }
   const short = collect(
     "asia",
     "crops",
@@ -253,6 +231,5 @@ test("常规采集延迟不截断报价和联系方式，官方批次到期后�
     catalog,
     now,
   );
-  expect(short.snapshot.board.contactUntil).toBe(short.snapshot.board.validUntil);
-  expect(currentSnapshot(short.snapshot, now + 20_000, true).board.status).toBe("unavailable");
+  expect(currentBoard(short.snapshot, now + 20_000, true)).toBeUndefined();
 });

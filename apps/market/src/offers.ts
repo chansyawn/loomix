@@ -1,71 +1,35 @@
-import {
-  compareMarketOffers,
-  cropPageSize,
-  offerPageSize,
-  type CropQuotes,
-  type ItemOffers,
-  type MarketOffer,
-} from "@loomix/schema/market";
+import { compareMarketOffers, type MarketOffer } from "@loomix/schema/market";
 import type { Candidate } from "./snapshot.ts";
 import type { OfferQuery } from "./request.ts";
 
-function publicOffer({
-  uid,
-  nickname,
-  lastSeenAt,
-  price,
-  goodsId,
-  visitCode,
-  visitCodeExpiresAt,
-}: Candidate): MarketOffer {
-  return { uid, nickname, lastSeenAt, price, goodsId, visitCode, visitCodeExpiresAt };
-}
-
-export function offerPage(
-  query: OfferQuery,
-  candidates: Candidate[],
-  asOf: string,
-  contactUntil: string,
-): CropQuotes | ItemOffers {
-  const { server, version, page, category, itemId, onlyWithCode } = query;
-  const rows = candidates.filter(
-    (row) => (!itemId || row.itemId === itemId) && (!onlyWithCode || row.visitCode),
+// 同一人可能发布多件映射到同一物品的商品。先筛选再选优，列表顺序由页面决定。
+export function itemOffers(query: OfferQuery, candidates: Candidate[], now: number) {
+  const best = new Map<string, Candidate>();
+  for (const row of candidates) {
+    if (row.itemId !== query.itemId) continue;
+    const offer =
+      row.visitCodeExpiresAt && !(Date.parse(row.visitCodeExpiresAt) > now)
+        ? { ...row, visitCode: null, visitCodeExpiresAt: null }
+        : row;
+    if (query.onlyWithCode && !offer.visitCode) continue;
+    const previous = best.get(row.uid);
+    if (previous) {
+      const order =
+        compareMarketOffers(offer, previous, query.category) ||
+        (offer.goodsId ?? 0) - (previous.goodsId ?? 0);
+      if (order >= 0) continue;
+    }
+    best.set(row.uid, offer);
+  }
+  return Array.from(
+    best.values(),
+    ({ uid, nickname, lastSeenAt, price, visitCode, visitCodeExpiresAt }): MarketOffer => ({
+      uid,
+      nickname,
+      lastSeenAt,
+      price,
+      visitCode,
+      visitCodeExpiresAt,
+    }),
   );
-  const crop = category === "crops";
-  rows.sort((a, b) => a.itemId - b.itemId || compareMarketOffers(a, b, category));
-  const seen = new Set<string>();
-  const distinct = rows.filter((row) => {
-    const key = `${row.itemId}:${row.uid}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  const base = { server, version, page, asOf, contactUntil };
-  if (query.kind === "quotes") {
-    if (query.asc)
-      distinct.sort((a, b) => a.itemId - b.itemId || compareMarketOffers(a, b, category, true));
-    const end = page * cropPageSize;
-    return {
-      ...base,
-      hasMore: distinct.length > end,
-      matchedOfferCount: distinct.length,
-      offers: distinct
-        .slice(end - cropPageSize, end)
-        .map((row) => ({ ...publicOffer(row), itemId: row.itemId, goodsId: null })),
-    };
-  }
-  // 分页推荐保留第二位的星空码报价，完整列表保持价格顺序。
-  if (!query.all && crop && !distinct[0]?.visitCode) {
-    const index = distinct.findIndex((row) => row.visitCode);
-    if (index > 1) distinct.splice(1, 0, ...distinct.splice(index, 1));
-  }
-  const end = page * offerPageSize;
-  return {
-    ...base,
-    itemId: query.itemId,
-    category,
-    hasMore: !query.all && distinct.length > end,
-    matchedPublisherCount: distinct.length,
-    offers: (query.all ? distinct : distinct.slice(end - offerPageSize, end)).map(publicOffer),
-  };
 }

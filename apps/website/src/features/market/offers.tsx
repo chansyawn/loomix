@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { hasMarketData, type CropBoard, type ShopBoard } from "@loomix/schema/market";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
@@ -16,14 +17,17 @@ import { serverNames } from "@/features/game-server/servers";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { defaultShopId, shopLocation } from "@/features/shops/location";
 import { useOfferList, type OfferSource } from "./data";
-import { OfficialLink } from "./display";
+import { OfficialLink, OfferEmpty, emptyLabel } from "./display";
+import { currentMarketItem } from "./validity";
 import { MarketHeading } from "./heading";
 import { OfferTable } from "./offer-table";
 import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
 import { CropPrice, CropPriceInfo } from "./prices";
 import styles from "./offers.module.css";
 
-type Props = OfferSource & {
+type Props = Omit<OfferSource, "board"> & {
+  board?: CropBoard | ShopBoard;
+  loading: boolean;
   close: () => void;
   fromDetail?: boolean;
   initialCodes?: boolean;
@@ -33,8 +37,14 @@ function OfferHeading({
   item,
   fromDetail,
   close,
-  list: { codes, ascending, price },
-}: Pick<Props, "item" | "fromDetail" | "close"> & { list: ReturnType<typeof useOfferList> }) {
+  codes,
+  ascending,
+  price,
+}: Pick<Props, "item" | "fromDetail" | "close"> & {
+  codes: boolean;
+  ascending: boolean;
+  price: number | null;
+}) {
   const crop = item.category === "crops";
   return (
     <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
@@ -85,44 +95,38 @@ function OfferHeading({
   );
 }
 
-function OfferList(props: Props) {
-  const { item, server, board } = props;
-  const [codes, setCodes] = useState(!!props.initialCodes);
-  const [ascending, setAscending] = useState(false);
+function OfferList(
+  props: Props &
+    OfferSource & {
+      codes: boolean;
+      ascending: boolean;
+      setCodes: (codes: boolean) => void;
+      onSort: () => void;
+    },
+) {
+  const { codes, ascending, setCodes, onSort } = props;
   const list = useOfferList(props, codes, ascending);
   return (
-    <div className={styles.dialog}>
-      <OfferHeading {...props} list={list} />
+    <>
+      <OfferHeading {...props} price={list.price} />
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_fit-content(42%)_auto] items-center gap-1 type-body">
         <OfferCodeFilter checked={codes} onChange={setCodes} />
         <OfferActions source={props} count={list.count} />
       </div>
-      <OfferTable
-        inDialog
-        list={list}
-        onSort={() => setAscending(!ascending)}
-        showAll={() => setCodes(false)}
-      />
-      <div className="flex items-center justify-between gap-2 type-caption text-muted-foreground">
-        <MarketHeading
-          kind={item.category === "crops" ? "crops" : "shop"}
-          board={board}
-          itemId={item.id}
-          className="flex-1"
-        >
-          {serverNames[server]()}
-        </MarketHeading>
-        <OfficialLink />
-      </div>
-    </div>
+      <OfferTable inDialog list={list} onSort={onSort} showAll={() => setCodes(false)} />
+    </>
   );
 }
 
 export function OfferDialog(props: Props) {
+  const { item, server, board, loading } = props;
+  // 换版只重置报价和联系方式，保留本次打开弹窗时的筛选与排序。
+  const [codes, setCodes] = useState(!!props.initialCodes);
+  const [ascending, setAscending] = useState(false);
+  const current = currentMarketItem(board, item.id);
   const mobile = useMediaQuery(belowMd);
   // 先聚焦弹窗本身，避免键盘打开时首个价格提示遮住标题。
   const popup = useRef<HTMLDivElement>(null);
-  if (!props.board.contactUntil || !props.board.version) return null;
   return (
     <Dialog
       open
@@ -138,10 +142,45 @@ export function OfferDialog(props: Props) {
           side={mobile ? "bottom" : undefined}
           className={styles.popup}
         >
-          <OfferList
-            key={props.server + "/" + props.board.version + "/" + props.item.id}
-            {...props}
-          />
+          <div className={styles.dialog}>
+            {/* 换批或到期时立即卸载持有联系方式的列表，保留弹窗和当前物品。 */}
+            {current ? (
+              <OfferList
+                key={server + "/" + current.board.version + "/" + item.id}
+                {...props}
+                board={current.board}
+                codes={codes}
+                ascending={ascending}
+                setCodes={setCodes}
+                onSort={() => setAscending(!ascending)}
+              />
+            ) : (
+              <>
+                <OfferHeading {...props} codes={codes} ascending={ascending} price={null} />
+                <OfferEmpty
+                  message={
+                    loading
+                      ? m.loading()
+                      : hasMarketData(board)
+                        ? m.market_no_offer()
+                        : emptyLabel(board?.status)
+                  }
+                />
+              </>
+            )}
+            <div className="flex items-center justify-between gap-2 type-caption text-muted-foreground">
+              <MarketHeading
+                kind={item.category === "crops" ? "crops" : "shop"}
+                board={board}
+                loading={loading}
+                itemId={item.id}
+                className="flex-1"
+              >
+                {serverNames[server]()}
+              </MarketHeading>
+              <OfficialLink />
+            </div>
+          </div>
         </DialogPopup>
       </DialogPortal>
     </Dialog>

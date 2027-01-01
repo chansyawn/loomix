@@ -1,4 +1,4 @@
-import type { ShopBoard } from "@loomix/schema/market";
+import { hasMarketData, type MarketBoard, type ShopBoard } from "@loomix/schema/market";
 import { gameServers, type GameServer } from "@/features/game-server/servers";
 import { minutesLabel } from "@/features/localization/duration";
 import { m } from "@/paraglide/messages.js";
@@ -8,15 +8,23 @@ const minute = 60_000;
 const hour = 60 * minute;
 const day = 24 * hour;
 
-type ShopTiming = Pick<ShopBoard, "asOf" | "refreshEndAt" | "status">;
-
-export function hasSharedShopTime(furniture: ShopTiming, clothing: ShopTiming) {
+export function hasSharedShopStatus(furniture: ShopBoard, clothing: ShopBoard) {
+  if (furniture.status !== clothing.status) return false;
+  if (furniture.status === "unavailable") return true;
   return (
-    !!furniture.asOf &&
-    furniture.status === clothing.status &&
-    furniture.asOf.slice(0, 16) === clothing.asOf?.slice(0, 16) &&
-    furniture.refreshEndAt === clothing.refreshEndAt
+    hasMarketData(furniture) &&
+    hasMarketData(clothing) &&
+    furniture.canRefresh === clothing.canRefresh &&
+    furniture.updatedAt.slice(0, 16) === clothing.updatedAt.slice(0, 16) &&
+    furniture.endsAt === clothing.endsAt
   );
+}
+
+export function marketWarning(board: MarketBoard) {
+  if (board.status === "unavailable") return m.market_pending();
+  if (!hasMarketData(board)) return;
+  if (!board.canRefresh) return m.market_refresh_unavailable();
+  if (board.status === "delayed") return m.market_update_delayed();
 }
 
 // 长表中的每一行都要格式化相对时间和服务器时刻，按界面语言复用格式化器。
@@ -89,8 +97,8 @@ export function offerClock(times: Iterable<number>, now: number) {
   return { current, next };
 }
 
-export function updateLabel(asOf: number, now: number) {
-  const minutes = Math.floor((now - asOf) / minute);
+export function updateLabel(updatedAt: number, now: number) {
+  const minutes = Math.floor((now - updatedAt) / minute);
   return minutes > 0
     ? m.market_updated_ago({ duration: minutesLabel(minutes) })
     : m.market_just_updated();

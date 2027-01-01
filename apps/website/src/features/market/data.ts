@@ -1,25 +1,41 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@tanstack/react-router";
-import { activeOffers, updateOverview, boardTiming, retryTime, validOfferPage } from "./validity";
+import {
+  activeOffers,
+  updateOverview,
+  boardTiming,
+  delayedOverview,
+  retryTime,
+  validItemResult,
+} from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
+import { fetchDebugMarket } from "@/features/dev/market";
 import type { GameServer } from "@loomix/schema/game-servers";
 import { offerSummary, sortOffers, type SelectedItem } from "./format";
 import {
   marketPrefix,
   type CropOverview,
-  type RefreshedOffers,
+  type RefreshedItem,
   type ItemOffers,
-  type CropBoard,
-  type ShopBoard,
+  hasMarketData,
+  type ActiveBoard,
+  type ActiveCropBoard,
+  type ShopItem,
+  type MarketBoard,
   type ShopOverview,
 } from "@loomix/schema/market";
 
 type ResultMap = { crops: CropOverview; shop: ShopOverview };
 type Board = keyof ResultMap;
 type Result<K extends Board = Board> = ResultMap[K] | null | undefined;
+const fetchMarket = import.meta.env.DEV ? fetchDebugMarket : fetch;
 
-export function marketUrl(server: GameServer, path: string) {
+function marketUrl(server: GameServer, path: string) {
   return marketPrefix + server + "/" + path;
+}
+
+function boardsOf(data: ResultMap[Board]): MarketBoard[] {
+  return "crops" in data ? [data.crops] : [data.clothing, data.furniture];
 }
 
 function createStore(server: GameServer, kind: Board) {
@@ -48,27 +64,35 @@ function createStore(server: GameServer, kind: Board) {
     }
     pending = true;
     try {
-      const response = await fetch(marketUrl(server, kind), {
+      const response = await fetchMarket(marketUrl(server, kind), {
         cache: force ? "reload" : "default",
         headers: force ? { "Cache-Control": "no-cache" } : undefined,
         signal: AbortSignal.timeout(10_000),
       });
+      if (bypass) return;
+      if (response.status === 403) {
+        expires = Infinity;
+        refreshAt = Date.now() + 60_000;
+        publish(null);
+        return;
+      }
       if (!response.ok) throw new Error();
       const data = (await response.json()) as ResultMap[Board];
       // 补采或版本冲突已要求重新读取，忽略此前发出的旧汇总。
       if (bypass) return;
       if (data.server !== server || (kind === "crops") !== "crops" in data) throw new Error();
-      const boards = "crops" in data ? [data.crops] : [data.clothing, data.furniture];
       const now = Date.now();
-      const timing = boardTiming(boards, now, expires > 0 && now >= expires);
+      const timing = boardTiming(boardsOf(data), now, expires > 0 && now >= expires);
       expires = timing.expires;
       refreshAt = timing.refreshAt;
       publish(data);
     } catch {
       if (bypass) return;
-      refreshAt = Date.now() + 30_000;
-      expires = Infinity;
-      publish(null);
+      const now = Date.now();
+      const fallback = state ? delayedOverview(state, now) : null;
+      expires = fallback ? boardTiming(boardsOf(fallback), now, false).expires : Infinity;
+      refreshAt = Math.min(expires, now + 30_000);
+      publish(fallback);
     } finally {
       pending = false;
       if (bypass) {
@@ -109,20 +133,22 @@ function createStore(server: GameServer, kind: Board) {
         }
       };
     },
-    update: (page: RefreshedOffers) => {
+    update: (result: RefreshedItem) => {
       if (!state || expires <= Date.now()) return;
-      const next = updateOverview(state, page);
+      const next = updateOverview(state, result);
       if (!next) return;
       if (pending) bypass = true;
       publish(next);
     },
     reload,
+    revalidate: () => void refresh(true),
     mismatch: () => {
       if (!state) return;
+      const versionOf = (board: MarketBoard) => (hasMarketData(board) ? board.version : "");
       const version =
         "crops" in state
-          ? state.crops.version
-          : state.furniture.version + "/" + state.clothing.version;
+          ? versionOf(state.crops)
+          : versionOf(state.furniture) + "/" + versionOf(state.clothing);
       if (!version || version === rejectedVersion) return;
       rejectedVersion = version;
       reload();
@@ -161,10 +187,33 @@ let readAfter = 0;
 let refreshAfter = 0;
 const inFlight = new Map<string, Promise<number>>();
 
-export function refreshOffers(url: string, deadline: string, automatic: boolean) {
+export function refreshOffers(
+  server: GameServer,
+  item: Pick<SelectedItem, "category" | "id">,
+  board: ActiveBoard,
+  automatic: boolean,
+) {
+  if (!board.canRefresh) return Promise.resolve(503);
+  const url = marketUrl(server, `${item.category}/${item.id}/refresh?version=${board.version}`);
   const running = inFlight.get(url);
   if (running) return running;
-  const task = submitRefresh(url, deadline, automatic).finally(() => inFlight.delete(url));
+  const store = stores.get(marketUrl(server, item.category === "crops" ? "crops" : "shop"));
+  async function run() {
+    try {
+      const result = await submitRefresh(url, board.endsAt, automatic);
+      if (typeof result !== "number") {
+        store?.update(result);
+        return 200;
+      }
+      if (result === 409) store?.mismatch();
+      // 旧汇总仍可能允许补采，绕过缓存核对状态，保留当前有效报价。
+      if (result === 503) store?.revalidate();
+      return result;
+    } finally {
+      inFlight.delete(url);
+    }
+  }
+  const task = run();
   inFlight.set(url, task);
   return task;
 }
@@ -173,18 +222,16 @@ async function submitRefresh(url: string, deadline: string, automatic: boolean) 
   if (Date.now() >= Date.parse(deadline)) return 409;
   if (Date.now() < refreshAfter) return 429;
   try {
-    const response = await fetch(url + (automatic ? "&ifEmpty=true" : ""), {
+    const response = await fetchMarket(url + (automatic ? "&ifEmpty=true" : ""), {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(37_000),
     });
     if (response.status === 429) refreshAfter = retryTime(response, Date.now());
     if (!response.ok) return response.status;
-    const page = (await response.json()) as RefreshedOffers;
-    if (!validOfferPage(url, page, deadline, Date.now())) return 409;
-    const kind = page.category === "crops" ? "crops" : "shop";
-    stores.get(marketUrl(page.server, kind))?.update(page);
-    return 200;
+    const result = (await response.json()) as RefreshedItem;
+    if (!validItemResult(url, result, deadline, Date.now())) return 409;
+    return result;
   } catch {
     return 503;
   }
@@ -234,7 +281,7 @@ function useOffers(
       const now = Date.now();
       if (document.hidden || now >= end) return clear();
       const { offers, expires } = activeOffers(page, codes, now);
-      const data = { ...page, offers, matchedPublisherCount: offers.length };
+      const data = { ...page, offers };
       setValue({ url, stamp, status: 200, data });
       expiry = window.setTimeout(expires < end ? () => publish(data) : clear, expires - now);
     }
@@ -244,7 +291,7 @@ function useOffers(
         return;
       }
       try {
-        const response = await fetch(path, {
+        const response = await fetchMarket(path, {
           cache: "no-store",
           signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
         });
@@ -252,7 +299,7 @@ function useOffers(
         const data = response.ok ? ((await response.json()) as ItemOffers) : undefined;
         if (signal.aborted) return;
         if (response.status === 429) readAfter = retryTime(response, Date.now());
-        if (response.status === 409 || (data && !validOfferPage(path, data, until, Date.now()))) {
+        if (response.status === 409 || (data && !validItemResult(path, data, until, Date.now()))) {
           setValue({ url: path, stamp, status: 409 });
           onMismatch();
           return;
@@ -300,7 +347,7 @@ function useOffers(
 
 export type OfferSource = {
   server: GameServer;
-  board: CropBoard | ShopBoard;
+  board: ActiveCropBoard | ActiveBoard<ShopItem>;
   item: SelectedItem;
   mismatch: () => void;
 };
@@ -310,14 +357,11 @@ export function useOfferList(
   codes: boolean,
   ascending: boolean,
 ) {
-  const params = new URLSearchParams({
-    version: board.version!,
-    all: "true",
-    onlyWithCode: String(codes),
-  });
+  const params = new URLSearchParams({ version: board.version });
+  if (codes) params.set("onlyWithCode", "true");
   const url = marketUrl(server, `${item.category}/${item.id}/offers?${params}`);
   const stamp = board.checkedAt[item.id];
-  const until = board.contactUntil!;
+  const until = board.endsAt;
   const result = useOffers(url, until, codes, mismatch, stamp);
   const quote = board.items.find((row) => row.itemId === item.id);
   const rows = result?.data?.offers;

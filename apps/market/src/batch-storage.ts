@@ -59,19 +59,17 @@ export class BatchStorage {
     return row ? (JSON.parse(row.summary) as Snapshot) : undefined;
   }
 
-  async read(id: string, batch: string, key: CryptoKey, itemId?: number) {
+  async read(id: string, batch: string, key: CryptoKey, itemId: number) {
     const parts = this.sql
-      .exec<{ item: number; part: number; data: ArrayBuffer }>(
-        "SELECT item,part,data FROM offers WHERE key=?" +
-          (itemId === undefined ? "" : " AND item=?") +
-          " ORDER BY item,part",
+      .exec<{ part: number; data: ArrayBuffer }>(
+        "SELECT part,data FROM offers WHERE key=? AND item=? ORDER BY part",
         id,
-        ...(itemId === undefined ? [] : [itemId]),
+        itemId,
       )
       .toArray();
     const rows = await Promise.all(
-      parts.map(({ item, part, data }) =>
-        decrypt<Candidate[]>(key, partName(id, batch, item, part), data),
+      parts.map(({ part, data }) =>
+        decrypt<Candidate[]>(key, partName(id, batch, itemId, part), data),
       ),
     );
     return rows.flat();
@@ -85,8 +83,8 @@ export class BatchStorage {
     changes: OfferChanges,
     key: CryptoKey,
   ) {
-    const batch = next.board.batchId!;
-    const sameBatch = previous?.board.batchId === batch;
+    const batch = next.batchId;
+    const sameBatch = previous?.batchId === batch;
     const items = new Map(sameBatch ? previous.board.items.map((item) => [item.itemId, item]) : []);
     const writes = await Promise.all(
       [...byItem(changes)].map(async ([itemId, update]) => {
@@ -120,7 +118,7 @@ export class BatchStorage {
          ON CONFLICT(key) DO UPDATE SET summary=excluded.summary, deadline=excluded.deadline`,
         id,
         summary,
-        Date.parse(board.refreshEndAt!),
+        Date.parse(board.endsAt),
       );
       for (const { itemId, parts } of writes) {
         this.sql.exec("DELETE FROM offers WHERE key=? AND item=?", id, itemId);

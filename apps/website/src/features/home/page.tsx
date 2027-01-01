@@ -42,7 +42,7 @@ export function HomePage() {
       </header>
       <div className={styles.content}>
         <ServerPanel server={server} clock={clock} />
-        <HomeMarket />
+        <HomeMarket key={server} />
         <DesktopGrid server={server} />
         <NeighborBirthdays today={clock.today} />
       </div>

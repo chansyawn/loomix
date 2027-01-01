@@ -1,4 +1,10 @@
 import { expect, test, vi } from "vite-plus/test";
+import {
+  hasMarketData,
+  type CropOverview,
+  type ShopOverview,
+  type ItemOffers,
+} from "@loomix/schema/market";
 import { marketGateway, type MarketBindings } from "./gateway";
 
 const origin = "https://loomix.fun";
@@ -21,7 +27,7 @@ function service() {
   };
   return { fetch, allow, demand, env };
 }
-const refresh = "america/furniture/9/offers?version=v";
+const refresh = "america/furniture/9/refresh?version=v";
 const offers = "asia/crops/1/offers?version=v";
 test("按白名单构造内部请求，浏览器标识、Cookie 与认证头不进入市集服务", async () => {
   const { env, fetch, allow, demand } = service();
@@ -76,7 +82,7 @@ test("补采仅接受同源无正文 POST，明细和补采分别限流，绑定
 test("完整单品报价只经过明细限流，保留筛选且不进入匿名缓存", async () => {
   const { env, fetch, allow, demand } = service();
   const cache = { match: vi.fn(), put: vi.fn() };
-  const path = offers + "&all=true&onlyWithCode=true";
+  const path = offers + "&onlyWithCode=true";
   expect((await marketGateway(api(path), env, cache)).status).toBe(200);
   expect(fetch.mock.calls[0][0].url).toBe("https://market.internal/api/market/v1/" + path);
   allow.mockResolvedValueOnce({ success: false });
@@ -86,6 +92,55 @@ test("完整单品报价只经过明细限流，保留筛选且不进入匿名�
   expect(cache.match).not.toHaveBeenCalled();
   expect(cache.put).not.toHaveBeenCalled();
 });
+test("本地模拟暂停补采后仍可读本轮完整报价，过期后清空，始终隔离真实绑定和缓存", async () => {
+  const { env, fetch, allow, demand } = service();
+  const cache = { match: vi.fn(), put: vi.fn(), delete: vi.fn() };
+  const local = "http://localhost:3250";
+  for (const mode of ["paused", "expired"]) {
+    const headers = { "X-Loomix-Market-Debug": mode, Origin: local };
+    const read = (path: string, method = "GET") =>
+      marketGateway(api(path, { headers, method }, local), env, cache);
+    const summary = await read("cn/crops");
+    expect(summary.headers.get("Cache-Control")).toBe("private, no-store");
+    const { crops } = (await summary.json()) as CropOverview;
+    const { clothing, furniture } = (await (await read("asia/shop")).json()) as ShopOverview;
+    for (const board of [crops, clothing, furniture]) {
+      if (mode === "paused") {
+        if (!hasMarketData(board)) throw new Error("缺少本轮行情");
+        expect(board).toMatchObject({ status: "delayed", canRefresh: false });
+        expect(board.items.length).toBeGreaterThan(0);
+        expect(board.items.every((item) => item.withCodeCount > 0)).toBe(true);
+      } else {
+        expect(board).toEqual({ status: "unavailable" });
+      }
+    }
+    if (hasMarketData(crops) && hasMarketData(furniture)) {
+      expect(crops.items[0]).toMatchObject({ maxPrice: 18, maxPriceWithCode: 17 });
+      for (const [prefix, board] of [
+        ["cn/crops/120027", crops],
+        ["asia/furniture/1128", furniture],
+      ] as const) {
+        const suffix = "?version=" + board.version;
+        const result = await read(prefix + "/offers" + suffix + "&onlyWithCode=true");
+        const data = (await result.json()) as ItemOffers;
+        expect(result.status).toBe(200);
+        expect(data.offers.length).toBeGreaterThan(0);
+        expect(
+          data.offers.every(
+            (offer) => offer.uid && offer.visitCode && offer.lastSeenAt === board.updatedAt,
+          ),
+        ).toBe(true);
+        expect((await read(prefix + "/refresh" + suffix, "POST")).status).toBe(503);
+      }
+    } else {
+      expect((await read("cn/crops/120027/offers?version=old")).status).toBe(409);
+      expect((await read("cn/crops/120027/refresh?version=old", "POST")).status).toBe(409);
+    }
+  }
+  for (const call of [fetch, allow, demand, cache.match, cache.put, cache.delete])
+    expect(call).not.toHaveBeenCalled();
+});
+
 test("PR 预览独立使用演示数据，本地与正式站都通过绑定发起补采", async () => {
   const { env, fetch, demand } = service();
   const preview = await marketGateway(
@@ -145,7 +200,7 @@ test("补采成功只清理对应区服和板块的匿名汇总，失败沿用�
   const post = (path: string) =>
     marketGateway(api(path, { method: "POST", headers: { Origin: origin } }), env, cache);
   await post(refresh);
-  await post(offers + "&ifEmpty=true");
+  await post("asia/crops/1/refresh?version=v&ifEmpty=true");
   fetch.mockResolvedValueOnce(new Response(null, { status: 409 }));
   await post(refresh);
   expect(deleted.mock.calls.map(([key]) => (key as Request).url)).toEqual([

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from "react";
 import type { ShopSearch } from "@/features/shops/query";
 import { useMarketBoard, useOfferList, type OfferSource } from "./data";
 import { CropContent, CropPicker, type CropContentProps } from "./crops";
-import { MarketClock, MarketHeading } from "./heading";
+import { MarketClock } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
 import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
@@ -56,24 +56,15 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
   useEffect(() => {
     if (search.crop && selected.id !== search.crop) clearCrop();
   }, [search.crop, selected.id]);
-  const interactive = !!board.contactUntil && !!board.version;
   return (
     <>
       <CropPicker
         crops={crops}
         selected={selected.id}
-        codes={interactive && !!search.codes}
+        codes={!!search.codes}
         select={(crop) => change({ crop })}
       />
-      {interactive ? (
-        <CropOffers source={{ ...market, board, item: selected }} search={search} change={change} />
-      ) : (
-        <div data-list-toolbar="" className="flex flex-wrap items-center gap-2">
-          <MarketHeading kind="crops" board={board} itemId={selected.id}>
-            <CropHeading item={selected} />
-          </MarketHeading>
-        </div>
-      )}
+      <CropOffers source={{ ...market, board, item: selected }} search={search} change={change} />
     </>
   );
 }

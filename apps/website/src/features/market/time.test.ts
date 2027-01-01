@@ -1,10 +1,11 @@
 import { beforeEach, expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import {
-  hasSharedShopTime,
+  hasSharedShopStatus,
   lastSeenLabel,
   marketCountdown,
   marketTime,
+  marketWarning,
   offerClock,
   updateLabel,
 } from "./time";
@@ -17,19 +18,42 @@ beforeEach(() => {
 
 const now = Date.parse("2026-12-31T21:07:00+08:00");
 
-test("商店看板只合并状态相同、同一分钟采集且同时上新的家具和服饰", () => {
-  const board = {
-    asOf: "2026-12-31T13:07:01.000Z",
-    refreshEndAt: "2026-12-31T22:00:00.000Z",
-    status: "fresh",
-  } as const;
-  expect(hasSharedShopTime(board, { ...board, asOf: "2026-12-31T13:07:59.000Z" })).toBe(true);
-  expect(hasSharedShopTime(board, { ...board, asOf: "2026-12-31T13:08:00.000Z" })).toBe(false);
-  expect(hasSharedShopTime(board, { ...board, refreshEndAt: null })).toBe(false);
-  expect(hasSharedShopTime(board, { ...board, status: "delayed" })).toBe(false);
-  expect(hasSharedShopTime(board, { ...board, asOf: null })).toBe(false);
-  const missing = { ...board, asOf: null };
-  expect(hasSharedShopTime(missing, missing)).toBe(false);
+const board = {
+  updatedAt: "2026-12-31T13:07:01.000Z",
+  endsAt: "2026-12-31T22:00:00.000Z",
+  canRefresh: true,
+  version: "v",
+  status: "fresh" as const,
+  checkedAt: {},
+  items: [],
+};
+const unavailable = { status: "unavailable" } as const;
+
+test("商店看板按采集分钟、上新时间和补采能力合并状态，两类都没有本轮行情时共用一次提示", () => {
+  expect(hasSharedShopStatus(board, { ...board, updatedAt: "2026-12-31T13:07:59.000Z" })).toBe(
+    true,
+  );
+  expect(hasSharedShopStatus(board, { ...board, updatedAt: "2026-12-31T13:08:00.000Z" })).toBe(
+    false,
+  );
+  expect(hasSharedShopStatus(board, { ...board, endsAt: "2027-01-01T22:00:00.000Z" })).toBe(false);
+  expect(hasSharedShopStatus(board, { ...board, status: "delayed" })).toBe(false);
+  expect(hasSharedShopStatus(board, { ...board, canRefresh: false })).toBe(false);
+  expect(hasSharedShopStatus(board, unavailable)).toBe(false);
+  expect(hasSharedShopStatus(unavailable, unavailable)).toBe(true);
+  const missing = { status: "unsupported" } as const;
+  expect(hasSharedShopStatus(missing, missing)).toBe(false);
+});
+
+test("区分普通延迟、更新暂停、本轮未更新和区服未支持", () => {
+  expect(marketWarning(board)).toBeUndefined();
+  expect(marketWarning({ ...board, status: "delayed" })).toBe("更新延迟");
+  for (const status of ["fresh", "delayed"] as const)
+    expect(marketWarning({ ...board, status, canRefresh: false })).toBe(
+      "行情更新暂停，仍可查看本轮报价",
+    );
+  expect(marketWarning(unavailable)).toBe("本轮行情暂未更新");
+  expect(marketWarning({ status: "unsupported" })).toBeUndefined();
 });
 
 test("从实际采集时刻算满一分钟才改变更新时间，容忍设备时钟偏差", () => {

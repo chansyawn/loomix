@@ -26,6 +26,8 @@ import {
 } from "./query";
 import { defaultShopId } from "./location";
 import { CropMarket } from "@/features/market/crop-table";
+import { hasMarketData } from "@loomix/schema/market";
+import { emptyLabel } from "@/features/market/display";
 import { ShopMarketPanel, useShopMarket } from "@/features/market/shop";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { ShopPriceTable } from "./table";
@@ -128,11 +130,7 @@ function ShopPrices({
   const clearMarket = () => change({ market: undefined });
   const waiting = option && market?.loading;
   const unavailable =
-    option &&
-    !waiting &&
-    ![market?.data?.furniture, market?.data?.clothing].some((board) =>
-      selection.market === "coded" ? board?.contactUntil : board?.asOf,
-    );
+    option && !waiting && ![market?.data?.furniture, market?.data?.clothing].some(hasMarketData);
   if (option) chips.push({ key: "market", label: option.label, remove: clearMarket });
   if (category)
     chips.push({
@@ -148,7 +146,13 @@ function ShopPrices({
 
   return (
     <>
-      {market && <ShopMarketPanel market={market} codes={selection.market === "coded"} />}
+      {market && (
+        <ShopMarketPanel
+          market={market}
+          codes={selection.market === "coded"}
+          hasRows={rows.length > 0}
+        />
+      )}
       <GuideDialog header pages={shopGuides(data.shop.id, selection.category)} />
       <ListToolbar
         summary={{
@@ -176,7 +180,7 @@ function ShopPrices({
       />
       {waiting ? null : unavailable ? (
         <PageEmpty
-          title={option.label}
+          title={market?.stamp ? emptyLabel(market.stamp.status) : option.label}
           action={
             <Button onClick={clearMarket}>
               {m.filter_clear_group({ label: m.market_shops() })}

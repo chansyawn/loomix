@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CropItem, CropBoard } from "@loomix/schema/market";
+import { hasMarketData, type CropItem, type ActiveCropBoard } from "@loomix/schema/market";
 import type { MarketCrop } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -13,7 +13,11 @@ import { CropPrice } from "./prices";
 import styles from "./crops.module.css";
 
 export type Crop = MarketCrop & { category: "crops"; quote?: CropItem };
-export type CropContentProps = { board: CropBoard; market: MarketData<"crops">; crops: Crop[] };
+export type CropContentProps = {
+  board: ActiveCropBoard;
+  market: MarketData<"crops">;
+  crops: Crop[];
+};
 
 async function cropRecords() {
   const crops = await readWebsiteView<MarketCrop[]>("market/crops");
@@ -30,13 +34,13 @@ export function CropContent({
   children: (props: CropContentProps) => ReactNode;
 }) {
   const board = market.data?.crops;
-  const records = useResource(board?.asOf ? cropRecords : undefined);
+  const records = useResource(hasMarketData(board) ? cropRecords : undefined);
   const loading = market.loading || records?.status === "loading";
   if (loading && fallback) return fallback;
-  if (!board?.asOf || records?.status !== "ready")
+  if (!hasMarketData(board) || records?.status !== "ready")
     return (
       <MarketEmpty
-        unsupported={board?.status === "unsupported"}
+        status={board?.status}
         loading={loading}
         reload={records?.status === "error" ? records.retry : market.reload}
       />

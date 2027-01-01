@@ -79,7 +79,11 @@ function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
         </>
       ) : (
         <>
-          {result?.status === 429 ? m.market_slow() : error()}
+          {result?.status === 429
+            ? m.market_slow()
+            : result?.status === 403
+              ? m.market_details_unavailable()
+              : error()}
           {result && (result.status === 429 || result.status >= 500) && (
             <Button size="sm" onClick={result.retry} disabled={result.limited}>
               {m.retry()}

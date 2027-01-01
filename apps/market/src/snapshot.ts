@@ -4,7 +4,7 @@ import {
   categoryNumber,
   marketInterval,
   type CropItem,
-  type MarketBoard,
+  type ActiveBoard,
   type MarketCategory,
   type MarketOffer,
   type ShopItem,
@@ -45,6 +45,7 @@ export const upstreamList = z.object({
 export type SourceList = z.output<typeof upstreamList>;
 export type Candidate = MarketOffer & {
   itemId: number;
+  goodsId: number | null;
   categoryL2Id: number | null;
   publishId: string;
 };
@@ -52,10 +53,15 @@ type Publication = Pick<Candidate, "itemId" | "goodsId" | "publishId">;
 export type OfferChanges = { candidates: Candidate[]; invalidated: Publication[] };
 export type Snapshot = {
   category: MarketCategory;
-  board: MarketBoard<CropItem | ShopItem>;
+  batchId: string;
+  board: Omit<ActiveBoard<CropItem | ShopItem>, "canRefresh">;
   filterItemIds: number[] | null;
 };
-export type Collection = OfferChanges & { snapshot: Snapshot; unmapped: number };
+export type Collection = OfferChanges & {
+  snapshot: Snapshot;
+  sample: { received: number; expired: number; included: number };
+  unmapped: number;
+};
 
 // 一次查询可能同时命中同一玩家的多个商品，保留这一组供筛选和选优。
 // 未再次出现的玩家继续保留。失效标记只撤销对应商品的那条发布。
@@ -76,10 +82,10 @@ export function checkListScope(
   server: GameServer,
   category: MarketCategory,
   list: SourceList,
-  asOf: number,
+  updatedAt: number,
 ) {
   const end = Number(list.cur_refresh_end_time) * 1000;
-  if (!Number.isSafeInteger(end) || end <= asOf) throw new Error("无效的行情截止时间");
+  if (!Number.isSafeInteger(end) || end <= updatedAt) throw new Error("无效的行情截止时间");
   const expected = category === "crops" ? 0 : categoryNumber[category];
   if (
     list.entries.some(
@@ -124,19 +130,19 @@ export function collect(
   category: MarketCategory,
   lists: SourceList[],
   catalog: MarketCatalog,
-  asOf: number,
+  updatedAt: number,
   filterItemIds: number[] | null = null,
 ): Collection {
   const first = lists[0];
   if (!first) throw new Error("缺少行情列表");
   const seen = new Map<string, Candidate>();
   const invalidated = new Map<string, Publication>();
-  const lastSeenAt = new Date(asOf).toISOString();
+  const lastSeenAt = new Date(updatedAt).toISOString();
   let received = 0,
     expired = 0,
     unmapped = 0;
   for (const list of lists) {
-    checkListScope(server, category, list, asOf);
+    checkListScope(server, category, list, updatedAt);
     if (
       list.cur_batch_id !== first.cur_batch_id ||
       list.cur_refresh_end_time !== first.cur_refresh_end_time
@@ -189,73 +195,31 @@ export function collect(
   }
   const candidates = [...seen.values()];
   if (unmapped && unmapped >= candidates.length) throw new Error("商品映射异常");
-  const refreshEndAt = new Date(Number(first.cur_refresh_end_time) * 1000).toISOString();
-  const board: MarketBoard<CropItem | ShopItem> = {
-    status: "fresh",
-    coverage: "sample",
-    version: crypto.randomUUID(),
-    batchId: String(first.cur_batch_id),
-    refreshEndAt,
-    asOf: lastSeenAt,
-    validUntil: refreshEndAt,
-    contactUntil: refreshEndAt,
-    sample: { received, expired, included: candidates.length },
-    items: aggregate(category, candidates),
-    checkedAt: {},
-  };
   return {
-    snapshot: { board, category, filterItemIds },
+    snapshot: {
+      category,
+      batchId: String(first.cur_batch_id),
+      filterItemIds,
+      board: {
+        status: "fresh",
+        version: crypto.randomUUID(),
+        updatedAt: lastSeenAt,
+        endsAt: new Date(Number(first.cur_refresh_end_time) * 1000).toISOString(),
+        items: aggregate(category, candidates),
+        checkedAt: {},
+      },
+    },
+    sample: { received, expired, included: candidates.length },
     candidates,
     invalidated: [...invalidated.values()],
     unmapped,
   };
 }
 
-export function emptySnapshot(category: MarketCategory, unsupported = false): Snapshot {
-  return {
-    category,
-    filterItemIds: null,
-    board: {
-      status: unsupported ? "unsupported" : "unavailable",
-      coverage: "sample",
-      items: [],
-      checkedAt: {},
-      version: null,
-      asOf: null,
-      contactUntil: null,
-      validUntil: null,
-      batchId: null,
-      refreshEndAt: null,
-      sample: null,
-    },
-  };
-}
-
-function withoutContacts(snapshot: Snapshot): Snapshot {
+// 快照只描述已采集的数据，补采能力在响应时按当前账号状态计算。
+export function currentBoard(snapshot: Snapshot | undefined, now: number, canRefresh: boolean) {
+  if (!snapshot || !(Date.parse(snapshot.board.endsAt) > now)) return;
   const { board } = snapshot;
-  return {
-    ...snapshot,
-    board: {
-      ...board,
-      contactUntil: null,
-      items: board.items.map((item) =>
-        "maxPriceWithCode" in item
-          ? { ...item, withCodeCount: null, maxPriceWithCode: null }
-          : { ...item, withCodeCount: null },
-      ),
-    },
-  };
-}
-
-export function currentSnapshot(snapshot: Snapshot, now: number, contacts: boolean) {
-  const { board, category } = snapshot;
-  if (!board.asOf) return snapshot;
-  if (!board.validUntil || Date.parse(board.validUntil) <= now) return emptySnapshot(category);
-  const current: Snapshot =
-    now >= Date.parse(board.asOf) + marketInterval
-      ? { ...snapshot, board: { ...board, status: "delayed" } }
-      : snapshot;
-  if (!contacts || !board.contactUntil || Date.parse(board.contactUntil) <= now)
-    return withoutContacts(current);
-  return current;
+  const status = now >= Date.parse(board.updatedAt) + marketInterval ? "delayed" : board.status;
+  return { ...board, status, canRefresh };
 }

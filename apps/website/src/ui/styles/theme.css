@@ -24,6 +24,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-link: var(--link);
   --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -56,6 +57,7 @@
   --muted-foreground: #765b40;
   --link: #047236;
   --destructive: #c52f34;
+  --warning: #a35309;
 
   --primary: #49321f;
   --primary-foreground: var(--background);
@@ -85,6 +87,7 @@
   --muted-foreground: #d7c3a8;
   --link: #a3e6ac;
   --destructive: #ffab96;
+  --warning: #ffbf70;
 
   --primary: #ffcb68;
   --primary-foreground: #251d14;

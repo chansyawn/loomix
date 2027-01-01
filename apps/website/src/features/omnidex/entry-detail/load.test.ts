@@ -1,5 +1,4 @@
 import { listOrigin } from "@/features/entry-relations/list-origin";
-import { prepareRouteSearch } from "@/features/name-search/matcher";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -281,7 +280,8 @@ function setup(
     ),
   );
   vi.stubGlobal("fetch", request);
-  const root = createRootRoute({ beforeLoad: prepareRouteSearch });
+  const { beforeLoad, validateSearch } = routeTree.options;
+  const root = createRootRoute({ beforeLoad, validateSearch });
   const detail = createRoute({
     getParentRoute: () => root,
     path: "/omnidex/$id",

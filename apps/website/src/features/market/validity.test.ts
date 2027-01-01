@@ -1,7 +1,8 @@
 import type {
+  CropBoard,
   ItemOffers,
   MarketOffer,
-  RefreshedOffers,
+  RefreshedItem,
   ShopBoard,
   ShopOverview,
 } from "@loomix/schema/market";
@@ -9,10 +10,12 @@ import { expect, test } from "vite-plus/test";
 import {
   activeOffers,
   boardTiming,
+  delayedOverview,
   codeDeadline,
+  currentMarketItem,
   retryTime,
   updateOverview,
-  validOfferPage,
+  validItemResult,
 } from "./validity";
 
 const now = Date.UTC(2026, 11, 30);
@@ -22,22 +25,64 @@ const page: ItemOffers = {
   category: "clothing",
   itemId: 60618,
   version: "eu-1",
-  page: 2,
-  hasMore: false,
   offers: [],
-  matchedPublisherCount: 0,
-  asOf: new Date(now).toISOString(),
-  contactUntil: end,
+  updatedAt: new Date(now).toISOString(),
+  endsAt: end,
+};
+const shop: ShopBoard = {
+  status: "fresh",
+  version: page.version,
+  updatedAt: page.updatedAt,
+  endsAt: end,
+  canRefresh: true,
+  items: [],
+  checkedAt: {},
 };
 
+test("换轮只保留本轮作物的明细入口，未分享的商店商品仍可补采", () => {
+  const crops: CropBoard = {
+    ...shop,
+    filterItemIds: [1],
+    items: [
+      {
+        itemId: 2,
+        minPrice: 9,
+        maxPrice: 18,
+        maxPriceWithCode: 15,
+        publisherCount: 2,
+        withCodeCount: 1,
+      },
+    ],
+  };
+  expect(currentMarketItem(shop, 3)).toEqual({ board: shop, quote: undefined });
+  expect(currentMarketItem(crops, 1)).toEqual({ board: crops, quote: undefined });
+  expect(currentMarketItem(crops, 2)?.quote?.maxPrice).toBe(18);
+  expect(currentMarketItem(crops, 3)).toBeUndefined();
+  expect(currentMarketItem({ status: "unavailable" }, 1)).toBeUndefined();
+  expect(currentMarketItem(undefined, 1)).toBeUndefined();
+  expect(currentMarketItem({ ...crops, canRefresh: false }, 2)?.quote).toEqual(crops.items[0]);
+});
+
+test("汇总读取失败时保留未到期品类并禁用补采，已到期或未支持的品类不能恢复旧数据", () => {
+  const data: ShopOverview = {
+    server: page.server,
+    categories: null,
+    clothing: shop,
+    furniture: { ...shop, endsAt: page.updatedAt },
+  };
+  expect(delayedOverview(data, now)).toEqual({
+    ...data,
+    clothing: { ...shop, status: "delayed", canRefresh: false },
+    furniture: { status: "unavailable" },
+  });
+  const empty = { server: page.server, crops: { status: "unsupported" } } as const;
+  expect(delayedOverview(empty, now)).toEqual(empty);
+  expect(shop.canRefresh).toBe(true);
+});
+
 test("任一品类到期时重读汇总，换批空档只提前复查一次，长期延迟不加快轮询", () => {
-  const fresh = {
-    status: "fresh",
-    asOf: page.asOf,
-    validUntil: new Date(now + 900_000).toISOString(),
-    contactUntil: null,
-  } as const;
-  const short = { ...fresh, contactUntil: new Date(now + 10_000).toISOString() };
+  const fresh = { ...shop, endsAt: new Date(now + 900_000).toISOString() };
+  const short = { ...fresh, endsAt: new Date(now + 10_000).toISOString() };
   expect(boardTiming([fresh], now, false)).toEqual({
     expires: now + 900_000,
     refreshAt: now + 60_000,
@@ -50,21 +95,13 @@ test("任一品类到期时重读汇总，换批空档只提前复查一次，�
   const delayed = { ...fresh, status: "delayed" } as const;
   expect(boardTiming([delayed], now, true).refreshAt).toBe(now + 8000);
   expect(boardTiming([delayed], now, false).refreshAt).toBe(now + 60_000);
-  expect(
-    boardTiming([{ ...delayed, status: "unsupported", asOf: null, validUntil: null }], now, true)
-      .refreshAt,
-  ).toBe(now + 60_000);
+  expect(boardTiming([{ status: "unsupported" }], now, true).refreshAt).toBe(now + 60_000);
 });
 
 test("采集时间只触发重读，跨过常规采集间隔后仍保留明细到官方换批", () => {
   const expires = now + 8 * 3_600_000;
   const until = new Date(expires).toISOString();
-  const board = {
-    status: "fresh",
-    asOf: page.asOf,
-    validUntil: until,
-    contactUntil: until,
-  } as const;
+  const board = { ...shop, endsAt: until };
   expect(boardTiming([board], now + 299_000, false)).toEqual({ expires, refreshAt: now + 300_000 });
   expect(boardTiming([board], now + 300_000, false)).toEqual({ expires, refreshAt: now + 360_000 });
   expect(boardTiming([{ ...board, status: "delayed" }], expires - 1000, false)).toEqual({
@@ -74,46 +111,42 @@ test("采集时间只触发重读，跨过常规采集间隔后仍保留明细�
   expect(() => boardTiming([board], expires, false)).toThrow();
 });
 
-test("作废不同服、物品、版本或页码的晚到响应，联系方式到期当刻停止使用", () => {
-  const path = "/api/market/v1/europe/clothing/60618/offers?version=eu-1&page=2";
-  expect(validOfferPage(path, page, end, now)).toBe(true);
+test("明细与补采按区服、品类、物品、版本和请求用途核对，截止时刻拒绝晚到结果", () => {
+  const path = "/api/market/v1/europe/clothing/60618/offers?version=eu-1";
+  const refresh = path.replace("/offers", "/refresh");
+  const result: RefreshedItem = {
+    server: page.server,
+    category: page.category,
+    itemId: page.itemId,
+    version: page.version,
+    updatedAt: page.updatedAt,
+    item: null,
+  };
+  expect(validItemResult(path, page, end, now)).toBe(true);
+  expect(validItemResult(refresh, result, end, now)).toBe(true);
+  expect(validItemResult(refresh, page, end, now)).toBe(false);
+  expect(validItemResult(path, result, end, now)).toBe(false);
+  expect(validItemResult(path, { ...page, endsAt: "invalid" }, end, now)).toBe(false);
   for (const invalid of [
     { server: "america" },
     { category: "crops" },
     { itemId: 60617 },
     { version: "eu-2" },
-    { page: 3 },
-    { contactUntil: "invalid" },
+    { updatedAt: end },
   ] as const) {
-    expect(validOfferPage(path, { ...page, ...invalid }, end, now)).toBe(false);
+    expect(validItemResult(path, { ...page, ...invalid }, end, now)).toBe(false);
+    expect(validItemResult(refresh, { ...result, ...invalid }, end, now)).toBe(false);
   }
-  expect(validOfferPage(path, page, end, Date.parse(end))).toBe(false);
-  const fullPath = path.replace("page=2", "all=true");
-  const full = { ...page, page: 1 };
-  expect(validOfferPage(fullPath, full, end, now)).toBe(true);
-  expect(validOfferPage(fullPath, { ...full, hasMore: true }, end, now)).toBe(false);
-  expect(validOfferPage(fullPath, { ...full, matchedPublisherCount: 1 }, end, now)).toBe(false);
-  const table = {
-    server: page.server,
-    page: 1,
-    version: page.version,
-    asOf: page.asOf,
-    contactUntil: end,
-    offers: [],
-    matchedOfferCount: 0,
-    hasMore: false,
-  };
-  expect(validOfferPage("/api/market/v1/europe/crops/offers?version=eu-1", table, end, now)).toBe(
-    true,
-  );
+  expect(validItemResult(path, page, end, Date.parse(end))).toBe(false);
+  expect(validItemResult(refresh, result, end, Date.parse(end))).toBe(false);
 });
+
 test("码的独立期限只能缩短展示窗口，等待时间遵从数字和日期两种 Retry-After", () => {
   const offer: MarketOffer = {
     uid: "sample",
     nickname: "Example",
-    lastSeenAt: page.asOf,
+    lastSeenAt: page.updatedAt,
     price: 10,
-    goodsId: null,
     visitCode: "demo",
     visitCodeExpiresAt: null,
   };
@@ -146,17 +179,9 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
     sources: [{ goodsId: 123, categoryL2Id: null }],
   };
   const board: ShopBoard = {
-    status: "fresh",
-    coverage: "sample",
-    validUntil: end,
-    contactUntil: end,
-    asOf: page.asOf,
-    version: page.version,
-    batchId: "a",
-    refreshEndAt: end,
-    sample: null,
+    ...shop,
     items: [{ ...item, itemId: 20 }],
-    checkedAt: { 20: page.asOf },
+    checkedAt: { 20: page.updatedAt },
   };
   const data: ShopOverview = {
     server: page.server,
@@ -165,28 +190,19 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
     categories: null,
   };
   const checked = new Date(now + 1000).toISOString();
-  const result: RefreshedOffers = {
-    ...page,
+  const result: RefreshedItem = {
+    server: page.server,
+    category: page.category,
+    itemId: page.itemId,
+    version: page.version,
     item,
-    asOf: checked,
-    page: 1,
-    offers: [
-      {
-        nickname: "private",
-        uid: "demo",
-        lastSeenAt: checked,
-        visitCode: "hidden",
-        price: 10,
-        goodsId: 123,
-        visitCodeExpiresAt: null,
-      },
-    ],
+    updatedAt: checked,
   };
   const next = updateOverview(data, result)!;
   expect(next).toMatchObject({
     clothing: {
       items: [board.items[0], item],
-      checkedAt: { 20: page.asOf, [item.itemId]: checked },
+      checkedAt: { 20: page.updatedAt, [item.itemId]: checked },
     },
   });
   expect("furniture" in next && next.furniture).toBe(board);
@@ -196,8 +212,7 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
     { server: "asia" },
     { category: "crops" },
     { version: "old" },
-    { contactUntil: "other" },
-    { asOf: page.asOf },
+    { updatedAt: page.updatedAt },
     { itemId: 20 },
   ] as const)
     expect(updateOverview(next, { ...result, ...patch })).toBeUndefined();
@@ -207,10 +222,10 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
   const regular = new Date(now + 20_000).toISOString();
   const newer = {
     ...data,
-    clothing: { ...board, asOf: regular, checkedAt: { [item.itemId]: checked } },
+    clothing: { ...board, updatedAt: regular, checkedAt: { [item.itemId]: checked } },
   };
   expect(updateOverview(newer, result)).toBeUndefined();
-  expect(updateOverview(newer, { ...result, asOf: regular })).toMatchObject({
+  expect(updateOverview(newer, { ...result, updatedAt: regular })).toMatchObject({
     clothing: { checkedAt: { [item.itemId]: checked } },
   });
 });

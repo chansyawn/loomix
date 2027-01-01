@@ -7,119 +7,116 @@ import {
   type ShopCategories,
   type ShopItem,
   type ShopOverview,
+  type MarketBoard,
   type MarketCategory,
   type MarketProblem,
+  type ItemOffers,
+  type RefreshedItem,
 } from "@loomix/schema/market";
 import type { MarketCatalog } from "./catalog.ts";
-import { offerPage } from "./offers.ts";
+import { itemOffers } from "./offers.ts";
 import { json, problem, type RefreshQuery, type MarketQuery } from "./request.ts";
-import { currentSnapshot, emptySnapshot, type Candidate, type Snapshot } from "./snapshot.ts";
+import { currentBoard, type Candidate, type Snapshot } from "./snapshot.ts";
 
 export type BoardStore = {
   snapshot: (category: MarketCategory) => Snapshot | undefined;
   categories: () => ShopCategories | null;
-  candidates: (category: MarketCategory, version: string, itemId?: number) => Promise<Candidate[]>;
+  candidates: (category: MarketCategory, version: string, itemId: number) => Promise<Candidate[]>;
   refresh: (query: RefreshQuery) => Promise<MarketProblem | undefined>;
-  available: () => boolean;
-  supported: boolean;
+  supported: () => boolean;
+  canRefresh: () => boolean;
   catalog: MarketCatalog;
 };
 
-function ttl(snapshots: Snapshot[], now: number) {
+function ttl(boards: MarketBoard[], now: number) {
   let until = now + 60_000;
-  for (const { board } of snapshots) {
-    if (board.status !== "fresh" || !board.validUntil || !board.asOf) return 0;
-    until = Math.min(until, Date.parse(board.validUntil), Date.parse(board.asOf) + marketInterval);
-    if (board.contactUntil) until = Math.min(until, Date.parse(board.contactUntil));
+  for (const board of boards) {
+    if (board.status !== "fresh" || !board.canRefresh) return 0;
+    until = Math.min(until, Date.parse(board.endsAt), Date.parse(board.updatedAt) + marketInterval);
   }
   return Math.max(0, Math.floor((until - now) / 1000));
 }
 
 export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.now()) {
   const { server } = q;
-  function snapshot(category: MarketCategory) {
-    const data = store.supported ? store.snapshot(category) : undefined;
-    return data
-      ? currentSnapshot(data, now, store.available())
-      : emptySnapshot(category, !store.supported);
-  }
-  if (q.kind === "crops") {
-    const data = snapshot("crops");
-    const result: CropOverview = {
-      server,
-      crops: {
-        ...data.board,
-        items: data.board.items as CropItem[],
-        filterItemIds: data.filterItemIds,
-      },
-    };
-    return json(result, 200, ttl([data], now));
-  }
-  if (q.kind === "shop") {
-    const furniture = snapshot("furniture"),
-      clothing = snapshot("clothing");
-    const section = ({ board }: Snapshot): ShopBoard => ({
-      ...board,
-      items: board.items as ShopItem[],
-    });
+  const supported = store.supported();
+  if (q.kind === "crops" || q.kind === "shop") {
+    const canRefresh = supported && store.canRefresh();
+    const empty = { status: supported ? "unavailable" : "unsupported" } as const;
+    if (q.kind === "crops") {
+      const snapshot = supported ? store.snapshot("crops") : undefined;
+      const board = currentBoard(snapshot, now, canRefresh);
+      const result: CropOverview = {
+        server,
+        crops:
+          board && snapshot
+            ? { ...board, items: board.items as CropItem[], filterItemIds: snapshot.filterItemIds }
+            : empty,
+      };
+      return json(result, 200, ttl([result.crops], now));
+    }
+    function shopBoard(category: "furniture" | "clothing"): ShopBoard {
+      const board = supported && currentBoard(store.snapshot(category), now, canRefresh);
+      return board ? { ...board, items: board.items as ShopItem[] } : empty;
+    }
     const result: ShopOverview = {
       server,
-      categories: store.supported ? store.categories() : null,
-      furniture: section(furniture),
-      clothing: section(clothing),
+      categories: supported ? store.categories() : null,
+      furniture: shopBoard("furniture"),
+      clothing: shopBoard("clothing"),
     };
-    return json(result, 200, ttl([furniture, clothing], now));
+    return json(result, 200, ttl([result.furniture, result.clothing], now));
   }
-  if (!store.available() || !store.supported) return problem("disabled");
-  const { category, itemId } = q;
-  if (
-    itemId &&
-    (category === "crops"
-      ? !store.catalog.crops.has(itemId)
-      : store.catalog.byItem.get(itemId)?.category !== category)
-  )
-    return problem("not_found");
-  const { board, filterItemIds } = snapshot(category);
-  if (
-    board.version !== q.version ||
-    !board.contactUntil ||
-    !board.asOf ||
-    !board.batchId ||
-    !board.refreshEndAt
-  )
+
+  if (!supported) return problem("disabled");
+  const { category, itemId, version } = q;
+  const mapped =
+    category === "crops"
+      ? store.catalog.crops.has(itemId)
+      : store.catalog.byItem.get(itemId)?.category === category;
+  if (!mapped) return problem("not_found");
+  const snapshot = store.snapshot(category);
+  if (snapshot?.board.version !== version || !(Date.parse(snapshot.board.endsAt) > now))
     return problem("refresh_required");
+
+  const item = snapshot.board.items.find((row) => row.itemId === itemId);
+  if (category === "crops" && !item && !snapshot.filterItemIds?.includes(itemId))
+    return problem("not_found");
+
+  const base = { server, category, itemId, version };
   if (q.kind === "refresh") {
-    const posted = board.items.some((item) => item.itemId === q.itemId);
-    if (category === "crops" && !posted && !filterItemIds?.includes(q.itemId))
-      return problem("not_found");
-    if (!q.ifEmpty || !posted) {
+    if (!store.canRefresh()) return problem("unavailable");
+    if (!q.ifEmpty || !item) {
       const error = await store.refresh(q);
       if (error) return problem(error);
     }
+    if (!store.supported()) return problem("disabled");
+    const board = store.snapshot(category)?.board;
+    if (board?.version !== version || !(Date.parse(board.endsAt) > Date.now()))
+      return problem("refresh_required");
+    return json({
+      ...base,
+      updatedAt: marketUpdatedAt(board, itemId),
+      item: board.items.find((row) => row.itemId === itemId) ?? null,
+    } satisfies RefreshedItem);
   }
-  const current = store.snapshot(category)?.board;
-  if (current?.version !== q.version || !current.contactUntil || !current.asOf)
-    return problem("refresh_required");
-  const rows = await store.candidates(category, q.version, itemId);
-  // 解密期间可能已经完成单品刷新、换批、凭据轮换或撤回。
+
+  // 读取本轮报价无需上游会话。解密期间仍可能发生撤权、换批或单品补采。
+  const stamp = snapshot.board.checkedAt[itemId];
+  const rows = await store.candidates(category, version, itemId);
+  if (!store.supported()) return problem("disabled");
   const latest = store.snapshot(category)?.board;
+  const readAt = Date.now();
   if (
-    !store.available() ||
-    latest?.version !== q.version ||
-    !latest.contactUntil ||
-    Date.parse(latest.contactUntil) <= Date.now() ||
-    (itemId
-      ? latest.checkedAt[itemId] !== current.checkedAt[itemId]
-      : JSON.stringify(latest.checkedAt) !== JSON.stringify(current.checkedAt))
+    latest?.version !== version ||
+    !(Date.parse(latest.endsAt) > readAt) ||
+    latest.checkedAt[itemId] !== stamp
   )
     return problem("refresh_required");
-  const read = q.kind === "refresh" ? { ...q, kind: "offers" as const, page: 1 } : q;
-  const asOf = marketUpdatedAt(current, itemId)!;
-  const page = offerPage(read, rows, asOf, current.contactUntil);
-  if (q.kind === "refresh")
-    return json({
-      ...page,
-      item: current.items.find((item) => item.itemId === q.itemId) ?? null,
-    });
-  return json(page);
+  return json({
+    ...base,
+    updatedAt: marketUpdatedAt(latest, itemId),
+    endsAt: latest.endsAt,
+    offers: itemOffers(q, rows, readAt),
+  } satisfies ItemOffers);
 }

@@ -7,7 +7,6 @@ const automatic: RefreshQuery = {
   server: "cn",
   category: "crops",
   itemId: 1,
-  onlyWithCode: false,
   ifEmpty: true,
   version: "test",
 };
