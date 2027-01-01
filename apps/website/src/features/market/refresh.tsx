@@ -3,6 +3,8 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type RefObject,
@@ -22,6 +24,7 @@ type Props = {
   item: Pick<SelectedItem, "id" | "name" | "category">;
   mismatch: () => void;
   entryChecked?: RefObject<boolean>;
+  shareButton?: RefObject<HTMLButtonElement | null>;
 };
 
 export function RefreshOffer(props: Props) {
@@ -60,6 +63,7 @@ function RefreshButton({
   board,
   item,
   entryChecked,
+  shareButton,
   mismatch,
   url,
   deadline,
@@ -72,6 +76,16 @@ function RefreshButton({
   const cooling = seconds > 0;
   const [attempt, setAttempt] = useState<{ stamp?: string; status: number; started: number }>();
   const status = attempt?.stamp === stamp ? attempt?.status : undefined;
+  const trigger = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const button = trigger.current;
+    return () => {
+      // 补采成功后刷新按钮会卸载，等同一商品的分享入口挂载后再移交键盘焦点。
+      if (shareButton && button?.matches(":focus-visible")) {
+        queueMicrotask(() => shareButton.current?.focus({ preventScroll: true }));
+      }
+    };
+  }, [shareButton]);
 
   async function submit(automatic: boolean) {
     if (entryChecked) entryChecked.current = true;
@@ -85,7 +99,6 @@ function RefreshButton({
   const checkEmpty = useEffectEvent(() => {
     if (!entryChecked || document.hidden || entryChecked.current) return;
     entryChecked.current = true;
-    if (board.items.some((row) => row.itemId === item.id)) return;
     if (!(checked + emptyRefreshCooldown > Date.now())) void submit(true);
   });
   useEffect(() => {
@@ -113,6 +126,7 @@ function RefreshButton({
     <>
       <Tooltip {...rootProps}>
         <Button
+          ref={trigger}
           size="sm"
           iconOnly
           aria-label={[item.name, label].join(" · ")}

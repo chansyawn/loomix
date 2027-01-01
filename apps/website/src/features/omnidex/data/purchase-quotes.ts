@@ -20,13 +20,6 @@ export interface ShopPurchaseQuotes extends Shop {
   prices: IndexedPurchaseQuote[];
 }
 
-export function hasMarketLink({ id, prices }: ShopPurchaseQuotes) {
-  return (
-    id === "glennsGoods" &&
-    prices.some(({ sources }) => sources.some(({ kind }) => kind === "dailyRefresh"))
-  );
-}
-
 export function indexPurchaseQuotes(
   catalog: Catalog,
   image: ReturnType<typeof createImageResolver>,

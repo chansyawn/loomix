@@ -1,36 +1,41 @@
-import { dailyCurrency, dailyMarketCategory } from "@/features/market/format";
+import {
+  dailyMarketCategory,
+  dailyShopCurrency,
+  type SelectedItem,
+} from "@/features/market/format";
 import { regularCropPrice } from "@/features/market/catalog";
 import { RangeValue } from "@/features/market/prices";
 import { InlineMarket } from "@/features/market/inline";
-import { OfficialLink } from "@/features/market/display";
 import type { OmnidexDetailDocument } from "./document";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
 import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { purchaseShopLocation, shopLocation } from "@/features/shops/location";
+import { defaultShopId, purchaseShopLocation, shopLocation } from "@/features/shops/location";
 import { CurrencyIcon, SellValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
 import type { ShopSellQuote } from "@/features/shops/quotes";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { hasMarketLink, type ShopPurchaseQuotes } from "../data/purchase-quotes";
+import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { purchaseOffersAnchor, sellPricesAnchor } from "../entry-location";
 
 function ShopQuote({
   shop,
   name,
+  market,
   children,
 }: {
   shop: Shop | ShopPurchaseQuotes;
   name: string;
+  market?: SelectedItem;
   children: ReactNode;
 }) {
-  const purchase = "prices" in shop;
-  const location = purchase
-    ? purchaseShopLocation(shop.id, name, shop.prices)
-    : shopLocation(shop.id, name);
-  return (
+  const location =
+    "prices" in shop
+      ? purchaseShopLocation(shop.id, name, shop.prices)
+      : shopLocation(shop.id, name);
+  const quote = (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {children}
       <Link
@@ -41,9 +46,10 @@ function ShopQuote({
         {shop.name}
         <ChevronRightIcon aria-hidden />
       </Link>
-      {purchase && hasMarketLink(shop) && <OfficialLink />}
     </div>
   );
+  if (!market || shop.id !== defaultShopId) return quote;
+  return <InlineMarket item={market}>{quote}</InlineMarket>;
 }
 
 export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): DetailField[] {
@@ -79,20 +85,19 @@ export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): D
 export function ItemPurchasePrices({
   name,
   quotes,
-  children,
+  market,
 }: {
   name: string;
   quotes: readonly ShopPurchaseQuotes[];
-  children?: ReactNode;
+  market?: SelectedItem;
 }) {
   return (
     <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
       {quotes.map((shop) => (
-        <ShopQuote key={shop.id} shop={shop} name={name}>
+        <ShopQuote key={shop.id} shop={shop} name={name} market={market}>
           <PurchaseQuotes quotes={shop.prices} shop={shop} />
         </ShopQuote>
       ))}
-      {children}
     </div>
   );
 }
@@ -100,20 +105,19 @@ export function ItemPurchasePrices({
 export function ItemSellPrices({
   name,
   quotes,
-  children,
+  market,
 }: {
   name: string;
   quotes: readonly ShopSellQuote[];
-  children?: ReactNode;
+  market?: SelectedItem;
 }) {
   return (
     <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
       {quotes.map(({ shop, price, currency }) => (
-        <ShopQuote key={shop.id} shop={shop} name={name}>
+        <ShopQuote key={shop.id} shop={shop} name={name} market={market}>
           <SellValue price={price} currency={currency} detail />
         </ShopQuote>
       ))}
-      {children}
     </div>
   );
 }
@@ -127,8 +131,8 @@ export function priceFields(
   const fields: DetailField[] = [];
   if (quotes?.length) {
     const prices = quotes[0].prices;
-    const daily = quotes.find(hasMarketLink);
-    const market = daily && dailyMarketCategory(category);
+    const currency = dailyShopCurrency(quotes);
+    const market = currency && dailyMarketCategory(category);
     fields.push({
       kind: "content",
       label: m.purchase_offer(),
@@ -136,18 +140,16 @@ export function priceFields(
       highlightAnchor: true,
       wide:
         quotes.length > 1 ||
-        hasMarketLink(quotes[0]) ||
+        !!market ||
         prices.length > 1 ||
         prices[0]?.price.kind !== "fixed" ||
         Boolean(prices[0]?.note),
       value: (
-        <ItemPurchasePrices name={name} quotes={quotes}>
-          {market && (
-            <InlineMarket
-              item={{ id, name, image, category: market, currency: dailyCurrency(daily.prices) }}
-            />
-          )}
-        </ItemPurchasePrices>
+        <ItemPurchasePrices
+          name={name}
+          quotes={quotes}
+          market={market && { id, name, image, category: market, currency }}
+        />
       ),
     });
   }
@@ -160,13 +162,15 @@ export function priceFields(
       highlightAnchor: true,
       wide: sell.length > 1 || sell[0].price.kind !== "base",
       value: (
-        <ItemSellPrices name={name} quotes={sell}>
-          {crop && (
-            <InlineMarket
-              item={{ id, name, image, category: "crops", regular, range: marketPriceRange }}
-            />
-          )}
-        </ItemSellPrices>
+        <ItemSellPrices
+          name={name}
+          quotes={sell}
+          market={
+            crop
+              ? { id, name, image, category: "crops", regular, range: marketPriceRange }
+              : undefined
+          }
+        />
       ),
     });
   }

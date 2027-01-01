@@ -8,7 +8,9 @@ import {
 } from "@loomix/schema/market";
 import type { MarketCrop } from "@loomix/schema/website-resources";
 import type { OmnidexCategory } from "@/features/omnidex/category";
+import type { ShopPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
 import type { ShopRow } from "@/features/shops/data";
+import { defaultShopId } from "@/features/shops/location";
 import type { PriceCurrency, PurchaseQuote } from "@/features/shops/quotes";
 
 export type SelectedItem =
@@ -34,6 +36,11 @@ export function shopMarketCategory(row: ShopRow) {
 export function dailyCurrency(quotes: readonly PurchaseQuote[]) {
   return quotes.find((quote) => quote.sources.some((source) => source.kind === "dailyRefresh"))
     ?.currency;
+}
+
+export function dailyShopCurrency(shops: readonly ShopPurchaseQuotes[]) {
+  const shop = shops.find(({ id }) => id === defaultShopId);
+  return shop && dailyCurrency(shop.prices);
 }
 
 export function priceChange(price: number, regular: number | undefined) {

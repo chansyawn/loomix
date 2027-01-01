@@ -1,4 +1,4 @@
-import { shopMarketCategory } from "@/features/market/format";
+import { dailyShopCurrency, shopMarketCategory } from "@/features/market/format";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { shopGuides } from "./guides";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
 import { catalogFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
-import { hasMarketLink, indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
+import { indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
 import { buildShopData, selectShop } from "./data";
 import { defaultShopId, purchaseShopLocation, shopIdFromPath, shopLocation } from "./location";
 import { itemSellQuotes, purchaseSourceLabels } from "./quotes";
@@ -807,7 +807,20 @@ test("其他商店忽略不适用的条件", () => {
   ).toMatchObject({ quote: "", position: "" });
 });
 
-test("格连每日刷新商品可跳转市集，混合来源的站内商店链接保留完整报价", () => {
+test("同一件商品有多家商店报价时，市集只取格连每日刷新报价的货币", () => {
+  const { catalog } = fixture();
+  const daily = catalog.purchaseOffers.find(({ id }) => id === "glennsGoods:full")!;
+  const other = { ...daily, shopId: "neighborWardrobe", currencyItemId: 200014 } as const;
+  catalog.purchaseOffers.unshift(
+    { ...other, id: "neighborWardrobe:cup" },
+    { ...other, id: "neighborWardrobe:shirt", deliveredItemId: 2 },
+  );
+  const quotes = indexPurchaseQuotes(catalog, () => null);
+  expect(dailyShopCurrency(quotes.get(1)!)).toEqual({ name: "碎钱", image: null });
+  expect(dailyShopCurrency(quotes.get(2)!)).toBeUndefined();
+});
+
+test("详情跳转格连商店时区分每日刷新和混合来源，保留完整报价", () => {
   const { catalog } = fixture();
   const neighbor = catalog.items.find(({ id }) => id === 8)!;
   neighbor.name = "露草农服";
@@ -819,9 +832,6 @@ test("格连每日刷新商品可跳转市集，混合来源的站内商店链�
   const quotes = indexPurchaseQuotes(catalog, () => null);
   const cup = quotes.get(1)![0]!;
   const shirt = quotes.get(2)![0]!;
-  expect(hasMarketLink(cup)).toBe(true);
-  expect(hasMarketLink(shirt)).toBe(false);
-  expect(hasMarketLink({ ...cup, id: "neighborWardrobe" })).toBe(false);
   expect(purchaseShopLocation(cup.id, "粉白陶瓷杯", cup.prices).search).toEqual({
     q: "粉白陶瓷杯",
     quote: "purchase",
@@ -829,7 +839,6 @@ test("格连每日刷新商品可跳转市集，混合来源的站内商店链�
   const daily = cup.prices.filter(({ sources }) =>
     sources.some(({ kind }) => kind === "dailyRefresh"),
   );
-  expect(hasMarketLink({ ...cup, prices: daily })).toBe(true);
   expect(purchaseShopLocation(cup.id, "粉白陶瓷杯", daily).search).toEqual({
     q: "粉白陶瓷杯",
     quote: "dailyRefresh",

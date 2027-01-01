@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { ShopBoard, ShopCategory } from "@loomix/schema/market";
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
@@ -101,6 +101,7 @@ export function ShopMarketCell({
   row: ShopRow;
   compact?: boolean;
 }) {
+  const shareButton = useRef<HTMLButtonElement>(null);
   const category = shopMarketCategory(row);
   if (!category) return compact ? null : "—";
   const board = market.data?.[category];
@@ -113,7 +114,7 @@ export function ShopMarketCell({
   const item = market.items.get(row.id);
   const text = item ? m.market_shared_by({ count: item.publisherCount }) : m.market_no_shares();
   const muted = <span className="text-muted-foreground tabular-nums">{text}</span>;
-  if (!board.contactUntil) return muted;
+  if (!board.contactUntil || !board.version) return muted;
   const selected = {
     id: row.id,
     name: row.name,
@@ -121,23 +122,25 @@ export function ShopMarketCell({
     category,
     currency: dailyCurrency(row.purchase),
   };
+  if (item)
+    return (
+      <button
+        ref={shareButton}
+        type="button"
+        className="arrow-link min-h-7 min-w-0 cursor-pointer justify-center text-center tabular-nums hover:text-link focus-visible:text-link pressed:text-link"
+        aria-label={[row.name, m.market_shops(), text].join(" · ")}
+        aria-haspopup="dialog"
+        onClick={() => market.select(selected)}
+      >
+        <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
+        <ChevronRightIcon aria-hidden />
+      </button>
+    );
   return (
     <div className="grid grid-cols-[minmax(0,auto)_auto] items-center justify-center gap-x-0.5 gap-y-1 md:gap-x-1.5">
-      {item ? (
-        <button
-          type="button"
-          className="arrow-link min-h-7 min-w-0 cursor-pointer justify-center text-center tabular-nums hover:text-link focus-visible:text-link pressed:text-link"
-          aria-label={[row.name, m.market_shops(), text].join(" · ")}
-          aria-haspopup="dialog"
-          onClick={() => market.select(selected)}
-        >
-          <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
-          <ChevronRightIcon aria-hidden />
-        </button>
-      ) : (
-        muted
-      )}
+      {muted}
       <RefreshOffer
+        shareButton={shareButton}
         server={market.server}
         board={board}
         item={selected}
