@@ -14,6 +14,8 @@ import {
   type RefreshedItem,
 } from "@loomix/schema/market";
 
+type Overview = CropOverview | ShopOverview;
+
 // 换轮后弹窗可能仍开着。菜市只展示本轮的作物，商店中未分享的商品仍可补采。
 export function currentMarketItem(board: CropBoard | ShopBoard | undefined, id: number) {
   if (!hasMarketData(board)) return;
@@ -118,7 +120,7 @@ export function retryTime(response: Response, now: number) {
 }
 
 // 网络异常时只保留未到期的报价，停止补采，下一次成功重读后恢复。
-export function delayedOverview(data: CropOverview | ShopOverview, now: number) {
+export function delayedOverview(data: Overview, now: number) {
   function delayed<T extends MarketBoard>(board: T) {
     if (!hasMarketData(board)) return board;
     if (!(Date.parse(board.endsAt) > now)) return { status: "unavailable" } as const;
@@ -129,8 +131,39 @@ export function delayedOverview(data: CropOverview | ShopOverview, now: number) 
     : { ...data, clothing: delayed(data.clothing), furniture: delayed(data.furniture) };
 }
 
+// 补采不会换版。边缘缓存可能晚于单品请求返回，不能让旧汇总回退报价或提前解除冷却。
+export function mergeOverview(current: Overview | null | undefined, next: Overview) {
+  if (current?.server !== next.server) return next;
+  function merge<T extends MarketBoard>(before: T, after: T): T {
+    if (!hasMarketData(before) || !hasMarketData(after) || before.version !== after.version)
+      return after;
+    const keep = new Set<number>();
+    for (const [key, stamp] of Object.entries(before.checkedAt)) {
+      const id = Number(key);
+      if (stamp > (after.checkedAt[id] ?? "")) keep.add(id);
+    }
+    if (!keep.size) return after;
+    const checkedAt = { ...after.checkedAt };
+    for (const id of keep) checkedAt[id] = before.checkedAt[id];
+    // 单查为空也是有效结果，必须同时移除旧汇总里对应的报价。
+    const items = [
+      ...after.items.filter((item) => !keep.has(item.itemId)),
+      ...before.items.filter((item) => keep.has(item.itemId)),
+    ].sort((a, b) => a.itemId - b.itemId);
+    return { ...after, checkedAt, items };
+  }
+  if ("crops" in next)
+    return "crops" in current ? { ...next, crops: merge(current.crops, next.crops) } : next;
+  if ("crops" in current) return next;
+  return {
+    ...next,
+    clothing: merge(current.clothing, next.clothing),
+    furniture: merge(current.furniture, next.furniture),
+  };
+}
+
 // 只更新匿名汇总，发布者身份始终不进入共享缓存。
-export function updateOverview(data: CropOverview | ShopOverview, result: RefreshedItem) {
+export function updateOverview(data: Overview, result: RefreshedItem) {
   const { category, itemId, item, updatedAt, version } = result;
   if (data.server !== result.server || (item && item.itemId !== itemId)) return;
   const board =

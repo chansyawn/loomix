@@ -12,6 +12,7 @@ import {
   boardTiming,
   canAutoCheck,
   delayedOverview,
+  mergeOverview,
   codeDeadline,
   currentMarketItem,
   retryTime,
@@ -279,4 +280,57 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
   expect(updateOverview(newer, { ...result, updatedAt: regular })).toMatchObject({
     clothing: { checkedAt: { [item.itemId]: checked } },
   });
+});
+
+test("旧汇总不能回退同版单查、提前解除冷却或恢复已撤回的报价", () => {
+  const newer = new Date(now + 1000).toISOString();
+  const item = { itemId: 1, publisherCount: 2, withCodeCount: 1 };
+  const current: ShopOverview = {
+    server: page.server,
+    clothing: {
+      ...shop,
+      checkedAt: { 1: newer, 2: newer, 3: page.updatedAt },
+      items: [item, { ...item, itemId: 3 }],
+    },
+    furniture: shop,
+  };
+  const fresh = { ...item, itemId: 4 };
+  const incoming: ShopOverview = {
+    server: page.server,
+    clothing: {
+      ...shop,
+      status: "delayed",
+      canRefresh: false,
+      checkedAt: { 1: page.updatedAt, 2: page.updatedAt, 3: newer, 4: newer },
+      items: [{ ...item, publisherCount: 1 }, { ...item, itemId: 2 }, fresh],
+    },
+    furniture: { status: "unavailable" },
+  };
+  expect(mergeOverview(current, incoming)).toEqual({
+    ...incoming,
+    clothing: {
+      ...incoming.clothing,
+      checkedAt: { 1: newer, 2: newer, 3: newer, 4: newer },
+      items: [item, fresh],
+    },
+  });
+  expect(mergeOverview({ ...current, server: "asia" }, incoming)).toEqual(incoming);
+});
+
+test("菜市重读保留同版较新的单查，换版或失去授权时采用新汇总", () => {
+  const item = {
+    itemId: 1,
+    publisherCount: 2,
+    withCodeCount: 1,
+    maxPrice: 18,
+    maxPriceWithCode: 17,
+  };
+  const crops = { ...shop, filterItemIds: [1], items: [item] };
+  const current = { server: page.server, crops: { ...crops, checkedAt: { 1: page.updatedAt } } };
+  const incoming = { server: page.server, crops: { ...crops, items: [{ ...item, maxPrice: 17 }] } };
+  expect(mergeOverview(current, incoming)).toEqual(current);
+  for (const board of [{ ...crops, version: "v2" }, { status: "unsupported" }] as const) {
+    const next = { server: page.server, crops: board };
+    expect(mergeOverview(current, next)).toEqual(next);
+  }
 });

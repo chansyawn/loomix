@@ -4,6 +4,7 @@ import {
   updateOverview,
   boardTiming,
   delayedOverview,
+  mergeOverview,
   retryTime,
   validItemResult,
 } from "./validity";
@@ -84,7 +85,7 @@ function createStore(server: GameServer, kind: Board) {
       attempt = timing.attempt;
       expires = timing.expires;
       refreshAt = timing.refreshAt;
-      publish(data);
+      publish(mergeOverview(state, data));
     } catch {
       if (bypass) return;
       const now = Date.now();
