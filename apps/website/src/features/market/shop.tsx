@@ -1,9 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { hasMarketData, type ShopBoard, type ShopCategory } from "@loomix/schema/market";
-import { ChevronRightIcon, RefreshCwIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { dailyCurrency, shopMarketCategory, type SelectedItem } from "./format";
@@ -12,7 +10,6 @@ import { useMarketBoard } from "./data";
 import { MarketEmpty } from "./display";
 import { MarketHeading } from "./heading";
 import { hasSharedShopStatus } from "./time";
-import { RefreshOffer } from "./refresh";
 import { OfferDialog } from "./offers";
 
 type Selection = SelectedItem & { category: ShopCategory };
@@ -41,23 +38,14 @@ export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
 
 export function ShopMarketHeading({ market }: { market: ShopMarket }) {
   return (
-    <div className="flex min-w-0 items-center justify-center gap-1">
-      <MarketHeading kind="shop" board={market.stamp} loading={market.loading}>
-        {m.market_shops()}
-      </MarketHeading>
-      {market.stamp?.status === "unavailable" && (
-        <Tooltip>
-          <TooltipTrigger
-            render={<Button size="sm" iconOnly />}
-            aria-label={m.retry()}
-            onClick={market.reload}
-          >
-            <RefreshCwIcon aria-hidden />
-          </TooltipTrigger>
-          <TooltipContent>{m.retry()}</TooltipContent>
-        </Tooltip>
-      )}
-    </div>
+    <MarketHeading
+      kind="shop"
+      board={market.stamp}
+      loading={market.loading}
+      className="justify-center"
+    >
+      {m.market_shops()}
+    </MarketHeading>
   );
 }
 
@@ -71,8 +59,8 @@ export function ShopMarketPanel({
   hasRows: boolean;
 }) {
   const { item, select, data, stamp, desktop, loading } = market;
-  // 筛选后可能没有表格可放列名，此时仍需提供异常说明和重试入口。
-  const noHeader = !hasRows && stamp?.status === "unavailable";
+  // 筛选后可能没有表格可放列名，此时仍需提供异常说明。
+  const noHeader = !hasRows && stamp && !hasMarketData(stamp);
   return (
     <>
       {(!desktop || noHeader) && (stamp || loading) && (
@@ -85,13 +73,13 @@ export function ShopMarketPanel({
       )}
       {!loading && !stamp && (
         <div data-list-toolbar="" className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          {data && (hasMarketData(data.furniture) || hasMarketData(data.clothing)) ? (
+          {data ? (
             <>
               <CategoryStamp label={m.nav_furniture()} board={data.furniture} />
               <CategoryStamp label={m.nav_clothing()} board={data.clothing} />
             </>
           ) : (
-            <MarketEmpty loading={loading} reload={market.reload} status={data?.furniture.status} />
+            <MarketEmpty reload={market.reload} />
           )}
         </div>
       )}
@@ -125,14 +113,12 @@ export function ShopMarketCell({
   row: ShopRow;
   compact?: boolean;
 }) {
-  const shareButton = useRef<HTMLButtonElement>(null);
   const category = shopMarketCategory(row);
   if (!category) return compact ? null : "—";
   const board = market.data?.[category];
   if (!hasMarketData(board)) return compact ? null : "—";
   const item = market.items.get(row.id);
   const text = item ? m.market_shared_by({ count: item.publisherCount }) : m.market_no_shares();
-  const muted = <span className="text-muted-foreground tabular-nums">{text}</span>;
   const selected = {
     id: row.id,
     name: row.name,
@@ -140,29 +126,19 @@ export function ShopMarketCell({
     category,
     currency: dailyCurrency(row.purchase),
   };
-  if (item)
-    return (
-      <button
-        ref={shareButton}
-        type="button"
-        className="arrow-link min-h-7 min-w-0 cursor-pointer justify-center text-center tabular-nums hover:text-link focus-visible:text-link pressed:text-link"
-        aria-label={[row.name, m.market_shops(), text].join(" · ")}
-        aria-haspopup="dialog"
-        onClick={() => market.select(selected)}
-      >
-        <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
-        <ChevronRightIcon aria-hidden />
-      </button>
-    );
   return (
-    <div className="grid grid-cols-[minmax(0,auto)_auto] items-center justify-center gap-x-0.5 gap-y-1 md:gap-x-1.5">
-      {muted}
-      <RefreshOffer
-        shareButton={shareButton}
-        server={market.server}
-        board={board}
-        item={selected}
-      />
-    </div>
+    <button
+      type="button"
+      className={cn(
+        "arrow-link min-h-7 min-w-0 cursor-pointer justify-center text-center tabular-nums hover:text-link focus-visible:text-link pressed:text-link",
+        !item && "text-muted-foreground",
+      )}
+      aria-label={[row.name, m.market_shops(), text].join(" · ")}
+      aria-haspopup="dialog"
+      onClick={() => market.select(selected)}
+    >
+      <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
+      <ChevronRightIcon aria-hidden />
+    </button>
   );
 }

@@ -1,5 +1,5 @@
 import { useHydrated } from "@tanstack/react-router";
-import type { MarketStatus } from "@loomix/schema/market";
+import type { EmptyBoard, MarketStatus } from "@loomix/schema/market";
 import { ArrowUpRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
@@ -28,41 +28,36 @@ export function emptyLabel(status?: MarketStatus) {
   return m.market_down();
 }
 
-export function OfferEmpty({ message }: { message: string }) {
+export function OfferEmpty({ message, reload }: { message: string; reload?: () => void }) {
   return (
     <Empty role="status" className="row-span-2">
       <EmptyDescription>{message}</EmptyDescription>
+      {reload && (
+        <Button size="sm" onClick={reload}>
+          {m.retry()}
+        </Button>
+      )}
     </Empty>
   );
 }
 
-export function MarketEmpty({
-  loading,
-  reload,
-  status,
-}: {
-  loading: boolean;
-  reload: () => void;
-  status?: MarketStatus;
-}) {
+export function MarketEmpty(props: EmptyBoard | { reload: () => void }) {
   return (
     <div
       className="flex min-h-24 flex-col items-center justify-center gap-1 px-2 text-center type-caption text-balance text-muted-foreground"
       role="status"
     >
-      {loading ? (
-        m.loading()
+      {"reload" in props ? (
+        <>
+          <span>{m.market_down()}</span>
+          <Button size="sm" onClick={props.reload}>
+            {m.retry()}
+          </Button>
+        </>
       ) : (
         <>
-          <span>{emptyLabel(status)}</span>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {status !== "unsupported" && (
-              <Button size="sm" onClick={reload}>
-                {m.retry()}
-              </Button>
-            )}
-            <OfficialLink />
-          </div>
+          <span>{emptyLabel(props.status)}</span>
+          <OfficialLink />
         </>
       )}
     </div>

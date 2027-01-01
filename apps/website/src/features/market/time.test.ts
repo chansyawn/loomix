@@ -42,18 +42,17 @@ test("商店看板按采集分钟、上新时间和补采能力合并状态，�
   expect(hasSharedShopStatus(board, unavailable)).toBe(false);
   expect(hasSharedShopStatus(unavailable, unavailable)).toBe(true);
   const missing = { status: "unsupported" } as const;
-  expect(hasSharedShopStatus(missing, missing)).toBe(false);
+  expect(hasSharedShopStatus(missing, missing)).toBe(true);
+  expect(hasSharedShopStatus(missing, unavailable)).toBe(false);
 });
 
 test("区分普通延迟、更新暂停、本轮未更新和区服未支持", () => {
   expect(marketWarning(board)).toBeUndefined();
   expect(marketWarning({ ...board, status: "delayed" })).toBe("更新延迟");
   for (const status of ["fresh", "delayed"] as const)
-    expect(marketWarning({ ...board, status, canRefresh: false })).toBe(
-      "行情更新暂停，仍可查看本轮报价",
-    );
+    expect(marketWarning({ ...board, status, canRefresh: false })).toBe("行情更新暂停");
   expect(marketWarning(unavailable)).toBe("本轮行情暂未更新");
-  expect(marketWarning({ status: "unsupported" })).toBeUndefined();
+  expect(marketWarning({ status: "unsupported" })).toBe("当前区服暂不可用");
 });
 
 test("从实际采集时刻算满一分钟才改变更新时间，容忍设备时钟偏差", () => {

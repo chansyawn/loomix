@@ -30,21 +30,16 @@ export function CropContent({
   children,
 }: {
   market: MarketData<"crops">;
-  fallback?: ReactNode;
+  fallback: ReactNode;
   children: (props: CropContentProps) => ReactNode;
 }) {
   const board = market.data?.crops;
   const records = useResource(hasMarketData(board) ? cropRecords : undefined);
-  const loading = market.loading || records?.status === "loading";
-  if (loading && fallback) return fallback;
-  if (!hasMarketData(board) || records?.status !== "ready")
-    return (
-      <MarketEmpty
-        status={board?.status}
-        loading={loading}
-        reload={records?.status === "error" ? records.retry : market.reload}
-      />
-    );
+  if (market.loading) return fallback;
+  if (!board) return <MarketEmpty reload={market.reload} />;
+  if (!hasMarketData(board)) return <MarketEmpty status={board.status} />;
+  if (!records || records.status === "loading") return fallback;
+  if (records.status === "error") return <MarketEmpty reload={records.retry} />;
   const quotes = new Map(board.items.map((row) => [row.itemId, row]));
   const ids = new Set([...(board.filterItemIds ?? []), ...quotes.keys()]);
   const crops: Crop[] = [];

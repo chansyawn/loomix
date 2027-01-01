@@ -10,9 +10,8 @@ const day = 24 * hour;
 
 export function hasSharedShopStatus(furniture: ShopBoard, clothing: ShopBoard) {
   if (furniture.status !== clothing.status) return false;
-  if (furniture.status === "unavailable") return true;
+  if (!hasMarketData(furniture)) return true;
   return (
-    hasMarketData(furniture) &&
     hasMarketData(clothing) &&
     furniture.canRefresh === clothing.canRefresh &&
     furniture.updatedAt.slice(0, 16) === clothing.updatedAt.slice(0, 16) &&
@@ -21,8 +20,8 @@ export function hasSharedShopStatus(furniture: ShopBoard, clothing: ShopBoard) {
 }
 
 export function marketWarning(board: MarketBoard) {
-  if (board.status === "unavailable") return m.market_pending();
-  if (!hasMarketData(board)) return;
+  if (!hasMarketData(board))
+    return board.status === "unavailable" ? m.market_pending() : m.market_unsupported();
   if (!board.canRefresh) return m.market_refresh_unavailable();
   if (board.status === "delayed") return m.market_update_delayed();
 }

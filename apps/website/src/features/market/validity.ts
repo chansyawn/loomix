@@ -1,6 +1,7 @@
 import {
   marketPrefix,
   marketInterval,
+  emptyRefreshCooldown,
   marketUpdatedAt,
   type MarketBoard,
   type CropBoard,
@@ -19,6 +20,21 @@ export function currentMarketItem(board: CropBoard | ShopBoard | undefined, id: 
   const quote = board.items.find((row) => row.itemId === id);
   if ("filterItemIds" in board && !quote && !board.filterItemIds?.includes(id)) return;
   return { board, quote };
+}
+
+// 按未筛选的汇总判断是否要补采。仅缺星空码、更新暂停或近期查过空结果时不请求上游。
+export function canCheckEmpty(
+  current: ReturnType<typeof currentMarketItem>,
+  id: number,
+  now: number,
+) {
+  if (!current || current.quote || !current.board.canRefresh) return false;
+  const { board } = current;
+  const checked = board.checkedAt[id];
+  return (
+    now < Date.parse(board.endsAt) &&
+    (!checked || now >= Date.parse(checked) + emptyRefreshCooldown)
+  );
 }
 
 export function boardTiming(boards: MarketBoard[], now: number, justExpired: boolean) {

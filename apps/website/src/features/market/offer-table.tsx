@@ -14,15 +14,14 @@ import {
 } from "@/ui/components/table";
 import { SortLabel, sortTriggerClass } from "@/features/wiki-pages/list-page/sort-label";
 import { Money } from "@/features/shops/price-values";
-import type { useOfferList } from "./data";
+import type { OfferList } from "./use-offers";
 import type { SelectedItem } from "./format";
 import { ContactCells } from "./contact";
 import { Skeleton } from "@/ui/components/skeleton";
 import { CropPrice } from "./prices";
+import { useCooldown } from "./refresh";
 import { useSeenTimes, SeenTime } from "./seen-time";
 import styles from "./offers.module.css";
-
-type List = ReturnType<typeof useOfferList>;
 
 function OfferRow({
   item,
@@ -56,19 +55,23 @@ function OfferRow({
   );
 }
 
-function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
-  const { result, codes, hasOffers } = list;
+function OfferStatus({ list, showAll }: { list: OfferList; showAll: () => void }) {
+  const { result, codes, hasOffers, refresh } = list;
   const filtered = codes && hasOffers;
   const crop = list.item.category === "crops";
   const empty = crop ? m.market_no_offer : m.market_no_shares;
   const noCode = crop ? m.market_no_code_offer : m.market_no_code_shares;
   const error = crop ? m.market_offers_error : m.market_shares_error;
+  // 首次补采失败时重试补采，已有报价的明细读取失败只重读明细。
+  const failure = hasOffers ? result?.status : refresh.error;
+  const retry = hasOffers ? result?.retry : refresh.submit;
+  const cooling = useCooldown(refresh.error && !hasOffers ? list.availableAt : 0) > 0;
   return (
     <div
       role="status"
       className="flex min-h-24 flex-wrap items-center justify-center gap-2 type-body text-muted-foreground"
     >
-      {result?.data ? (
+      {(!hasOffers && !refresh.error) || result?.data ? (
         <>
           <span>{filtered ? noCode() : empty()}</span>
           {filtered && (
@@ -79,13 +82,13 @@ function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
         </>
       ) : (
         <>
-          {result?.status === 429
+          {failure === 429
             ? m.market_slow()
-            : result?.status === 403
+            : failure === 403
               ? m.market_details_unavailable()
               : error()}
-          {result && (result.status === 429 || result.status >= 500) && (
-            <Button size="sm" onClick={result.retry} disabled={result.limited}>
+          {failure && (failure >= 500 || failure === 429) && (
+            <Button size="sm" onClick={retry} disabled={result?.limited || cooling}>
               {m.retry()}
             </Button>
           )}
@@ -205,14 +208,13 @@ export function OfferTable({
   showAll,
   inDialog = false,
 }: {
-  list: List;
+  list: OfferList;
   onSort: () => void;
   showAll: () => void;
   inDialog?: boolean;
 }) {
-  const { server, item, offers, ascending, result, until } = list;
+  const { server, item, offers, ascending, loading, until } = list;
   const times = useSeenTimes(offers, server);
-  const loading = !result;
   const skeletonRows = inDialog
     ? maxSkeletonRows
     : Math.max(3, Math.min(maxSkeletonRows, list.count));
@@ -220,7 +222,7 @@ export function OfferTable({
   return (
     <Table
       aria-label={item.name}
-      aria-busy={loading}
+      aria-busy={loading || list.refresh.pending || list.result?.updating}
       className={styles.table}
       containerProps={{ className: inDialog ? styles.scroll : styles.page }}
     >

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import type { ShopSearch } from "@/features/shops/query";
-import { useMarketBoard, useOfferList, type OfferSource } from "./data";
+import { useMarketBoard } from "./data";
+import { useOfferList, type OfferSource } from "./use-offers";
 import { CropContent, CropPicker, type CropContentProps } from "./crops";
 import { MarketClock } from "./heading";
 import { CropPlaceholder } from "./loading";
@@ -39,7 +40,7 @@ function CropOffers({ source, search, change }: { source: OfferSource } & Search
             onChange={(checked) => change({ codes: checked || undefined })}
           />
         </div>
-        <OfferActions source={source} count={list.count} />
+        <OfferActions list={list} />
       </div>
       <OfferTable
         list={list}
@@ -64,7 +65,12 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
         codes={!!search.codes}
         select={(crop) => change({ crop })}
       />
-      <CropOffers source={{ ...market, board, item: selected }} search={search} change={change} />
+      <CropOffers
+        key={selected.id}
+        source={{ ...market, board, item: selected }}
+        search={search}
+        change={change}
+      />
     </>
   );
 }

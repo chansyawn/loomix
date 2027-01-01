@@ -47,6 +47,7 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
         ? m.market_last_update({ time: marketTime(server, updated, now) })
         : updateLabel(updated, sampleTime);
   if (!warning && !label) return null;
+  const lastUpdate = updatedAt && label && <time dateTime={updatedAt}>{label}</time>;
   return (
     <Tooltip {...rootProps}>
       <TooltipTrigger
@@ -63,12 +64,15 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
       </TooltipTrigger>
       <TooltipContent id={tooltipId} role="tooltip">
         <span className="grid gap-1 text-pretty tabular-nums">
-          {change && endsAt && <time dateTime={endsAt}>{change}</time>}
           {warning && <strong>{warning}</strong>}
-          {updatedAt && label && <time dateTime={updatedAt}>{label}</time>}
-          <span>
-            {m.server_time()} {serverZone(server)}
-          </span>
+          {warning && lastUpdate}
+          {change && endsAt && <time dateTime={endsAt}>{change}</time>}
+          {!warning && lastUpdate}
+          {active && (
+            <span>
+              {m.server_time()} {serverZone(server)}
+            </span>
+          )}
         </span>
       </TooltipContent>
     </Tooltip>

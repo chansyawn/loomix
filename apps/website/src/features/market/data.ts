@@ -1,7 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import {
-  activeOffers,
   updateOverview,
   boardTiming,
   delayedOverview,
@@ -11,16 +10,14 @@ import {
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { fetchDebugMarket } from "@/features/dev/market";
 import type { GameServer } from "@loomix/schema/game-servers";
-import { offerSummary, sortOffers, type SelectedItem } from "./format";
+import type { SelectedItem } from "./format";
 import {
   marketPrefix,
+  refreshCooldown,
   type CropOverview,
   type RefreshedItem,
-  type ItemOffers,
   hasMarketData,
   type ActiveBoard,
-  type ActiveCropBoard,
-  type ShopItem,
   type MarketBoard,
   type ShopOverview,
 } from "@loomix/schema/market";
@@ -28,9 +25,9 @@ import {
 type ResultMap = { crops: CropOverview; shop: ShopOverview };
 type Board = keyof ResultMap;
 type Result<K extends Board = Board> = ResultMap[K] | null | undefined;
-const fetchMarket = import.meta.env.DEV ? fetchDebugMarket : fetch;
+export const fetchMarket = import.meta.env.DEV ? fetchDebugMarket : fetch;
 
-function marketUrl(server: GameServer, path: string) {
+export function marketUrl(server: GameServer, path: string) {
   return marketPrefix + server + "/" + path;
 }
 
@@ -182,10 +179,24 @@ export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
 }
 export type MarketData<K extends Board> = ReturnType<typeof useMarketBoard<K>>;
 
-// 只保留限流截止时间。换物品、切服或隐藏时立刻放弃旧请求与身份数据。
-let readAfter = 0;
+// 详情页和弹窗共用同一次补采，不缓存明细。
 let refreshAfter = 0;
+const limitListeners = new Set<() => void>();
 const inFlight = new Map<string, Promise<number>>();
+
+export function refreshAvailableAt(checkedAt?: string) {
+  return Math.max(refreshAfter, checkedAt ? Date.parse(checkedAt) + refreshCooldown : 0);
+}
+
+function subscribeLimit(update: () => void) {
+  limitListeners.add(update);
+  return () => limitListeners.delete(update);
+}
+
+// 限流不会更新物品的 checkedAt。切换物品后才返回的限流也要让当前按钮进入冷却。
+export function useRefreshAvailableAt(checkedAt?: string) {
+  return useSyncExternalStore(subscribeLimit, () => refreshAvailableAt(checkedAt));
+}
 
 export function refreshOffers(
   server: GameServer,
@@ -227,7 +238,10 @@ async function submitRefresh(url: string, deadline: string, automatic: boolean) 
       cache: "no-store",
       signal: AbortSignal.timeout(37_000),
     });
-    if (response.status === 429) refreshAfter = retryTime(response, Date.now());
+    if (response.status === 429) {
+      refreshAfter = Math.max(refreshAfter, retryTime(response, Date.now()));
+      for (const update of limitListeners) update();
+    }
     if (!response.ok) return response.status;
     const result = (await response.json()) as RefreshedItem;
     if (!validItemResult(url, result, deadline, Date.now())) return 409;
@@ -235,150 +249,4 @@ async function submitRefresh(url: string, deadline: string, automatic: boolean) 
   } catch {
     return 503;
   }
-}
-
-function useOffers(
-  url: string,
-  deadline: string,
-  codes: boolean,
-  onMismatch: () => void,
-  stamp = "",
-) {
-  const [value, setValue] = useState<{
-    url: string;
-    stamp: string;
-    data?: ItemOffers;
-    status: number;
-  }>();
-  const [attempt, setAttempt] = useState(0);
-  const [limited, setLimited] = useState(false);
-  useEffect(() => {
-    const delay = readAfter - Date.now();
-    if (value?.status !== 429 || delay <= 0) {
-      setLimited(false);
-      return;
-    }
-    setLimited(true);
-    const timer = window.setTimeout(() => setLimited(false), delay);
-    return () => window.clearTimeout(timer);
-  }, [value]);
-  function retry() {
-    if (Date.now() < readAfter) return;
-    setValue(undefined);
-    setAttempt((i) => i + 1);
-  }
-  useEffect(() => {
-    const end = Date.parse(deadline);
-    let pending: AbortController | undefined;
-    let expiry: number | undefined;
-    const clear = () => {
-      pending?.abort();
-      pending = undefined;
-      window.clearTimeout(expiry);
-      setValue(undefined);
-    };
-    function publish(page: ItemOffers) {
-      const now = Date.now();
-      if (document.hidden || now >= end) return clear();
-      const { offers, expires } = activeOffers(page, codes, now);
-      const data = { ...page, offers };
-      setValue({ url, stamp, status: 200, data });
-      expiry = window.setTimeout(expires < end ? () => publish(data) : clear, expires - now);
-    }
-    async function read(path: string, until: string, signal: AbortSignal) {
-      if (Date.now() < readAfter) {
-        setValue({ url: path, stamp, status: 429 });
-        return;
-      }
-      try {
-        const response = await fetchMarket(path, {
-          cache: "no-store",
-          signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
-        });
-        if (signal.aborted) return;
-        const data = response.ok ? ((await response.json()) as ItemOffers) : undefined;
-        if (signal.aborted) return;
-        if (response.status === 429) readAfter = retryTime(response, Date.now());
-        if (response.status === 409 || (data && !validItemResult(path, data, until, Date.now()))) {
-          setValue({ url: path, stamp, status: 409 });
-          onMismatch();
-          return;
-        }
-        if (data) publish(data);
-        else setValue({ url: path, stamp, status: response.status });
-      } catch {
-        if (!signal.aborted) setValue({ url: path, stamp, status: 503 });
-      }
-    }
-    const visible = () => {
-      if (document.hidden) {
-        clear();
-        return;
-      }
-      if (!(Date.now() < end)) {
-        clear();
-        onMismatch();
-        return;
-      }
-      if (pending) return;
-      pending = new AbortController();
-      void read(url, deadline, pending.signal);
-    };
-    document.addEventListener("visibilitychange", visible);
-    window.addEventListener("pagehide", clear);
-    window.addEventListener("pageshow", visible);
-    setValue(undefined);
-    visible();
-    return () => {
-      pending?.abort();
-      window.clearTimeout(expiry);
-      document.removeEventListener("visibilitychange", visible);
-      window.removeEventListener("pagehide", clear);
-      window.removeEventListener("pageshow", visible);
-    };
-  }, [url, deadline, codes, onMismatch, attempt, stamp]);
-  return value?.url === url &&
-    value.stamp === stamp &&
-    deadline &&
-    Date.parse(deadline) > Date.now()
-    ? { ...value, retry, limited }
-    : undefined;
-}
-
-export type OfferSource = {
-  server: GameServer;
-  board: ActiveCropBoard | ActiveBoard<ShopItem>;
-  item: SelectedItem;
-  mismatch: () => void;
-};
-
-export function useOfferList(
-  { server, board, item, mismatch }: OfferSource,
-  codes: boolean,
-  ascending: boolean,
-) {
-  const params = new URLSearchParams({ version: board.version });
-  if (codes) params.set("onlyWithCode", "true");
-  const url = marketUrl(server, `${item.category}/${item.id}/offers?${params}`);
-  const stamp = board.checkedAt[item.id];
-  const until = board.endsAt;
-  const result = useOffers(url, until, codes, mismatch, stamp);
-  const quote = board.items.find((row) => row.itemId === item.id);
-  const rows = result?.data?.offers;
-  const offers = rows && sortOffers(rows, item.category, ascending);
-  const summary = offerSummary(quote, codes);
-  const best = ascending ? offers?.at(-1) : offers?.[0];
-  return {
-    server,
-    item,
-    codes,
-    ascending,
-    result,
-    offers,
-    until,
-    key: url + "/" + (stamp ?? ""),
-    count: offers?.length ?? summary.count,
-    price: offers ? (best?.price ?? null) : summary.price,
-    hasOffers: !!quote,
-  };
 }

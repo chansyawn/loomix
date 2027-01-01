@@ -3,7 +3,8 @@ import { ChevronRightIcon } from "lucide-react";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { m } from "@/paraglide/messages.js";
 import { CheckboxField } from "@/ui/components/checkbox";
-import type { OfferSource } from "./data";
+import { Skeleton } from "@/ui/components/skeleton";
+import type { OfferList } from "./use-offers";
 import type { SelectedItem } from "./format";
 import { RefreshOffer } from "./refresh";
 
@@ -35,15 +36,22 @@ export function OfferCodeFilter({
   );
 }
 
-export function OfferActions({ source, count }: { source: OfferSource; count: number }) {
+export function OfferActions({ list }: { list: OfferList }) {
+  const { item, count, hasOffers, loading } = list;
   return (
     <>
-      <span className="text-end text-balance wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
-        {source.item.category === "crops"
-          ? m.market_players({ count })
-          : m.market_shared_by({ count })}
-      </span>
-      <RefreshOffer {...source} />
+      {!hasOffers && loading ? (
+        <Skeleton className="h-4 w-14 max-w-full justify-self-end" />
+      ) : (
+        <span className="text-end text-balance wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
+          {!hasOffers && list.refresh.error
+            ? "—"
+            : item.category === "crops"
+              ? m.market_players({ count })
+              : m.market_shared_by({ count })}
+        </span>
+      )}
+      <RefreshOffer list={list} />
     </>
   );
 }

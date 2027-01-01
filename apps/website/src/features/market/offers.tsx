@@ -16,7 +16,7 @@ import { belowMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { serverNames } from "@/features/game-server/servers";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { defaultShopId, shopLocation } from "@/features/shops/location";
-import { useOfferList, type OfferSource } from "./data";
+import { useOfferList, type OfferSource } from "./use-offers";
 import { OfficialLink, OfferEmpty, emptyLabel } from "./display";
 import { currentMarketItem } from "./validity";
 import { MarketHeading } from "./heading";
@@ -28,6 +28,7 @@ import styles from "./offers.module.css";
 type Props = Omit<OfferSource, "board"> & {
   board?: CropBoard | ShopBoard;
   loading: boolean;
+  reload: () => void;
   close: () => void;
   fromDetail?: boolean;
   initialCodes?: boolean;
@@ -111,7 +112,7 @@ function OfferList(
       <OfferHeading {...props} price={list.price} />
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_fit-content(42%)_auto] items-center gap-1 type-body">
         <OfferCodeFilter checked={codes} onChange={setCodes} />
-        <OfferActions source={props} count={list.count} />
+        <OfferActions list={list} />
       </div>
       <OfferTable inDialog list={list} onSort={onSort} showAll={() => setCodes(false)} />
     </>
@@ -143,10 +144,10 @@ export function OfferDialog(props: Props) {
           className={styles.popup}
         >
           <div className={styles.dialog}>
-            {/* 换批或到期时立即卸载持有联系方式的列表，保留弹窗和当前物品。 */}
+            {/* 换版时明细按请求地址隔离，保留本次打开的补采状态。 */}
             {current ? (
               <OfferList
-                key={server + "/" + current.board.version + "/" + item.id}
+                key={server + "/" + item.id}
                 {...props}
                 board={current.board}
                 codes={codes}
@@ -158,6 +159,7 @@ export function OfferDialog(props: Props) {
               <>
                 <OfferHeading {...props} codes={codes} ascending={ascending} price={null} />
                 <OfferEmpty
+                  reload={!loading && !board ? props.reload : undefined}
                   message={
                     loading
                       ? m.loading()

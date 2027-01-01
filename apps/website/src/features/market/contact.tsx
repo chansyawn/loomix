@@ -105,6 +105,7 @@ export function ContactCells({ offer, until }: { offer: MarketOffer; until: stri
       <TableCell>
         {offer.visitCode ? (
           <CopyContact
+            key={offer.visitCode}
             kind="visitCode"
             value={offer.visitCode}
             until={codeDeadline(offer, until)}

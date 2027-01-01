@@ -10,6 +10,7 @@ import { expect, test } from "vite-plus/test";
 import {
   activeOffers,
   boardTiming,
+  canCheckEmpty,
   delayedOverview,
   codeDeadline,
   currentMarketItem,
@@ -61,6 +62,46 @@ test("换轮只保留本轮作物的明细入口，未分享的商店商品仍�
   expect(currentMarketItem({ status: "unavailable" }, 1)).toBeUndefined();
   expect(currentMarketItem(undefined, 1)).toBeUndefined();
   expect(currentMarketItem({ ...crops, canRefresh: false }, 2)?.quote).toEqual(crops.items[0]);
+});
+
+test("自动补采按本轮未筛选的报价判断，暂停、过期或只有星空码筛选为空时不触发", () => {
+  const id = 1;
+  const crop = {
+    ...shop,
+    filterItemIds: [id],
+    items: [],
+  };
+  expect(canCheckEmpty(currentMarketItem(crop, 2), 2, now)).toBe(false);
+  expect(canCheckEmpty(currentMarketItem({ status: "unavailable" }, id), id, now)).toBe(false);
+  for (const board of [crop, shop]) {
+    expect(canCheckEmpty(currentMarketItem(board, id), id, now)).toBe(true);
+    expect(canCheckEmpty(currentMarketItem({ ...board, canRefresh: false }, id), id, now)).toBe(
+      false,
+    );
+    expect(canCheckEmpty(currentMarketItem(board, id), id, Date.parse(end))).toBe(false);
+  }
+  const uncoded = {
+    itemId: id,
+    publisherCount: 1,
+    withCodeCount: 0,
+    minPrice: 18,
+    maxPrice: 18,
+    maxPriceWithCode: null,
+  };
+  const current = currentMarketItem({ ...crop, items: [uncoded] }, id);
+  expect(canCheckEmpty(current, id, now)).toBe(false);
+});
+
+test("自动补采复用两分钟内的空结果，换版仍冷却，其他物品不受影响", () => {
+  const board = {
+    ...shop,
+    version: "eu-2",
+    endsAt: new Date(now + 300_000).toISOString(),
+    checkedAt: { 1: page.updatedAt },
+  };
+  expect(canCheckEmpty(currentMarketItem(board, 1), 1, now + 119_999)).toBe(false);
+  expect(canCheckEmpty(currentMarketItem(board, 1), 1, now + 120_000)).toBe(true);
+  expect(canCheckEmpty(currentMarketItem(board, 2), 2, now)).toBe(true);
 });
 
 test("汇总读取失败时保留未到期品类并禁用补采，已到期或未支持的品类不能恢复旧数据", () => {
