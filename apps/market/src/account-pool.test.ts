@@ -131,6 +131,35 @@ test("单品补采登录失效后接管只预留一次额度，同批合并，�
   expect(store.db.kv.get("attempts")).toHaveLength(1);
 });
 
+test("主账号失效时，同服排队中的其他单品也由备用账号接管，各占一次额度", async () => {
+  const { add, collector, start } = await prepare();
+  await add("standby");
+  await collector.runAll(now);
+  const queries = [refreshQuery(), refreshQuery("crops")];
+  start.mockClear().mockRejectedValueOnce(new CollectionError("login"));
+  const results = await Promise.all(queries.map((q) => collector.refresh(q)));
+  expect(results).toEqual([undefined, undefined]);
+  expect(start).toHaveBeenCalledTimes(3);
+  expect(store.db.kv.get("attempts")).toHaveLength(2);
+  for (const q of queries)
+    expect(store.snapshot(q.server, q.category)?.board.checkedAt[q.itemId]).toBe(
+      new Date(now).toISOString(),
+    );
+});
+
+test("换轮闹钟在旧队列中等待时，备用账号接管同一批次的空菜市", async () => {
+  const { add, collector, start, options } = await prepare();
+  await add("standby");
+  options.mockResolvedValue([]);
+  await collector.runAll(now);
+  vi.advanceTimersByTime(30_000);
+  options.mockResolvedValue([1]);
+  start.mockRejectedValueOnce(new CollectionError("login"));
+  await Promise.all([collector.refresh(refreshQuery()), collector.retryCrops("asia")]);
+  expect(store.snapshot("asia", "crops")?.filterItemIds).toEqual([1]);
+  expect(store.dueCrops(now + 90_000)).not.toContain("asia");
+});
+
 test("任何上游限流都会停止整个平台的补采和验证，不能切号绕过", async () => {
   const { pool, add, collector, start, target } = await prepare();
   await add("standby");
@@ -148,6 +177,60 @@ test("任何上游限流都会停止整个平台的补采和验证，不能切�
   vi.setSystemTime(until);
   expect(pool.available("asia")).toBe(true);
 });
+
+function limited(seconds: number) {
+  return new Response(null, { status: 429, headers: { "Retry-After": String(seconds) } });
+}
+
+test("等待上游期间区服被重新分配，原账号收到的 429 仍阻止接管且不回写账号和行情", async () => {
+  const { pool, add, collector, start, target } = await prepare();
+  await add("second");
+  await add("third");
+  await collector.runAll(now);
+  const [primary, second, third] = pool.view().accounts;
+  const q = refreshQuery("furniture", "europe");
+  const before = store.snapshot(q.server, q.category);
+  expect(pool.plan().get(q.server)).toBe(third.id);
+  start.mockRestore();
+  target.mockRestore();
+  const request = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("意外接管"));
+  request.mockImplementationOnce(async () => {
+    await pool.change({ action: "edit", id: primary.id, data: { enabled: false } });
+    return limited(900);
+  });
+  const result = await collector.refresh(q);
+  expect(pool.plan().get(q.server)).toBe(second.id);
+  expect(result).toEqual({ reason: "backoff", retryAt: now + 900_000 });
+  expect(request).toHaveBeenCalledOnce();
+  expect(store.backoffUntil()).toBe(now + 900_000);
+  expect(pool.view().accounts[2].error).toBeUndefined();
+  expect(store.snapshot(q.server, q.category)).toEqual(before);
+});
+
+test.each([
+  [600, 1800],
+  [1800, 600],
+])(
+  "不同账号的 429 先后要求等待 %i 秒、%i 秒，平台和补采响应都采用最晚的期限",
+  async (first, last) => {
+    const { add, collector, start, target } = await prepare();
+    await add("second");
+    await collector.runAll(now);
+    start.mockRestore();
+    target.mockRestore();
+    const request = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("意外重试"));
+    request.mockImplementationOnce(async () => {
+      // 亚服请求尚在途中，另一账号先收到限流。
+      await collector.refresh(refreshQuery("furniture", "tw-hk-mo"));
+      return limited(last);
+    });
+    request.mockResolvedValueOnce(limited(first));
+    const result = await collector.refresh(refreshQuery());
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ reason: "backoff", retryAt: now + 1_800_000 });
+    expect(store.backoffUntil()).toBe(now + 1_800_000);
+  },
+);
 
 test("不同账号可并行切服，各自串行并在重启后保留独立会话", async () => {
   const { pool, collector, add, start } = await prepare();

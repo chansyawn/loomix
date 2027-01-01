@@ -137,10 +137,13 @@ export async function prepare(account: "cn" | "global" = "global") {
       );
   return { collector, pool, add, target, start, options, list, summaries };
 }
-export function refreshQuery(category: RefreshQuery["category"] = "furniture"): RefreshQuery {
-  const version = store.snapshot("asia", category)!.board.version;
+export function refreshQuery(
+  category: RefreshQuery["category"] = "furniture",
+  server: RefreshQuery["server"] = "asia",
+): RefreshQuery {
+  const version = store.snapshot(server, category)!.board.version;
   return {
-    server: "asia",
+    server,
     category,
     itemId: category === "crops" ? 1 : category === "clothing" ? 10 : 9,
     automatic: false,

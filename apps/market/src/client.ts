@@ -127,6 +127,14 @@ export class MarketClient {
       body: login ? JSON.stringify(args) : undefined,
       redirect: "manual",
     });
+    // 限流面向整个平台。即使等待响应期间任务已被接管，也要保留退避时间。
+    if (res.status === 429) {
+      void res.body?.cancel().catch(() => {});
+      const now = Date.now();
+      const value = res.headers.get("Retry-After") ?? "";
+      const at = /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value);
+      throw new CollectionError("limited", Math.max(now + 600_000, Number.isFinite(at) ? at : 0));
+    }
     if (!this.active()) {
       if (!res.bodyUsed) await res.body?.cancel();
       throw new CollectionError("cancelled");
@@ -134,14 +142,6 @@ export class MarketClient {
     updateSession(this.platform, this.session, url, res.headers, Date.now());
     if (!res.ok) {
       await res.body?.cancel();
-      if (res.status === 429) {
-        const value = res.headers.get("Retry-After") ?? "";
-        const at = /^\d+$/.test(value) ? Date.now() + Number(value) * 1000 : Date.parse(value);
-        throw new CollectionError(
-          "limited",
-          Math.max(Date.now() + 600_000, Number.isFinite(at) ? at : 0),
-        );
-      }
       // 403 也可能来自网关或访问策略，不能据此永久暂停账号。
       throw new CollectionError(res.status === 401 ? expired : "upstream");
     }

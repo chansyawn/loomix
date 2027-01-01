@@ -338,8 +338,8 @@ export class AccountPool {
       }
       return success;
     } catch (error) {
-      if (active() && failure(error).reason !== "cancelled")
-        this.markFailure(error, this.find(id), server);
+      if (failure(error).reason !== "cancelled")
+        this.markFailure(error, active() ? this.find(id) : undefined, server);
       throw error;
     }
   }

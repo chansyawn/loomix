@@ -132,22 +132,24 @@ export class Collector {
     const retry = this.store.takeCropRetry(server, Date.now());
     if (!retry || !this.pool.available(server)) return;
     const deadline = Math.min(retry.until, Date.now() + refreshBudget);
+    const current = () => {
+      if (Date.now() >= deadline) return;
+      const snapshot = this.store.snapshot(server, "crops");
+      return snapshot?.batchId === retry.batch ? snapshot : undefined;
+    };
     try {
       await this.pool.route(server, (accountId, queue) =>
         queue.scheduled(async () => {
-          const active = () =>
-            this.pool.current(accountId, server) &&
-            Date.now() < deadline &&
-            this.store.snapshot(server, "crops")?.batchId === retry.batch;
-          const snapshot = this.store.snapshot(server, "crops");
-          if (!active() || snapshot?.filterItemIds?.length || snapshot?.board.items.length) return;
+          const snapshot = current();
+          if (!snapshot || snapshot.filterItemIds?.length || snapshot.board.items.length) return;
+          const active = () => this.pool.current(accountId, server) && !!current();
           await this.pool.withRole(accountId, server, active, deadline, (client) =>
             this.collectCategory(active, server, "crops", client),
           );
         }),
       );
     } catch (error) {
-      if (Date.now() < deadline) this.fail(server, "crops", failure(error).reason);
+      if (current()) this.fail(server, "crops", failure(error).reason);
     }
   }
 
@@ -283,10 +285,12 @@ export class Collector {
         );
       });
     } catch (error) {
-      const { reason, retryAt } = failure(error);
+      const { reason } = failure(error);
       issue = reason;
-      if (reason === "cancelled") result = "refresh_required";
-      else if (reason === "limited") result = { reason: "backoff", retryAt };
+      // 其他账号可能已经收到更长的限流，所有在途请求遵循同一平台期限。
+      const retryAt = this.store.backoffUntil();
+      if (retryAt) result = { reason: "backoff", retryAt };
+      else if (reason === "cancelled") result = "refresh_required";
       else result = "unavailable";
     }
     const outcome = typeof reservation === "string" ? reservation : "success";
@@ -322,12 +326,13 @@ export class Collector {
     const { server, category, itemId } = q;
     const snapshot = this.store.snapshot(server, category);
     if (!snapshot || snapshot.board.version !== q.version) return "refresh_required";
+    // 等待账号队列时负责人可能已变。交回路由接管，复用原截止时间和额度。
+    if (!this.pool.current(accountId, server)) throw new CollectionError("cancelled");
     const endsAt = Date.parse(snapshot.board.endsAt);
     const active = () =>
       this.pool.current(accountId, server) &&
       this.store.snapshot(server, category)?.board.version === q.version &&
       endsAt > Date.now();
-    if (!active()) return "refresh_required";
     const hasQuote = snapshot.board.items.some((item) => item.itemId === itemId);
     if (
       automatic &&
@@ -355,7 +360,10 @@ export class Collector {
           Math.min(deadline, endsAt),
           async (client) => save(await this.itemRows(q, snapshot, client)),
         );
-    if (!saved) return "refresh_required";
+    if (!saved) {
+      if (!this.pool.current(accountId, server)) throw new CollectionError("cancelled");
+      return "refresh_required";
+    }
   }
 
   private async itemRows(
