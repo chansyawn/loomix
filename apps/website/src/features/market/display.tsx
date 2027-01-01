@@ -8,7 +8,7 @@ import { HintTooltip } from "@/ui/components/tooltip";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { serverZone } from "@/features/game-server/servers";
 import { useGameServer } from "@/features/game-server/use-game-server";
-import { marketCountdown, marketTime, updateLabel } from "./time";
+import { changeTime, marketCountdown, marketTime, updateLabel } from "./time";
 
 export function OfficialLink() {
   const market = starmigoMarket(useGameServer());
@@ -27,7 +27,8 @@ export function OfficialLink() {
 
 export function ContactDeadline({ until }: { until: string }) {
   const server = useGameServer();
-  const label = m.market_until({ time: marketTime(server, Date.parse(until)) });
+  const now = useMinuteTime();
+  const label = m.market_until({ time: changeTime(server, Date.parse(until), now) });
   return (
     <HintTooltip label={label} content={<time dateTime={until}>{label}</time>}>
       <span className="flex size-6 items-center justify-center">
@@ -75,7 +76,9 @@ export function MarketStamp({ board, kind }: { board: MarketBoard; kind: "crops"
   if (!stamp) return null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption text-muted-foreground tabular-nums">
-      {board.status === "delayed" && <span>{m.market_delayed()}</span>}
+      {board.status === "delayed" && (
+        <span>{board.contactUntil ? m.market_update_delayed() : m.market_delayed()}</span>
+      )}
       <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-4 overflow-x-clip px-1">
         {stamp.sample}
         {stamp.change && (

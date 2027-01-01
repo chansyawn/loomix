@@ -86,7 +86,7 @@ function MarketLine({ item }: Props) {
         />
         {board.status === "delayed" && (
           <span className="col-span-full type-caption text-muted-foreground">
-            {m.market_delayed()}
+            {board.contactUntil ? m.market_update_delayed() : m.market_delayed()}
           </span>
         )}
       </div>

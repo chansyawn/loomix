@@ -8,7 +8,7 @@ import type { RefreshQuery } from "./request.ts";
 import { Collector } from "./collector.ts";
 import { demoCollection } from "./demo.ts";
 import { initialSession, sessionKey } from "./session.ts";
-import { regions, type SourceList } from "./snapshot.ts";
+import { collect, regions, type SourceList } from "./snapshot.ts";
 import { MarketStorage } from "./storage.ts";
 
 const now = Date.UTC(2026, 11, 30, 15, 10);
@@ -28,7 +28,19 @@ beforeEach(() => {
       put: (k: string, value: unknown) => state.set(k, structuredClone(value)),
       delete: (k: string) => state.delete(k),
     },
-    transactionSync: (fn: () => void) => fn(),
+    transactionSync: (fn: () => void) => {
+      const previous = new Map(state);
+      db.exec("BEGIN");
+      try {
+        fn();
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        state.clear();
+        for (const [k, value] of previous) state.set(k, value);
+        throw error;
+      }
+    },
     sql: {
       exec: (query: string, ...args: (string | number | ArrayBuffer | null)[]) => {
         const params: SQLInputValue[] = args.map((arg) =>
@@ -77,21 +89,30 @@ test("同账号重复事件、租约内并发、旧时段与迟到结果都不�
   expect(store.snapshot("asia", "crops")?.board.version).toBe(sample.snapshot.board.version);
 });
 
-test("密文与汇总原子替换，先拒绝读过期身份，再由清理任务删除密文", async () => {
+test("整批过期时先拒绝读取，再由清理任务同时删除汇总和密文", async () => {
   const run = store.start(1, "v1", now)!;
   const sample = demoCollection("asia", "clothing", now);
   const version = sample.snapshot.board.version!;
   await store.save(run, "asia", sample, key);
-  expect(await store.candidates("asia", "clothing", version, key)).toEqual(sample.candidates);
+  expect(await store.candidates("asia", "clothing", version, key)).toEqual(
+    [...sample.candidates].sort((a, b) => a.itemId - b.itemId),
+  );
   expect(await store.candidates("europe", "clothing", version, key)).toEqual([]);
   expect(await store.candidates("asia", "clothing", "old", key)).toEqual([]);
-  const row = () => db.prepare("SELECT summary,contacts FROM snapshots").get()!;
-  expect(row().summary).not.toContain("DEMO-");
-  expect(row().contacts).toBeInstanceOf(Uint8Array);
-  vi.setSystemTime(now + marketInterval);
+  expect(db.prepare("SELECT summary FROM batches").get()!.summary).not.toMatch(
+    /DEMO-|test-|nickname|publishId|visitCode|uid/,
+  );
+  expect(db.prepare("SELECT data FROM offers").get()!.data).toBeInstanceOf(Uint8Array);
+  const end = Date.parse(sample.snapshot.board.refreshEndAt!);
+  expect(store.nextDeadline()).toBe(end);
+  vi.setSystemTime(end - 1);
+  expect(await store.candidates("asia", "clothing", version, key, 60274)).toHaveLength(2);
+  vi.setSystemTime(end);
   expect(await store.candidates("asia", "clothing", version, key)).toEqual([]);
+  expect(store.snapshot("asia", "clothing")).toBeUndefined();
   store.expire(Date.now());
-  expect(row().contacts).toBeNull();
+  expect(store.nextDeadline()).toBeNull();
+  expect(db.prepare("SELECT * FROM offers").get()).toBeUndefined();
 });
 test("凭据指纹变更立即清除旧会话、退避、字典和冷却，阻止旧任务回写", async () => {
   const run = store.start(3, "v1", now)!;
@@ -109,7 +130,45 @@ test("凭据指纹变更立即清除旧会话、退避、字典和冷却，阻�
   expect(await store.session(key, "v1")).toBeUndefined();
   expect(store.dictionary("asia", "crops")).toBeUndefined();
   expect(store.snapshot("asia", "crops")).toBeUndefined();
+  expect(db.prepare("SELECT * FROM offers").get()).toBeUndefined();
   expect(store.db.kv.get("attempts")).toBeUndefined();
+});
+
+test("单品跨块累积后可重启读取，分块写入失败时整笔回滚", async () => {
+  const run = store.start(1, "v1", now)!;
+  const sample = (start: number) => {
+    const list: SourceList = {
+      cur_batch_id: 1,
+      cur_refresh_end_time: String(now / 1000 + 3600),
+      entries: Array.from({ length: 300 }, (_, i) => ({
+        batch_id: 1,
+        publish_id: String(start + i),
+        stale_period: false,
+        publisher: { region_name: regions.asia, uid: String(start + i), nickname: "样例" },
+        visit_code: "",
+        item: { item_id: 1, category_l1: 0, price: i + 1 },
+      })),
+    };
+    return collect("asia", "crops", [list], catalog, Date.now());
+  };
+  const first = sample(0);
+  await store.save(run, "asia", first, key);
+  vi.advanceTimersByTime(1000);
+  const second = sample(300);
+  db.exec(`CREATE TRIGGER reject_part BEFORE INSERT ON offers WHEN NEW.part > 0
+    BEGIN SELECT RAISE(ABORT, '写入中断'); END`);
+  await expect(store.save(run, "asia", second, key)).rejects.toThrow("写入中断");
+  expect(store.snapshot("asia", "crops")).toEqual(first.snapshot);
+  expect(await store.candidates("asia", "crops", first.snapshot.board.version!, key)).toEqual(
+    first.candidates,
+  );
+  db.exec("DROP TRIGGER reject_part");
+  expect(await store.save(run, "asia", second, key)).toBe(true);
+  const reopened = new MarketStorage(store.db);
+  const board = reopened.snapshot("asia", "crops")!.board;
+  expect(board.items[0].publisherCount).toBe(600);
+  const rows = await reopened.candidates("asia", "crops", board.version!, key, 1);
+  expect(rows).toEqual([...first.candidates, ...second.candidates]);
 });
 
 const catalog = marketCatalog({
@@ -175,6 +234,80 @@ function refreshQuery(category: RefreshQuery["category"] = "furniture"): Refresh
     version,
   };
 }
+
+test("定时与手动补采在批次内累积，空样本和采集失败不覆盖旧报价，换批只清本品类", async () => {
+  const { collector, list } = prepare();
+  const original = list.getMockImplementation()!;
+  let entries: SourceList["entries"] = [];
+  let batch = 10;
+  list.mockImplementation(async (server, category, id) => {
+    const result = await original(server, category, id);
+    if (server !== "asia" || category !== "crops") return result;
+    return { ...result, cur_batch_id: batch, entries };
+  });
+  const crop = (uid: string, price: number, code: string, publish = uid) => ({
+    batch_id: batch,
+    publish_id: publish,
+    stale_period: false,
+    visit_code: code,
+    publisher: { region_name: regions.asia, uid, nickname: "昵称" + uid },
+    item: { item_id: 1, price, category_l1: 0 },
+  });
+  async function regular(slot: number, values: SourceList["entries"]) {
+    entries = values;
+    vi.setSystemTime(now + slot * marketInterval);
+    await collector.runAll(Date.now());
+  }
+  const current = () => store.snapshot("asia", "crops")!.board;
+  const offers = () => store.candidates("asia", "crops", current().version!, key, 1);
+  const best = crop("a", 17, "星空码");
+  await regular(0, [best, crop("b", 12, "旧码")]);
+  const first = refreshQuery("crops");
+  const end = current().refreshEndAt;
+  vi.advanceTimersByTime(35_000);
+  const changed = crop("b", 13, "", "新发布");
+  changed.publisher.nickname = "新昵称";
+  entries = [changed, crop("c", 16, "新码")];
+  expect(await collector.refresh(first)).toBeUndefined();
+  const checkedAt = new Date(Date.now()).toISOString();
+  expect(current()).toMatchObject({
+    version: first.version,
+    checkedAt: { 1: checkedAt },
+    items: [{ publisherCount: 3, withCodeCount: 2, minPrice: 13, maxPrice: 17 }],
+  });
+  expect(await offers()).toMatchObject([
+    { uid: "a", lastSeenAt: new Date(now).toISOString() },
+    { uid: "b", lastSeenAt: checkedAt, nickname: "新昵称", visitCode: null, price: 13 },
+    { uid: "c", lastSeenAt: checkedAt },
+  ]);
+  vi.advanceTimersByTime(35_000);
+  entries = [];
+  expect(await collector.refresh(first)).toBeUndefined();
+  expect(await offers()).toHaveLength(3);
+  await regular(1, [crop("d", 14, ""), { ...crop("b", 12, "旧码"), stale_period: true }]);
+  expect(current().version).not.toBe(first.version);
+  expect(await collector.refresh(first)).toBe("refresh_required");
+  expect(current().items[0]).toMatchObject({ publisherCount: 4, maxPrice: 17 });
+  store.delay("asia", "crops");
+  expect(current().status).toBe("delayed");
+  expect(await offers()).toHaveLength(4);
+  await regular(3, []);
+  expect(current()).toMatchObject({ status: "fresh", contactUntil: end, sample: { included: 0 } });
+  expect((await offers()).find((row) => row.uid === "a")?.lastSeenAt).toBe(
+    new Date(now).toISOString(),
+  );
+  vi.advanceTimersByTime(35_000);
+  entries = [{ ...best, stale_period: true }];
+  expect(await collector.refresh(refreshQuery("crops"))).toBeUndefined();
+  expect(current().items[0]).toMatchObject({ publisherCount: 3, maxPrice: 16, withCodeCount: 1 });
+  expect((await offers()).some((row) => row.uid === "a")).toBe(false);
+  batch++;
+  await regular(4, [crop("e", 9, "")]);
+  expect(current().items).toEqual([expect.objectContaining({ publisherCount: 1, maxPrice: 9 })]);
+  expect(await offers()).toMatchObject([{ uid: "e" }]);
+  expect(store.snapshot("asia", "furniture")?.board.items).toHaveLength(1);
+});
+
 test("国际服每轮复查上次末服，连续四轮让每服各优先一次", async () => {
   const first = new Set<string>();
   let last: string | undefined;
@@ -210,9 +343,9 @@ test("同物品并发立即合并，只重查指定商品，保留当期版本�
   expect(updated.contactUntil).toEqual(board.contactUntil);
   expect(updated.asOf).toEqual(board.asOf);
   expect(updated.checkedAt[9]).toEqual(new Date(Date.now()).toISOString());
-  expect(updated.items[0].publisherCount).toBe(3);
+  expect(updated.items[0].publisherCount).toBe(4);
   const rows = await store.candidates("asia", "furniture", q.version, key);
-  expect(rows.map((row) => row.goodsId)).toEqual([101, 102, 103]);
+  expect(rows.map((row) => row.goodsId)).toEqual([101, 101, 102, 103]);
   expect(await collector.refresh(q)).toBeUndefined();
   expect(options).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(30_000);
@@ -239,13 +372,19 @@ test("作物直接按物品 ID 补采，自动空结果冷却两分钟，手动�
   await collector.refresh(q);
   expect(list).toHaveBeenCalledTimes(3);
 });
-test("字典遗漏已知商品保留原报价，失败后的冷却不会误报刷新成功", async () => {
+test("字典未列出已知商品时合并其余商品，查询失败不误报刷新成功", async () => {
   const { collector, options, list } = prepare();
   await collector.runAll(4 * marketInterval);
-  const before = store.snapshot("asia", "furniture");
   const q = refreshQuery();
   list.mockClear();
   options.mockResolvedValueOnce([102]);
+  expect(await collector.refresh(q)).toBeUndefined();
+  expect(list.mock.calls).toEqual([["asia", "furniture", 102]]);
+  const before = store.snapshot("asia", "furniture");
+  expect(before?.board.items[0].publisherCount).toBe(2);
+  vi.advanceTimersByTime(31_000);
+  list.mockClear();
+  options.mockRejectedValueOnce(new CollectionError("upstream"));
   expect(await collector.refresh(q)).toBe("unavailable");
   expect(await collector.refresh(q)).toBe("rate_limited");
   expect(list).not.toHaveBeenCalled();
@@ -254,7 +393,7 @@ test("字典遗漏已知商品保留原报价，失败后的冷却不会误报�
   expect(await collector.refresh(q)).toBeUndefined();
   expect(list).toHaveBeenCalledTimes(3);
 });
-test("补采换批、品类错误及单品失败不污染原快照，账号限流暂停补采", async () => {
+test("补采先发现新批次时停止提供对应旧版，其他品类和区服独立，限流暂停补采", async () => {
   const { collector, list, start } = prepare();
   const original = list.getMockImplementation()!;
   list.mockImplementation(async (s, c, id) => {
@@ -265,16 +404,37 @@ test("补采换批、品类错误及单品失败不污染原快照，账号限�
   });
   await collector.runAll(4 * marketInterval);
   const q = refreshQuery();
-  const before = store.snapshot("asia", "furniture");
   expect(await collector.refresh(q)).toBe("refresh_required");
-  expect(store.snapshot("asia", "furniture")).toEqual(before);
+  expect(store.snapshot("asia", "furniture")).toBeUndefined();
+  expect(await store.candidates("asia", "furniture", q.version, key)).toEqual([]);
+  expect(store.snapshot("asia", "crops")?.board.status).toBe("fresh");
   expect(store.snapshot("europe", "furniture")?.board.status).toBe("fresh");
   expect(store.snapshot("europe", "clothing")).toBeUndefined();
   vi.advanceTimersByTime(31_000);
   start.mockRejectedValueOnce(new CollectionError("limited", Date.now() + 600000));
-  expect(await collector.refresh(q)).toBe("rate_limited");
-  expect(await collector.refresh(q)).toBe("disabled");
+  const crop = refreshQuery("crops");
+  expect(await collector.refresh(crop)).toBe("rate_limited");
+  expect(await collector.refresh(crop)).toBe("disabled");
   expect(store.available()).toBe(false);
+});
+test("无效截止时间、混服或品类不符的响应不能触发提前换批", async () => {
+  const { collector, list } = prepare();
+  const original = list.getMockImplementation()!;
+  await collector.runAll(4 * marketInterval);
+  const q = refreshQuery();
+  const before = store.snapshot("asia", "furniture");
+  const rows = await store.candidates("asia", "furniture", q.version, key);
+  for (const issue of ["region", "category", "deadline"]) {
+    const wrong = await original(issue === "region" ? "europe" : "asia", "furniture", 101);
+    wrong.cur_batch_id++;
+    if (issue === "category") wrong.entries[0].item.category_l1 = 5;
+    if (issue === "deadline") wrong.cur_refresh_end_time = String(now / 1000);
+    list.mockResolvedValueOnce(wrong);
+    vi.advanceTimersByTime(31_000);
+    expect(await collector.refresh(q)).toBe("unavailable");
+    expect(store.snapshot("asia", "furniture")).toEqual(before);
+    expect(await store.candidates("asia", "furniture", q.version, key)).toEqual(rows);
+  }
 });
 test("缺角色只跳过该服，每轮重新发现角色，主会话失效和限流隔离到对应账号", async () => {
   const { collector, start } = prepare();

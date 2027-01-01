@@ -10,7 +10,7 @@
 
 ## 市集行情
 
-[市集类型](src/market/index.ts)仅供网站与独立采集服务交换运行时样本。区服沿用 [GameServer](src/common/game-servers.ts)。动态行情和联系方式不进入资料集、网站资源或公开下载。请求与时效约束见[好星友市集](../../apps/market/README.md#查询)。
+[市集类型](src/market/index.ts)仅供网站与独立采集服务交换运行时样本。区服沿用 [GameServer](src/common/game-servers.ts)。动态行情和联系方式不进入资料集、网站资源或公开下载。请求与时效约束见[好星友市集](../../apps/market/README.md#查询与补采)。
 
 ## 资料集、图片与发布
 

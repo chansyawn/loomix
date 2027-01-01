@@ -2,7 +2,14 @@ import { expect, test } from "vite-plus/test";
 import { marketInterval } from "@loomix/schema/market";
 import { marketCatalog } from "./catalog.ts";
 import { offerPage } from "./offers.ts";
-import { collect, currentSnapshot, regions, upstreamList, type SourceList } from "./snapshot.ts";
+import {
+  collect,
+  currentSnapshot,
+  mergeItemOffers,
+  regions,
+  upstreamList,
+  type SourceList,
+} from "./snapshot.ts";
 
 const now = Date.UTC(2026, 11, 30);
 const catalog = marketCatalog({
@@ -101,6 +108,34 @@ test("去掉旧记录及重复项后区分空样本、无映射和部分缺失",
       .unmapped,
   ).toBe(1);
 });
+
+test("明确失效只撤销本批同一发布的对应商品，不伤及另一商品和重新发布的报价", () => {
+  const first = row(101, 200, "A", "old");
+  const second = row(102, 100, "A", "code");
+  const sample = (time: number, ...rows: SourceList["entries"]) =>
+    collect("asia", "clothing", [list(...rows)], catalog, time);
+  const original = sample(now, first, second);
+  const invalid = sample(
+    now + 30_000,
+    { ...first, stale_period: true },
+    { ...second, stale_period: true, batch_id: 41 },
+  );
+  expect(invalid.invalidated).toHaveLength(1);
+  const kept = mergeItemOffers(original.candidates, invalid);
+  expect(kept).toMatchObject([{ goodsId: 102, visitCode: "code" }]);
+  const update = sample(now + 60_000, row(101, 80, "A", "", "again"));
+  const fresh = mergeItemOffers(kept, update);
+  expect(fresh).toMatchObject([{ goodsId: 101, visitCode: null, price: 80 }]);
+  expect(mergeItemOffers(fresh, invalid)).toEqual(fresh);
+  for (const entries of [
+    [first, { ...first, stale_period: true }],
+    [{ ...first, stale_period: true }, first],
+  ]) {
+    const conflict = sample(now + 90_000, ...entries);
+    expect(conflict.candidates).toEqual([]);
+    expect(conflict.invalidated).toHaveLength(1);
+  }
+});
 test("混服、串品类、跨批、无效时间和缺失身份拒绝发布", () => {
   const entry = row(1, 30, "A");
   const sample = list(entry);
@@ -159,16 +194,19 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
   );
   expect(table.offers.map((x) => x.price)).toEqual([37, 38, 39, 40, 95]);
 });
-test("联系信息、价格、官方批次按最早截止时间分级失效", () => {
+test("常规采集延迟不截断报价和联系方式，官方批次到期后全部失效", () => {
   const rows = list(row(1, 12, "A", "demo"));
   const { snapshot } = collect("asia", "crops", [rows], catalog, now);
   const delayed = currentSnapshot(snapshot, now + marketInterval, true);
   expect(delayed.board).toMatchObject({
     status: "delayed",
-    contactUntil: null,
-    items: [{ withCodeCount: null, maxPriceWithCode: null, maxPrice: 12 }],
+    contactUntil: snapshot.board.refreshEndAt,
+    items: [{ withCodeCount: 1, maxPriceWithCode: 12, maxPrice: 12 }],
   });
-  expect(currentSnapshot(snapshot, now + 3 * marketInterval, true).board).toMatchObject({
+  expect(currentSnapshot(snapshot, now + 3 * marketInterval, true).board).toEqual(delayed.board);
+  expect(
+    currentSnapshot(snapshot, Date.parse(snapshot.board.refreshEndAt!), true).board,
+  ).toMatchObject({
     status: "unavailable",
     items: [],
   });

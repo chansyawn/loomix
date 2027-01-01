@@ -3,7 +3,13 @@ import { marketCategories, marketInterval, type MarketCategory } from "@loomix/s
 import { marketCatalog, type MarketCatalog } from "./catalog.ts";
 import { marketQuery, type RefreshQuery } from "./request.ts";
 import { serveMarket } from "./serve.ts";
-import { collect, regions, type Collection, type SourceList } from "./snapshot.ts";
+import {
+  collect,
+  regions,
+  type Collection,
+  type OfferChanges,
+  type SourceList,
+} from "./snapshot.ts";
 
 const cropPrices = new Map([
   [120027, 18],
@@ -85,20 +91,24 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
   return result;
 }
 
-export function demoItem(q: RefreshQuery, index: MarketCatalog) {
+export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
   const { itemId, category, server } = q;
   const goodsId = index.byItem.get(itemId)?.goodsIds[0] ?? null;
   const seed = Math.floor(Date.now() / 30000) % 10;
-  return Array.from({ length: category === "crops" ? 10 : 4 }, (_, i) => ({
+  const lastSeenAt = new Date().toISOString();
+  const candidates = Array.from({ length: category === "crops" ? 10 : 4 }, (_, i) => ({
     itemId,
     goodsId,
+    lastSeenAt,
+    publishId: `demo-${itemId}-${i}`,
     categoryL2Id: null,
     uid: ["DEMO", server, itemId, i].join("-"),
-    nickname: "Demo " + (i + 1),
+    nickname: "Demo " + (i + 101),
     price: category === "crops" ? (cropPrices.get(itemId) ?? 18) - (seed % 3) - i : 80 + seed + i,
-    visitCode: i === 0 && itemId !== 120054 ? null : "DEMO-" + (i + 1),
+    visitCode: i === 0 && itemId !== 120054 ? null : "DEMO-" + (i + 101),
     visitCodeExpiresAt: null,
   }));
+  return { candidates, invalidated: [] };
 }
 
 // 预览无持久化、无账号、无网络访问。用固定版本让翻页和切服可重复验证。

@@ -17,7 +17,7 @@ import { currentSnapshot, emptySnapshot, type Candidate, type Snapshot } from ".
 export type BoardStore = {
   snapshot: (category: MarketCategory) => Snapshot | undefined;
   categories: () => ShopCategories | null;
-  candidates: (category: MarketCategory, version: string) => Promise<Candidate[]>;
+  candidates: (category: MarketCategory, version: string, itemId?: number) => Promise<Candidate[]>;
   refresh: (query: RefreshQuery) => Promise<MarketProblem | undefined>;
   available: () => boolean;
   supported: boolean;
@@ -99,7 +99,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   const current = store.snapshot(category)?.board;
   if (current?.version !== q.version || !current.contactUntil || !current.asOf)
     return problem("refresh_required");
-  const rows = await store.candidates(category, q.version);
+  const rows = await store.candidates(category, q.version, itemId);
   // 解密期间可能已经完成单品刷新、换批、凭据轮换或撤回。
   const latest = store.snapshot(category)?.board;
   if (

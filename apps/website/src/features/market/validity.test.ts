@@ -39,7 +39,7 @@ test("任一品类到期时重读汇总，换批空档只提前复查一次，�
   } as const;
   const short = { ...fresh, contactUntil: new Date(now + 10_000).toISOString() };
   expect(boardTiming([fresh], now, false)).toEqual({
-    expires: now + 300_000,
+    expires: now + 900_000,
     refreshAt: now + 60_000,
   });
   expect(boardTiming([fresh, short], now, false)).toEqual({
@@ -54,6 +54,24 @@ test("任一品类到期时重读汇总，换批空档只提前复查一次，�
     boardTiming([{ ...delayed, status: "unsupported", asOf: null, validUntil: null }], now, true)
       .refreshAt,
   ).toBe(now + 60_000);
+});
+
+test("采集时间只触发重读，跨过常规采集间隔后仍保留明细到官方换批", () => {
+  const expires = now + 8 * 3_600_000;
+  const until = new Date(expires).toISOString();
+  const board = {
+    status: "fresh",
+    asOf: page.asOf,
+    validUntil: until,
+    contactUntil: until,
+  } as const;
+  expect(boardTiming([board], now + 299_000, false)).toEqual({ expires, refreshAt: now + 300_000 });
+  expect(boardTiming([board], now + 300_000, false)).toEqual({ expires, refreshAt: now + 360_000 });
+  expect(boardTiming([{ ...board, status: "delayed" }], expires - 1000, false)).toEqual({
+    expires,
+    refreshAt: expires,
+  });
+  expect(() => boardTiming([board], expires, false)).toThrow();
 });
 
 test("作废不同服、物品、版本或页码的晚到响应，联系方式到期当刻停止使用", () => {
@@ -93,6 +111,7 @@ test("码的独立期限只能缩短展示窗口，等待时间遵从数字和�
   const offer: MarketOffer = {
     uid: "sample",
     nickname: "Example",
+    lastSeenAt: page.asOf,
     price: 10,
     goodsId: null,
     visitCode: "demo",
@@ -155,6 +174,7 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
       {
         nickname: "private",
         uid: "demo",
+        lastSeenAt: checked,
         visitCode: "hidden",
         price: 10,
         goodsId: 123,

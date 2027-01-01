@@ -26,7 +26,7 @@ type Props = {
 
 export function RefreshOffer(props: Props) {
   const { board, server, item } = props;
-  if (!board.version || !board.contactUntil || board.status !== "fresh") return null;
+  if (!board.version || !board.contactUntil) return null;
   const url = marketUrl(server, item.category + "/" + item.id + "/offers?version=" + board.version);
   return <RefreshButton key={url} {...props} url={url} deadline={board.contactUntil} />;
 }

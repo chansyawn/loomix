@@ -52,6 +52,7 @@ test("反转收购价排序时仍然同价优先展示星空码，保持原始�
   const row = (uid: string, price: number, visitCode: string | null = null): MarketOffer => ({
     nickname: uid,
     uid,
+    lastSeenAt: new Date(0).toISOString(),
     price,
     goodsId: null,
     visitCode,

@@ -32,13 +32,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test("演示数据每五分钟替换样本和联系方式，保留同一调价时段", () => {
+test("定时采集换版本，报价与联系方式共用本次调价时间", () => {
   const time = Date.parse("2026-12-31T21:07:00+08:00");
   const first = demoCollection("cn", "crops", time).snapshot.board;
   const next = demoCollection("cn", "crops", time + marketInterval).snapshot.board;
   expect(first.refreshEndAt).toBe("2027-01-01T04:00:00.000Z");
-  expect(first.contactUntil).toBe("2026-12-31T13:10:00.000Z");
-  expect(next.contactUntil).toBe("2026-12-31T13:15:00.000Z");
+  expect(first.contactUntil).toBe(first.refreshEndAt);
+  expect(next.contactUntil).toBe(first.refreshEndAt);
+  expect(next.validUntil).toBe(first.refreshEndAt);
   expect(next.version).not.toBe(first.version);
   expect(next.batchId).toBe(first.batchId);
   expect(next.refreshEndAt).toBe(first.refreshEndAt);
@@ -74,6 +75,8 @@ test("按五服读取匿名样本、整页报价和单品明细，版本过期�
     const quotes = (await page.json()) as CropQuotes;
     expect(quotes).toMatchObject({ server, page: 1, matchedOfferCount: 27, hasMore: true });
     expect(quotes.offers).toHaveLength(20);
+    expect(quotes.offers[0].lastSeenAt).toBe(crops.asOf);
+    expect(quotes.offers[0]).not.toHaveProperty("publishId");
     const next = (await (
       await demoResponse(request(root + "/offers?page=2&version=" + crops.version))
     ).json()) as CropQuotes;
@@ -234,29 +237,40 @@ test("账号与快照状态决定明细和补采，解密过程中到期或切�
       await serveMarket(get, {
         ...store,
         candidates: async () => {
-          vi.setSystemTime(now + marketInterval);
+          vi.setSystemTime(Date.parse(board.refreshEndAt!));
           return [];
         },
       })
     ).status,
   ).toBe(409);
 });
-test("缓存不跨有效期，停发联系信息时同时清除带码统计", async () => {
+test("缓存不跨下次采集和本批截止时间，更新延迟时仍能查看同批报价", async () => {
   const { store, board } = fixture();
   const shop = { kind: "shop", server: "asia" } as const;
   const ttl = async () => (await serveMarket(shop, store)).headers.get("Cache-Control");
   expect(await ttl()).toContain("max-age=60");
-  vi.setSystemTime(Date.parse(board.contactUntil!) - 9500);
+  vi.setSystemTime(Date.parse(board.asOf!) + marketInterval - 9500);
   expect(await ttl()).toContain("max-age=9");
   vi.setSystemTime(now + marketInterval);
   expect(await ttl()).toBe("private, no-store");
   expect(await (await serveMarket(shop, store)).json()).toMatchObject({
     furniture: {
       status: "delayed",
+      contactUntil: board.refreshEndAt,
+      items: board.items,
+    },
+  });
+  vi.setSystemTime(now + 4 * marketInterval);
+  const query = { ...refresh, version: board.version!, kind: "offers", page: 1 } as const;
+  expect((await serveMarket(query, store)).status).toBe(200);
+  const paused = { ...store, available: () => false };
+  expect(await (await serveMarket(shop, paused)).json()).toMatchObject({
+    furniture: {
       contactUntil: null,
       items: board.items.map(() => ({ withCodeCount: null })),
     },
   });
+  expect((await serveMarket(query, paused)).status).toBe(403);
   vi.setSystemTime(Date.parse(board.validUntil!));
   expect(await (await serveMarket(shop, store)).json()).toMatchObject({
     furniture: { status: "unavailable", contactUntil: null, items: [] },

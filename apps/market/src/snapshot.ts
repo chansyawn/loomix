@@ -43,13 +43,52 @@ export const upstreamList = z.object({
   entries: entry.array().max(500),
 });
 export type SourceList = z.output<typeof upstreamList>;
-export type Candidate = MarketOffer & { itemId: number; categoryL2Id: number | null };
+export type Candidate = MarketOffer & {
+  itemId: number;
+  categoryL2Id: number | null;
+  publishId: string;
+};
+type Publication = Pick<Candidate, "itemId" | "goodsId" | "publishId">;
+export type OfferChanges = { candidates: Candidate[]; invalidated: Publication[] };
 export type Snapshot = {
   category: MarketCategory;
   board: MarketBoard<CropItem | ShopItem>;
   filterItemIds: number[] | null;
 };
-export type Collection = { snapshot: Snapshot; candidates: Candidate[]; unmapped: number };
+export type Collection = OfferChanges & { snapshot: Snapshot; unmapped: number };
+
+// 一次查询可能同时命中同一玩家的多个商品，保留这一组供筛选和选优。
+// 未再次出现的玩家继续保留。失效标记只撤销对应商品的那条发布。
+export function mergeItemOffers(previous: Candidate[], changes: OfferChanges) {
+  const updated = new Set(changes.candidates.map((row) => row.uid));
+  const revoked = new Set(changes.invalidated.map(publicationKey));
+  return previous
+    .filter((row) => !updated.has(row.uid) && (!revoked.size || !revoked.has(publicationKey(row))))
+    .concat(changes.candidates);
+}
+
+function publicationKey(row: Publication) {
+  return JSON.stringify([row.publishId, row.goodsId ?? row.itemId]);
+}
+
+// 提前换批同样会清理明细，使用批次信息前必须确认响应归属。
+export function checkListScope(
+  server: GameServer,
+  category: MarketCategory,
+  list: SourceList,
+  asOf: number,
+) {
+  const end = Number(list.cur_refresh_end_time) * 1000;
+  if (!Number.isSafeInteger(end) || end <= asOf) throw new Error("无效的行情截止时间");
+  const expected = category === "crops" ? 0 : categoryNumber[category];
+  if (
+    list.entries.some(
+      ({ publisher, item }) =>
+        publisher.region_name !== regions[server] || item.category_l1 !== expected,
+    )
+  )
+    throw new Error("行情区服或品类不一致");
+}
 
 export function aggregate(category: MarketCategory, rows: Candidate[]) {
   const grouped = new Map<number, Candidate[]>();
@@ -89,14 +128,15 @@ export function collect(
   filterItemIds: number[] | null = null,
 ): Collection {
   const first = lists[0];
-  const end = Number(first?.cur_refresh_end_time) * 1000;
-  if (!first || !Number.isSafeInteger(end) || end <= asOf) throw new Error("无效的行情截止时间");
-  const seen = new Set<string>();
-  const candidates: Candidate[] = [];
+  if (!first) throw new Error("缺少行情列表");
+  const seen = new Map<string, Candidate>();
+  const invalidated = new Map<string, Publication>();
+  const lastSeenAt = new Date(asOf).toISOString();
   let received = 0,
     expired = 0,
     unmapped = 0;
   for (const list of lists) {
+    checkListScope(server, category, list, asOf);
     if (
       list.cur_batch_id !== first.cur_batch_id ||
       list.cur_refresh_end_time !== first.cur_refresh_end_time
@@ -105,18 +145,10 @@ export function collect(
     for (const row of list.entries) {
       received++;
       const { item, publisher } = row;
-      if (
-        publisher.region_name !== regions[server] ||
-        item.category_l1 !== (category === "crops" ? 0 : categoryNumber[category])
-      )
-        throw new Error("行情区服或品类不一致");
-      if (row.stale_period || row.batch_id !== list.cur_batch_id) {
+      if (row.batch_id !== list.cur_batch_id) {
         expired++;
         continue;
       }
-      const key = JSON.stringify([row.publish_id, item.item_id]);
-      if (seen.has(key)) continue;
-      seen.add(key);
       const goods = catalog.byGoods.get(item.item_id);
       const itemId =
         category === "crops"
@@ -126,13 +158,26 @@ export function collect(
           : goods?.category === category
             ? goods.itemId
             : null;
+      if (row.stale_period) expired++;
       if (!itemId) {
-        unmapped++;
+        if (!row.stale_period) unmapped++;
         continue;
       }
-      candidates.push({
+      const publication = {
         itemId,
         goodsId: category === "crops" ? null : item.item_id,
+        publishId: row.publish_id,
+      };
+      const key = publicationKey(publication);
+      if (row.stale_period) {
+        invalidated.set(key, publication);
+        seen.delete(key);
+        continue;
+      }
+      if (seen.has(key) || invalidated.has(key)) continue;
+      seen.set(key, {
+        ...publication,
+        lastSeenAt,
         categoryL2Id: item.category_l2 || null,
         price: item.price,
         uid: publisher.uid,
@@ -142,17 +187,18 @@ export function collect(
       });
     }
   }
+  const candidates = [...seen.values()];
   if (unmapped && unmapped >= candidates.length) throw new Error("商品映射异常");
-  const until = (ms: number) => new Date(Math.min(end, asOf + ms)).toISOString();
+  const refreshEndAt = new Date(Number(first.cur_refresh_end_time) * 1000).toISOString();
   const board: MarketBoard<CropItem | ShopItem> = {
     status: "fresh",
     coverage: "sample",
     version: crypto.randomUUID(),
     batchId: String(first.cur_batch_id),
-    refreshEndAt: new Date(end).toISOString(),
-    asOf: new Date(asOf).toISOString(),
-    validUntil: until(3 * marketInterval),
-    contactUntil: until(marketInterval),
+    refreshEndAt,
+    asOf: lastSeenAt,
+    validUntil: refreshEndAt,
+    contactUntil: refreshEndAt,
     sample: { received, expired, included: candidates.length },
     items: aggregate(category, candidates),
     checkedAt: {},
@@ -160,6 +206,7 @@ export function collect(
   return {
     snapshot: { board, category, filterItemIds },
     candidates,
+    invalidated: [...invalidated.values()],
     unmapped,
   };
 }
@@ -184,13 +231,12 @@ export function emptySnapshot(category: MarketCategory, unsupported = false): Sn
   };
 }
 
-export function withoutContacts(snapshot: Snapshot, delayed: boolean): Snapshot {
+function withoutContacts(snapshot: Snapshot): Snapshot {
   const { board } = snapshot;
   return {
     ...snapshot,
     board: {
       ...board,
-      status: delayed ? "delayed" : board.status,
       contactUntil: null,
       items: board.items.map((item) =>
         "maxPriceWithCode" in item
@@ -205,9 +251,11 @@ export function currentSnapshot(snapshot: Snapshot, now: number, contacts: boole
   const { board, category } = snapshot;
   if (!board.asOf) return snapshot;
   if (!board.validUntil || Date.parse(board.validUntil) <= now) return emptySnapshot(category);
-  if (now >= Date.parse(board.asOf) + marketInterval || board.status === "delayed")
-    return withoutContacts(snapshot, true);
+  const current: Snapshot =
+    now >= Date.parse(board.asOf) + marketInterval
+      ? { ...snapshot, board: { ...board, status: "delayed" } }
+      : snapshot;
   if (!contacts || !board.contactUntil || Date.parse(board.contactUntil) <= now)
-    return withoutContacts(snapshot, false);
-  return snapshot;
+    return withoutContacts(current);
+  return current;
 }

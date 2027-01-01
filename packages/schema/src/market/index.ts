@@ -45,6 +45,7 @@ export type ShopOverview = {
 export type MarketOffer = {
   uid: string;
   nickname: string;
+  lastSeenAt: string;
   price: number;
   goodsId: number | null;
   visitCode: string | null;

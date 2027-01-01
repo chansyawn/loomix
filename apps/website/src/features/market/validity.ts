@@ -18,11 +18,14 @@ export function boardTiming(boards: Timing[], now: number, justExpired: boolean)
   for (const board of boards) {
     for (const value of [board.contactUntil, board.validUntil])
       if (value) expires = Math.min(expires, Date.parse(value));
-    if (board.status === "fresh" && board.asOf)
-      expires = Math.min(expires, Date.parse(board.asOf) + marketInterval);
+    // 到了采集时间就重读汇总，等待新版本时仍可使用本批报价。
+    if (board.status === "fresh" && board.asOf) {
+      const next = Date.parse(board.asOf) + marketInterval;
+      if (next > now) refreshAt = Math.min(refreshAt, next);
+    }
     // 上轮到期与下一轮写入之间可能有几秒空档，只在跨过边界时提前复查一次。
     if (justExpired && (board.status === "delayed" || board.status === "unavailable"))
-      refreshAt = now + 8000;
+      refreshAt = Math.min(refreshAt, now + 8000);
   }
   if (!(expires > now)) throw new Error("行情已过期");
   return { expires, refreshAt: Math.min(expires, refreshAt) };

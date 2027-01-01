@@ -17,12 +17,13 @@ function stable(a: Candidate, b: Candidate) {
 function publicOffer({
   uid,
   nickname,
+  lastSeenAt,
   price,
   goodsId,
   visitCode,
   visitCodeExpiresAt,
 }: Candidate): MarketOffer {
-  return { uid, nickname, price, goodsId, visitCode, visitCodeExpiresAt };
+  return { uid, nickname, lastSeenAt, price, goodsId, visitCode, visitCodeExpiresAt };
 }
 
 export function offerPage(

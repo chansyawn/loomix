@@ -30,7 +30,7 @@ function MarketTime({
       label={label}
       content={
         <span className="grid gap-1 text-center text-pretty tabular-nums">
-          {delayed && <strong>{m.market_delayed()}</strong>}
+          {delayed && !board.contactUntil && <strong>{m.market_delayed()}</strong>}
           {stamp.sample}
           {stamp.change && (
             <span>
@@ -38,7 +38,7 @@ function MarketTime({
               {stamp.change.detail}
             </span>
           )}
-          {kind === "crops" && <span>{m.market_sample_max()}</span>}
+          <span>{kind === "crops" ? m.market_sample_max() : m.market_shop_sample()}</span>
         </span>
       }
     >

@@ -38,7 +38,7 @@ export function updateLabel(asOf: number, now: number) {
     : m.market_just_updated();
 }
 
-function changeTime(server: GameServer, end: number, now: number) {
+export function changeTime(server: GameServer, end: number, now: number) {
   const local = serverTime(server, end);
   const days = Math.floor(local / day) - Math.floor(serverTime(server, now) / day);
   const time = marketTime(server, end);

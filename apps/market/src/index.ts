@@ -26,12 +26,8 @@ export class MarketAccount extends DurableObject<Env> {
     await this.scheduleCleanup();
   }
   private async scheduleCleanup() {
-    const [result] = this.ctx.storage.sql
-      .exec<{ due: number | null }>(
-        "SELECT min(deadline) AS due FROM snapshots WHERE contacts IS NOT NULL",
-      )
-      .toArray();
-    if (result.due) await this.ctx.storage.setAlarm(result.due);
+    const deadline = this.store.nextDeadline();
+    if (deadline) await this.ctx.storage.setAlarm(deadline);
   }
 
   async update(account: Account, scheduled: number) {
@@ -62,7 +58,7 @@ export class MarketAccount extends DurableObject<Env> {
       catalog,
       snapshot: (c) => (enabled() ? store.snapshot(server, c) : undefined),
       categories: () => (enabled() ? store.categories(server) : null),
-      candidates: (c, version) => store.candidates(server, c, version, cfg!.key),
+      candidates: (c, version, itemId) => store.candidates(server, c, version, cfg!.key, itemId),
       refresh: (query) => new Collector(store, cfg!, catalog, this.tasks).refresh(query),
     });
     if (cfg?.demo) response.headers.set("X-Loomix-Sample", "demo");

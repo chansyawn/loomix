@@ -11,7 +11,14 @@ import { CollectionError, failure, MarketClient } from "./client.ts";
 import { demoCollection, demoItem } from "./demo.ts";
 import type { RefreshQuery } from "./request.ts";
 import { initialSession } from "./session.ts";
-import { collect, type Candidate, type Snapshot, type SourceList } from "./snapshot.ts";
+import {
+  checkListScope,
+  collect,
+  type Collection,
+  type OfferChanges,
+  type Snapshot,
+  type SourceList,
+} from "./snapshot.ts";
 import type { MarketStorage, Run } from "./storage.ts";
 import type { AccountTasks } from "./tasks.ts";
 
@@ -127,7 +134,7 @@ export class Collector {
     client: MarketClient,
     server: GameServer,
     category: MarketCategory,
-  ) {
+  ): Promise<Collection> {
     let ids: number[] | null = null;
     const dict = category === "crops" ? this.store.dictionary(server, category) : undefined;
     if (category === "crops") {
@@ -140,8 +147,11 @@ export class Collector {
     for (const id of ids ?? [0]) {
       const list = await client.list(server, category, id);
       if (dict && String(list.cur_batch_id) !== dict.batch) {
-        if (this.store.active(run)) this.store.clearDictionary(server, category);
-        throw new CollectionError("format");
+        // 官方提前换批，旧作物字典也已失效。重新获取字典后再采一遍。
+        if (!this.store.active(run)) throw new CollectionError("cancelled");
+        checkListScope(server, category, list, Date.now());
+        this.store.discardBatch(server, category, dict.batch);
+        return this.sample(run, client, server, category);
       }
       lists.push(list);
     }
@@ -212,7 +222,7 @@ export class Collector {
     if (attempt === "limited") return "rate_limited";
     if (attempt === "reuse") return;
     try {
-      const rows = demo
+      const changes = demo
         ? demoItem(q, this.catalog)
         : await this.withRole(
             server,
@@ -220,9 +230,15 @@ export class Collector {
             (client) => this.itemRows(q, snapshot, client),
             Math.min(deadline, Date.parse(snapshot.board.contactUntil!)),
           );
-      if (!active() || !(await this.store.replaceItem(q, rows, key, attempt)))
+      if (!active() || !(await this.store.mergeItem(q, changes, key, attempt)))
         return "refresh_required";
-      console.log("市集补采", { server, category, itemId, automatic, included: rows.length });
+      console.log("市集补采", {
+        server,
+        category,
+        itemId,
+        automatic,
+        included: changes.candidates.length,
+      });
       return;
     } catch (error) {
       const { reason } = failure(error);
@@ -236,7 +252,7 @@ export class Collector {
     q: RefreshQuery,
     snapshot: Snapshot,
     client: MarketClient,
-  ): Promise<Candidate[]> {
+  ): Promise<OfferChanges> {
     const { server, category, itemId } = q;
     let ids = [itemId];
     if (category !== "crops") {
@@ -246,28 +262,23 @@ export class Collector {
       const available = await client.options(server, category, name);
       if (!available) throw new CollectionError("format");
       ids = goods.goodsIds.filter((id) => available.includes(id));
-      // 搜索字典未覆盖已知商品时，不能把不完整的查询当成售罄。
-      const known = snapshot.board.items.find((item) => item.itemId === itemId);
-      if (
-        known &&
-        "sources" in known &&
-        known.sources.some((source) => !ids.includes(source.goodsId))
-      )
-        throw new CollectionError("format");
-      if (!ids.length) return [];
+      if (!ids.length) return { candidates: [], invalidated: [] };
     }
     const lists: SourceList[] = [];
     for (const id of ids) {
       const list = await client.list(server, category, id);
-      if (
-        String(list.cur_batch_id) !== snapshot.board.batchId ||
-        Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.refreshEndAt!)
-      )
+      if (String(list.cur_batch_id) !== snapshot.board.batchId) {
+        checkListScope(server, category, list, Date.now());
+        if (this.store.snapshot(server, category)?.board.version === q.version)
+          this.store.discardBatch(server, category, snapshot.board.batchId!);
+        throw new CollectionError("cancelled");
+      }
+      if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.refreshEndAt!))
         throw new CollectionError("cancelled");
       lists.push(list);
     }
-    const { candidates } = collect(server, category, lists, this.catalog, Date.now());
+    const { candidates, invalidated } = collect(server, category, lists, this.catalog, Date.now());
     if (candidates.some((c) => c.itemId !== itemId)) throw new CollectionError("format");
-    return candidates;
+    return { candidates, invalidated: invalidated.filter((row) => row.itemId === itemId) };
   }
 }

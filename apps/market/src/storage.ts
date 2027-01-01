@@ -8,13 +8,8 @@ import {
   type ShopCategories,
 } from "@loomix/schema/market";
 import type { RefreshQuery } from "./request.ts";
-import {
-  aggregate,
-  withoutContacts,
-  type Snapshot,
-  type Candidate,
-  type Collection,
-} from "./snapshot.ts";
+import { BatchStorage } from "./batch-storage.ts";
+import type { Collection, OfferChanges } from "./snapshot.ts";
 import { decrypt, encrypt, type Session } from "./session.ts";
 
 export type Run = { slot: number; until: number; id: string; fingerprint: string };
@@ -26,11 +21,10 @@ const keyFor = (server: GameServer, c: MarketCategory) => server + "/" + c;
 
 export class MarketStorage {
   readonly db: DurableObjectStorage;
+  private readonly batches: BatchStorage;
   constructor(db: DurableObjectStorage) {
     this.db = db;
-    db.sql.exec(
-      "CREATE TABLE IF NOT EXISTS snapshots (key TEXT PRIMARY KEY, summary TEXT NOT NULL, contacts BLOB, deadline INTEGER NOT NULL)",
-    );
+    this.batches = new BatchStorage(db);
   }
   matches(fingerprint: string) {
     return this.db.kv.get<string>("fingerprint") === fingerprint;
@@ -64,7 +58,7 @@ export class MarketStorage {
         }
       }
       if (fingerprint) state.put("fingerprint", fingerprint);
-      this.db.sql.exec("DELETE FROM snapshots");
+      this.db.sql.exec("DELETE FROM batches");
     });
   }
   start(slot: number, fingerprint: string, now: number) {
@@ -103,38 +97,31 @@ export class MarketStorage {
     if (active() && this.matches(fingerprint)) this.db.kv.put("session", { fingerprint, data });
   }
   snapshot(server: GameServer, c: MarketCategory) {
-    const [row] = this.db.sql
-      .exec<{ summary: string }>("SELECT summary FROM snapshots WHERE key=?", keyFor(server, c))
-      .toArray();
-    return row ? (JSON.parse(row.summary) as Snapshot) : undefined;
+    return this.batches.snapshot(keyFor(server, c));
   }
-  async candidates(server: GameServer, c: MarketCategory, version: string, key: CryptoKey) {
+  async candidates(
+    server: GameServer,
+    c: MarketCategory,
+    version: string,
+    key: CryptoKey,
+    itemId?: number,
+  ) {
     const id = keyFor(server, c);
-    if (this.snapshot(server, c)?.board.version !== version) return [];
-    const [row] = this.db.sql
-      .exec<{ contacts: ArrayBuffer | null }>(
-        "SELECT contacts FROM snapshots WHERE key=? AND deadline>?",
-        id,
-        Date.now(),
-      )
-      .toArray();
-    return row?.contacts ? decrypt<Candidate[]>(key, id + "/" + version, row.contacts) : [];
+    const board = this.batches.snapshot(id)?.board;
+    if (board?.version !== version || !board.batchId) return [];
+    return this.batches.read(id, board.batchId, key, itemId);
   }
-  async save(run: Run, server: GameServer, { snapshot, candidates }: Collection, key: CryptoKey) {
+  async save(run: Run, server: GameServer, collection: Collection, key: CryptoKey) {
+    const { snapshot } = collection;
     const { category, board } = snapshot;
     const id = keyFor(server, category);
-    const deadline = Date.parse(board.contactUntil!);
-    const encrypted = await encrypt(key, id + "/" + board.version, candidates);
+    const deadline = Date.parse(board.refreshEndAt!);
     if (!this.active(run) || !(deadline > Date.now())) return false;
-    const previous = this.snapshot(server, category)?.board;
-    if (previous?.asOf && previous.asOf >= board.asOf!) return false;
-    this.db.sql.exec(
-      "INSERT OR REPLACE INTO snapshots VALUES(?,?,?,?)",
-      id,
-      JSON.stringify(snapshot),
-      encrypted,
-      deadline,
-    );
+    const previous = this.batches.snapshot(id);
+    if (previous?.board.asOf && previous.board.asOf >= board.asOf!) return false;
+    const write = await this.batches.prepare(id, previous, snapshot, collection, key);
+    if (!this.active(run) || !(deadline > Date.now())) return false;
+    this.db.transactionSync(write);
     this.db.kv.delete("fail/" + id);
     return true;
   }
@@ -159,16 +146,15 @@ export class MarketStorage {
     return attempt;
   }
 
-  async replaceItem(q: RefreshQuery, rows: Candidate[], key: CryptoKey, attempt: Attempt) {
+  async mergeItem(q: RefreshQuery, changes: OfferChanges, key: CryptoKey, attempt: Attempt) {
     const { server, category, version, itemId } = q;
     const snapshot = this.snapshot(server, category);
     if (!snapshot || snapshot.board.version !== version || !snapshot.board.contactUntil)
       return false;
     const { board } = snapshot;
     const id = keyFor(server, category);
-    const previous = await this.candidates(server, category, version, key);
-    const candidates = previous.filter((row) => row.itemId !== itemId).concat(rows);
-    const encrypted = await encrypt(key, id + "/" + version, candidates);
+    board.checkedAt[itemId] = new Date(Date.now()).toISOString();
+    const write = await this.batches.prepare(id, snapshot, snapshot, changes, key);
     const latest = this.snapshot(server, category)?.board;
     if (
       latest?.version !== version ||
@@ -177,20 +163,12 @@ export class MarketStorage {
       !this.available()
     )
       return false;
-    // 单品补采不延长其他报价的时效，也不重置其他物品的分页。
-    board.items = aggregate(category, candidates);
-    board.checkedAt[itemId] = new Date(Date.now()).toISOString();
     this.db.transactionSync(() => {
-      this.db.sql.exec(
-        "UPDATE snapshots SET summary=?, contacts=? WHERE key=?",
-        JSON.stringify(snapshot),
-        encrypted,
-        id,
-      );
+      write();
       const recent = this.db.kv.get<Attempt[]>("attempts") ?? [];
       const match = recent.find((a) => a.key === attempt.key && a.time === attempt.time);
       if (match) {
-        match.empty = rows.length === 0;
+        match.empty = changes.candidates.length === 0;
         match.time = Date.now();
         this.db.kv.put("attempts", recent);
       }
@@ -202,8 +180,8 @@ export class MarketStorage {
     const row = this.snapshot(server, c);
     if (row)
       this.db.sql.exec(
-        "UPDATE snapshots SET summary=?,contacts=NULL,deadline=0 WHERE key=?",
-        JSON.stringify(withoutContacts(row, true)),
+        "UPDATE batches SET summary=? WHERE key=?",
+        JSON.stringify({ ...row, board: { ...row.board, status: "delayed" } }),
         id,
       );
     const failures = (this.db.kv.get<number>("fail/" + id) ?? 0) + 1;
@@ -211,17 +189,24 @@ export class MarketStorage {
     return failures;
   }
   expire(now: number) {
-    this.db.sql.exec(
-      "UPDATE snapshots SET contacts=NULL WHERE contacts IS NOT NULL AND deadline<=?",
-      now,
-    );
+    this.db.sql.exec("DELETE FROM batches WHERE deadline<=?", now);
+  }
+  nextDeadline() {
+    return this.db.sql
+      .exec<{ due: number | null }>("SELECT min(deadline) AS due FROM batches")
+      .toArray()[0].due;
   }
   dictionary(server: GameServer, c: MarketCategory) {
     const cached = this.db.kv.get<Dictionary>("dict/" + keyFor(server, c));
     return cached && Date.now() < cached.until ? cached : undefined;
   }
-  clearDictionary(server: GameServer, c: MarketCategory) {
-    this.db.kv.delete("dict/" + keyFor(server, c));
+  discardBatch(server: GameServer, c: MarketCategory, batch: string) {
+    const id = keyFor(server, c);
+    this.db.transactionSync(() => {
+      if (this.dictionary(server, c)?.batch === batch) this.db.kv.delete("dict/" + id);
+      if (this.snapshot(server, c)?.board.batchId === batch)
+        this.db.sql.exec("DELETE FROM batches WHERE key=?", id);
+    });
   }
   setDictionary(server: GameServer, c: MarketCategory, dictionary: Dictionary) {
     this.db.kv.put("dict/" + keyFor(server, c), dictionary);
