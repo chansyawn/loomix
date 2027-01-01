@@ -8,7 +8,6 @@
 
 - **本地预览**　按[客户端资源提取](../../tools/extraction/README.md#提取打包与本地安装)安装本地资源，运行 `vp run website#build -- --mode local-resources`，再到 `apps/website` 运行 `vp preview --mode local-resources`。远程资源的跨域加载在 PR 预览中验收。
 - **界面验收**　开发时打开[设计系统](http://localhost:3250/zh-hans/dev/design)，按[网站视觉设计](DESIGN.md#设计验收)对照实际页面。新增共享用法时优先更新[已有示例](src/features/dev/design/)。
-- **市集账号失效模拟**　开发服务器上打开[本轮未结束](http://localhost:3250/zh-hans?marketDebug=paused)或[本轮已结束](http://localhost:3250/zh-hans?marketDebug=expired)。站内跳转保留参数，顶部可切换或退出模拟。模拟请求使用独立样本，不读写联调账号和行情缓存。
 
 ## 开发约定
 

@@ -8,7 +8,6 @@ import {
   validItemResult,
 } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
-import { fetchDebugMarket } from "@/features/dev/market";
 import type { GameServer } from "@loomix/schema/game-servers";
 import type { SelectedItem } from "./format";
 import {
@@ -25,7 +24,6 @@ import {
 type ResultMap = { crops: CropOverview; shop: ShopOverview };
 type Board = keyof ResultMap;
 type Result<K extends Board = Board> = ResultMap[K] | null | undefined;
-export const fetchMarket = import.meta.env.DEV ? fetchDebugMarket : fetch;
 
 export function marketUrl(server: GameServer, path: string) {
   return marketPrefix + server + "/" + path;
@@ -61,7 +59,7 @@ function createStore(server: GameServer, kind: Board) {
     }
     pending = true;
     try {
-      const response = await fetchMarket(marketUrl(server, kind), {
+      const response = await fetch(marketUrl(server, kind), {
         cache: force ? "reload" : "default",
         headers: force ? { "Cache-Control": "no-cache" } : undefined,
         signal: AbortSignal.timeout(10_000),
@@ -233,7 +231,7 @@ async function submitRefresh(url: string, deadline: string, automatic: boolean) 
   if (Date.now() >= Date.parse(deadline)) return 409;
   if (Date.now() < refreshAfter) return 429;
   try {
-    const response = await fetchMarket(url + (automatic ? "&ifEmpty=true" : ""), {
+    const response = await fetch(url + (automatic ? "&ifEmpty=true" : ""), {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(37_000),

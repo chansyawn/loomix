@@ -1,7 +1,6 @@
 import { isPreviewHostname } from "@/features/preview/domain";
-import { marketDebug, marketDebugHeader } from "@/features/dev/market";
 import { marketQuery, problem } from "market/request";
-import { demoOutageResponse, demoResponse } from "market/demo";
+import { demoResponse } from "market/demo";
 
 type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 export type MarketBindings = {
@@ -31,10 +30,6 @@ export async function marketGateway(
     signal: AbortSignal.timeout(refresh ? 35_000 : 8000),
   });
   try {
-    if (import.meta.env.DEV) {
-      const mode = marketDebug(request.headers.get(marketDebugHeader));
-      if (mode) return await demoOutageResponse(query, mode);
-    }
     // 预览仅使用样例，不依赖 Cloudflare 是否继承了某个生产绑定。
     if (isPreviewHostname(url.hostname)) return await demoResponse(internal);
     if (!env.MARKET) return problem("unavailable");

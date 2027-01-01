@@ -6,7 +6,7 @@ import {
   hasMarketData,
   type ItemOffers,
 } from "@loomix/schema/market";
-import { demoCollection, demoItem, demoOutageResponse, demoResponse } from "./demo.ts";
+import { demoCollection, demoItem, demoResponse } from "./demo.ts";
 import { marketCatalog } from "./catalog.ts";
 import { marketQuery, type RefreshQuery } from "./request.ts";
 import { serveMarket, type BoardStore } from "./serve.ts";
@@ -55,37 +55,6 @@ test("演示菜市在服务器时间 12 点和 20 点换批，家具和服饰在
     expect(after.batchId).not.toBe(before.batchId);
     expect(after.board.endsAt).toBe(new Date(time + hours * 3_600_000).toISOString());
   }
-});
-
-test("暂停模拟在同一批次内固定版本和报价时间，跨过调价时间后拒绝上轮版本", async () => {
-  const overview = async () => {
-    const res = await demoOutageResponse({ kind: "crops", server: "cn" }, "paused");
-    const { crops } = (await res.json()) as CropOverview;
-    if (!hasMarketData(crops)) throw new Error("缺少暂停样本");
-    return crops;
-  };
-  const first = await overview();
-  const details = () =>
-    demoOutageResponse(
-      {
-        kind: "offers",
-        category: "crops",
-        server: "cn",
-        version: first.version,
-        itemId: 120027,
-        onlyWithCode: true,
-      },
-      "paused",
-    );
-  vi.advanceTimersByTime(2 * marketInterval);
-  expect(await overview()).toEqual(first);
-  expect(await (await details()).json()).toMatchObject({
-    version: first.version,
-    updatedAt: first.updatedAt,
-  });
-  vi.setSystemTime(Date.parse(first.endsAt));
-  expect((await details()).status).toBe(409);
-  expect((await overview()).version).not.toBe(first.version);
 });
 
 test("五服演示 UID 和星空码格式接近市集样本，换版和重复补采时保持稳定", () => {

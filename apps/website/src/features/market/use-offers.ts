@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { GameServer } from "@loomix/schema/game-servers";
 import type { ActiveBoard, ActiveCropBoard, ItemOffers, ShopItem } from "@loomix/schema/market";
-import { fetchMarket, marketUrl, refreshOffers, useRefreshAvailableAt } from "./data";
+import { marketUrl, refreshOffers, useRefreshAvailableAt } from "./data";
 import { offerSummary, sortOffers, type SelectedItem } from "./format";
 import {
   activeOffers,
@@ -132,7 +132,7 @@ function useOffers(
         return;
       }
       try {
-        const response = await fetchMarket(path, {
+        const response = await fetch(path, {
           cache: "no-store",
           signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
         });

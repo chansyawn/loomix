@@ -1,7 +1,7 @@
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
 import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
 import { marketCatalog, type MarketCatalog } from "./catalog.ts";
-import { marketQuery, type MarketQuery, type RefreshQuery } from "./request.ts";
+import { marketQuery, type RefreshQuery } from "./request.ts";
 import { serveMarket, type BoardStore } from "./serve.ts";
 import {
   collect,
@@ -58,20 +58,18 @@ function demoPublisher(server: GameServer, number: number, withCode: boolean) {
 }
 
 // 仅演示数据按区服模拟常规换批，真实行情始终以上游返回的截止时间为准。
-function demoBatch(server: GameServer, category: MarketCategory, now: number) {
+function demoBatchEnd(server: GameServer, category: MarketCategory, now: number) {
   const offset = gameServers[server].utcOffset * 3_600_000;
   const local = new Date(now + offset);
   const hours = category === "crops" ? [12, 20] : [6];
   const current = local.getUTCHours();
-  const start = hours.findLast((hour) => hour <= current) ?? hours.at(-1)! - 24;
   const end = hours.find((hour) => hour > current) ?? hours[0] + 24;
-  const day = local.setUTCHours(0, 0, 0, 0) - offset;
-  return { start: day + start * 3_600_000, end: day + end * 3_600_000 };
+  return local.setUTCHours(end, 0, 0, 0) - offset;
 }
 
 export function demoCollection(server: GameServer, category: MarketCategory, now: number) {
   const slot = Math.floor(now / marketInterval);
-  const batchEnd = demoBatch(server, category, now).end / 1000;
+  const batchEnd = demoBatchEnd(server, category, now) / 1000;
   const items =
     category === "crops"
       ? catalog.crops
@@ -136,20 +134,13 @@ export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
   return { candidates, invalidated: [] };
 }
 
-function sampleResponse(response: Response) {
-  response.headers.set("X-Loomix-Sample", "demo");
-  response.headers.set("Cache-Control", "private, no-store");
-  return response;
-}
-
 // 预览无持久化、无账号、无网络访问。
-function sampleStore(
-  q: MarketQuery,
-  now: number,
-  sampledAt: (c: MarketCategory) => number = () => now,
-) {
+export async function demoResponse(req: Request) {
+  const q = marketQuery(req);
+  if (q instanceof Response) return q;
+  const now = Date.now();
   const samples = new Map<MarketCategory, Collection>(
-    marketCategories.map((c) => [c, demoCollection(q.server, c, sampledAt(c))]),
+    marketCategories.map((c) => [c, demoCollection(q.server, c, now)]),
   );
   // 独立预览只内置有报价的商品，其他格连商品也应能体验空报价和补采。
   const byItem = new Map(catalog.byItem);
@@ -173,30 +164,8 @@ function sampleStore(
       return undefined;
     },
   };
-  return { samples, store };
-}
-
-export async function demoResponse(req: Request) {
-  const q = marketQuery(req);
-  if (q instanceof Response) return q;
-  const now = Date.now();
-  return sampleResponse(await serveMarket(q, sampleStore(q, now).store, now));
-}
-
-// 账号暂停只阻断上游采集。本轮汇总和明细使用同一份样本，换轮后一起失效。
-export async function demoOutageResponse(q: MarketQuery, mode: "paused" | "expired") {
-  const now = Date.now();
-  // 固定在本轮开始时，避免每隔五分钟凭空产生新版本和采集时间。
-  const { samples, store } = sampleStore(
-    q,
-    now,
-    (category) => demoBatch(q.server, category, now).start,
-  );
-  store.canRefresh = () => false;
-  if (mode === "expired") samples.clear();
-  for (const { snapshot } of samples.values()) {
-    snapshot.board.status = "delayed";
-    snapshot.board.version += "-paused";
-  }
-  return sampleResponse(await serveMarket(q, store, now));
+  const response = await serveMarket(q, store, now);
+  response.headers.set("X-Loomix-Sample", "demo");
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }

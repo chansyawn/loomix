@@ -25,7 +25,6 @@ async function setup() {
       item: null,
     } satisfies RefreshedItem),
   );
-  vi.stubGlobal("location", { search: "" });
   vi.stubGlobal("fetch", request);
   const { refreshOffers, refreshAvailableAt } = await import("./data");
   return { request, clock, refreshOffers, refreshAvailableAt };
