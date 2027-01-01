@@ -21,6 +21,7 @@
 - 单个元素的布局和简单状态用 Tailwind。多个元素随同一断点联动时，在功能目录用 CSS Module，正文与占位共用。优先使用原生 CSS 和主题变量，运行时坐标、尺寸与颜色由组件传入。
 - [全局入口](src/app/styles.css)组装[共享样式](src/ui/styles/)。按[主题](src/ui/styles/theme.css)和[手帐样式](src/ui/styles/journal.css)区分纸面、卡片、次级底色与浮层。专属配色留在对应模块，稀有度和色样保留游戏含义。修改纸面时同步核对[首屏主题色](src/app/root-document.tsx)和[安装背景](src/features/install-app/manifest.ts)。
 - 按[阅读用途](src/ui/styles/typography.css)选字级并保留行高。比较数值用等宽数字。居中标题的图标与首行一起居中，续行独立居中。左对齐图文列表为图标预留独立列。[排版示例](http://localhost:3250/zh-hans/dev/design#typography)
+- 纯文字链接用 `inline-link`。带方向箭头的跳转用 `arrow-link`，图文链接含缺图占位时也保持无下划线。可点开说明的文字用 `inline-hint` 的虚线提示。
 - 通过 [ResourceImage](src/features/resources/resource-image.tsx) 区分列表主图、详情大图与贴纸。横图保留原比例，缺图仍对齐名称。表格小图保留原图，照片与贴纸按用途选择轮廓和投影。
 
 ## 组件选择

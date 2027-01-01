@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { CheckboxField } from "@/ui/components/checkbox";
 import {
   Dialog,
   DialogOverlay,
@@ -21,7 +20,7 @@ import { useOfferList, type OfferSource } from "./data";
 import { OfficialLink } from "./display";
 import { MarketHeading } from "./heading";
 import { OfferTable, offerSlots } from "./offer-table";
-import { OfferItemLink, OfferToolbar } from "./offer-toolbar";
+import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
 import { CropPrice, RangeValue, RegularPrice } from "./prices";
 import styles from "./offers.module.css";
 
@@ -79,10 +78,10 @@ function OfferHeading({
                     : { q: item.name, quote: "dailyRefresh", market: codes ? "coded" : undefined }
                 }
                 onClick={close}
-                className="inline-flex min-h-6 items-center inline-link"
+                className="arrow-link min-h-6"
               >
                 {crop ? m.market_open() : m.market_open_shop()}
-                <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
+                <ChevronRightIcon aria-hidden />
               </Link>
             )}
             {!crop && !fromDetail && <span className="sr-only">{m.market_shops()}</span>}
@@ -103,16 +102,10 @@ function OfferList(props: Props) {
   return (
     <div className={styles.dialog}>
       <OfferHeading {...props} list={list} />
-      <OfferToolbar source={props} count={list.count}>
-        <CheckboxField
-          inline
-          className="w-fit max-w-full"
-          checked={codes}
-          onCheckedChange={setCodes}
-        >
-          {m.market_only_code()}
-        </CheckboxField>
-      </OfferToolbar>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_fit-content(42%)_auto] items-center gap-1 type-body">
+        <OfferCodeFilter checked={codes} onChange={setCodes} />
+        <OfferActions source={props} count={list.count} />
+      </div>
       <OfferTable
         list={list}
         slots={slots}

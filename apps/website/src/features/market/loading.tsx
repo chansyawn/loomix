@@ -3,16 +3,6 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { CropTableSkeleton } from "./offer-table";
 import crops from "./crops.module.css";
 
-export function CropToolbarPlaceholder() {
-  return (
-    <div className={crops.toolbar} aria-hidden>
-      <Skeleton className="h-3 max-w-32" />
-      <Skeleton className="my-2.5 h-4 w-32 max-w-full" />
-      <Skeleton className="h-8 w-24 max-w-full justify-self-end @lg/page:w-40" />
-    </div>
-  );
-}
-
 export function CropPlaceholder() {
   return (
     <div className="contents" role="status">
@@ -31,9 +21,14 @@ export function CropPlaceholder() {
           </div>
         ))}
       </div>
-      <div aria-hidden className="flex h-7 items-center justify-between gap-3">
-        <Skeleton className="h-4 w-1/2 max-w-52" />
-        <Skeleton className="h-4 w-20" />
+      <div data-list-toolbar="" className={crops.toolbar} aria-hidden>
+        <Skeleton className="my-1.5 h-4 w-28 max-w-full" />
+        <div className={crops.filters}>
+          <Skeleton className="h-3 max-w-24" />
+          <Skeleton className="my-2.5 h-4 w-28 max-w-full" />
+        </div>
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="size-7" />
       </div>
       <CropTableSkeleton />
     </div>

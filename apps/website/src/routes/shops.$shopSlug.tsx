@@ -13,7 +13,7 @@ import {
   shopsPath,
 } from "@/features/shops/location";
 import { ShopPage } from "@/features/shops/page";
-import { CropPlaceholder, CropToolbarPlaceholder } from "@/features/market/loading";
+import { CropPlaceholder } from "@/features/market/loading";
 import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
@@ -53,7 +53,6 @@ function ShopLoading() {
     return (
       <ListPage title={m.nav_shops()} layout="table" loading tabPlaceholder>
         <div className="flex min-w-0 flex-col gap-3">
-          <CropToolbarPlaceholder />
           <CropPlaceholder />
         </div>
       </ListPage>

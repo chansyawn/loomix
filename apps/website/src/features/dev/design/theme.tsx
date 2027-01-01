@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { SproutIcon } from "lucide-react";
+import { ChevronRightIcon, SproutIcon } from "lucide-react";
 import { QuoteTooltip } from "@/features/shops/quote-tooltip";
 import { appArtwork } from "@/features/site-shell/app-artwork";
 import { AppIcon } from "@/features/site-shell/app-icon";
@@ -148,6 +148,15 @@ function Typography() {
         <dd>
           <Link to="/plants" className="inline-link">
             {m.nav_plants()}
+          </Link>
+        </dd>
+      </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
+        <dt className="order-last font-mono text-xs text-muted-foreground">arrow-link</dt>
+        <dd>
+          <Link to="/plants" className="arrow-link">
+            {m.nav_plants()}
+            <ChevronRightIcon aria-hidden />
           </Link>
         </dd>
       </div>

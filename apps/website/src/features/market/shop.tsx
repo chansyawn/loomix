@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ShopBoard, ShopCategory } from "@loomix/schema/market";
 import { ChevronRightIcon } from "lucide-react";
-import { ServerSwitch } from "@/features/game-server/server-switch";
 import { m } from "@/paraglide/messages.js";
 import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { dailyCurrency, shopMarketCategory, type SelectedItem } from "./format";
@@ -40,22 +39,13 @@ export function useShopMarket(enabled: boolean) {
 
 export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
 
-export function ShopMarketServer({ market }: { market: ShopMarket }) {
-  return (
-    <div className="@container/server ms-auto grid w-1/2 max-w-60 md:w-60">
-      <ServerSwitch server={market.server} />
-    </div>
-  );
-}
-
 export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: boolean }) {
   const { item, select, data, stamp, desktop, loading } = market;
   return (
     <>
-      {!desktop && (
-        <div data-list-toolbar="" className="flex items-center gap-2 md:hidden">
-          <MarketHeading kind="shop" board={stamp} loading={loading} className="flex-1" />
-          <ShopMarketServer market={market} />
+      {!desktop && (stamp || loading) && (
+        <div data-list-toolbar="" className="pb-1.5 md:hidden">
+          <MarketHeading kind="shop" board={stamp} loading={loading} />
         </div>
       )}
       {!loading && !stamp && (
@@ -130,13 +120,13 @@ export function ShopMarketCell({
       {item ? (
         <button
           type="button"
-          className="inline-flex min-h-7 min-w-0 cursor-pointer items-center justify-center inline-link text-center tabular-nums"
+          className="arrow-link min-h-7 min-w-0 cursor-pointer justify-center text-center tabular-nums hover:text-link focus-visible:text-link pressed:text-link"
           aria-label={[row.name, m.market_shops(), text].join(" · ")}
           aria-haspopup="dialog"
           onClick={() => market.select(selected)}
         >
           <span className="min-w-0 text-balance wrap-anywhere whitespace-normal">{text}</span>
-          {!compact && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
+          <ChevronRightIcon aria-hidden />
         </button>
       ) : (
         muted

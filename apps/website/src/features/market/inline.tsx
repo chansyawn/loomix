@@ -67,14 +67,14 @@ function MarketLine({ item }: Props) {
           )}
           <span
             className={cn(
-              "inline-flex min-w-0 items-center",
+              "min-w-0",
               crop && quote && "type-caption",
               interactive &&
-                "inline-link group-hover/market:text-link group-focus-visible/market:text-link",
+                "arrow-link group-hover/market:text-link group-focus-visible/market:text-link",
             )}
           >
             <span className="min-w-0">{summary}</span>
-            {interactive && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
+            {interactive && <ChevronRightIcon aria-hidden />}
           </span>
         </button>
         <RefreshOffer

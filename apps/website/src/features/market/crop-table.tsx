@@ -1,14 +1,12 @@
 import { useEffect, useEffectEvent } from "react";
 import { m } from "@/paraglide/messages.js";
-import { CheckboxField } from "@/ui/components/checkbox";
-import { ServerSwitch } from "@/features/game-server/server-switch";
 import type { ShopSearch } from "@/features/shops/query";
 import { useMarketBoard, useOfferList, type OfferSource } from "./data";
 import { CropContent, CropPicker, type CropContentProps } from "./crops";
 import { MarketHeading } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
-import { OfferItemLink, OfferToolbar } from "./offer-toolbar";
+import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
 import { RegularPrice } from "./prices";
 import styles from "./crops.module.css";
 
@@ -33,9 +31,17 @@ function CropOffers({ source, search, change }: { source: OfferSource } & Search
   const list = useOfferList(source, !!search.codes, ascending);
   return (
     <>
-      <OfferToolbar source={source} count={list.count}>
+      <div data-list-toolbar="" className={styles.toolbar}>
         <CropHeading item={source.item} />
-      </OfferToolbar>
+        <div className={styles.filters}>
+          <MarketHeading kind="crops" board={source.board} loading={false} />
+          <OfferCodeFilter
+            checked={list.codes}
+            onChange={(checked) => change({ codes: checked || undefined })}
+          />
+        </div>
+        <OfferActions source={source} count={list.count} />
+      </div>
       <OfferTable
         list={list}
         onSort={() => change({ priceOrder: ascending ? undefined : "asc" })}
@@ -63,8 +69,10 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
       {interactive ? (
         <CropOffers source={{ ...market, board, item: selected }} search={search} change={change} />
       ) : (
-        <div data-list-toolbar="" className="flex flex-wrap items-center justify-between gap-2">
-          <CropHeading item={selected} />
+        <div data-list-toolbar="" className="flex flex-wrap items-center gap-2">
+          <MarketHeading kind="crops" board={board} loading={false} className="flex-auto">
+            <CropHeading item={selected} />
+          </MarketHeading>
           {board.status === "delayed" && (
             <span className="type-caption text-muted-foreground">{m.market_delayed()}</span>
           )}
@@ -76,34 +84,9 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
 
 export function CropMarket(props: SearchProps) {
   const market = useMarketBoard("crops");
-  const { server, data, loading } = market;
-  const board = data?.crops;
-  const interactive = !!board?.contactUntil && !!board.version;
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      <div data-list-toolbar="" className={styles.toolbar}>
-        <MarketHeading
-          kind="crops"
-          board={board}
-          loading={loading}
-          className={loading || interactive ? undefined : "col-span-2"}
-        />
-        {(loading || interactive) && (
-          <CheckboxField
-            inline
-            checked={!!props.search.codes}
-            disabled={loading}
-            onCheckedChange={(checked) => props.change({ codes: checked || undefined })}
-            className="w-fit max-w-full"
-          >
-            {m.market_only_code()}
-          </CheckboxField>
-        )}
-        <div className="grid min-w-0 @lg/page:@container/server">
-          <ServerSwitch server={server} />
-        </div>
-      </div>
-      <CropContent key={server} market={market} fallback={<CropPlaceholder />}>
+      <CropContent key={market.server} market={market} fallback={<CropPlaceholder />}>
         {(content) => <CropTable {...props} {...content} />}
       </CropContent>
     </section>

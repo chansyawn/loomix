@@ -1,28 +1,43 @@
 @reference "../../app/styles.css";
 
 .toolbar {
+  @apply grid min-w-0 items-center gap-1 type-body;
+  grid-template-columns: minmax(0, 1fr) fit-content(42%) auto;
+  reading-flow: grid-rows;
+}
+
+.filters {
   display: grid;
-  grid-template-columns: minmax(1.5rem, 1fr) fit-content(56%) fit-content(40%);
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: minmax(1.5rem, 1fr) minmax(0, max-content);
   align-items: center;
   gap: 0.25rem;
-  @container page (width >= 32rem) {
-    grid-template-columns: minmax(1.5rem, 1fr) fit-content(50%) 11rem;
-    gap: 0.5rem;
+}
+
+@container page (width >= 37rem) {
+  .toolbar {
+    grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(24%) auto;
+  }
+  .filters {
+    grid-area: auto;
+    margin-inline: 0.5rem;
   }
 }
 
 .cards {
   @apply card-surface;
+  --crop-inset: 0.25rem;
   --crop-gap: 0.5rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 var(--crop-gap);
-  padding: 0.25rem;
+  padding: var(--crop-inset);
   container: crops / inline-size;
 
   @container page (width < 21rem) {
+    --crop-inset: 0.125rem;
     --crop-gap: 0.25rem;
-    padding-inline: 0.125rem;
   }
 }
 
@@ -41,7 +56,8 @@
   font-variant-numeric: tabular-nums;
 
   &:where(label) {
-    @apply journal-shape control-feedback cursor-pointer;
+    @apply control-row cursor-pointer motion-safe:transition-colors;
+    border-radius: calc(var(--radius-2xl) - var(--crop-inset));
     --hover: color-mix(in srgb, var(--control-hover) 55%, transparent);
   }
 

@@ -172,7 +172,7 @@ function RelationContent({
   const label = (
     <>
       {linked ? (
-        <span className={cn("link-label", media == null && "link-underline")}>{name}</span>
+        <span className={cn("link-label", media === undefined && "link-underline")}>{name}</span>
       ) : (
         name
       )}

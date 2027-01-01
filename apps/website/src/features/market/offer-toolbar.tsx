@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { m } from "@/paraglide/messages.js";
+import { CheckboxField } from "@/ui/components/checkbox";
 import type { OfferSource } from "./data";
 import type { SelectedItem } from "./format";
 import { RefreshOffer } from "./refresh";
@@ -13,35 +13,37 @@ export function OfferItemLink({ item, close }: { item: SelectedItem; close?: () 
       {...priceEntryLocation(item.id, item.category !== "crops")}
       onClick={close}
       aria-label={[item.name, m.market_detail()].join(" · ")}
-      className="inline-flex min-h-7 max-w-full items-center inline-link"
+      className="arrow-link min-h-7"
     >
-      <span className="min-w-0 wrap-anywhere hyphens-auto">{item.name}</span>
-      <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
+      <span className="min-w-0 hyphens-auto">{item.name}</span>
+      <ChevronRightIcon aria-hidden />
     </Link>
   );
 }
 
-export function OfferToolbar({
-  source,
-  count,
-  children,
+export function OfferCodeFilter({
+  checked,
+  onChange,
 }: {
-  source: OfferSource;
-  count: number;
-  children: ReactNode;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
 }) {
   return (
-    <div
-      data-list-toolbar=""
-      className="grid min-w-0 grid-cols-[minmax(0,1fr)_fit-content(42%)_auto] items-center gap-1 type-body"
-    >
-      {children}
+    <CheckboxField inline className="w-fit max-w-full" checked={checked} onCheckedChange={onChange}>
+      {m.market_only_code()}
+    </CheckboxField>
+  );
+}
+
+export function OfferActions({ source, count }: { source: OfferSource; count: number }) {
+  return (
+    <>
       <span className="text-end text-balance wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
         {source.item.category === "crops"
           ? m.market_players({ count })
           : m.market_shared_by({ count })}
       </span>
-      <RefreshOffer {...source} countdown />
-    </div>
+      <RefreshOffer {...source} />
+    </>
   );
 }

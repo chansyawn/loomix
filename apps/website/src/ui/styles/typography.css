@@ -71,6 +71,14 @@
   @apply rounded-sm link-label link-underline text-foreground focus-visible:control-focus;
 }
 
+@utility arrow-link {
+  @apply inline-flex max-w-full items-center rounded-sm link-label wrap-anywhere text-foreground focus-visible:control-focus;
+
+  & > svg {
+    @apply size-3.5 shrink-0;
+  }
+}
+
 @utility inline-hint {
   @apply rounded-xs cursor-help focus-visible:control-focus;
   --hint-line: color-mix(in srgb, currentColor 55%, transparent);

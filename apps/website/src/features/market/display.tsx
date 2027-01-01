@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
 import type { MarketBoard } from "@loomix/schema/market";
 import { useMinuteTime } from "@/lib/use-minute-time";
@@ -11,10 +12,15 @@ import { marketCountdown, marketTime, updateLabel } from "./time";
 
 export function OfficialLink() {
   const market = starmigoMarket(useGameServer());
+  const hydrated = useHydrated();
   return (
-    <a {...market.link} className="inline-flex items-center gap-0.5 inline-link type-caption">
+    <a
+      {...(hydrated && market.link)}
+      aria-description={m.starmigo_market_description({ platform: market.platform })}
+      className="arrow-link type-caption"
+    >
       {m.starmigo_market()}
-      <ArrowUpRightIcon aria-hidden className="size-3.5" />
+      <ArrowUpRightIcon aria-hidden />
     </a>
   );
 }

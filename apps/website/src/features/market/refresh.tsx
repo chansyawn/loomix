@@ -1,9 +1,18 @@
-import { useEffect, useEffectEvent, useState, type RefObject } from "react";
-import { CheckIcon, RefreshCwIcon } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
+import { RefreshCwIcon } from "lucide-react";
 import type { GameServer } from "@loomix/schema/game-servers";
 import { emptyRefreshCooldown, refreshCooldown, type MarketBoard } from "@loomix/schema/market";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger, useHintTooltip } from "@/ui/components/tooltip";
 import { marketUrl, refreshOffers } from "./data";
 import type { SelectedItem } from "./format";
 
@@ -13,54 +22,63 @@ type Props = {
   item: Pick<SelectedItem, "id" | "name" | "category">;
   mismatch: () => void;
   entryChecked?: RefObject<boolean>;
-  countdown?: boolean;
 };
 
 export function RefreshOffer(props: Props) {
   const { board, server, item } = props;
   if (!board.version || !board.contactUntil || board.status !== "fresh") return null;
   const url = marketUrl(server, item.category + "/" + item.id + "/offers?version=" + board.version);
-  return (
-    <RefreshButton
-      key={url + "/" + (board.checkedAt[item.id] ?? "")}
-      {...props}
-      url={url}
-      deadline={board.contactUntil}
-    />
+  return <RefreshButton key={url} {...props} url={url} deadline={board.contactUntil} />;
+}
+
+function useCooldown(until: number, showSeconds: boolean) {
+  const subscribe = useCallback(
+    (update: () => void) => {
+      let timer: number | undefined;
+      function schedule() {
+        const remaining = until - Date.now();
+        if (!(remaining > 0)) return;
+        // 只有打开提示的按钮逐秒更新，其他按钮只在冷却到期时唤醒。
+        const delay = showSeconds ? remaining % 1000 || 1000 : remaining;
+        timer = window.setTimeout(() => {
+          schedule();
+          update();
+        }, delay);
+      }
+      schedule();
+      return () => window.clearTimeout(timer);
+    },
+    [until, showSeconds],
   );
+  return useSyncExternalStore(subscribe, () => {
+    const remaining = until - Date.now();
+    return remaining > 0 ? Math.ceil(remaining / 1000) : 0;
+  });
 }
 
 function RefreshButton({
   board,
   item,
   entryChecked,
-  countdown,
   mismatch,
   url,
   deadline,
 }: Props & { url: string; deadline: string }) {
-  const [status, setStatus] = useState<number>();
-  const checked = Date.parse(board.checkedAt[item.id] ?? "");
-  const until = checked + refreshCooldown;
-  const [now, setNow] = useState(Date.now);
-  const seconds = Math.ceil((until - now) / 1000);
+  const { rootProps, triggerProps } = useHintTooltip();
+  const tooltipId = useId();
+  const stamp = board.checkedAt[item.id];
+  const checked = Date.parse(stamp ?? "");
+  const seconds = useCooldown(checked + refreshCooldown, rootProps.open);
   const cooling = seconds > 0;
-  useEffect(() => {
-    if (!cooling) return;
-    const delay = Math.max(0, until - Date.now());
-    const timer = window.setTimeout(
-      () => setNow(Date.now()),
-      countdown ? Math.min(1000, delay) : delay,
-    );
-    return () => window.clearTimeout(timer);
-  }, [cooling, until, countdown, now]);
+  const [attempt, setAttempt] = useState<{ stamp?: string; status: number }>();
+  const status = attempt?.stamp === stamp ? attempt?.status : undefined;
 
   async function submit(automatic: boolean) {
     if (entryChecked) entryChecked.current = true;
-    setStatus(0);
+    setAttempt({ stamp, status: 0 });
     const code = await refreshOffers(url, deadline, automatic);
     if (code === 409) mismatch();
-    setStatus(code);
+    setAttempt({ stamp, status: code });
   }
 
   const checkEmpty = useEffectEvent(() => {
@@ -80,13 +98,9 @@ function RefreshButton({
   const pending = status === 0;
   const label = pending
     ? m.loading()
-    : cooling
-      ? countdown
-        ? m.market_cooldown({ seconds })
-        : m.market_checked()
-      : item.category === "crops"
-        ? m.market_check()
-        : m.market_refresh_shares();
+    : item.category === "crops"
+      ? m.market_check()
+      : m.market_refresh_shares();
   const title = [item.name, label].join(" · ");
   const error =
     status && status !== 200 && status !== 409
@@ -96,23 +110,28 @@ function RefreshButton({
       : null;
   return (
     <>
-      <Button
-        size="sm"
-        iconOnly
-        aria-label={title}
-        title={title}
-        disabled={pending || cooling}
-        aria-busy={pending}
-        onClick={() => void submit(false)}
-      >
-        {cooling && countdown ? (
-          <span className="type-caption tabular-nums">{m.market_cooldown_short({ seconds })}</span>
-        ) : cooling ? (
-          <CheckIcon aria-hidden />
-        ) : (
+      <Tooltip {...rootProps} disabled={!cooling}>
+        <Button
+          size="sm"
+          iconOnly
+          aria-label={title}
+          title={cooling ? undefined : title}
+          aria-describedby={cooling && rootProps.open ? tooltipId : undefined}
+          disabled={pending || cooling}
+          focusableWhenDisabled
+          aria-busy={pending}
+          className={cooling ? "cursor-not-allowed aria-disabled:pointer-events-auto" : undefined}
+          render={<TooltipTrigger {...(cooling && triggerProps)} render={<button />} />}
+          onClick={() => void submit(false)}
+        >
           <RefreshCwIcon aria-hidden className={pending ? "motion-safe:animate-spin" : undefined} />
+        </Button>
+        {cooling && (
+          <TooltipContent id={tooltipId} role="tooltip">
+            <span className="tabular-nums">{m.market_cooldown({ seconds })}</span>
+          </TooltipContent>
         )}
-      </Button>
+      </Tooltip>
       {error && (
         <span
           role="status"
