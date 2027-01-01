@@ -275,7 +275,8 @@ export class Collector {
       result = await this.pool.route(server, (accountId, queue) => {
         const queued = Date.now();
         return queue.refresh(
-          q,
+          // 等待时可能已有手动刷新合入，接管不能把它降回自动补采。
+          { ...q, automatic: ranAutomatically ?? q.automatic },
           (automatic) => {
             ranAutomatically = automatic;
             waitMs += Date.now() - queued;
@@ -290,8 +291,11 @@ export class Collector {
       // 其他账号可能已经收到更长的限流，所有在途请求遵循同一平台期限。
       const retryAt = this.store.backoffUntil();
       if (retryAt) result = { reason: "backoff", retryAt };
-      else if (reason === "cancelled") result = "refresh_required";
-      else result = "unavailable";
+      else if (reason === "cancelled") {
+        // 唯一负责人失效时保留仍有效的汇总，避免客户端把停采当作换版。
+        const current = this.store.snapshot(server, category)?.board.version === q.version;
+        result = current && !this.pool.available(server) ? "unavailable" : "refresh_required";
+      } else result = "unavailable";
     }
     const outcome = typeof reservation === "string" ? reservation : "success";
     const reason =

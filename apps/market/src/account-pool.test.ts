@@ -4,7 +4,8 @@ import { assignments } from "./account.ts";
 import { AccountPool } from "./account-pool.ts";
 import { CollectionError, MarketClient } from "./client.ts";
 import { decrypt, type Session } from "./session.ts";
-import { store, key, now, prepare, refreshQuery } from "./market-fixtures.ts";
+import { serveMarket, type BoardStore } from "./serve.ts";
+import { catalog, store, key, now, prepare, refreshQuery } from "./market-fixtures.ts";
 
 test("按角色覆盖和负载分配，国服主备、国际服均分", async () => {
   const { pool, add } = await prepare();
@@ -145,6 +146,56 @@ test("主账号失效时，同服排队中的其他单品也由备用账号接�
     expect(store.snapshot(q.server, q.category)?.board.checkedAt[q.itemId]).toBe(
       new Date(now).toISOString(),
     );
+});
+
+test("唯一账号失效后，排队补采返回 503，当前版本的报价仍可读取", async () => {
+  const { pool, collector, start } = await prepare();
+  await collector.runAll(now);
+  const q = refreshQuery();
+  const { server } = q;
+  const board: BoardStore = {
+    catalog,
+    supported: () => pool.supported(server),
+    canRefresh: () => pool.available(server),
+    snapshot: (category) => store.snapshot(server, category),
+    candidates: (category, version, itemId) =>
+      store.candidates(server, category, version, key, itemId),
+    refresh: (query) => collector.refresh(query),
+  };
+  start.mockClear().mockRejectedValueOnce(new CollectionError("login"));
+  const results = await Promise.all([
+    serveMarket(refreshQuery("crops"), board),
+    serveMarket(q, board),
+  ]);
+  expect(results.map((r) => r.status)).toEqual([503, 503]);
+  expect(start).toHaveBeenCalledOnce();
+  const response = await serveMarket({ ...q, kind: "offers", onlyWithCode: false }, board);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ version: q.version, offers: [{ price: 12 }] });
+});
+
+test("排队的自动补采合并手动刷新后，空闲备用账号接管时仍使用手动额度", async () => {
+  const { pool, add, collector, target, start, summaries } = await prepare();
+  await add("standby");
+  await collector.runAll(now);
+  const q = refreshQuery();
+  for (let itemId = 1; itemId <= 4; itemId++) store.reserve({ ...q, itemId }, "10", true, now);
+  target.mockRejectedValueOnce(new CollectionError("login"));
+  start.mockClear();
+  const [verify, automatic, manual] = await Promise.all([
+    pool.change({ action: "verify", id: pool.view().accounts[0].id }),
+    collector.refresh({ ...q, automatic: true }),
+    collector.refresh(q),
+  ]);
+  expect(verify).toEqual({ ok: false, error: "login" });
+  expect([automatic, manual]).toEqual([undefined, undefined]);
+  expect(start).toHaveBeenCalledOnce();
+  expect(store.snapshot(q.server, q.category)?.board.checkedAt[q.itemId]).toBe(
+    new Date(now).toISOString(),
+  );
+  expect(summaries("market.refresh")).toMatchObject([
+    { message: "market.refresh global success", automatic: false },
+  ]);
 });
 
 test("换轮闹钟在旧队列中等待时，备用账号接管同一批次的空菜市", async () => {
