@@ -47,7 +47,6 @@ test("换轮只保留本轮作物的明细入口，未分享的商店商品仍�
     items: [
       {
         itemId: 2,
-        minPrice: 9,
         maxPrice: 18,
         maxPriceWithCode: 15,
         publisherCount: 2,
@@ -57,7 +56,7 @@ test("换轮只保留本轮作物的明细入口，未分享的商店商品仍�
   };
   expect(currentMarketItem(shop, 3)).toEqual({ board: shop, quote: undefined });
   expect(currentMarketItem(crops, 1)).toEqual({ board: crops, quote: undefined });
-  expect(currentMarketItem(crops, 2)?.quote?.maxPrice).toBe(18);
+  expect(currentMarketItem(crops, 2)?.quote).toMatchObject({ maxPrice: 18 });
   expect(currentMarketItem(crops, 3)).toBeUndefined();
   expect(currentMarketItem({ status: "unavailable" }, 1)).toBeUndefined();
   expect(currentMarketItem(undefined, 1)).toBeUndefined();
@@ -84,14 +83,13 @@ test("自动补采按本轮未筛选的报价判断，暂停、过期或只有�
     itemId: id,
     publisherCount: 1,
     withCodeCount: 0,
-    minPrice: 18,
     maxPrice: 18,
     maxPriceWithCode: null,
   };
   const current = currentMarketItem({ ...crop, items: [uncoded] }, id);
   expect(canAutoCheck(current, id, now)).toBe(false);
   expect(canAutoCheck(current, id, now, "offers")).toBe(false);
-  const listed = { ...shop, endsAt: end, items: [{ ...uncoded, sources: [] }] };
+  const listed = { ...shop, endsAt: end, items: [uncoded] };
   const item = currentMarketItem(listed, id);
   expect(canAutoCheck(item, id, now)).toBe(false);
   expect(canAutoCheck(item, id, now, "offers")).toBe(true);
@@ -120,7 +118,6 @@ test("自动补采复用两分钟内的空结果，换版仍冷却，其他物�
 test("汇总读取失败时保留未到期品类并禁用补采，已到期或未支持的品类不能恢复旧数据", () => {
   const data: ShopOverview = {
     server: page.server,
-    categories: null,
     clothing: shop,
     furniture: { ...shop, endsAt: page.updatedAt },
   };
@@ -229,11 +226,8 @@ test("码的独立期限只能缩短展示窗口，等待时间遵从数字和�
 test("补采只替换同服同版的指定物品，保留其他时间和品类，匿名汇总不含发布者", () => {
   const item = {
     itemId: page.itemId,
-    minPrice: 10,
-    maxPrice: 11,
     withCodeCount: 1,
     publisherCount: 2,
-    sources: [{ goodsId: 123, categoryL2Id: null }],
   };
   const board: ShopBoard = {
     ...shop,
@@ -244,7 +238,6 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
     server: page.server,
     clothing: board,
     furniture: board,
-    categories: null,
   };
   const checked = new Date(now + 1000).toISOString();
   const result: RefreshedItem = {

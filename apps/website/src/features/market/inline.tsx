@@ -3,7 +3,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
-import { shopShareLabel, type SelectedItem } from "./format";
+import { offerSummary, shopShareLabel, type SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
 import { useItemRefresh } from "./use-offers";
 import { MarketClock } from "./heading";
@@ -34,6 +34,7 @@ function MarketLine({ item }: Props) {
     data && ("crops" in data ? data.crops : category !== "crops" ? data[category] : undefined);
   const current = currentMarketItem(board, id);
   const quote = current?.quote;
+  const { price } = offerSummary(quote, false);
   const refresh = useItemRefresh(market.server, item, current);
   const dialog = open && (
     <OfferDialog fromDetail item={item} {...market} board={board} close={() => setOpen(false)} />
@@ -67,15 +68,10 @@ function MarketLine({ item }: Props) {
             aria-haspopup="dialog"
             onClick={() => setOpen(true)}
           >
-            {crop && quote && (
+            {crop && price !== null && (
               <>
                 <span className="sr-only">{m.market_max()}</span>
-                <CropPrice
-                  crop={item}
-                  amount={quote.maxPrice}
-                  coin
-                  className="@max-xs/page:gap-0.5"
-                />
+                <CropPrice crop={item} amount={price} coin className="@max-xs/page:gap-0.5" />
               </>
             )}
             {crop && !quote && <span className="type-caption">{m.market_crops()}</span>}

@@ -97,7 +97,6 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
           item_id: goods ? goods.goodsIds[i % goods.goodsIds.length] : id,
           price: goods ? price : price - (i === 8 ? 9 : i),
           category_l1: category === "crops" ? 0 : category === "clothing" ? 5 : 4,
-          category_l2: goods ? 1 : 0,
         },
         publisher: { ...publisher, region_name: regions[server] },
         visit_code: visitCode ?? "",
@@ -126,7 +125,6 @@ export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
     goodsId,
     lastSeenAt,
     publishId: `demo-${itemId}-${i}`,
-    categoryL2Id: null,
     ...demoPublisher(server, i + 101, i !== 0 || itemId === 120054),
     price: category === "crops" ? (cropPrices.get(itemId) ?? 18) - (seed % 3) - i : 80 + seed + i,
     visitCodeExpiresAt: null,
@@ -156,7 +154,6 @@ export async function demoResponse(req: Request) {
     canRefresh: () => true,
     catalog: { ...catalog, byItem },
     snapshot: (c) => samples.get(c)?.snapshot,
-    categories: () => null,
     candidates: async (c) => samples.get(c)?.candidates ?? [],
     refresh: async (query) => {
       const sample = samples.get(query.category)!;

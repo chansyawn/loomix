@@ -64,12 +64,40 @@ test("排队超时直接回复限流，原任务完成后不会再执行过期�
     const work = vi.fn(async () => undefined);
     const pending = tasks.refresh(automatic, work);
     await vi.advanceTimersByTimeAsync(12_000);
-    await expect(pending).resolves.toBe("rate_limited");
+    await expect(pending).resolves.toEqual({ reason: "queue_timeout", retryAt: Date.now() + 3000 });
     release();
     await current;
     expect(work).not.toHaveBeenCalled();
     await tasks.refresh(automatic, work);
     expect(work).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("队列满时仍合并在途请求，接管排队不超出原单品时限", async () => {
+  vi.useFakeTimers();
+  try {
+    const tasks = new AccountTasks();
+    let resolve!: () => void;
+    const promise = new Promise<void>((done) => {
+      resolve = done;
+    });
+    const current = tasks.scheduled(() => promise);
+    const work = vi.fn(async () => undefined);
+    const pending = Array.from({ length: 8 }, (_, i) =>
+      tasks.refresh({ ...automatic, itemId: i + 1 }, work, Date.now() + 800),
+    );
+    expect(tasks.refresh(automatic, work)).toBe(pending[0]);
+    await expect(tasks.refresh({ ...automatic, itemId: 9 }, work)).resolves.toMatchObject({
+      reason: "queue_full",
+    });
+    await vi.advanceTimersByTimeAsync(800);
+    const results = await Promise.all(pending);
+    expect(results).toEqual(Array(8).fill({ reason: "queue_timeout", retryAt: Date.now() + 3000 }));
+    resolve();
+    await current;
+    expect(work).not.toHaveBeenCalled();
   } finally {
     vi.useRealTimers();
   }

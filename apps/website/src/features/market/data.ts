@@ -8,10 +8,12 @@ import {
   validItemResult,
 } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
-import type { GameServer } from "@loomix/schema/game-servers";
+import { gameServers, type GameServer } from "@loomix/schema/game-servers";
 import type { SelectedItem } from "./format";
 import {
   marketPrefix,
+  limitScopeHeader,
+  refreshGatewayTimeout,
   refreshCooldown,
   type CropOverview,
   type RefreshedItem,
@@ -179,13 +181,23 @@ export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
 }
 export type MarketData<K extends Board> = ReturnType<typeof useMarketBoard<K>>;
 
-// 详情页和弹窗共用同一次补采，不缓存明细。
-let refreshAfter = 0;
+type RefreshItem = Pick<SelectedItem, "category" | "id">;
+// 详情页和弹窗共享匿名请求和等待时间，平台与单品冷却不能冻结其他区服。
+const limits = new Map<string, number>();
 const limitListeners = new Set<() => void>();
 const inFlight = new Map<string, Promise<number>>();
 
-export function refreshAvailableAt(checkedAt?: string) {
-  return Math.max(refreshAfter, checkedAt ? Date.parse(checkedAt) + refreshCooldown : 0);
+function itemKey(server: GameServer, item: RefreshItem) {
+  return marketUrl(server, `${item.category}/${item.id}`);
+}
+
+export function refreshAvailableAt(server: GameServer, item: RefreshItem, checkedAt?: string) {
+  return Math.max(
+    limits.get("ip") ?? 0,
+    limits.get(gameServers[server].region) ?? 0,
+    limits.get(itemKey(server, item)) ?? 0,
+    checkedAt ? Date.parse(checkedAt) + refreshCooldown : 0,
+  );
 }
 
 function subscribeLimit(update: () => void) {
@@ -194,24 +206,26 @@ function subscribeLimit(update: () => void) {
 }
 
 // 限流不会更新物品的 checkedAt。切换物品后才返回的限流也要让当前按钮进入冷却。
-export function useRefreshAvailableAt(checkedAt?: string) {
-  return useSyncExternalStore(subscribeLimit, () => refreshAvailableAt(checkedAt));
+export function useRefreshAvailableAt(server: GameServer, item: RefreshItem, checkedAt?: string) {
+  return useSyncExternalStore(subscribeLimit, () => refreshAvailableAt(server, item, checkedAt));
 }
 
 export function refreshOffers(
   server: GameServer,
-  item: Pick<SelectedItem, "category" | "id">,
+  item: RefreshItem,
   board: ActiveBoard,
   automatic: boolean,
 ) {
   if (!board.canRefresh) return Promise.resolve(503);
-  const url = marketUrl(server, `${item.category}/${item.id}/refresh?version=${board.version}`);
+  const url = itemKey(server, item) + "/refresh?version=" + board.version;
   const running = inFlight.get(url);
   if (running) return running;
+  if (Date.now() >= Date.parse(board.endsAt)) return Promise.resolve(409);
+  if (Date.now() < refreshAvailableAt(server, item)) return Promise.resolve(429);
   const store = stores.get(marketUrl(server, item.category === "crops" ? "crops" : "shop"));
   async function run() {
     try {
-      const result = await submitRefresh(url, board.endsAt, automatic);
+      const result = await submitRefresh(url, board.endsAt, automatic, server, item);
       if (typeof result !== "number") {
         store?.update(result);
         return 200;
@@ -229,17 +243,33 @@ export function refreshOffers(
   return task;
 }
 
-async function submitRefresh(url: string, deadline: string, automatic: boolean) {
-  if (Date.now() >= Date.parse(deadline)) return 409;
-  if (Date.now() < refreshAfter) return 429;
+async function submitRefresh(
+  url: string,
+  deadline: string,
+  automatic: boolean,
+  server: GameServer,
+  item: RefreshItem,
+) {
   try {
     const response = await fetch(url + (automatic ? "&automatic=true" : ""), {
       method: "POST",
       cache: "no-store",
-      signal: AbortSignal.timeout(37_000),
+      signal: AbortSignal.timeout(refreshGatewayTimeout + 2000),
     });
     if (response.status === 429) {
-      refreshAfter = Math.max(refreshAfter, retryTime(response, Date.now()));
+      const now = Date.now();
+      for (const [key, until] of limits) if (until <= now) limits.delete(key);
+      const scope = response.headers.get(limitScopeHeader);
+      const key =
+        scope === "ip"
+          ? "ip"
+          : scope === "platform"
+            ? gameServers[server].region
+            : itemKey(server, item);
+      const retry = retryTime(response, now);
+      const until =
+        scope === "ip" || scope === "platform" ? retry : Math.min(retry, Date.parse(deadline));
+      limits.set(key, Math.max(limits.get(key) ?? 0, until));
       for (const update of limitListeners) update();
     }
     if (!response.ok) return response.status;

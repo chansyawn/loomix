@@ -66,8 +66,13 @@ export class AccountPool {
     else if (previous) accounts.splice(index, 1);
     this.store.db.kv.put("accounts", accounts);
     // 暂停期间保留有效行情。最后一个授权来源被移除时才清理该服明细。
-    if (previous?.enabled)
-      for (const server of uncovered(previous.servers, accounts)) this.store.clearServer(server);
+    if (previous?.enabled) {
+      const lost = uncovered(previous.servers, accounts);
+      for (const server of lost) this.store.clearServer(server);
+      // 角色消失后，后续调度已无该服的授权记录。主动停用和删除无需告警。
+      if (next?.enabled && lost.length)
+        console.warn({ message: `market.coverage ${this.platform} lost`, servers: lost });
+    }
   }
   private queue(id: string) {
     let tasks = this.queues.get(id);
@@ -132,14 +137,21 @@ export class AccountPool {
   plan() {
     return assignments(this.members(), this.servers);
   }
+  coverage() {
+    const members = this.members();
+    const plan = assignments(members, this.servers);
+    const supported = new Set(members.filter((a) => a.enabled).flatMap((a) => a.servers));
+    return {
+      supported: supported.size,
+      assigned: plan.size,
+      unassigned: [...supported].filter((s) => !plan.has(s)),
+    };
+  }
   available(server: GameServer) {
     return this.store.canRefresh() && this.plan().has(server);
   }
   configured() {
     return this.members().some((a) => a.enabled);
-  }
-  paused() {
-    return this.members().some((a) => a.enabled && a.paused);
   }
 
   private markFailure(error: unknown, record?: Member, server?: GameServer) {

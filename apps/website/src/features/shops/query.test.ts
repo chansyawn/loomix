@@ -1,4 +1,8 @@
-import { dailyShopCurrency, shopMarketCategory } from "@/features/market/format";
+import {
+  dailyShopCurrency,
+  shopMarketCategory,
+  verifyMarketSelection,
+} from "@/features/market/selection";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { shopGuides } from "./guides";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
@@ -585,6 +589,19 @@ test("格连每日刷新的礼盒、道路解锁沿用市集家具分类，固�
   expect(shopMarketCategory({ ...daily, category: "clothing" })).toBe("clothing");
   expect(shopMarketCategory({ ...daily, category: "plants" })).toBeUndefined();
   expect(shopMarketCategory({ ...daily, category: "miscellaneous", purchase: [] })).toBeUndefined();
+});
+
+test("市集索引和网站入口须双向匹配，发现漏项、错类或多余的物品即中止构建", () => {
+  const daily = fixture().glenns.rowsByItemId.get(1)!;
+  const index = new Map([[daily.id, { category: "furniture" as const }]]);
+  expect(() =>
+    verifyMarketSelection([{ ...daily, category: "construction" }], index),
+  ).not.toThrow();
+  expect(() => verifyMarketSelection([{ ...daily, category: "clothing" }], index)).toThrow(/分类/);
+  expect(() => verifyMarketSelection([{ ...daily, category: "furniture" }], new Map())).toThrow(
+    /分类/,
+  );
+  expect(() => verifyMarketSelection([{ ...daily, purchase: [] }], index)).toThrow(/缺少/);
 });
 
 test("市集筛选只匹配格连每日刷新商品，并与搜索和来源计数联动", () => {

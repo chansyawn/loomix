@@ -6,13 +6,9 @@ export type ShopCategory = Exclude<MarketCategory, "crops">;
 export type MarketItem = {
   itemId: number;
   publisherCount: number;
-  minPrice: number;
-  maxPrice: number;
   withCodeCount: number;
 };
-export type CropItem = MarketItem & { maxPriceWithCode: number | null };
-export type GoodsSource = { goodsId: number; categoryL2Id: number | null };
-export type ShopItem = MarketItem & { sources: GoodsSource[] };
+export type CropItem = MarketItem & { maxPrice: number; maxPriceWithCode: number | null };
 export type EmptyBoard = { status: "pending" | "unavailable" | "unsupported" };
 export type ActiveBoard<T extends MarketItem = MarketItem> = {
   status: "fresh" | "delayed";
@@ -27,7 +23,7 @@ export type MarketBoard<T extends MarketItem = MarketItem> = EmptyBoard | Active
 export type MarketStatus = MarketBoard["status"];
 export type ActiveCropBoard = ActiveBoard<CropItem> & { filterItemIds: number[] | null };
 export type CropBoard = EmptyBoard | ActiveCropBoard;
-export type ShopBoard = MarketBoard<ShopItem>;
+export type ShopBoard = MarketBoard;
 
 export function hasMarketData<T extends MarketBoard>(
   board: T | undefined,
@@ -35,15 +31,9 @@ export function hasMarketData<T extends MarketBoard>(
   return board?.status === "fresh" || board?.status === "delayed";
 }
 
-export type ShopCategories = {
-  id: 4 | 5;
-  name: string;
-  children: { id: number; name: string }[];
-}[];
 export type CropOverview = { server: GameServer; crops: CropBoard };
 export type ShopOverview = {
   server: GameServer;
-  categories: ShopCategories | null;
   furniture: ShopBoard;
   clothing: ShopBoard;
 };
@@ -90,7 +80,7 @@ type ItemResult = {
 export type ItemOffers = ItemResult & { endsAt: string; offers: MarketOffer[] };
 export type RefreshedItem = ItemResult & {
   checkedAt: string | null;
-  item: CropItem | ShopItem | null;
+  item: CropItem | MarketItem | null;
 };
 
 export type MarketProblem =
@@ -102,7 +92,13 @@ export type MarketProblem =
   | "unavailable";
 
 export const marketPrefix = "/api/market/v1/";
-export const marketInterval = 5 * 60_000;
+const intervalMinutes = 5;
+export const marketInterval = intervalMinutes * 60_000;
+export const marketCron = `*/${intervalMinutes} * * * *`;
+export const refreshBudget = 30_000;
+export const refreshGatewayTimeout = refreshBudget + 5000;
+export const limitScopeHeader = "X-Loomix-Limit-Scope";
+export type LimitScope = "ip" | "platform" | "item";
 export const refreshCooldown = 30_000;
 export const emptyRefreshCooldown = 2 * 60_000;
 
@@ -116,5 +112,4 @@ export function needsMarketCheck(
   if (hasQuote) return kind === "shop" && !checkedAt;
   return !checkedAt || now >= Date.parse(checkedAt) + emptyRefreshCooldown;
 }
-export const marketCron = "*/5 * * * *";
 export const categoryNumber = { furniture: 4, clothing: 5 } as const;

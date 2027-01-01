@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import type { CropItem, MarketCategory, MarketOffer, ShopItem } from "@loomix/schema/market";
+import type { CropItem, MarketCategory, MarketOffer, MarketItem } from "@loomix/schema/market";
 import { m } from "@/paraglide/messages.js";
 import { shopShareLabel, offerSummary, priceChange, sortOffers } from "./format";
 
@@ -22,7 +22,6 @@ test("仅看有星空码时，最高价与人数都只取有星空码的报价",
     itemId: 1,
     publisherCount: 3,
     withCodeCount: 2,
-    minPrice: 9,
     maxPrice: 18,
     maxPriceWithCode: 17,
   };
@@ -36,13 +35,10 @@ test("仅看有星空码时，最高价与人数都只取有星空码的报价",
 });
 
 test("商店分享按同一筛选条件统计人数，不展示作物最高收购价", () => {
-  const item: ShopItem = {
+  const item: MarketItem = {
     itemId: 2,
     publisherCount: 5,
     withCodeCount: 2,
-    minPrice: 60,
-    maxPrice: 60,
-    sources: [],
   };
   expect(offerSummary(item, false)).toEqual({ price: null, count: 5 });
   expect(offerSummary(item, true)).toEqual({ price: null, count: 2 });

@@ -5,16 +5,23 @@ import {
   refreshCooldown,
   emptyRefreshCooldown,
   type MarketCategory,
-  type ShopCategories,
 } from "@loomix/schema/market";
-import type { RefreshQuery } from "./request.ts";
+import type { RefreshLimit, RefreshQuery } from "./request.ts";
 import { BatchStorage } from "./batch-storage.ts";
 import type { Collection, OfferChanges } from "./snapshot.ts";
 
 export type Run = { slot: number; until: number; id: string };
 export type Dictionary = { until: number; batch: string; ids: number[] };
-type CategoryCache = { until: number; categories: ShopCategories };
-type Attempt = { key: string; time: number; automatic: boolean; empty?: boolean };
+type Attempt = {
+  key: string;
+  time: number;
+  automatic: boolean;
+  completedAt?: number;
+  empty?: boolean;
+};
+const refreshWindow = 60_000;
+const platformLimit = 6;
+const automaticLimit = 4;
 type CropRetry = { batch: string; until: number; attempt: number; at: number | null };
 const cropRetryDelays = [30_000, 60_000, 120_000];
 const keyFor = (server: GameServer, c: MarketCategory) => server + "/" + c;
@@ -37,7 +44,6 @@ export class MarketStorage {
     return !this.backoffUntil();
   }
   clearServer(server: GameServer) {
-    this.db.kv.delete("categories/" + server);
     this.cancelCropRetry(server);
     for (const category of marketCategories) {
       const id = keyFor(server, category);
@@ -133,20 +139,29 @@ export class MarketStorage {
   }
 
   // 冷却跨重启和同批次的常规采集。同一平台每分钟最多六次，留两次给手动刷新。
-  reserve(q: RefreshQuery, batch: string, automatic: boolean, now: number) {
+  reserve(
+    q: RefreshQuery,
+    batch: string,
+    automatic: boolean,
+    now: number,
+  ): Attempt | "reuse" | "automatic_limit" | RefreshLimit {
     const key = [q.server, q.category, q.itemId, batch].join("/");
     const recent = (this.db.kv.get<Attempt[]>("attempts") ?? []).filter(
-      (a) => now - a.time < emptyRefreshCooldown,
+      (a) => now - (a.completedAt ?? a.time) < emptyRefreshCooldown,
     );
     const last = recent.findLast((a) => a.key === key);
-    if (
-      last &&
-      now - last.time < (automatic && last.empty ? emptyRefreshCooldown : refreshCooldown)
-    )
-      return last.empty === undefined ? "limited" : "reuse";
-    const minute = recent.filter((a) => now - a.time < 60_000);
-    if (minute.length >= 6 || (automatic && minute.filter((a) => a.automatic).length >= 4))
-      return "limited";
+    if (last) {
+      const cooldown = automatic && last.empty ? emptyRefreshCooldown : refreshCooldown;
+      const retryAt = (last.completedAt ?? last.time) + cooldown;
+      if (now < retryAt)
+        return last.completedAt === undefined ? { reason: "item", retryAt } : "reuse";
+    }
+    // 平台按开始时间计数，单品按完成时间冷却。慢请求不能推迟其他物品释放额度。
+    const minute = recent.filter((a) => now - a.time < refreshWindow);
+    if (automatic && minute.filter((a) => a.automatic).length >= automaticLimit)
+      return "automatic_limit";
+    if (minute.length >= platformLimit)
+      return { reason: "platform", retryAt: minute[0].time + refreshWindow };
     const attempt = { key, time: now, automatic };
     this.db.kv.put("attempts", [...recent, attempt]);
     return attempt;
@@ -175,7 +190,7 @@ export class MarketStorage {
       const match = recent.find((a) => a.key === attempt.key && a.time === attempt.time);
       if (match) {
         match.empty = changes.candidates.length === 0;
-        match.time = Date.now();
+        match.completedAt = Date.now();
         this.db.kv.put("attempts", recent);
       }
     });
@@ -232,12 +247,5 @@ export class MarketStorage {
   }
   setDictionary(server: GameServer, c: MarketCategory, dictionary: Dictionary) {
     this.db.kv.put("dict/" + keyFor(server, c), dictionary);
-  }
-  categories(server: GameServer) {
-    const cached = this.db.kv.get<CategoryCache>("categories/" + server);
-    return cached && Date.now() < cached.until ? cached.categories : null;
-  }
-  setCategories(server: GameServer, categories: ShopCategories) {
-    this.db.kv.put("categories/" + server, { categories, until: Date.now() + 86_400_000 });
   }
 }

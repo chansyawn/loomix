@@ -5,25 +5,28 @@ import {
   type CropItem,
   type CropOverview,
   type ShopBoard,
-  type ShopCategories,
-  type ShopItem,
   type ShopOverview,
   type MarketBoard,
   type MarketCategory,
-  type MarketProblem,
   type ItemOffers,
   type RefreshedItem,
 } from "@loomix/schema/market";
 import type { MarketCatalog } from "./catalog.ts";
 import { itemOffers } from "./offers.ts";
-import { json, problem, type RefreshQuery, type MarketQuery } from "./request.ts";
+import {
+  json,
+  problem,
+  rateLimited,
+  type RefreshResult,
+  type RefreshQuery,
+  type MarketQuery,
+} from "./request.ts";
 import { currentBoard, type Candidate, type Snapshot } from "./snapshot.ts";
 
 export type BoardStore = {
   snapshot: (category: MarketCategory) => Snapshot | undefined;
-  categories: () => ShopCategories | null;
   candidates: (category: MarketCategory, version: string, itemId: number) => Promise<Candidate[]>;
-  refresh: (query: RefreshQuery) => Promise<MarketProblem | undefined>;
+  refresh: (query: RefreshQuery) => Promise<RefreshResult>;
   supported: () => boolean;
   canRefresh: () => boolean;
   catalog: MarketCatalog;
@@ -60,11 +63,10 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     }
     function shopBoard(category: "furniture" | "clothing"): ShopBoard {
       const board = supported && currentBoard(store.snapshot(category), now, canRefresh);
-      return board ? { ...board, items: board.items as ShopItem[] } : empty;
+      return board || empty;
     }
     const result: ShopOverview = {
       server,
-      categories: supported ? store.categories() : null,
       furniture: shopBoard("furniture"),
       clothing: shopBoard("clothing"),
     };
@@ -99,6 +101,11 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
       )
     ) {
       const error = await store.refresh(q);
+      if (typeof error === "object") {
+        const scope =
+          error.reason === "platform" || error.reason === "backoff" ? "platform" : "item";
+        return rateLimited(scope, error.retryAt);
+      }
       if (error) return problem(error);
     }
     if (!store.supported()) return problem("disabled");

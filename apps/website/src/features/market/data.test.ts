@@ -59,15 +59,59 @@ test("暂停和到期时跳过补采，限流时按服务端等待时间与物�
   expect(await refreshOffers("cn", item, { ...board, endsAt: board.updatedAt }, false)).toBe(409);
   expect(request).not.toHaveBeenCalled();
   request.mockResolvedValueOnce(
-    new Response(null, { status: 429, headers: { "Retry-After": "45" } }),
+    new Response(null, {
+      status: 429,
+      headers: { "Retry-After": "45", "X-Loomix-Limit-Scope": "ip" },
+    }),
   );
   expect(await refreshOffers("cn", item, board, true)).toBe(429);
-  expect(refreshAvailableAt(board.updatedAt)).toBe(now + 45_000);
+  expect(refreshAvailableAt("cn", item, board.updatedAt)).toBe(now + 45_000);
+  expect(await refreshOffers("asia", item, board, false)).toBe(429);
   clock.mockReturnValue(now + 44_999);
   expect(await refreshOffers("cn", item, board, false)).toBe(429);
   expect(request).toHaveBeenCalledTimes(1);
   clock.mockReturnValue(now + 45_000);
   expect(await refreshOffers("cn", item, board, false)).toBe(200);
-  expect(refreshAvailableAt(new Date(Date.now()).toISOString())).toBe(now + 75_000);
+  expect(refreshAvailableAt("cn", item, new Date(Date.now()).toISOString())).toBe(now + 75_000);
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+test("平台冷却只影响同平台，单品冷却只影响本服同物品，过期可立即发起请求", async () => {
+  const { request, clock, refreshOffers, refreshAvailableAt } = await setup();
+  const block = (scope: string) =>
+    new Response(null, {
+      status: 429,
+      headers: { "Retry-After": "17", "X-Loomix-Limit-Scope": scope },
+    });
+  request.mockResolvedValueOnce(block("platform"));
+  expect(await refreshOffers("asia", item, board, true)).toBe(429);
+  expect(await refreshOffers("europe", { ...item, id: 1 }, board, false)).toBe(429);
+  expect(request).toHaveBeenCalledOnce();
+  expect(await refreshOffers("cn", item, board, false)).toBe(200);
+  expect(refreshAvailableAt("europe", item)).toBe(now + 17_000);
+  clock.mockReturnValue(now + 17_000);
+  request.mockResolvedValueOnce(block("item"));
+  expect(await refreshOffers("asia", item, board, false)).toBe(429);
+  expect(refreshAvailableAt("asia", { ...item, id: 1 })).toBeLessThanOrEqual(Date.now());
+  expect(refreshAvailableAt("europe", item)).toBeLessThanOrEqual(Date.now());
+  expect(await refreshOffers("asia", item, { ...board, version: "v2" }, false)).toBe(429);
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+test("自动请求复用未单查的快照后不阻止跨平台手动补采", async () => {
+  const { request, refreshOffers } = await setup();
+  request.mockResolvedValueOnce(
+    Response.json({
+      server: "asia",
+      category: item.category,
+      itemId: item.id,
+      version: board.version,
+      updatedAt: board.updatedAt,
+      checkedAt: null,
+      item: null,
+    } satisfies RefreshedItem),
+  );
+  expect(await refreshOffers("asia", item, board, true)).toBe(200);
+  expect(await refreshOffers("cn", item, board, false)).toBe(200);
   expect(request).toHaveBeenCalledTimes(2);
 });

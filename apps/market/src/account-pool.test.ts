@@ -113,7 +113,7 @@ test("国服主账号中途失效，只切到备用账号续采剩余品类，�
 });
 
 test("单品补采登录失效后接管只预留一次额度，同批合并，不再使用暂停账号", async () => {
-  const { pool, add, collector, start } = await prepare();
+  const { pool, add, collector, start, summaries } = await prepare();
   await add("standby");
   await collector.runAll(now);
   const q = refreshQuery();
@@ -123,6 +123,9 @@ test("单品补采登录失效后接管只预留一次额度，同批合并，�
   expect(refreshes).toEqual([undefined, undefined]);
   expect(start).toHaveBeenCalledTimes(2);
   expect(reserve).toHaveBeenCalledOnce();
+  expect(summaries("market.refresh")).toMatchObject([
+    { message: "market.refresh global success", automatic: false },
+  ]);
   expect(pool.view().accounts[0].paused).toBe(true);
   expect(store.snapshot("asia", "furniture")?.board.version).toBe(q.version);
   expect(store.db.kv.get("attempts")).toHaveLength(1);
@@ -135,13 +138,13 @@ test("任何上游限流都会停止整个平台的补采和验证，不能切�
   const until = now + 2 * marketInterval;
   start.mockClear().mockRejectedValueOnce(new CollectionError("limited", until));
   target.mockClear();
-  expect(await collector.refresh(refreshQuery())).toBe("rate_limited");
+  expect(await collector.refresh(refreshQuery())).toEqual({ reason: "backoff", retryAt: until });
   expect(await collector.refresh(refreshQuery("crops"))).toBe("unavailable");
   expect(await add("third")).toEqual({ ok: false, error: "limited" });
   expect(target).not.toHaveBeenCalled();
   expect(start).toHaveBeenCalledOnce();
   expect(pool.view().backoffUntil).toBe(until);
-  expect(pool.paused()).toBe(false);
+  expect(pool.view().accounts.every((account) => !account.paused)).toBe(true);
   vi.setSystemTime(until);
   expect(pool.available("asia")).toBe(true);
 });
@@ -238,4 +241,78 @@ test("多账号同时采集时失效重排，已分配给其他账号的任务�
   await collector.runAll(now);
   expect(pool.view().accounts[0].paused).toBe(true);
   expect(summaries()).toMatchObject([{ status: "success", succeeded: 12, failed: 0 }]);
+});
+
+test("未知角色业务码不切号、不暂停，下轮继续使用原凭据", async () => {
+  const { collector, pool, add, start, target, summaries } = await prepare("cn");
+  await add("backup");
+  start.mockRestore();
+  target.mockRestore();
+  const request = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new Error("意外请求"))
+    .mockResolvedValueOnce(Response.json({ retcode: 123456, data: { private: "sensitive" } }));
+  await collector.runAll(now);
+  expect(request).toHaveBeenCalledOnce();
+  expect(summaries()).toMatchObject([{ status: "failed", reason: "upstream" }]);
+  expect(pool.view().accounts.map((a) => a.paused)).toEqual([false, false]);
+  expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("sensitive");
+  const role = { region: "prod_gf_cn", game_biz: "hyg_cn", game_uid: "123" };
+  request
+    .mockResolvedValueOnce(Response.json({ retcode: 0, data: { list: [role] } }))
+    .mockResolvedValueOnce(Response.json({ retcode: 0, data: role }));
+  vi.advanceTimersByTime(marketInterval);
+  await collector.runAll(Date.now());
+  expect(summaries()[1]).toMatchObject({ status: "success", succeeded: 3 });
+  expect(pool.view().accounts[0]).toMatchObject({ lastSuccessAt: Date.now(), assigned: ["cn"] });
+});
+
+test("已授权区服失去唯一负责人后持续报告部分失败，只有亚服授权时正常", async () => {
+  const { collector, pool, add, start, target, summaries } = await prepare();
+  const primary = pool.view().accounts[0];
+  const available = target.getMockImplementation()!;
+  target.mockImplementation(async function (this: MarketClient, server) {
+    if (server !== "asia") throw new CollectionError("no_role");
+    return available.call(this, server);
+  });
+  await add("backup");
+  start.mockImplementation(async function (this: MarketClient) {
+    if (this.session[0].value === "primary") throw new CollectionError("login");
+  });
+  await collector.runAll(now);
+  vi.advanceTimersByTime(marketInterval);
+  await collector.runAll(Date.now());
+  expect(summaries()[1]).toMatchObject({
+    status: "partial",
+    reason: "login_expired",
+    supported: 4,
+    assigned: 1,
+    unassigned: ["tw-hk-mo", "europe", "america"],
+    succeeded: 3,
+    skipped: 9,
+  });
+  await pool.change({ action: "delete", id: primary.id });
+  vi.advanceTimersByTime(marketInterval);
+  await collector.runAll(Date.now());
+  expect(summaries()[2]).toMatchObject({
+    status: "success",
+    supported: 1,
+    assigned: 1,
+    unassigned: [],
+    succeeded: 3,
+    skipped: 9,
+  });
+});
+
+test("复查发现角色消失时只记录失去最后一个授权来源的区服", async () => {
+  const { pool, add, target } = await prepare();
+  await add("backup");
+  for (const account of pool.view().accounts) {
+    target.mockRejectedValueOnce(new CollectionError("no_role"));
+    await pool.change({ action: "verify", id: account.id });
+  }
+  expect(console.warn).toHaveBeenCalledExactlyOnceWith({
+    message: "market.coverage global lost",
+    servers: ["asia"],
+  });
 });

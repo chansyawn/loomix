@@ -33,7 +33,7 @@ function row(
     publish_id: publish,
     visit_code: code,
     publisher: { region_name: regions.asia, uid, nickname: "Example " + uid },
-    item: { item_id: id, category_l1: id <= 2 ? 0 : 5, category_l2: 0, price },
+    item: { item_id: id, category_l1: id <= 2 ? 0 : 5, price },
   };
 }
 function list(...entries: SourceList["entries"]): SourceList {
@@ -57,12 +57,6 @@ test("同一发布可含多件物品，同物品多商品只计一位发布者",
       itemId: 9,
       publisherCount: 2,
       withCodeCount: 1,
-      minPrice: 50,
-      maxPrice: 200,
-      sources: [
-        { goodsId: 101, categoryL2Id: null },
-        { goodsId: 102, categoryL2Id: null },
-      ],
     },
   ]);
   const offers = itemOffers(
@@ -136,6 +130,32 @@ test("明确失效只撤销本批同一发布的对应商品，不伤及另一�
     expect(conflict.invalidated).toHaveLength(1);
   }
 });
+test("同一发布只采到部分商品时保留其他价格和原采集时间，不复活旧码或已撤回商品", () => {
+  const first = row(101, 200, "A", "old");
+  const second = row(102, 100, "A", "old");
+  const sample = (time: number, ...rows: SourceList["entries"]) =>
+    collect("asia", "clothing", [list(...rows)], catalog, time);
+  const original = sample(now, first, second);
+  const partial = sample(now + 30_000, row(101, 180, "A"));
+  const rows = mergeItemOffers(original.candidates, partial);
+  expect(rows).toMatchObject([
+    { goodsId: 102, price: 100, visitCode: null, lastSeenAt: new Date(now).toISOString() },
+    { goodsId: 101, price: 180, visitCode: null },
+  ]);
+  const query = { ...selection, kind: "offers", category: "clothing", itemId: 9 } as const;
+  expect(itemOffers(query, rows, now + 30_000)).toMatchObject([{ price: 100 }]);
+  expect(itemOffers({ ...query, onlyWithCode: true }, rows, now + 30_000)).toEqual([]);
+  const withdrawn = sample(now + 60_000, first, { ...second, stale_period: true });
+  expect(mergeItemOffers(rows, withdrawn)).toMatchObject([{ goodsId: 101 }]);
+  const next = sample(now + 90_000, row(101, 210, "A", "new", "another"));
+  expect(mergeItemOffers(rows, next)).toEqual(next.candidates);
+  const conflicting = mergeItemOffers(original.candidates, {
+    candidates: [original.candidates[0], { ...partial.candidates[0], goodsId: 104 }],
+    invalidated: [],
+  });
+  expect(conflicting.find((offer) => offer.goodsId === 102)?.visitCode).toBeNull();
+});
+
 test("混服、串品类、跨批、无效时间和缺失身份拒绝发布", () => {
   const entry = row(1, 30, "A");
   const sample = list(entry);

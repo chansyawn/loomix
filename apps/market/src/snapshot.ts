@@ -7,7 +7,7 @@ import {
   type ActiveBoard,
   type MarketCategory,
   type MarketOffer,
-  type ShopItem,
+  type MarketItem,
 } from "@loomix/schema/market";
 import type { MarketCatalog } from "./catalog.ts";
 
@@ -34,7 +34,6 @@ const entry = z.object({
     item_id: positive,
     price: z.int().nonnegative(),
     category_l1: z.int(),
-    category_l2: z.int().nonnegative().nullish(),
   }),
 });
 export const upstreamList = z.object({
@@ -46,7 +45,6 @@ export type SourceList = z.output<typeof upstreamList>;
 export type Candidate = MarketOffer & {
   itemId: number;
   goodsId: number | null;
-  categoryL2Id: number | null;
   publishId: string;
 };
 type Publication = Pick<Candidate, "itemId" | "goodsId" | "publishId">;
@@ -54,7 +52,7 @@ export type OfferChanges = { candidates: Candidate[]; invalidated: Publication[]
 export type Snapshot = {
   category: MarketCategory;
   batchId: string;
-  board: Omit<ActiveBoard<CropItem | ShopItem>, "canRefresh">;
+  board: Omit<ActiveBoard<CropItem | MarketItem>, "canRefresh">;
   filterItemIds: number[] | null;
 };
 export type Collection = OfferChanges & {
@@ -63,14 +61,41 @@ export type Collection = OfferChanges & {
   unmapped: number;
 };
 
-// 一次查询可能同时命中同一玩家的多个商品，保留这一组供筛选和选优。
-// 未再次出现的玩家继续保留。失效标记只撤销对应商品的那条发布。
+function groupCandidates<K extends "uid" | "itemId">(rows: Candidate[], key: K) {
+  const groups = new Map<Candidate[K], Candidate[]>();
+  for (const row of rows) {
+    const group = groups.get(row[key]);
+    if (group) group.push(row);
+    else groups.set(row[key], [row]);
+  }
+  return groups;
+}
+
+// 同一发布的不同商品可能只命中一部分。新发布替换旧发布，明确撤回只移除对应商品。
 export function mergeItemOffers(previous: Candidate[], changes: OfferChanges) {
-  const updated = new Set(changes.candidates.map((row) => row.uid));
-  const revoked = new Set(changes.invalidated.map(publicationKey));
-  return previous
-    .filter((row) => !updated.has(row.uid) && (!revoked.size || !revoked.has(publicationKey(row))))
-    .concat(changes.candidates);
+  const updated = groupCandidates(changes.candidates, "uid");
+  const replaced = new Set(changes.invalidated.map(publicationKey));
+  for (const row of changes.candidates) replaced.add(publicationKey(row));
+  const kept: Candidate[] = [];
+  for (const row of previous) {
+    if (replaced.has(publicationKey(row))) continue;
+    const fresh = updated.get(row.uid);
+    if (!fresh) {
+      kept.push(row);
+      continue;
+    }
+    const same = fresh.filter((other) => other.publishId === row.publishId);
+    if (!same.length) continue;
+    // 保留漏采商品的原价和采集时间，不将已经取消或更换的星空码带回列表。
+    const keepCode = same.every((other) => other.visitCode === row.visitCode);
+    kept.push({
+      ...row,
+      nickname: same[0].nickname,
+      visitCode: keepCode ? row.visitCode : null,
+      visitCodeExpiresAt: keepCode ? row.visitCodeExpiresAt : null,
+    });
+  }
+  return kept.concat(changes.candidates);
 }
 
 function publicationKey(row: Publication) {
@@ -97,31 +122,23 @@ export function checkListScope(
 }
 
 export function aggregate(category: MarketCategory, rows: Candidate[]) {
-  const grouped = new Map<number, Candidate[]>();
-  for (const row of rows) {
-    const group = grouped.get(row.itemId) ?? [];
-    group.push(row);
-    grouped.set(row.itemId, group);
-  }
-  return Array.from(grouped, ([itemId, values]): CropItem | ShopItem => {
+  const grouped = groupCandidates(rows, "itemId");
+  return Array.from(grouped, ([itemId, values]): CropItem | MarketItem => {
     const coded = values.filter((v) => v.visitCode);
-    const prices = values.map((v) => v.price);
     const base = {
       itemId,
-      minPrice: Math.min(...prices),
-      maxPrice: Math.max(...prices),
       publisherCount: new Set(values.map((v) => v.uid)).size,
       withCodeCount: new Set(coded.map((v) => v.uid)).size,
     };
     if (category === "crops")
       return {
         ...base,
-        maxPriceWithCode: coded.length ? Math.max(...coded.map((v) => v.price)) : null,
+        maxPrice: values.reduce((max, row) => Math.max(max, row.price), 0),
+        maxPriceWithCode: coded.length
+          ? coded.reduce((max, row) => Math.max(max, row.price), 0)
+          : null,
       };
-    const sources = new Map(
-      values.map(({ goodsId, categoryL2Id }) => [goodsId, { goodsId: goodsId!, categoryL2Id }]),
-    );
-    return { ...base, sources: [...sources.values()] };
+    return base;
   }).sort((a, b) => a.itemId - b.itemId);
 }
 
@@ -184,7 +201,6 @@ export function collect(
       seen.set(key, {
         ...publication,
         lastSeenAt,
-        categoryL2Id: item.category_l2 || null,
         price: item.price,
         uid: publisher.uid,
         nickname: publisher.nickname,

@@ -1,5 +1,6 @@
 import { isPreviewHostname } from "@/features/preview/domain";
-import { marketQuery, problem } from "market/request";
+import { marketQuery, problem, rateLimited } from "market/request";
+import { refreshGatewayTimeout } from "@loomix/schema/market";
 import { demoResponse } from "market/demo";
 
 type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boolean }> };
@@ -27,7 +28,7 @@ export async function marketGateway(
   const route = url.pathname + url.search;
   const internal = new Request("https://market.internal" + route, {
     method: request.method,
-    signal: AbortSignal.timeout(refresh ? 35_000 : 8000),
+    signal: AbortSignal.timeout(refresh ? refreshGatewayTimeout : 8000),
   });
   try {
     // 预览仅使用样例，不依赖 Cloudflare 是否继承了某个生产绑定。
@@ -55,7 +56,8 @@ export async function marketGateway(
     const limiter = refresh ? env.MARKET_REFRESH_LIMIT : env.MARKET_READ_LIMIT;
     if (!limiter) return problem("disabled");
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-    if (!(await limiter.limit({ key: ip })).success) return problem("rate_limited");
+    // 网关绑定只提供放行结果，按配置窗口给出保守等待时间。
+    if (!(await limiter.limit({ key: ip })).success) return rateLimited("ip", Date.now() + 60_000);
     const result = await env.MARKET.fetch(internal);
     if (query.kind === "refresh" && result.ok && cache?.delete) {
       const path = query.category === "crops" ? "crops" : "shop";

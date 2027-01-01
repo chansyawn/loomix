@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
-import { categoryNumber, type MarketCategory, type ShopCategories } from "@loomix/schema/market";
+import { categoryNumber, type MarketCategory } from "@loomix/schema/market";
 import type { Platform } from "./admin.ts";
 import { platforms, sessionHeader, updateSession, type Session } from "./session.ts";
 import { regions, upstreamList } from "./snapshot.ts";
@@ -17,12 +17,6 @@ const options = z.object({
   items: z.object({ id: z.int().positive() }).array(),
   has_more: z.boolean(),
   offset: z.int(),
-});
-const category = z.object({ id: z.int().positive(), name: z.string().min(1) });
-const categories = z.object({
-  categories: category
-    .extend({ id: z.union([z.literal(4), z.literal(5)]), children: category.array() })
-    .array(),
 });
 export type Failure =
   | "session"
@@ -119,6 +113,7 @@ export class MarketClient {
     const url = new URL("https://" + host + path);
     const args = { game_biz: platform.biz, ...(path !== rolesPath && { lang: "zh-cn" }), ...query };
     const login = path === accountPath;
+    const expired = login || path === rolesPath ? "login" : "session";
     if (!login) url.search = new URLSearchParams(args).toString();
     const headers = new Headers({
       Accept: "application/json",
@@ -146,13 +141,15 @@ export class MarketClient {
           Math.max(Date.now() + 600_000, Number.isFinite(at) ? at : 0),
         );
       }
-      throw new CollectionError([401, 403].includes(res.status) ? "login" : "upstream");
+      // 403 也可能来自网关或访问策略，不能据此永久暂停账号。
+      throw new CollectionError(res.status === 401 ? expired : "upstream");
     }
     const result = envelope.parse(raw);
-    if (result.retcode === -100)
-      throw new CollectionError(login || path === rolesPath ? "login" : "session");
-    if (result.retcode !== 0)
-      throw new CollectionError(login || path === rolesPath ? "login" : "upstream");
+    if (result.retcode === -100) throw new CollectionError(expired);
+    if (result.retcode !== 0) {
+      console.warn("市集业务异常", { path, retcode: result.retcode });
+      throw new CollectionError("upstream");
+    }
     return result.data;
   }
 
@@ -246,8 +243,5 @@ export class MarketClient {
     // 截断的作物字典不能代表当期完整集合。商店只需要确认命中的商品 ID。
     if (parsed.has_more && kind === "crops") return null;
     return [...new Set(parsed.items.map((row) => row.id))];
-  }
-  async categories(server: GameServer): Promise<ShopCategories> {
-    return categories.parse(await this.read(server, "goods/categories")).categories;
   }
 }

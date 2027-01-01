@@ -63,6 +63,7 @@ test("补采仅接受同源无正文 POST，明细和补采分别限流，绑定
   );
   expect(response.status).toBe(429);
   expect(response.headers.get("Retry-After")).toBe("60");
+  expect(response.headers.get("X-Loomix-Limit-Scope")).toBe("ip");
   expect(allow).not.toHaveBeenCalled();
   expect((await marketGateway(api(offers), { MARKET: env.MARKET })).status).toBe(403);
   expect(fetch).not.toHaveBeenCalled();

@@ -7,8 +7,8 @@ import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { PurchaseOfferSource, ShopId } from "@loomix/schema/catalog";
-import { shopMarketCategory } from "@/features/market/format";
-import type { ShopItem } from "@loomix/schema/market";
+import { shopMarketCategory } from "@/features/market/selection";
+import type { MarketItem } from "@loomix/schema/market";
 import { defaultShopId } from "./location";
 import type { ShopView, ShopRow } from "./data";
 import {
@@ -248,7 +248,7 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
 export function queryShopPrices(
   data: ShopView,
   search: ShopSearch,
-  marketItems?: ReadonlyMap<number, Pick<ShopItem, "publisherCount" | "withCodeCount">>,
+  marketItems?: ReadonlyMap<number, Pick<MarketItem, "publisherCount" | "withCodeCount">>,
 ) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";

@@ -207,3 +207,27 @@ test("GET 响应体中断时重试，格式错误不重试", async () => {
   await expect(invalid.client.start("asia")).rejects.toMatchObject({ reason: "format" });
   expect(invalid.calls).toHaveLength(1);
 });
+
+test("角色查询和登录只有明确失效才暂停，未知业务码和访问策略错误按临时异常处理", async () => {
+  const target = profile("cn");
+  for (const login of [true, false]) {
+    for (const [response, reason] of [
+      [reply(null, -100), "login"],
+      [new Response(null, { status: 401 }), "login"],
+      [new Response(null, { status: 403 }), "upstream"],
+      [reply(null, 123456), "upstream"],
+    ] as const) {
+      const before = login ? [reply({ list: [target] }), reply(null, -100)] : [];
+      const { client } = clientFor("cn", [...before, response]);
+      await expect(client.start("cn")).rejects.toMatchObject({ reason });
+    }
+  }
+  const restored = clientFor("cn", [
+    reply({ list: [target] }),
+    new Response(null, { status: 401 }),
+    reply({}),
+    reply(target),
+  ]);
+  await restored.client.start("cn");
+  expect(restored.calls.filter((call) => call.method === "POST")).toHaveLength(1);
+});

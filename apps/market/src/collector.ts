@@ -3,14 +3,14 @@ import {
   marketCategories,
   marketInterval,
   needsMarketCheck,
+  refreshBudget,
   type MarketCategory,
-  type MarketProblem,
 } from "@loomix/schema/market";
 import type { AccountPool } from "./account-pool.ts";
 import type { MarketCatalog } from "./catalog.ts";
 import { CollectionError, failure, type Failure, MarketClient } from "./client.ts";
 import { demoCollection, demoItem } from "./demo.ts";
-import type { RefreshQuery } from "./request.ts";
+import type { RefreshQuery, RefreshResult } from "./request.ts";
 import {
   checkListScope,
   collect,
@@ -70,7 +70,7 @@ export class Collector {
     } finally {
       if (!active()) progress.reason = "cancelled";
       this.store.finish(run);
-      this.logCollection(scheduled, started, this.pool.servers.length, progress);
+      this.logCollection(scheduled, started, progress);
     }
   }
 
@@ -99,17 +99,18 @@ export class Collector {
     }
     return progress;
   }
-  private logCollection(scheduled: number, started: number, servers: number, progress: Progress) {
+  private logCollection(scheduled: number, started: number, progress: Progress) {
     const { platform } = this.pool;
-    const blocked = !this.store.canRefresh()
-      ? "backoff"
-      : this.pool.paused() && !this.pool.plan().size
-        ? "paused"
-        : undefined;
+    const servers = this.pool.servers.length;
+    const coverage = this.pool.coverage();
     const { succeeded, failed } = progress;
-    const status = blocked ?? (!succeeded ? "failed" : progress.reason ? "partial" : "success");
-    const reason =
-      blocked === "paused" ? "login_expired" : blocked === "backoff" ? "limited" : progress.reason;
+    const backoff = !this.store.canRefresh();
+    const missing = coverage.unassigned.length > 0;
+    const reason = backoff ? "limited" : missing ? "login_expired" : progress.reason;
+    let status = reason ? "partial" : "success";
+    if (backoff) status = "backoff";
+    else if (missing && !coverage.assigned) status = "paused";
+    else if (!succeeded) status = "failed";
     // message 供 Cloudflare SQL API 匹配，独立字段供 Workers Logs 筛选。
     console.log({
       message: `market.collection ${platform} ${status}`,
@@ -120,6 +121,7 @@ export class Collector {
       scheduledAt: new Date(scheduled).toISOString(),
       durationMs: Date.now() - started,
       servers,
+      ...coverage,
       succeeded,
       failed,
       skipped: servers * marketCategories.length - succeeded - failed,
@@ -129,7 +131,7 @@ export class Collector {
   async retryCrops(server: GameServer) {
     const retry = this.store.takeCropRetry(server, Date.now());
     if (!retry || !this.pool.available(server)) return;
-    const deadline = Math.min(retry.until, Date.now() + 30_000);
+    const deadline = Math.min(retry.until, Date.now() + refreshBudget);
     try {
       await this.pool.route(server, (accountId, queue) =>
         queue.scheduled(async () => {
@@ -250,34 +252,64 @@ export class Collector {
         this.fail(server, category, reason);
       }
     }
-    if (client && !this.store.categories(server)) {
-      const categories = await this.auxiliary(() => client.categories(server));
-      if (categories && active()) this.store.setCategories(server, categories);
-    }
     return progress.succeeded > before;
   }
 
-  async refresh(q: RefreshQuery): Promise<MarketProblem | undefined> {
+  async refresh(q: RefreshQuery): Promise<RefreshResult> {
     const { server, category, itemId } = q;
-    const deadline = Date.now() + 30_000;
+    const started = Date.now();
+    const deadline = started + refreshBudget;
     if (!this.pool.supported(server)) return "disabled";
     if (!this.pool.available(server)) return "unavailable";
     // 接管时复用已预留的同一笔补采额度，不因换号重启冷却或增加预算。
     let reservation: ReturnType<MarketStorage["reserve"]> | undefined;
     const reserve = (batch: string, automatic: boolean) =>
       (reservation ??= this.store.reserve(q, batch, automatic, Date.now()));
+    let waitMs = 0;
+    let ranAutomatically: boolean | undefined;
+    let issue: Failure | undefined;
+    let result: RefreshResult;
     try {
-      return await this.pool.route(server, (accountId, queue) =>
-        queue.refresh(q, (automatic) =>
-          this.refreshItem(q, accountId, automatic, deadline, reserve),
-        ),
-      );
+      result = await this.pool.route(server, (accountId, queue) => {
+        const queued = Date.now();
+        return queue.refresh(
+          q,
+          (automatic) => {
+            ranAutomatically = automatic;
+            waitMs += Date.now() - queued;
+            return this.refreshItem(q, accountId, automatic, deadline, reserve);
+          },
+          deadline,
+        );
+      });
     } catch (error) {
-      const { reason } = failure(error);
-      if (reason === "cancelled") return "refresh_required";
-      console.error("市集补采异常", { server, category, itemId, reason });
-      return reason === "limited" ? "rate_limited" : "unavailable";
+      const { reason, retryAt } = failure(error);
+      issue = reason;
+      if (reason === "cancelled") result = "refresh_required";
+      else if (reason === "limited") result = { reason: "backoff", retryAt };
+      else result = "unavailable";
     }
+    const outcome = typeof reservation === "string" ? reservation : "success";
+    const reason =
+      typeof result === "object"
+        ? result.reason
+        : (issue ?? result ?? (reservation ? outcome : "reuse"));
+    // 同一单品的并发等待者共享首个任务的结果，仅实际执行或被队列拒绝时记一次。
+    if (ranAutomatically === undefined && reason !== "queue_full" && reason !== "queue_timeout")
+      return result;
+    console.log({
+      message: `market.refresh ${this.pool.platform} ${reason}`,
+      event: "market.refresh",
+      platform: this.pool.platform,
+      reason,
+      server,
+      category,
+      itemId,
+      automatic: ranAutomatically ?? q.automatic,
+      waitMs: reason === "queue_timeout" ? Date.now() - started : waitMs,
+      durationMs: Date.now() - started,
+    });
+    return result;
   }
 
   private async refreshItem(
@@ -286,7 +318,7 @@ export class Collector {
     automatic: boolean,
     deadline: number,
     reserve: (batch: string, automatic: boolean) => ReturnType<MarketStorage["reserve"]>,
-  ): Promise<MarketProblem | undefined> {
+  ): Promise<RefreshResult> {
     const { server, category, itemId } = q;
     const snapshot = this.store.snapshot(server, category);
     if (!snapshot || snapshot.board.version !== q.version) return "refresh_required";
@@ -308,20 +340,12 @@ export class Collector {
     )
       return;
     const attempt = reserve(snapshot.batchId, automatic);
-    if (attempt === "limited") return "rate_limited";
-    if (attempt === "reuse") return;
-    const save = async (changes: OfferChanges) => {
-      if (!active() || !(await this.store.mergeItem(q, changes, this.pool.key, attempt, active)))
-        return false;
-      console.log("市集补采", {
-        server,
-        category,
-        itemId,
-        automatic,
-        included: changes.candidates.length,
-      });
-      return true;
-    };
+    if (typeof attempt === "string") return;
+    if ("reason" in attempt) return attempt;
+    const save = async (changes: OfferChanges) =>
+      active() &&
+      Date.now() < deadline &&
+      this.store.mergeItem(q, changes, this.pool.key, attempt, active);
     const saved = this.pool.demo
       ? await save(demoItem(q, this.catalog))
       : await this.pool.withRole(

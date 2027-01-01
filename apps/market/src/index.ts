@@ -72,7 +72,6 @@ export class MarketAccount extends DurableObject<Env> {
       canRefresh: () => pool.available(server),
       catalog,
       snapshot: (c) => store.snapshot(server, c),
-      categories: () => store.categories(server),
       candidates: (c, version, itemId) => store.candidates(server, c, version, pool.key, itemId),
       refresh: (query) => new Collector(store, pool, catalog).refresh(query),
     });
@@ -100,7 +99,7 @@ export class MarketAdmin extends WorkerEntrypoint<Env> implements MarketManageme
 
 export default {
   async scheduled(event, env) {
-    if (event.cron !== marketCron) return;
+    if (event.cron !== marketCron) throw new Error("市集定时任务配置不一致");
     const results = await Promise.allSettled(
       platformIds.map((platform) =>
         accountPool(env, platform).update(platform, event.scheduledTime),

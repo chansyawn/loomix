@@ -2,6 +2,8 @@ import { serverIds, type GameServer } from "@loomix/schema/game-servers";
 import {
   marketPrefix,
   marketCategories,
+  limitScopeHeader,
+  type LimitScope,
   type MarketCategory,
   type MarketProblem,
 } from "@loomix/schema/market";
@@ -13,6 +15,16 @@ type Selection = {
 };
 export type OfferQuery = Selection & { kind: "offers"; onlyWithCode: boolean };
 export type RefreshQuery = Selection & { kind: "refresh"; automatic: boolean };
+export type RefreshLimit = {
+  reason: "item" | "platform" | "backoff" | "queue_full" | "queue_timeout";
+  retryAt: number;
+};
+export type RefreshResult =
+  | "disabled"
+  | "unavailable"
+  | "refresh_required"
+  | RefreshLimit
+  | undefined;
 export type MarketQuery =
   | OfferQuery
   | RefreshQuery
@@ -26,7 +38,6 @@ export function json(value: unknown, status = 200, ttl = 0) {
       "Cache-Control":
         ttl > 0 ? `public, max-age=0, s-maxage=${ttl}, must-revalidate` : "private, no-store",
       "X-Robots-Tag": "noindex, nofollow",
-      ...(status === 429 && { "Retry-After": "60" }),
     },
   });
 }
@@ -35,11 +46,20 @@ const errors = {
   disabled: 403,
   not_found: 404,
   refresh_required: 409,
-  rate_limited: 429,
   unavailable: 503,
 };
-export function problem(code: MarketProblem) {
+export function problem(code: Exclude<MarketProblem, "rate_limited">) {
   return json({ code }, errors[code]);
+}
+
+export function rateLimited(scope: LimitScope, retryAt: number) {
+  const response = json({ code: "rate_limited" }, 429);
+  response.headers.set(limitScopeHeader, scope);
+  response.headers.set(
+    "Retry-After",
+    String(Math.max(1, Math.ceil((retryAt - Date.now()) / 1000))),
+  );
+  return response;
 }
 
 function positive(text: string | null) {

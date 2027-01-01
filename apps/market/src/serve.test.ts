@@ -228,7 +228,6 @@ function fixture() {
       ],
     }),
     snapshot: () => pages.snapshot,
-    categories: () => null,
     candidates: async () => pages.candidates,
     refresh: vi.fn(async () => undefined),
   };
@@ -335,7 +334,6 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
     const empty = { status: supported ? "unavailable" : "unsupported" };
     expect(await result.json()).toEqual({
       server: "asia",
-      categories: null,
       furniture: empty,
       clothing: empty,
     });
@@ -376,4 +374,25 @@ test("只允许补采当期作物，补采返回匿名汇总且无需读取密�
   vi.setSystemTime(Date.parse(board.endsAt));
   expect((await serveMarket(q, crops)).status).toBe(409);
   expect(call).toHaveBeenCalledOnce();
+});
+
+test("单品、平台和队列均返回对应范围，等待时间向上取整", async () => {
+  const { board, store } = fixture();
+  const query = { ...refresh, version: board.version };
+  for (const [reason, scope] of [
+    ["platform", "platform"],
+    ["backoff", "platform"],
+    ["item", "item"],
+    ["queue_timeout", "item"],
+    ["queue_full", "item"],
+  ] as const) {
+    const response = await serveMarket(query, {
+      ...store,
+      refresh: async () => ({ reason, retryAt: Date.now() + 11001 }),
+    });
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("12");
+    expect(response.headers.get("X-Loomix-Limit-Scope")).toBe(scope);
+    expect(await response.json()).toEqual({ code: "rate_limited" });
+  }
 });

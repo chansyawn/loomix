@@ -151,7 +151,7 @@ test("定时与手动补采在批次内累积，空样本和采集失败不覆�
   expect(current()).toMatchObject({
     version: first.version,
     checkedAt: { 1: checkedAt },
-    items: [{ publisherCount: 3, withCodeCount: 2, minPrice: 13, maxPrice: 17 }],
+    items: [{ publisherCount: 3, withCodeCount: 2, maxPrice: 17 }],
   });
   expect(await offers()).toMatchObject([
     { uid: "a", lastSeenAt: new Date(now).toISOString() },
@@ -309,7 +309,7 @@ test("字典未列出已知商品时合并其余商品，查询失败不误报�
   list.mockClear();
   options.mockRejectedValueOnce(new CollectionError("upstream"));
   expect(await collector.refresh(q)).toBe("unavailable");
-  expect(await collector.refresh(q)).toBe("rate_limited");
+  expect(await collector.refresh(q)).toEqual({ reason: "item", retryAt: Date.now() + 30_000 });
   expect(list).not.toHaveBeenCalled();
   expect(store.snapshot("asia", "furniture")).toEqual(before);
   vi.advanceTimersByTime(31_000);
@@ -336,7 +336,10 @@ test("补采先发现新批次时停止提供对应旧版，其他品类和区�
   vi.advanceTimersByTime(31_000);
   start.mockRejectedValueOnce(new CollectionError("limited", Date.now() + 600000));
   const crop = refreshQuery("crops");
-  expect(await collector.refresh(crop)).toBe("rate_limited");
+  expect(await collector.refresh(crop)).toEqual({
+    reason: "backoff",
+    retryAt: Date.now() + 600000,
+  });
   expect(await collector.refresh(crop)).toBe("unavailable");
   expect(store.canRefresh()).toBe(false);
 });
@@ -378,7 +381,7 @@ test("缺角色只跳过该服，验证时重新发现角色，主会话失效�
   vi.advanceTimersByTime(700_000);
   start.mockRejectedValueOnce(new CollectionError("login"));
   await collector.runAll(8 * marketInterval);
-  expect(pool.paused()).toBe(true);
+  expect(pool.view().accounts[0].paused).toBe(true);
   start.mockClear();
   await collector.runAll(9 * marketInterval);
   expect(start).not.toHaveBeenCalled();
@@ -389,10 +392,13 @@ test("平台预算给手动操作预留容量，不同物品和区服共享额�
   const q = refreshQuery();
   for (let itemId = 0; itemId < 4; itemId++)
     expect(store.reserve({ ...q, itemId }, "10", true, now)).toBeTypeOf("object");
-  expect(store.reserve(q, "10", true, now)).toBe("limited");
+  expect(store.reserve(q, "10", true, now)).toBe("automatic_limit");
   expect(store.reserve(q, "10", false, now)).toBeTypeOf("object");
   expect(store.reserve({ ...q, server: "europe" }, "10", false, now)).toBeTypeOf("object");
-  expect(store.reserve({ ...q, server: "america" }, "10", false, now)).toBe("limited");
+  expect(store.reserve({ ...q, server: "america" }, "10", false, now + 15_000)).toEqual({
+    reason: "platform",
+    retryAt: now + 60_000,
+  });
   expect(store.reserve({ ...q, server: "america" }, "10", false, now + 60_000)).toBeTypeOf(
     "object",
   );
@@ -457,6 +463,9 @@ test("按平台汇总写入结果，单品补采、重试和重复定时事件�
       scheduledAt: new Date(now).toISOString(),
       durationMs: 0,
       servers: 4,
+      supported: 4,
+      assigned: 4,
+      unassigned: [],
       succeeded: 12,
       failed: 0,
       skipped: 0,
@@ -533,9 +542,41 @@ test("国服中途登录失效保留已完成品类的计数，日志只含固�
       durationMs: 250,
       scheduledAt: new Date(now).toISOString(),
       servers: 1,
+      supported: 1,
+      assigned: 0,
+      unassigned: ["cn"],
       succeeded: 1,
       failed: 2,
       skipped: 0,
     },
   ]);
+});
+
+test("自动额度用完时复用真实单查时间，手动仍可补采；慢请求按开始时间释放平台额度", async () => {
+  const { collector, list } = await prepare();
+  await collector.runAll(now);
+  const q = refreshQuery();
+  for (let itemId = 1; itemId <= 4; itemId++) store.reserve({ ...q, itemId }, "10", true, now);
+  list.mockClear();
+  const before = store.snapshot(q.server, q.category);
+  expect(await collector.refresh({ ...q, automatic: true })).toBeUndefined();
+  expect(store.snapshot(q.server, q.category)).toEqual(before);
+  expect(list).not.toHaveBeenCalled();
+  expect(console.log).toHaveBeenCalledWith(
+    expect.objectContaining({ message: "market.refresh global automatic_limit" }),
+  );
+  const original = list.getMockImplementation()!;
+  list.mockImplementationOnce(async (...args) => {
+    vi.advanceTimersByTime(15_000);
+    return original(...args);
+  });
+  expect(await collector.refresh(q)).toBeUndefined();
+  expect(list).toHaveBeenCalledTimes(3);
+  expect(store.snapshot(q.server, q.category)?.board.checkedAt[q.itemId]).toBe(
+    new Date(now + 15_000).toISOString(),
+  );
+  expect(store.reserve({ ...q, itemId: 8 }, "10", false, now + 60_000)).toHaveProperty("key");
+  expect(
+    store.db.kv.get<{ time: number }[]>("attempts")?.find((a) => a.time === now + 15_000),
+  ).toBeUndefined();
 });

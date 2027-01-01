@@ -99,7 +99,6 @@ export async function prepare(account: "cn" | "global" = "global") {
     });
   expect(await add("primary")).toEqual({ ok: true });
   const start = vi.spyOn(client, "start").mockResolvedValue(undefined);
-  vi.spyOn(client, "categories").mockResolvedValue([]);
   const options = vi
     .spyOn(client, "options")
     .mockImplementation(async (_server, category) =>
@@ -122,22 +121,19 @@ export async function prepare(account: "cn" | "global" = "global") {
           uid: "seller-" + (id || 0),
           nickname: "Example",
         },
-        item: { item_id: id || 101, price: 12, category_l1: 4, category_l2: 44 },
+        item: { item_id: id || 101, price: 12, category_l1: 4 },
       });
     return base;
   });
   const logs = vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const summaries = () =>
+  const summaries = (event = "market.collection") =>
     logs.mock.calls
       .map(([entry]) => entry as unknown)
       .filter(
         (entry) =>
-          typeof entry === "object" &&
-          entry !== null &&
-          "event" in entry &&
-          entry.event === "market.collection",
+          typeof entry === "object" && entry !== null && "event" in entry && entry.event === event,
       );
   return { collector, pool, add, target, start, options, list, summaries };
 }
