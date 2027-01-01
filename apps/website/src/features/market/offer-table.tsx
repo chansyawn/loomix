@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { MarketOffer } from "@loomix/schema/market";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { numbers } from "@/features/localization/number";
 import { Button } from "@/ui/components/button";
 import {
   Table,
@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/ui/components/table";
 import { SortLabel, sortTriggerClass } from "@/features/wiki-pages/list-page/sort-label";
+import { VirtualTableBody } from "@/features/wiki-pages/list-page/virtual-table-body";
 import { Money } from "@/features/shops/price-values";
 import type { OfferList } from "./use-offers";
 import type { SelectedItem } from "./format";
@@ -22,7 +23,16 @@ import { useCooldown } from "./refresh";
 import { useSeenTimes } from "./seen-time";
 import styles from "./offers.module.css";
 
-function OfferRow({
+function dialogViewport(body: HTMLTableSectionElement) {
+  const table = body.closest<HTMLDivElement>('[data-slot="table-container"]');
+  return table && getComputedStyle(table).overflowY === "visible"
+    ? body.closest<HTMLDivElement>(`.${styles.dialog}`)
+    : table;
+}
+
+const offerKey = (offer: MarketOffer) => offer.uid;
+
+function OfferCells({
   item,
   offer,
   until,
@@ -34,14 +44,14 @@ function OfferRow({
   seen?: string;
 }) {
   return (
-    <TableRow>
+    <>
       <TableCell className={styles.amount}>
         {item.category === "crops" ? (
           <CropPrice crop={item} amount={offer.price} coin />
         ) : item.currency ? (
           <Money currency={item.currency} amount={offer.price} />
         ) : (
-          offer.price.toLocaleString(getLocale())
+          numbers().format(offer.price)
         )}
       </TableCell>
       <ContactCells offer={offer} until={until} />
@@ -54,7 +64,7 @@ function OfferRow({
           "—"
         )}
       </TableCell>
-    </TableRow>
+    </>
   );
 }
 
@@ -146,7 +156,7 @@ function OfferColumns({
         <col />
       </colgroup>
       <TableHeader ref={header}>
-        <TableRow>
+        <TableRow aria-rowindex={1}>
           <TableHead
             scope="col"
             aria-sort={crop ? (ascending ? "ascending" : "descending") : undefined}
@@ -225,32 +235,41 @@ export function OfferTable({
   return (
     <Table
       aria-label={item.name}
+      aria-rowcount={offers?.length ? offers.length + 1 : undefined}
       aria-busy={loading || list.refresh.pending || list.result?.updating}
       className={styles.table}
       containerProps={{ className: inDialog ? styles.scroll : styles.page }}
     >
       <OfferColumns crop={item.category === "crops"} ascending={ascending} onSort={onSort} />
-      <TableBody key={list.key}>
-        {loading ? (
-          <OfferSkeletonRows count={skeletonRows} />
-        ) : offers?.length ? (
-          offers.map((offer) => (
-            <OfferRow
-              key={offer.uid}
+      {!loading && offers?.length ? (
+        <VirtualTableBody
+          key={list.key}
+          rows={offers}
+          getKey={offerKey}
+          restoreLinks={false}
+          viewport={inDialog ? dialogViewport : undefined}
+          renderCells={(offer) => (
+            <OfferCells
               item={item}
               offer={offer}
               until={until}
               seen={times.get(offer.lastSeenAt)}
             />
-          ))
-        ) : (
-          <TableRow>
-            <TableCell colSpan={4}>
-              <OfferStatus list={list} showAll={showAll} />
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
+          )}
+        />
+      ) : (
+        <TableBody>
+          {loading ? (
+            <OfferSkeletonRows count={skeletonRows} />
+          ) : (
+            <TableRow>
+              <TableCell colSpan={4}>
+                <OfferStatus list={list} showAll={showAll} />
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      )}
     </Table>
   );
 }

@@ -1,10 +1,16 @@
 import type { MarketCrop } from "@loomix/schema/website-resources";
 import { CurrencyIcon } from "@/features/shops/price-values";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { numbers, numberFormatter } from "@/features/localization/number";
 import { HintTooltip } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { priceChange, type SelectedItem } from "./format";
+
+const percent = numberFormatter({
+  style: "percent",
+  signDisplay: "exceptZero",
+  maximumFractionDigits: 0,
+});
 
 type CropPrice = Pick<MarketCrop, "regular">;
 
@@ -21,24 +27,19 @@ export function CropPrice({
 }) {
   const regular = crop.regular;
   const change = priceChange(amount, regular?.amount);
-  const locale = getLocale();
   return (
     <span
       className={cn("inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums", className)}
     >
       {coin && regular && <CurrencyIcon currency={regular.currency} />}
-      <span>{amount.toLocaleString(locale)}</span>
+      <span>{numbers().format(amount)}</span>
       {change !== undefined && (
         <span
           className={`type-caption ${change > 0 ? "text-link" : change < 0 ? "text-destructive" : "text-muted-foreground"}`}
           title={m.market_baseline()}
         >
           <span className="sr-only">{m.market_baseline()} </span>
-          {new Intl.NumberFormat(locale, {
-            style: "percent",
-            signDisplay: "exceptZero",
-            maximumFractionDigits: 0,
-          }).format(change / 100)}
+          {percent().format(change / 100)}
         </span>
       )}
     </span>
@@ -46,10 +47,9 @@ export function CropPrice({
 }
 
 export function RangeValue({ range }: { range: NonNullable<MarketCrop["range"]> }) {
-  const locale = getLocale();
   return (
     <span className="whitespace-nowrap tabular-nums">
-      {range.min.toLocaleString(locale)}–{range.max.toLocaleString(locale)}
+      {numbers().format(range.min)}–{numbers().format(range.max)}
     </span>
   );
 }

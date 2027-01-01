@@ -93,6 +93,7 @@ export function ShopPriceTable({
       }
     >
       <VirtualTableBody
+        getKey={(row) => row.id}
         rows={rows}
         renderCells={(row) => (
           <>

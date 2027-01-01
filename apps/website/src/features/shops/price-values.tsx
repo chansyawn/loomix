@@ -1,4 +1,4 @@
-import { getLocale } from "@/paraglide/runtime.js";
+import { numbers, numberFormatter } from "@/features/localization/number";
 import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
 import type { DishPriceRange } from "@loomix/schema/website-resources";
@@ -15,12 +15,10 @@ import type { PriceCurrency } from "./quotes";
 import { cookingMasteryRates } from "@loomix/game/dish-prices";
 import { baseSellAmount, type SellDisplayPrice } from "./sell-price";
 
-const numbers = () => new Intl.NumberFormat(getLocale());
-const effectiveMultipliers = () =>
-  new Intl.NumberFormat(getLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  });
+const effectiveMultipliers = numberFormatter({
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
 const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
 const rateLabel = (basisPoints: number) => effectiveMultipliers().format(basisPoints / 10_000);
 

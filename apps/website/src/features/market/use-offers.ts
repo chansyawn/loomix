@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { GameServer } from "@loomix/schema/game-servers";
-import type { ActiveBoard, ActiveCropBoard, ItemOffers, ShopItem } from "@loomix/schema/market";
+import type { ActiveBoard, ActiveCropBoard, ItemOffers } from "@loomix/schema/market";
 import { marketUrl, refreshOffers, useRefreshAvailableAt } from "./data";
 import { offerSummary, sortOffers, type SelectedItem } from "./format";
 import {
@@ -191,7 +191,7 @@ function useOffers(
 
 export type OfferSource = {
   server: GameServer;
-  board: ActiveCropBoard | ActiveBoard<ShopItem>;
+  board: ActiveCropBoard | ActiveBoard;
   item: SelectedItem;
   mismatch: () => void;
 };
@@ -207,14 +207,17 @@ export function useOfferList(
   if (codes) params.set("onlyWithCode", "true");
   const url = marketUrl(server, `${item.category}/${item.id}/offers?${params}`);
   const stamp = board.checkedAt[item.id];
-  const availableAt = useRefreshAvailableAt(stamp);
+  const availableAt = useRefreshAvailableAt(server, item, stamp);
   const until = board.endsAt;
   const quote = board.items.find((row) => row.itemId === item.id);
   const refresh = useItemRefresh(server, item, { board, quote }, "offers");
   // 空汇总先由补采确认，拿到报价再读明细，避免一次无效请求和空状态闪烁。
   const result = useOffers(quote ? url : undefined, until, codes, mismatch, stamp);
   const rows = result?.data?.offers;
-  const offers = rows && sortOffers(rows, item.category, ascending);
+  const offers = useMemo(
+    () => rows && sortOffers(rows, item.category, ascending),
+    [rows, item.category, ascending],
+  );
   const summary = offerSummary(quote, codes);
   const best = ascending ? offers?.at(-1) : offers?.[0];
   return {

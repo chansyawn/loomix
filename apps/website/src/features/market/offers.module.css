@@ -36,6 +36,7 @@
 }
 
 .table {
+  --virtual-row-rem: 3;
   table-layout: fixed;
   & col:nth-child(2) {
     width: 28%;
@@ -43,7 +44,7 @@
   & col:last-child {
     width: 22%;
   }
-  & :is(td, th) {
+  & :is([data-slot="table-cell"], th) {
     padding: 0.25rem 0.625rem;
     white-space: normal;
     hyphens: auto;
@@ -55,8 +56,8 @@
     z-index: 1;
     background: var(--background);
   }
-  & td {
-    height: 3rem;
+  & [data-slot="table-cell"] {
+    height: calc(var(--virtual-row-rem) * 1rem);
   }
   & td button {
     scroll-margin-top: calc(var(--offer-head) + 0.25rem);
@@ -93,7 +94,7 @@
 }
 
 @container offers (width < 39rem) {
-  .table :is(td, th) {
+  .table :is([data-slot="table-cell"], th) {
     padding-inline: 0.25rem;
   }
   .copy {
@@ -130,7 +131,7 @@
       width: auto;
     }
     & col:nth-child(3) {
-      width: 13%;
+      width: 2.5rem;
     }
     & col:last-child {
       width: 28%;
