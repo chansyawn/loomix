@@ -85,6 +85,7 @@
   "market_view_shares": "Ver publicações",
   "market_auto_update": "Novas ofertas aparecerão automaticamente.",
   "market_no_shares": "Sem publicações",
+  "market_unchecked_shares": "As publicações ainda não foram consultadas. Atualize para vê-las.",
   "market_no_code_shares": "Nenhuma publicação com código estelar",
   "market_shares_error": "Não foi possível carregar os detalhes das publicações.",
   "market_refresh_shares": "Atualizar publicações",

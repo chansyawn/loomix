@@ -7,7 +7,7 @@ import { readWebsiteView } from "@/features/resources/views";
 import { useResource } from "@/features/resources/use-resource";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import type { MarketData } from "./data";
-import { offerSummary } from "./format";
+import { offerPrice } from "./format";
 import { MarketEmpty } from "./display";
 import { CropPrice } from "./prices";
 import styles from "./crops.module.css";
@@ -55,7 +55,7 @@ export function CropContent({
 
 function CardContent({ crop, codes }: { crop: Crop; codes: boolean }) {
   const { quote } = crop;
-  const { price } = offerSummary(quote, codes);
+  const price = offerPrice(quote, codes);
   return (
     <>
       <ResourceImage image={crop.image} alt="" variant="sticker" className={styles.image} />

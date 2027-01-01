@@ -85,6 +85,7 @@
   "market_view_shares": "ดูรายการแชร์",
   "market_auto_update": "ข้อเสนอใหม่จะปรากฏโดยอัตโนมัติ",
   "market_no_shares": "ยังไม่มีคนแชร์",
+  "market_unchecked_shares": "ยังไม่ได้ตรวจสอบรายการแชร์ รีเฟรชเพื่อดูรายการ",
   "market_no_code_shares": "ยังไม่มีใครแชร์พร้อมรหัสดาว",
   "market_shares_error": "โหลดรายละเอียดที่แชร์ไม่สำเร็จ",
   "market_refresh_shares": "รีเฟรชข้อมูลที่แชร์",

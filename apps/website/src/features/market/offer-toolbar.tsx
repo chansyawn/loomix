@@ -51,7 +51,7 @@ export function OfferActions({ list }: { list: OfferList }) {
         <Skeleton className="h-4 w-14 max-w-full justify-self-end" />
       ) : (
         <span className="text-end text-balance wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
-          {!hasOffers && list.refresh.error
+          {count === null || (!hasOffers && list.refresh.error)
             ? "—"
             : item.category === "crops"
               ? m.market_players({ count })

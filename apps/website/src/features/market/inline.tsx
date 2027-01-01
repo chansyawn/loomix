@@ -3,7 +3,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
-import { offerSummary, shopShareLabel, type SelectedItem } from "./format";
+import { offerPrice, shopShareLabel, type SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
 import { useItemRefresh } from "./use-offers";
 import { MarketClock } from "./heading";
@@ -34,7 +34,7 @@ function MarketLine({ item }: Props) {
     data && ("crops" in data ? data.crops : category !== "crops" ? data[category] : undefined);
   const current = currentMarketItem(board, id);
   const quote = current?.quote;
-  const { price } = offerSummary(quote, false);
+  const price = offerPrice(quote, false);
   const refresh = useItemRefresh(market.server, item, current);
   const dialog = open && (
     <OfferDialog fromDetail item={item} {...market} board={board} close={() => setOpen(false)} />

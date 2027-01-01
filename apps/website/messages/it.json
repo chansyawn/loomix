@@ -85,6 +85,7 @@
   "market_view_shares": "Vedi condivisioni",
   "market_auto_update": "Le nuove offerte appariranno automaticamente.",
   "market_no_shares": "Nessuna segnalazione",
+  "market_unchecked_shares": "Segnalazioni non ancora verificate. Aggiorna per visualizzarle.",
   "market_no_code_shares": "Nessuna segnalazione con codice stellare",
   "market_shares_error": "Impossibile caricare i dettagli delle segnalazioni.",
   "market_refresh_shares": "Aggiorna segnalazioni",

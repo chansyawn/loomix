@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { CropItem, MarketCategory, MarketOffer, MarketItem } from "@loomix/schema/market";
 import { m } from "@/paraglide/messages.js";
-import { shopShareLabel, offerSummary, priceChange, sortOffers } from "./format";
+import { shopShareLabel, offerCount, offerPrice, priceChange, sortOffers } from "./format";
 
 test("菜市涨跌幅按同品相常规售价取整，半个百分点远离零，缺价不显示", () => {
   expect(priceChange(18, 12)).toBe(50);
@@ -25,13 +25,15 @@ test("仅看有星空码时，最高价与人数都只取有星空码的报价",
     maxPrice: 18,
     maxPriceWithCode: 17,
   };
-  expect(offerSummary(quote, false)).toEqual({ price: 18, count: 3 });
-  expect(offerSummary(quote, true)).toEqual({ price: 17, count: 2 });
-  expect(offerSummary({ ...quote, withCodeCount: 0, maxPriceWithCode: null }, true)).toEqual({
-    price: null,
-    count: 0,
-  });
-  expect(offerSummary(undefined, false)).toEqual({ price: null, count: 0 });
+  expect(offerPrice(quote, false)).toBe(18);
+  expect(offerCount("crops", quote, false, undefined)).toBe(3);
+  expect(offerPrice(quote, true)).toBe(17);
+  expect(offerCount("crops", quote, true, undefined)).toBe(2);
+  const uncoded = { ...quote, withCodeCount: 0, maxPriceWithCode: null };
+  expect(offerPrice(uncoded, true)).toBeNull();
+  expect(offerCount("crops", uncoded, true, undefined)).toBe(0);
+  expect(offerPrice(undefined, false)).toBeNull();
+  expect(offerCount("crops", undefined, false, undefined)).toBe(0);
 });
 
 test("商店分享按同一筛选条件统计人数，不展示作物最高收购价", () => {
@@ -40,9 +42,20 @@ test("商店分享按同一筛选条件统计人数，不展示作物最高收�
     publisherCount: 5,
     withCodeCount: 2,
   };
-  expect(offerSummary(item, false)).toEqual({ price: null, count: 5 });
-  expect(offerSummary(item, true)).toEqual({ price: null, count: 2 });
-  expect(offerSummary({ ...item, withCodeCount: 0 }, true)).toEqual({ price: null, count: 0 });
+  expect(offerPrice(item, false)).toBeNull();
+  expect(offerCount("furniture", item, false, undefined)).toBe(5);
+  expect(offerCount("furniture", item, true, undefined)).toBe(2);
+  expect(offerCount("clothing", { ...item, withCodeCount: 0 }, true, undefined)).toBe(0);
+});
+
+test("商店缺少报价时，只有单查完成后才能确认零人分享", () => {
+  const checked = new Date(0).toISOString();
+  for (const category of ["furniture", "clothing"] as const) {
+    for (const codes of [false, true]) {
+      expect(offerCount(category, undefined, codes, undefined)).toBeNull();
+      expect(offerCount(category, undefined, codes, checked)).toBe(0);
+    }
+  }
 });
 
 test("菜市升降序和商店排序保留各自优先级，条件相同的最近采集排在前面", () => {

@@ -27,11 +27,20 @@ export function priceChange(price: number, regular: number | undefined) {
   return Math.sign(difference) * Math.round((Math.abs(difference) * 100) / regular) || 0;
 }
 
-export function offerSummary(quote: CropItem | MarketItem | undefined, codes: boolean) {
-  const crop = quote && "maxPriceWithCode" in quote ? quote : undefined;
-  const price = codes ? crop?.maxPriceWithCode : crop?.maxPrice;
-  const count = codes ? quote?.withCodeCount : quote?.publisherCount;
-  return { price: price ?? null, count: count ?? 0 };
+export function offerPrice(quote: CropItem | MarketItem | undefined, codes: boolean) {
+  if (!quote || !("maxPriceWithCode" in quote)) return null;
+  return codes ? quote.maxPriceWithCode : quote.maxPrice;
+}
+
+export function offerCount(
+  category: MarketCategory,
+  quote: MarketItem | undefined,
+  codes: boolean,
+  checkedAt: string | undefined,
+) {
+  if (quote) return codes ? quote.withCodeCount : quote.publisherCount;
+  // 商店的分类样本可能漏掉商品。单查前无法据此确认分享人数为零。
+  return category === "crops" || checkedAt ? 0 : null;
 }
 
 export function sortOffers(

@@ -85,6 +85,7 @@
   "market_view_shares": "Voir les partages",
   "market_auto_update": "Les nouvelles offres apparaîtront automatiquement.",
   "market_no_shares": "Aucune annonce",
+  "market_unchecked_shares": "Les annonces n’ont pas encore été vérifiées. Actualisez pour les voir.",
   "market_no_code_shares": "Aucune annonce avec un code stellaire",
   "market_shares_error": "Impossible de charger le détail des annonces.",
   "market_refresh_shares": "Actualiser les annonces",

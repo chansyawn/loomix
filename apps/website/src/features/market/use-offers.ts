@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { GameServer } from "@loomix/schema/game-servers";
 import type { ActiveBoard, ActiveCropBoard, ItemOffers } from "@loomix/schema/market";
 import { marketUrl, refreshOffers, useRefreshAvailableAt } from "./data";
-import { offerSummary, sortOffers, type SelectedItem } from "./format";
+import { offerCount, offerPrice, sortOffers, type SelectedItem } from "./format";
 import {
   activeOffers,
   canAutoCheck,
@@ -218,7 +218,6 @@ export function useOfferList(
     () => rows && sortOffers(rows, item.category, ascending),
     [rows, item.category, ascending],
   );
-  const summary = offerSummary(quote, codes);
   const best = ascending ? offers?.at(-1) : offers?.[0];
   return {
     board,
@@ -232,8 +231,8 @@ export function useOfferList(
     availableAt,
     refresh,
     loading: quote ? !result : refresh.pending,
-    count: offers?.length ?? summary.count,
-    price: offers ? (best?.price ?? null) : summary.price,
+    count: offers?.length ?? offerCount(item.category, quote, codes, stamp),
+    price: offers ? (best?.price ?? null) : offerPrice(quote, codes),
     hasOffers: !!quote,
   };
 }

@@ -85,6 +85,7 @@
   "market_view_shares": "Публикации",
   "market_auto_update": "Новые предложения появятся автоматически.",
   "market_no_shares": "Пока нет публикаций",
+  "market_unchecked_shares": "Публикации ещё не проверены. Обновите список, чтобы их увидеть.",
   "market_no_code_shares": "Нет публикаций со звёздным кодом",
   "market_shares_error": "Не удалось загрузить подробности публикаций.",
   "market_refresh_shares": "Обновить публикации",

@@ -68,11 +68,16 @@ function OfferCells({
   );
 }
 
+function emptyOfferLabel({ item, count, board }: OfferList) {
+  if (item.category === "crops") return m.market_no_offer();
+  if (count !== null) return m.market_no_shares();
+  return board.canRefresh ? m.market_unchecked_shares() : m.market_refresh_unavailable();
+}
+
 function OfferStatus({ list, showAll }: { list: OfferList; showAll: () => void }) {
   const { result, codes, hasOffers, refresh } = list;
   const filtered = codes && hasOffers;
   const crop = list.item.category === "crops";
-  const empty = crop ? m.market_no_offer : m.market_no_shares;
   const noCode = crop ? m.market_no_code_offer : m.market_no_code_shares;
   const error = crop ? m.market_offers_error : m.market_shares_error;
   // 首次补采失败时重试补采，已有报价的明细读取失败只重读明细。
@@ -86,7 +91,7 @@ function OfferStatus({ list, showAll }: { list: OfferList; showAll: () => void }
     >
       {(!hasOffers && !refresh.error) || result?.data ? (
         <>
-          <span>{filtered ? noCode() : empty()}</span>
+          <span>{filtered ? noCode() : emptyOfferLabel(list)}</span>
           {filtered && (
             <Button size="sm" onClick={showAll}>
               {m.market_all()}
@@ -230,7 +235,7 @@ export function OfferTable({
   const times = useSeenTimes(offers);
   const skeletonRows = inDialog
     ? maxSkeletonRows
-    : Math.max(3, Math.min(maxSkeletonRows, list.count));
+    : Math.max(3, Math.min(maxSkeletonRows, list.count ?? 0));
 
   return (
     <Table

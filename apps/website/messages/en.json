@@ -85,6 +85,7 @@
   "market_view_shares": "View shares",
   "market_auto_update": "New offers will appear automatically.",
   "market_no_shares": "No listings yet",
+  "market_unchecked_shares": "Listings haven’t been checked yet. Refresh to check.",
   "market_no_code_shares": "No listings with a Star Code",
   "market_shares_error": "Couldn’t load listing details.",
   "market_refresh_shares": "Refresh listings",

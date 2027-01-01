@@ -85,6 +85,7 @@
   "market_view_shares": "Paylaşımları gör",
   "market_auto_update": "Yeni teklifler otomatik olarak görünecek.",
   "market_no_shares": "Henüz paylaşım yok",
+  "market_unchecked_shares": "Paylaşımlar henüz kontrol edilmedi. Görmek için listeyi yenile.",
   "market_no_code_shares": "Yıldız Kodu içeren paylaşım yok",
   "market_shares_error": "Paylaşım ayrıntıları yüklenemedi.",
   "market_refresh_shares": "Paylaşımları yenile",

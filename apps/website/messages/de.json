@@ -85,6 +85,7 @@
   "market_view_shares": "Freigaben ansehen",
   "market_auto_update": "Neue Angebote erscheinen automatisch.",
   "market_no_shares": "Noch keine Einträge",
+  "market_unchecked_shares": "Noch nicht geprüft. Aktualisiere die Liste, um Einträge zu sehen.",
   "market_no_code_shares": "Keine Einträge mit Sternencode",
   "market_shares_error": "Details zum Eintrag konnten nicht geladen werden.",
   "market_refresh_shares": "Einträge aktualisieren",

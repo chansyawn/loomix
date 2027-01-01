@@ -85,6 +85,7 @@
   "market_view_shares": "查看分享",
   "market_auto_update": "有新报价后将自动更新",
   "market_no_shares": "暂无分享",
+  "market_unchecked_shares": "尚未查询，刷新可查看分享",
   "market_no_code_shares": "当前没有带星空码的分享",
   "market_shares_error": "分享明细加载失败",
   "market_refresh_shares": "刷新分享",

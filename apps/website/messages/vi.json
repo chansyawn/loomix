@@ -85,6 +85,7 @@
   "market_view_shares": "Xem chia sẻ",
   "market_auto_update": "Báo giá mới sẽ tự động xuất hiện.",
   "market_no_shares": "Chưa có ai chia sẻ",
+  "market_unchecked_shares": "Chưa kiểm tra lượt chia sẻ. Hãy làm mới để xem.",
   "market_no_code_shares": "Chưa có chia sẻ kèm Mã Trời Sao",
   "market_shares_error": "Không thể tải chi tiết chia sẻ.",
   "market_refresh_shares": "Cập nhật chia sẻ",
