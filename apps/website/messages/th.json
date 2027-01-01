@@ -82,6 +82,8 @@
   "market_only_code": "เฉพาะที่มีรหัสดาว",
   "market_with_shares": "มีคนแชร์",
   "market_shared_by": "แชร์แล้ว {count} คน",
+  "market_view_shares": "ดูรายการแชร์",
+  "market_auto_update": "ข้อเสนอใหม่จะปรากฏโดยอัตโนมัติ",
   "market_no_shares": "ยังไม่มีคนแชร์",
   "market_no_code_shares": "ยังไม่มีใครแชร์พร้อมรหัสดาว",
   "market_shares_error": "โหลดรายละเอียดที่แชร์ไม่สำเร็จ",

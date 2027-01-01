@@ -82,6 +82,8 @@
   "market_only_code": "Chỉ hiện Mã Trời Sao",
   "market_with_shares": "Có người chia sẻ",
   "market_shared_by": "{count} người chia sẻ",
+  "market_view_shares": "Xem chia sẻ",
+  "market_auto_update": "Báo giá mới sẽ tự động xuất hiện.",
   "market_no_shares": "Chưa có ai chia sẻ",
   "market_no_code_shares": "Chưa có chia sẻ kèm Mã Trời Sao",
   "market_shares_error": "Không thể tải chi tiết chia sẻ.",

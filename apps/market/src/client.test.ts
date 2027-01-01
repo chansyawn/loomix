@@ -142,7 +142,7 @@ test("初始化已恢复时不做第二次登录，拒绝换服后读取旧服",
   await expect(client.list("asia", "crops")).rejects.toMatchObject({ reason: "session" });
   expect(calls).toHaveLength(5);
 });
-test("限流遵循 Retry-After，网络错误和过期任务均不立即重试", async () => {
+test("限流遵循 Retry-After，GET 网络错误重试一次，过期任务不重试", async () => {
   const { client, calls } = clientFor("asia", [
     new Response(null, { status: 429, headers: { "Retry-After": "1800" } }),
   ]);
@@ -155,7 +155,7 @@ test("限流遵循 Retry-After，网络错误和过期任务均不立即重试",
   await expect(stopped.start("cn")).rejects.toMatchObject({ reason: "cancelled" });
   const failed = clientFor("cn", []);
   await expect(failed.client.start("cn")).rejects.toMatchObject({ reason: "upstream" });
-  expect(failed.calls).toHaveLength(1);
+  expect(failed.calls).toHaveLength(2);
 });
 test("不展开截断字典，商品按中文名缩小范围，作物集不完整则降级", async () => {
   const target = profile("cn");
@@ -171,4 +171,39 @@ test("不展开截断字典，商品按中文名缩小范围，作物集不完�
   expect(await client.options("cn", "furniture", "示例")).toEqual([20]);
   expect(calls[3].url.searchParams.get("value")).toBe("示例");
   expect(calls).toHaveLength(4);
+});
+
+test("临时网关错误可恢复，切换角色和预算不足时不重试", async () => {
+  const target = profile("asia");
+  const gateway = () => new Response(null, { status: 502 });
+  const ok = clientFor("asia", [gateway(), reply({ list: [target] }), reply(target)]);
+  await ok.client.start("asia");
+  expect(ok.calls.map((c) => c.method)).toEqual(["GET", "GET", "GET"]);
+  const post = clientFor("asia", [
+    reply({ list: [target] }),
+    reply({ ...target, game_uid: "old" }),
+    gateway(),
+  ]);
+  await expect(post.client.start("asia")).rejects.toMatchObject({ reason: "upstream" });
+  expect(post.calls.map((c) => c.method)).toEqual(["GET", "GET", "POST"]);
+  const short = clientFor("asia", [gateway()], Date.now() + 500);
+  await expect(short.client.start("asia")).rejects.toMatchObject({ reason: "upstream" });
+  expect(short.calls).toHaveLength(1);
+});
+
+test("GET 响应体中断时重试，格式错误不重试", async () => {
+  const target = profile("asia");
+  const broken = new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.error(new TypeError("interrupted"));
+      },
+    }),
+  );
+  const first = clientFor("asia", [broken, reply({ list: [target] }), reply(target)]);
+  await first.client.start("asia");
+  expect(first.calls).toHaveLength(3);
+  const invalid = clientFor("asia", [new Response("{")]);
+  await expect(invalid.client.start("asia")).rejects.toMatchObject({ reason: "format" });
+  expect(invalid.calls).toHaveLength(1);
 });

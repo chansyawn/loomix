@@ -14,7 +14,7 @@ export function HomeMarket() {
   return (
     <section className={styles.summaryCard}>
       <HomeMarketHeader board={market.data?.crops} loading={market.loading} />
-      <CropContent market={market} fallback={<SummarySkeleton kind="crops" />}>
+      <CropContent compact market={market} fallback={<SummarySkeleton kind="crops" />}>
         {({ crops }) => (
           <div className={styles.marketCrops} style={cropColumns(crops)}>
             {crops.map(({ quote, ...crop }) => (
@@ -37,7 +37,10 @@ export function HomeMarket() {
                       />
                     </>
                   ) : (
-                    m.market_no_offer()
+                    <>
+                      <span aria-hidden>—</span>
+                      <span className="sr-only">{m.market_no_offer()}</span>
+                    </>
                   )}
                 </SummaryContent>
               </button>

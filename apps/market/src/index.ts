@@ -23,11 +23,18 @@ export class MarketAccount extends DurableObject<Env> {
   }
   async alarm() {
     this.store.expire(Date.now());
-    await this.scheduleCleanup();
-  }
-  private async scheduleCleanup() {
-    const deadline = this.store.nextDeadline();
-    if (deadline) await this.ctx.storage.setAlarm(deadline);
+    try {
+      for (const server of this.store.dueCrops(Date.now())) {
+        const cfg = await accountSettings(this.env, gameServers[server].region);
+        if (!cfg || !this.store.matches(cfg.fingerprint)) {
+          this.store.cancelCropRetry(server);
+          continue;
+        }
+        await new Collector(this.store, cfg, catalog, this.tasks).retryCrops(server);
+      }
+    } finally {
+      await this.store.scheduleAlarm();
+    }
   }
 
   async update(account: Account, scheduled: number) {
@@ -40,7 +47,7 @@ export class MarketAccount extends DurableObject<Env> {
     try {
       await new Collector(this.store, cfg, catalog, this.tasks).runAll(scheduled);
     } finally {
-      await this.scheduleCleanup();
+      await this.store.scheduleAlarm();
     }
   }
 

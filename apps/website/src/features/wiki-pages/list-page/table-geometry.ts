@@ -1,7 +1,9 @@
 export const maxFirstColumnPercent = 48;
 
 // initialTableScript 通过 toString() 将此函数嵌入首屏脚本，函数体不能依赖模块作用域中的变量。
-export function fitTableColumns(widths: readonly number[], available: number, endInset: number) {
+export function fitTableColumns(preferred: readonly number[], available: number, endInset: number) {
+  // 响应式隐藏列以零宽传入，不参与分页和剩余空间分配。
+  const widths = preferred.filter((width) => width > 0);
   const page = available - endInset;
   let remaining = widths.reduce((total, width) => total + width, 0);
   if (page <= 0 || remaining <= available || widths.length < 2) return [];
@@ -27,7 +29,8 @@ export function fitTableColumns(widths: readonly number[], available: number, en
     const extra = (space - used) / (fitted.length - start);
     for (let index = start; index < fitted.length; index++) fitted[index] += extra;
   }
-  return fitted;
+  let index = 0;
+  return preferred.map((width) => (width ? fitted[index++] : 0));
 }
 
 export function resizedTableOffset(

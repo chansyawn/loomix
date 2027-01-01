@@ -7,11 +7,9 @@ import { useScrollGeometry } from "./use-scroll-geometry";
 
 export function VirtualTableBody<T extends { id: string | number }>({
   rows,
-  columnCount,
   renderCells,
 }: {
   rows: readonly T[];
-  columnCount: number;
   renderCells: (row: T) => ReactNode;
 }) {
   "use no memo";
@@ -48,7 +46,7 @@ export function VirtualTableBody<T extends { id: string | number }>({
       : 0;
   return (
     <TableBody ref={container}>
-      <Spacer height={above} columns={columnCount} />
+      <Spacer height={above} />
       {rows.slice(start, end).map((row, offset) => (
         <TableRow
           key={row.id}
@@ -59,16 +57,17 @@ export function VirtualTableBody<T extends { id: string | number }>({
           {renderCells(row)}
         </TableRow>
       ))}
-      <Spacer height={below} columns={columnCount} />
+      <Spacer height={below} />
     </TableBody>
   );
 }
 
-function Spacer({ height, columns }: { height: number | string; columns: number }) {
+// 占位只需撑高一格。跨越隐藏列会让浏览器创建额外的空列。
+function Spacer({ height }: { height: number | string }) {
   if (typeof height === "number" && height <= 0) return null;
   return (
     <tr aria-hidden="true">
-      <td colSpan={columns} className="border-0 p-0" style={{ height }} />
+      <td className="border-0 p-0" style={{ height }} />
     </tr>
   );
 }

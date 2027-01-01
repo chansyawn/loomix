@@ -1,7 +1,7 @@
 import {
   marketPrefix,
   marketInterval,
-  emptyRefreshCooldown,
+  needsMarketCheck,
   marketUpdatedAt,
   type MarketBoard,
   type CropBoard,
@@ -22,22 +22,23 @@ export function currentMarketItem(board: CropBoard | ShopBoard | undefined, id: 
   return { board, quote };
 }
 
-// 按未筛选的汇总判断是否要补采。仅缺星空码、更新暂停或近期查过空结果时不请求上游。
-export function canCheckEmpty(
+// 详情页只补空报价。打开商店弹窗时，即使分类列表有少量分享，也先查一次单品。
+export function canAutoCheck(
   current: ReturnType<typeof currentMarketItem>,
   id: number,
   now: number,
+  source: "detail" | "offers" = "detail",
 ) {
-  if (!current || current.quote || !current.board.canRefresh) return false;
-  const { board } = current;
-  const checked = board.checkedAt[id];
+  if (!current || !current.board.canRefresh || (source === "detail" && current.quote)) return false;
+  const { board, quote } = current;
   return (
     now < Date.parse(board.endsAt) &&
-    (!checked || now >= Date.parse(checked) + emptyRefreshCooldown)
+    needsMarketCheck("filterItemIds" in board ? "crops" : "shop", !!quote, board.checkedAt[id], now)
   );
 }
 
-export function boardTiming(boards: MarketBoard[], now: number, justExpired: boolean) {
+export function boardTiming(boards: MarketBoard[], now: number, attempt = 0) {
+  let waiting = false;
   let expires = Infinity;
   let refreshAt = now + 60_000;
   for (const board of boards) {
@@ -47,12 +48,21 @@ export function boardTiming(boards: MarketBoard[], now: number, justExpired: boo
       const next = Date.parse(board.updatedAt) + marketInterval;
       if (next > now) refreshAt = Math.min(refreshAt, next);
     }
-    // 上轮到期与下一轮写入之间可能有几秒空档，只在跨过边界时提前复查一次。
-    if (justExpired && (board.status === "delayed" || board.status === "unavailable"))
-      refreshAt = Math.min(refreshAt, now + 8000);
+    if (
+      board.status === "pending" ||
+      (hasMarketData(board) &&
+        board.canRefresh &&
+        (board.status === "delayed" || Date.parse(board.updatedAt) + marketInterval <= now))
+    )
+      waiting = true;
   }
   if (!(expires > now)) throw new Error("行情已过期");
-  return { expires, refreshAt: Math.min(expires, refreshAt) };
+  if (waiting) refreshAt = Math.min(refreshAt, now + ([8000, 15000][attempt] ?? 30000));
+  return {
+    expires,
+    refreshAt: Math.min(expires, refreshAt),
+    attempt: waiting ? Math.min(2, attempt + 1) : 0,
+  };
 }
 
 // 补采与明细都必须匹配发起请求时的区服、物品和快照。补采结果只更新匿名汇总。
@@ -145,11 +155,10 @@ export function updateOverview(data: CropOverview | ShopOverview, result: Refres
     [category]: {
       ...board,
       items,
-      // 换版后复用冷却中的结果时，常规采集时间不能重启补采冷却。
-      checkedAt:
-        updatedAt === board.updatedAt
-          ? board.checkedAt
-          : { ...board.checkedAt, [itemId]: updatedAt },
+      // 复用单查结果时，常规采集时间不能重启补采冷却。
+      checkedAt: result.checkedAt
+        ? { ...board.checkedAt, [itemId]: result.checkedAt }
+        : board.checkedAt,
     },
   };
 }

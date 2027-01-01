@@ -82,6 +82,8 @@
   "market_only_code": "With Star Code only",
   "market_with_shares": "Shared by players",
   "market_shared_by": "Shared by: {count}",
+  "market_view_shares": "View shares",
+  "market_auto_update": "New offers will appear automatically.",
   "market_no_shares": "No listings yet",
   "market_no_code_shares": "No listings with a Star Code",
   "market_shares_error": "Couldn’t load listing details.",

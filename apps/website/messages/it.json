@@ -82,6 +82,8 @@
   "market_only_code": "Solo con codice stellare",
   "market_with_shares": "Con segnalazioni",
   "market_shared_by": "Giocatori che condividono: {count}",
+  "market_view_shares": "Vedi condivisioni",
+  "market_auto_update": "Le nuove offerte appariranno automaticamente.",
   "market_no_shares": "Nessuna segnalazione",
   "market_no_code_shares": "Nessuna segnalazione con codice stellare",
   "market_shares_error": "Impossibile caricare i dettagli delle segnalazioni.",

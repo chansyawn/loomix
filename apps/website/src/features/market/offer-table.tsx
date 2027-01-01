@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
 import type { MarketOffer } from "@loomix/schema/market";
-import type { GameServer } from "@/features/game-server/servers";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { Button } from "@/ui/components/button";
@@ -20,21 +19,19 @@ import { ContactCells } from "./contact";
 import { Skeleton } from "@/ui/components/skeleton";
 import { CropPrice } from "./prices";
 import { useCooldown } from "./refresh";
-import { useSeenTimes, SeenTime } from "./seen-time";
+import { useSeenTimes } from "./seen-time";
 import styles from "./offers.module.css";
 
 function OfferRow({
   item,
   offer,
   until,
-  server,
   seen,
 }: {
   item: SelectedItem;
   offer: MarketOffer;
   until: string;
-  server: GameServer;
-  seen?: { relative: string; exact: string };
+  seen?: string;
 }) {
   return (
     <TableRow>
@@ -49,7 +46,13 @@ function OfferRow({
       </TableCell>
       <ContactCells offer={offer} until={until} />
       <TableCell>
-        {seen ? <SeenTime server={server} time={offer.lastSeenAt} {...seen} /> : "—"}
+        {seen ? (
+          <time dateTime={offer.lastSeenAt} className="text-muted-foreground tabular-nums">
+            {seen}
+          </time>
+        ) : (
+          "—"
+        )}
       </TableCell>
     </TableRow>
   );
@@ -213,8 +216,8 @@ export function OfferTable({
   showAll: () => void;
   inDialog?: boolean;
 }) {
-  const { server, item, offers, ascending, loading, until } = list;
-  const times = useSeenTimes(offers, server);
+  const { item, offers, ascending, loading, until } = list;
+  const times = useSeenTimes(offers);
   const skeletonRows = inDialog
     ? maxSkeletonRows
     : Math.max(3, Math.min(maxSkeletonRows, list.count));
@@ -237,7 +240,6 @@ export function OfferTable({
               item={item}
               offer={offer}
               until={until}
-              server={server}
               seen={times.get(offer.lastSeenAt)}
             />
           ))

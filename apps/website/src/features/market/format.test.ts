@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { CropItem, MarketCategory, MarketOffer, ShopItem } from "@loomix/schema/market";
-import { offerSummary, priceChange, sortOffers } from "./format";
+import { m } from "@/paraglide/messages.js";
+import { shopShareLabel, offerSummary, priceChange, sortOffers } from "./format";
 
 test("菜市涨跌幅按同品相常规售价取整，半个百分点远离零，缺价不显示", () => {
   expect(priceChange(18, 12)).toBe(50);
@@ -78,4 +79,12 @@ test("菜市升降序和商店排序保留各自优先级，条件相同的最�
   expect(order("furniture")).toBe("DCEAB");
   expect(order("clothing")).toBe("DCEAB");
   expect(rows.map((item) => item.uid)).toEqual(["A", "B", "C", "D", "E"]);
+});
+
+test("分享人数只在单查后展示", () => {
+  const checked = new Date(0).toISOString();
+  expect(shopShareLabel(2, undefined)).toBe(m.market_view_shares());
+  expect(shopShareLabel(undefined, undefined)).toBe(m.market_view_shares());
+  expect(shopShareLabel(2, checked)).toBe(m.market_shared_by({ count: 2 }));
+  expect(shopShareLabel(undefined, checked)).toBe(m.market_no_shares());
 });

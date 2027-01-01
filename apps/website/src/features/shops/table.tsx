@@ -54,7 +54,7 @@ export function ShopPriceTable({
   const columns = shopColumns({
     hasPurchase,
     hasSell,
-    market: market?.desktop,
+    market: !!market,
     multipleOffers: Array.from(data.rowsByItemId.values()).some((row) => row.purchase.length > 1),
   });
   return (
@@ -76,8 +76,8 @@ export function ShopPriceTable({
               onSort={onSort}
             />
           )}
-          {market?.desktop && (
-            <TableHead scope="col" className="text-center">
+          {market && (
+            <TableHead scope="col" className="text-center max-md:hidden">
               <ShopMarketHeading market={market} />
             </TableHead>
           )}
@@ -94,7 +94,6 @@ export function ShopPriceTable({
     >
       <VirtualTableBody
         rows={rows}
-        columnCount={columns.length}
         renderCells={(row) => (
           <>
             <TableCell>
@@ -110,15 +109,15 @@ export function ShopPriceTable({
             {hasPurchase && (
               <TableCell className="text-center wrap-anywhere whitespace-normal">
                 <ShopOffers quotes={row.purchase} shop={data.shop} />
-                {market && !market.desktop && (
-                  <div>
+                {market && (
+                  <div className="md:hidden">
                     <ShopMarketCell market={market} row={data.rowsByItemId.get(row.id)!} compact />
                   </div>
                 )}
               </TableCell>
             )}
-            {market?.desktop && (
-              <TableCell className="text-center wrap-anywhere whitespace-normal">
+            {market && (
+              <TableCell className="text-center wrap-anywhere whitespace-normal max-md:hidden">
                 <ShopMarketCell market={market} row={data.rowsByItemId.get(row.id)!} />
               </TableCell>
             )}

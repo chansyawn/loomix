@@ -22,6 +22,7 @@ async function setup() {
       itemId: item.id,
       version: board.version,
       updatedAt: new Date(Date.now()).toISOString(),
+      checkedAt: new Date(Date.now()).toISOString(),
       item: null,
     } satisfies RefreshedItem),
   );
@@ -44,7 +45,7 @@ test("详情和弹窗同时查询空报价只发一次条件补采，后续手�
   expect(request).toHaveBeenCalledTimes(1);
   const path = "/api/market/v1/cn/clothing/60786/refresh?version=v1";
   expect(request).toHaveBeenCalledWith(
-    path + "&ifEmpty=true",
+    path + "&automatic=true",
     expect.objectContaining({ method: "POST" }),
   );
   clock.mockReturnValue(now + 30_000);

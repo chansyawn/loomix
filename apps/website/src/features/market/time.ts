@@ -21,7 +21,7 @@ export function hasSharedShopStatus(furniture: ShopBoard, clothing: ShopBoard) {
 
 export function marketWarning(board: MarketBoard) {
   if (!hasMarketData(board))
-    return board.status === "unavailable" ? m.market_pending() : m.market_unsupported();
+    return board.status === "unsupported" ? m.market_unsupported() : m.market_pending();
   if (!board.canRefresh) return m.market_refresh_unavailable();
   if (board.status === "delayed") return m.market_update_delayed();
 }

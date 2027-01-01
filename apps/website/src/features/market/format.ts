@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   compareMarketOffers,
   type CropItem,
@@ -63,4 +64,9 @@ export function sortOffers(
   ascending: boolean,
 ) {
   return [...rows].sort((a, b) => compareMarketOffers(a, b, category, ascending));
+}
+
+export function shopShareLabel(count: number | undefined, checkedAt: string | undefined) {
+  if (!checkedAt) return m.market_view_shares();
+  return count ? m.market_shared_by({ count }) : m.market_no_shares();
 }

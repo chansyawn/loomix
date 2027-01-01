@@ -27,19 +27,21 @@ async function cropRecords() {
 export function CropContent({
   market,
   fallback,
+  compact,
   children,
 }: {
   market: MarketData<"crops">;
   fallback: ReactNode;
+  compact?: boolean;
   children: (props: CropContentProps) => ReactNode;
 }) {
   const board = market.data?.crops;
   const records = useResource(hasMarketData(board) ? cropRecords : undefined);
   if (market.loading) return fallback;
-  if (!board) return <MarketEmpty reload={market.reload} />;
-  if (!hasMarketData(board)) return <MarketEmpty status={board.status} />;
+  if (!board) return <MarketEmpty compact={compact} reload={market.reload} />;
+  if (!hasMarketData(board)) return <MarketEmpty compact={compact} status={board.status} />;
   if (!records || records.status === "loading") return fallback;
-  if (records.status === "error") return <MarketEmpty reload={records.retry} />;
+  if (records.status === "error") return <MarketEmpty compact={compact} reload={records.retry} />;
   const quotes = new Map(board.items.map((row) => [row.itemId, row]));
   const ids = new Set([...(board.filterItemIds ?? []), ...quotes.keys()]);
   const crops: Crop[] = [];
@@ -47,12 +49,7 @@ export function CropContent({
     const record = records.value.get(id);
     if (record) crops.push({ ...record, category: "crops", quote: quotes.get(id) });
   }
-  if (!crops.length)
-    return (
-      <p role="status" className="type-caption">
-        {m.market_no_offer()}
-      </p>
-    );
+  if (!crops.length) return <MarketEmpty compact={compact} status="unavailable" />;
   return children({ board, market, crops });
 }
 

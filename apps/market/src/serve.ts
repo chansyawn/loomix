@@ -1,6 +1,7 @@
 import {
   marketInterval,
   marketUpdatedAt,
+  needsMarketCheck,
   type CropItem,
   type CropOverview,
   type ShopBoard,
@@ -49,9 +50,11 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
       const result: CropOverview = {
         server,
         crops:
-          board && snapshot
+          board && snapshot && (board.items.length || snapshot.filterItemIds?.length)
             ? { ...board, items: board.items as CropItem[], filterItemIds: snapshot.filterItemIds }
-            : empty,
+            : canRefresh
+              ? { status: "pending" }
+              : empty,
       };
       return json(result, 200, ttl([result.crops], now));
     }
@@ -86,7 +89,15 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   const base = { server, category, itemId, version };
   if (q.kind === "refresh") {
     if (!store.canRefresh()) return problem("unavailable");
-    if (!q.ifEmpty || !item) {
+    if (
+      !q.automatic ||
+      needsMarketCheck(
+        category === "crops" ? "crops" : "shop",
+        !!item,
+        snapshot.board.checkedAt[itemId],
+        now,
+      )
+    ) {
       const error = await store.refresh(q);
       if (error) return problem(error);
     }
@@ -97,6 +108,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     return json({
       ...base,
       updatedAt: marketUpdatedAt(board, itemId),
+      checkedAt: board.checkedAt[itemId] ?? null,
       item: board.items.find((row) => row.itemId === itemId) ?? null,
     } satisfies RefreshedItem);
   }

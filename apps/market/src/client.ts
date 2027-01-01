@@ -57,6 +57,7 @@ export class MarketClient {
   private readonly active: () => boolean;
   private readonly deadline: number;
   private restored = false;
+  private server?: GameServer;
   private selected?: z.output<typeof role>;
   constructor(
     account: Account,
@@ -71,10 +72,47 @@ export class MarketClient {
     this.active = active;
   }
 
+  private async send(url: URL, init: RequestInit) {
+    // 只重试幂等读取。换角提交、限流和登录失效均交给原有会话逻辑处理。
+    for (let attempt = 0; ; attempt++) {
+      if (!this.active()) throw new CollectionError("cancelled");
+      const started = Date.now();
+      const remaining = Math.min(8000, this.deadline - started);
+      if (remaining <= 0) throw new CollectionError("upstream");
+      const signal = AbortSignal.timeout(remaining);
+      let response: Response | undefined;
+      try {
+        response = await this.request(url, { ...init, signal });
+        if (response.ok) return { res: response, raw: (await response.json()) as unknown };
+        if (![502, 503, 504].includes(response.status)) return { res: response };
+      } catch (error) {
+        if (error instanceof SyntaxError) throw new CollectionError("format");
+        // 原始异常可能包含请求参数，只记录固定路径与错误类别。
+      }
+      const retry =
+        attempt === 0 &&
+        init.method === "GET" &&
+        this.active() &&
+        this.deadline - Date.now() >= 1000 &&
+        !response?.headers.has("Retry-After");
+      console.warn("市集请求异常", {
+        server: this.server,
+        path: url.pathname,
+        durationMs: Date.now() - started,
+        reason: signal.aborted
+          ? "timeout"
+          : response?.ok
+            ? "body"
+            : (response?.status ?? "network"),
+        retry,
+      });
+      if (response && !response.ok && !retry) return { res: response };
+      if (!response?.bodyUsed) await response?.body?.cancel();
+      if (!retry) throw new CollectionError(this.active() ? "upstream" : "cancelled");
+    }
+  }
+
   private async call(path: string, query: Record<string, string> = {}) {
-    if (!this.active()) throw new CollectionError("cancelled");
-    const remaining = Math.min(8000, this.deadline - Date.now());
-    if (remaining <= 0) throw new CollectionError("upstream");
     const platform = platforms[this.account];
     const host = path === rolesPath ? platform.roles : platform.api;
     const url = new URL("https://" + host + path);
@@ -86,20 +124,14 @@ export class MarketClient {
       Cookie: sessionHeader(this.session, url, Date.now()),
     });
     if (login) headers.set("Content-Type", "application/json");
-    let res: Response;
-    try {
-      res = await this.request(url, {
-        method: login ? "POST" : "GET",
-        headers,
-        body: login ? JSON.stringify(args) : undefined,
-        redirect: "manual",
-        signal: AbortSignal.timeout(remaining),
-      });
-    } catch {
-      throw new CollectionError("upstream");
-    }
+    const { res, raw } = await this.send(url, {
+      method: login ? "POST" : "GET",
+      headers,
+      body: login ? JSON.stringify(args) : undefined,
+      redirect: "manual",
+    });
     if (!this.active()) {
-      await res.body?.cancel();
+      if (!res.bodyUsed) await res.body?.cancel();
       throw new CollectionError("cancelled");
     }
     updateSession(this.account, this.session, url, res.headers, Date.now());
@@ -115,12 +147,6 @@ export class MarketClient {
       }
       throw new CollectionError([401, 403].includes(res.status) ? "login" : "upstream");
     }
-    let raw: unknown;
-    try {
-      raw = await res.json();
-    } catch {
-      throw new CollectionError("format");
-    }
     const result = envelope.parse(raw);
     if (result.retcode === -100)
       throw new CollectionError(login || path === rolesPath ? "login" : "session");
@@ -131,6 +157,7 @@ export class MarketClient {
 
   async target(server: GameServer) {
     if (gameServers[server].region !== this.account) throw new CollectionError("wrong_role");
+    this.server = server;
     const region = regions[server];
     const available = roles
       .parse(await this.call(rolesPath, { region }))

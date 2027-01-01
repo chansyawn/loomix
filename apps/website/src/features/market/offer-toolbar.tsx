@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { m } from "@/paraglide/messages.js";
-import { CheckboxField } from "@/ui/components/checkbox";
+import { Toggle } from "@/ui/components/toggle";
 import { Skeleton } from "@/ui/components/skeleton";
 import type { OfferList } from "./use-offers";
 import type { SelectedItem } from "./format";
@@ -30,9 +30,16 @@ export function OfferCodeFilter({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <CheckboxField inline className="w-fit max-w-full" checked={checked} onCheckedChange={onChange}>
-      {m.market_only_code()}
-    </CheckboxField>
+    <Toggle
+      size="sm"
+      className="h-auto min-h-7 w-fit max-w-full"
+      pressed={checked}
+      onPressedChange={onChange}
+    >
+      <span className="min-w-0 wrap-anywhere hyphens-auto whitespace-normal">
+        {m.market_only_code()}
+      </span>
+    </Toggle>
   );
 }
 

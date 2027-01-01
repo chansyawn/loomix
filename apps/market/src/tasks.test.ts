@@ -7,7 +7,7 @@ const automatic: RefreshQuery = {
   server: "cn",
   category: "crops",
   itemId: 1,
-  ifEmpty: true,
+  automatic: true,
   version: "test",
 };
 
@@ -31,7 +31,7 @@ test("区服切换串行化，手动请求优先于等待中的自动补采，�
     return "unavailable";
   });
   const ignored = vi.fn(async () => undefined);
-  const merged = tasks.refresh({ ...automatic, itemId: 2, ifEmpty: false }, ignored);
+  const merged = tasks.refresh({ ...automatic, itemId: 2, automatic: false }, ignored);
   expect(merged).toBe(second);
   expect(order).toEqual(["开始定时"]);
   release();

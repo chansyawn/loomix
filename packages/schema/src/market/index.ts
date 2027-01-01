@@ -13,7 +13,7 @@ export type MarketItem = {
 export type CropItem = MarketItem & { maxPriceWithCode: number | null };
 export type GoodsSource = { goodsId: number; categoryL2Id: number | null };
 export type ShopItem = MarketItem & { sources: GoodsSource[] };
-export type EmptyBoard = { status: "unavailable" | "unsupported" };
+export type EmptyBoard = { status: "pending" | "unavailable" | "unsupported" };
 export type ActiveBoard<T extends MarketItem = MarketItem> = {
   status: "fresh" | "delayed";
   version: string;
@@ -88,7 +88,10 @@ type ItemResult = {
   updatedAt: string;
 };
 export type ItemOffers = ItemResult & { endsAt: string; offers: MarketOffer[] };
-export type RefreshedItem = ItemResult & { item: CropItem | ShopItem | null };
+export type RefreshedItem = ItemResult & {
+  checkedAt: string | null;
+  item: CropItem | ShopItem | null;
+};
 
 export type MarketProblem =
   | "invalid_request"
@@ -102,5 +105,16 @@ export const marketPrefix = "/api/market/v1/";
 export const marketInterval = 5 * 60_000;
 export const refreshCooldown = 30_000;
 export const emptyRefreshCooldown = 2 * 60_000;
+
+// 分类列表只覆盖部分商品。商店单品本轮查过一次后复用结果，空结果允许稍后再查。
+export function needsMarketCheck(
+  kind: "crops" | "shop",
+  hasQuote: boolean,
+  checkedAt: string | undefined,
+  now: number,
+) {
+  if (hasQuote) return kind === "shop" && !checkedAt;
+  return !checkedAt || now >= Date.parse(checkedAt) + emptyRefreshCooldown;
+}
 export const marketCron = "*/5 * * * *";
 export const categoryNumber = { furniture: 4, clothing: 5 } as const;

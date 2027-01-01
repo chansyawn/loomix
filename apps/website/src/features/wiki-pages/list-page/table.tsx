@@ -75,7 +75,6 @@ export function ListTable<T extends object>({
       <VirtualTableBody
         key={resultKey}
         rows={table.getRowModel().rows}
-        columnCount={definitions.length}
         renderCells={(row) =>
           definitions.map((column) => (
             <TableCell key={column.id} className={column.numeric ? numericCellClass : undefined}>

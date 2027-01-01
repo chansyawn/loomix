@@ -1,9 +1,15 @@
 import { useHydrated } from "@tanstack/react-router";
 import type { EmptyBoard, MarketStatus } from "@loomix/schema/market";
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon, ClockAlertIcon, RotateCwClockIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
-import { Empty, EmptyDescription } from "@/ui/components/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/ui/components/empty";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { useGameServer } from "@/features/game-server/use-game-server";
 
@@ -24,7 +30,7 @@ export function OfficialLink() {
 
 export function emptyLabel(status?: MarketStatus) {
   if (status === "unsupported") return m.market_unsupported();
-  if (status === "unavailable") return m.market_pending();
+  if (status === "unavailable" || status === "pending") return m.market_pending();
   return m.market_down();
 }
 
@@ -41,25 +47,45 @@ export function OfferEmpty({ message, reload }: { message: string; reload?: () =
   );
 }
 
-export function MarketEmpty(props: EmptyBoard | { reload: () => void }) {
+export function MarketEmpty(props: (EmptyBoard | { reload: () => void }) & { compact?: boolean }) {
+  const waiting = "status" in props && props.status === "pending";
+  const Icon = waiting ? RotateCwClockIcon : ClockAlertIcon;
+  const { compact } = props;
+  const title = "reload" in props ? m.market_down() : emptyLabel(props.status);
+  const action =
+    "reload" in props ? (
+      <Button size="sm" onClick={props.reload}>
+        {m.retry()}
+      </Button>
+    ) : (
+      <OfficialLink />
+    );
+  const icon = (
+    <Icon
+      aria-hidden
+      className={waiting ? "size-5 text-muted-foreground" : "size-5 text-warning"}
+    />
+  );
+  if (compact)
+    return (
+      <div
+        role="status"
+        className="flex min-h-24 flex-col items-center justify-center gap-1 p-2 text-center type-caption text-balance"
+      >
+        {icon}
+        <span>{title}</span>
+        {waiting && <span className="text-muted-foreground">{m.market_auto_update()}</span>}
+        {action}
+      </div>
+    );
   return (
-    <div
-      className="flex min-h-24 flex-col items-center justify-center gap-1 px-2 text-center type-caption text-balance text-muted-foreground"
-      role="status"
-    >
-      {"reload" in props ? (
-        <>
-          <span>{m.market_down()}</span>
-          <Button size="sm" onClick={props.reload}>
-            {m.retry()}
-          </Button>
-        </>
-      ) : (
-        <>
-          <span>{emptyLabel(props.status)}</span>
-          <OfficialLink />
-        </>
-      )}
-    </div>
+    <Empty role="status">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">{icon}</EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        {waiting && <EmptyDescription>{m.market_auto_update()}</EmptyDescription>}
+      </EmptyHeader>
+      {action}
+    </Empty>
   );
 }

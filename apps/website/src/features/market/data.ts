@@ -41,6 +41,7 @@ function createStore(server: GameServer, kind: Board) {
   let timeout: number | undefined;
   let pending = false;
   let bypass = false;
+  let attempt = 0;
   let rejectedVersion: string | undefined;
 
   function publish(next: Result) {
@@ -77,7 +78,8 @@ function createStore(server: GameServer, kind: Board) {
       if (bypass) return;
       if (data.server !== server || (kind === "crops") !== "crops" in data) throw new Error();
       const now = Date.now();
-      const timing = boardTiming(boardsOf(data), now, expires > 0 && now >= expires);
+      const timing = boardTiming(boardsOf(data), now, attempt);
+      attempt = timing.attempt;
       expires = timing.expires;
       refreshAt = timing.refreshAt;
       publish(data);
@@ -85,7 +87,7 @@ function createStore(server: GameServer, kind: Board) {
       if (bypass) return;
       const now = Date.now();
       const fallback = state ? delayedOverview(state, now) : null;
-      expires = fallback ? boardTiming(boardsOf(fallback), now, false).expires : Infinity;
+      expires = fallback ? boardTiming(boardsOf(fallback), now).expires : Infinity;
       refreshAt = Math.min(expires, now + 30_000);
       publish(fallback);
     } finally {
@@ -231,7 +233,7 @@ async function submitRefresh(url: string, deadline: string, automatic: boolean) 
   if (Date.now() >= Date.parse(deadline)) return 409;
   if (Date.now() < refreshAfter) return 429;
   try {
-    const response = await fetch(url + (automatic ? "&ifEmpty=true" : ""), {
+    const response = await fetch(url + (automatic ? "&automatic=true" : ""), {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(37_000),

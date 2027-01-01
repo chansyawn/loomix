@@ -82,6 +82,8 @@
   "market_only_code": "Sadece Yıldız Kodu olanlar",
   "market_with_shares": "Paylaşılanlar",
   "market_shared_by": "Paylaşan: {count}",
+  "market_view_shares": "Paylaşımları gör",
+  "market_auto_update": "Yeni teklifler otomatik olarak görünecek.",
   "market_no_shares": "Henüz paylaşım yok",
   "market_no_code_shares": "Yıldız Kodu içeren paylaşım yok",
   "market_shares_error": "Paylaşım ayrıntıları yüklenemedi.",

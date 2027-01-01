@@ -25,7 +25,16 @@ export function shopColumns({
           },
         ]
       : []),
-    ...(market ? [{ id: "market", header: m.market_shops(), width: compact ? 168 : 220 }] : []),
+    ...(market
+      ? [
+          {
+            id: "market",
+            className: "max-md:hidden",
+            header: m.market_shops(),
+            width: compact ? 168 : 220,
+          },
+        ]
+      : []),
     ...(hasSell ? [{ id: "sell", header: sell, width: sizes.sell, numeric: true }] : []),
   ];
 }

@@ -12,7 +12,7 @@ type Selection = {
   version: string;
 };
 export type OfferQuery = Selection & { kind: "offers"; onlyWithCode: boolean };
-export type RefreshQuery = Selection & { kind: "refresh"; ifEmpty: boolean };
+export type RefreshQuery = Selection & { kind: "refresh"; automatic: boolean };
 export type MarketQuery =
   | OfferQuery
   | RefreshQuery
@@ -23,7 +23,8 @@ export function json(value: unknown, status = 200, ttl = 0) {
   return Response.json(value, {
     status,
     headers: {
-      "Cache-Control": ttl > 0 ? `public, max-age=${ttl}, must-revalidate` : "private, no-store",
+      "Cache-Control":
+        ttl > 0 ? `public, max-age=0, s-maxage=${ttl}, must-revalidate` : "private, no-store",
       "X-Robots-Tag": "noindex, nofollow",
       ...(status === 429 && { "Retry-After": "60" }),
     },
@@ -61,7 +62,7 @@ export function marketQuery(req: Request): MarketQuery | Response {
   if (!category || !itemId || (last !== "offers" && last !== "refresh"))
     return problem("not_found");
   const refresh = last === "refresh";
-  const option = refresh ? "ifEmpty" : "onlyWithCode";
+  const option = refresh ? "automatic" : "onlyWithCode";
   const version = params.get("version");
   const flag = params.get(option) ?? "false";
   if (
@@ -77,6 +78,6 @@ export function marketQuery(req: Request): MarketQuery | Response {
     return problem("invalid_request");
   const base = { server, category, itemId, version };
   return refresh
-    ? { ...base, kind: "refresh", ifEmpty: flag === "true" }
+    ? { ...base, kind: "refresh", automatic: flag === "true" }
     : { ...base, kind: "offers", onlyWithCode: flag === "true" };
 }

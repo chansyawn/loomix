@@ -14,6 +14,7 @@ type ClockProps = {
   kind: "crops" | "shop";
   board: MarketBoard;
   itemId?: number;
+  clothing?: MarketBoard;
 };
 
 const clockSlot = "inline-flex size-6 shrink-0 items-center justify-center";
@@ -26,10 +27,8 @@ export function MarketClockSkeleton() {
   );
 }
 
-export function MarketClock({ board, kind, itemId }: ClockProps) {
+function ClockDetails({ board, kind, itemId }: ClockProps) {
   const server = useGameServer();
-  const { rootProps, triggerProps } = useHintTooltip();
-  const tooltipId = useId();
   const active = hasMarketData(board);
   const updatedAt = active ? marketUpdatedAt(board, itemId) : undefined;
   const endsAt = active ? board.endsAt : undefined;
@@ -39,7 +38,6 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
   const now = useMinuteTime({ anchor: end });
   const change = marketCountdown(server, kind, end, now);
   const warning = marketWarning(board);
-  const Icon = warning ? ClockAlertIcon : RotateCwClockIcon;
   const label =
     !updatedAt || !Number.isFinite(updated)
       ? undefined
@@ -49,12 +47,32 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
   if (!warning && !label) return null;
   const lastUpdate = updatedAt && label && <time dateTime={updatedAt}>{label}</time>;
   return (
+    <span className="grid gap-1 text-pretty tabular-nums">
+      {warning && <strong>{warning}</strong>}
+      {warning && lastUpdate}
+      {change && endsAt && <time dateTime={endsAt}>{change}</time>}
+      {!warning && lastUpdate}
+      {active && (
+        <span>
+          {m.server_time()} {serverZone(server)}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function MarketClock({ board, kind, itemId, clothing }: ClockProps) {
+  const { rootProps, triggerProps } = useHintTooltip();
+  const tooltipId = useId();
+  const warning = marketWarning(board) ?? (clothing && marketWarning(clothing));
+  const Icon = warning ? ClockAlertIcon : RotateCwClockIcon;
+  return (
     <Tooltip {...rootProps}>
       <TooltipTrigger
         {...triggerProps}
         type="button"
         className={cn(clockSlot, "cursor-help")}
-        aria-label={warning ?? change ?? label}
+        aria-label={warning ?? (kind === "shop" ? m.market_shops() : m.market_crops())}
         aria-describedby={rootProps.open ? tooltipId : undefined}
       >
         <Icon
@@ -63,14 +81,15 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
         />
       </TooltipTrigger>
       <TooltipContent id={tooltipId} role="tooltip">
-        <span className="grid gap-1 text-pretty tabular-nums">
-          {warning && <strong>{warning}</strong>}
-          {warning && lastUpdate}
-          {change && endsAt && <time dateTime={endsAt}>{change}</time>}
-          {!warning && lastUpdate}
-          {active && (
+        <span className="grid gap-2 text-start">
+          <span>
+            {clothing && <strong>{m.nav_furniture()}</strong>}
+            <ClockDetails board={board} kind={kind} itemId={itemId} />
+          </span>
+          {clothing && (
             <span>
-              {m.server_time()} {serverZone(server)}
+              <strong>{m.nav_clothing()}</strong>
+              <ClockDetails board={clothing} kind="shop" />
             </span>
           )}
         </span>
@@ -81,6 +100,7 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
 
 export function MarketHeading({
   board,
+  clothing,
   kind,
   itemId,
   loading,
@@ -98,7 +118,7 @@ export function MarketHeading({
       {loading ? (
         <MarketClockSkeleton />
       ) : (
-        board && <MarketClock board={board} kind={kind} itemId={itemId} />
+        board && <MarketClock clothing={clothing} board={board} kind={kind} itemId={itemId} />
       )}
     </div>
   );

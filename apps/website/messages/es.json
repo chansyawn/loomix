@@ -82,6 +82,8 @@
   "market_only_code": "Solo con código estelar",
   "market_with_shares": "Con publicaciones",
   "market_shared_by": "Lo comparten: {count}",
+  "market_view_shares": "Ver publicaciones",
+  "market_auto_update": "Las nuevas ofertas aparecerán automáticamente.",
   "market_no_shares": "Sin publicaciones",
   "market_no_code_shares": "No hay publicaciones con código estelar",
   "market_shares_error": "No se pudieron cargar los detalles de las publicaciones.",

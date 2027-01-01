@@ -82,6 +82,8 @@
   "market_only_code": "只看有星空碼",
   "market_with_shares": "有人分享",
   "market_shared_by": "{count} 人分享",
+  "market_view_shares": "查看分享",
+  "market_auto_update": "有新報價後將自動更新",
   "market_no_shares": "暫無分享",
   "market_no_code_shares": "目前沒有附星空碼的分享",
   "market_shares_error": "無法載入分享詳情",

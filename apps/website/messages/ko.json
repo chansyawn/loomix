@@ -82,6 +82,8 @@
   "market_only_code": "별하늘 코드가 있는 글만",
   "market_with_shares": "공유된 상품만",
   "market_shared_by": "{count}명이 공유",
+  "market_view_shares": "공유 보기",
+  "market_auto_update": "새 가격 정보가 등록되면 자동으로 업데이트됩니다.",
   "market_no_shares": "공유 내역 없음",
   "market_no_code_shares": "별하늘 코드가 포함된 공유 내역이 없어요",
   "market_shares_error": "공유 내역을 불러오지 못했어요.",

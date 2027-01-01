@@ -82,6 +82,8 @@
   "market_only_code": "星空コードありのみ",
   "market_with_shares": "シェアあり",
   "market_shared_by": "{count}人がシェア",
+  "market_view_shares": "シェアを見る",
+  "market_auto_update": "新しい価格情報が届くと自動で更新されます。",
   "market_no_shares": "シェアなし",
   "market_no_code_shares": "星空コード付きのシェアはありません",
   "market_shares_error": "シェアの詳細を読み込めませんでした。",

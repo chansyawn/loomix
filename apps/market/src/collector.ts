@@ -2,6 +2,7 @@ import type { GameServer } from "@loomix/schema/game-servers";
 import {
   marketCategories,
   marketInterval,
+  needsMarketCheck,
   type MarketCategory,
   type MarketProblem,
 } from "@loomix/schema/market";
@@ -19,7 +20,7 @@ import {
   type Snapshot,
   type SourceList,
 } from "./snapshot.ts";
-import type { MarketStorage, Run } from "./storage.ts";
+import type { MarketStorage } from "./storage.ts";
 import type { AccountTasks } from "./tasks.ts";
 
 const stops = new Set(["session", "login", "limited", "cancelled"]);
@@ -81,18 +82,19 @@ export class Collector {
     // 下一轮从本轮末服开始，有机会复用已选择的角色。
     const offset = -(run.slot % servers.length);
     const order = servers.slice(offset).concat(servers.slice(0, offset));
+    const active = () => this.store.active(run);
     try {
       for (const [i, server] of order.entries()) {
         const complete = new Set<MarketCategory>();
         try {
           await this.tasks.scheduled(async () => {
-            if (!this.store.active(run) || !this.store.canRefresh())
-              throw new CollectionError("cancelled");
-            if (this.settings.demo) return this.sampleServer(run, server, complete);
+            if (!active() || !this.store.canRefresh()) throw new CollectionError("cancelled");
+            if (this.settings.demo) return this.sampleServer(active, server, complete);
             await this.withRole(
               server,
-              () => this.store.active(run),
-              (client) => this.sampleServer(run, server, complete, client),
+              active,
+              (client) => this.sampleServer(active, server, complete, client),
+              run.until,
             );
           });
         } catch (err) {
@@ -109,6 +111,29 @@ export class Collector {
     } finally {
       this.store.finish(run);
     }
+  }
+
+  async retryCrops(server: GameServer) {
+    await this.tasks.scheduled(async () => {
+      if (!this.store.matches(this.settings.fingerprint)) return;
+      const retry = this.store.takeCropRetry(server, Date.now());
+      if (!retry) return;
+      const deadline = Math.min(retry.until, Date.now() + 30_000);
+      const active = () => this.store.matches(this.settings.fingerprint) && Date.now() < deadline;
+      if (!active()) return;
+      try {
+        await this.withRole(
+          server,
+          active,
+          async (client) => {
+            await this.collectCategory(active, server, "crops", client);
+          },
+          deadline,
+        );
+      } catch (error) {
+        if (active()) this.fail(server, "crops", failure(error).reason);
+      }
+    });
   }
 
   private fail(server: GameServer, category: MarketCategory, reason: string) {
@@ -130,7 +155,7 @@ export class Collector {
   }
 
   private async sample(
-    run: Run,
+    active: () => boolean,
     client: MarketClient,
     server: GameServer,
     category: MarketCategory,
@@ -148,52 +173,61 @@ export class Collector {
       const list = await client.list(server, category, id);
       if (dict && String(list.cur_batch_id) !== dict.batch) {
         // 官方提前换批，旧作物字典也已失效。重新获取字典后再采一遍。
-        if (!this.store.active(run)) throw new CollectionError("cancelled");
+        if (!active()) throw new CollectionError("cancelled");
         checkListScope(server, category, list, Date.now());
         this.store.discardBatch(server, category, dict.batch);
-        return this.sample(run, client, server, category);
+        return this.sample(active, client, server, category);
       }
       lists.push(list);
     }
     return collect(server, category, lists, this.catalog, updatedAt, ids);
   }
 
+  private async collectCategory(
+    active: () => boolean,
+    server: GameServer,
+    category: MarketCategory,
+    client?: MarketClient,
+  ) {
+    const result = client
+      ? await this.sample(active, client, server, category)
+      : demoCollection(server, category, Date.now());
+    if (!(await this.store.save(active, server, result, this.settings.key))) return;
+    const { batchId, board, filterItemIds } = result.snapshot;
+    if (filterItemIds)
+      this.store.setDictionary(server, category, {
+        ids: filterItemIds,
+        batch: batchId,
+        until: Date.parse(board.endsAt),
+      });
+    console.log("市集更新", {
+      server,
+      category,
+      updatedAt: board.updatedAt,
+      unmapped: result.unmapped,
+      ...result.sample,
+    });
+  }
+
   private async sampleServer(
-    run: Run,
+    active: () => boolean,
     server: GameServer,
     complete: Set<MarketCategory>,
     client?: MarketClient,
   ) {
     for (const category of marketCategories) {
       try {
-        const result = client
-          ? await this.sample(run, client, server, category)
-          : demoCollection(server, category, Date.now());
-        if (!(await this.store.save(run, server, result, this.settings.key))) continue;
-        const { batchId, board, filterItemIds } = result.snapshot;
-        if (filterItemIds)
-          this.store.setDictionary(server, category, {
-            ids: filterItemIds,
-            batch: batchId,
-            until: Date.parse(board.endsAt),
-          });
-        console.log("市集更新", {
-          server,
-          category,
-          updatedAt: board.updatedAt,
-          unmapped: result.unmapped,
-          ...result.sample,
-        });
+        await this.collectCategory(active, server, category, client);
       } catch (err) {
         const { reason } = failure(err);
-        if (stops.has(reason) || !this.store.active(run)) throw err;
+        if (stops.has(reason) || !active()) throw err;
         this.fail(server, category, reason);
       }
       complete.add(category);
     }
     if (client && !this.store.categories(server)) {
       const categories = await this.auxiliary(() => client.categories(server));
-      if (categories && this.store.active(run)) this.store.setCategories(server, categories);
+      if (categories && active()) this.store.setCategories(server, categories);
     }
   }
 
@@ -220,7 +254,17 @@ export class Collector {
     if (!active()) return "refresh_required";
     if (this.store.db.kv.get("missing/" + server)) return "disabled";
     if (!this.store.canRefresh()) return "unavailable";
-    if (automatic && snapshot.board.items.some((item) => item.itemId === itemId)) return;
+    const hasQuote = snapshot.board.items.some((item) => item.itemId === itemId);
+    if (
+      automatic &&
+      !needsMarketCheck(
+        category === "crops" ? "crops" : "shop",
+        hasQuote,
+        snapshot.board.checkedAt[itemId],
+        Date.now(),
+      )
+    )
+      return;
     const attempt = this.store.reserve(q, snapshot.batchId, automatic, Date.now());
     if (attempt === "limited") return "rate_limited";
     if (attempt === "reuse") return;

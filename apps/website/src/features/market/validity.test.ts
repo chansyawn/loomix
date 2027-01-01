@@ -10,7 +10,7 @@ import { expect, test } from "vite-plus/test";
 import {
   activeOffers,
   boardTiming,
-  canCheckEmpty,
+  canAutoCheck,
   delayedOverview,
   codeDeadline,
   currentMarketItem,
@@ -71,14 +71,14 @@ test("自动补采按本轮未筛选的报价判断，暂停、过期或只有�
     filterItemIds: [id],
     items: [],
   };
-  expect(canCheckEmpty(currentMarketItem(crop, 2), 2, now)).toBe(false);
-  expect(canCheckEmpty(currentMarketItem({ status: "unavailable" }, id), id, now)).toBe(false);
+  expect(canAutoCheck(currentMarketItem(crop, 2), 2, now)).toBe(false);
+  expect(canAutoCheck(currentMarketItem({ status: "unavailable" }, id), id, now)).toBe(false);
   for (const board of [crop, shop]) {
-    expect(canCheckEmpty(currentMarketItem(board, id), id, now)).toBe(true);
-    expect(canCheckEmpty(currentMarketItem({ ...board, canRefresh: false }, id), id, now)).toBe(
+    expect(canAutoCheck(currentMarketItem(board, id), id, now)).toBe(true);
+    expect(canAutoCheck(currentMarketItem({ ...board, canRefresh: false }, id), id, now)).toBe(
       false,
     );
-    expect(canCheckEmpty(currentMarketItem(board, id), id, Date.parse(end))).toBe(false);
+    expect(canAutoCheck(currentMarketItem(board, id), id, Date.parse(end))).toBe(false);
   }
   const uncoded = {
     itemId: id,
@@ -89,7 +89,20 @@ test("自动补采按本轮未筛选的报价判断，暂停、过期或只有�
     maxPriceWithCode: null,
   };
   const current = currentMarketItem({ ...crop, items: [uncoded] }, id);
-  expect(canCheckEmpty(current, id, now)).toBe(false);
+  expect(canAutoCheck(current, id, now)).toBe(false);
+  expect(canAutoCheck(current, id, now, "offers")).toBe(false);
+  const listed = { ...shop, endsAt: end, items: [{ ...uncoded, sources: [] }] };
+  const item = currentMarketItem(listed, id);
+  expect(canAutoCheck(item, id, now)).toBe(false);
+  expect(canAutoCheck(item, id, now, "offers")).toBe(true);
+  expect(
+    canAutoCheck(
+      currentMarketItem({ ...listed, checkedAt: { [id]: page.updatedAt } }, id),
+      id,
+      now,
+      "offers",
+    ),
+  ).toBe(false);
 });
 
 test("自动补采复用两分钟内的空结果，换版仍冷却，其他物品不受影响", () => {
@@ -99,9 +112,9 @@ test("自动补采复用两分钟内的空结果，换版仍冷却，其他物�
     endsAt: new Date(now + 300_000).toISOString(),
     checkedAt: { 1: page.updatedAt },
   };
-  expect(canCheckEmpty(currentMarketItem(board, 1), 1, now + 119_999)).toBe(false);
-  expect(canCheckEmpty(currentMarketItem(board, 1), 1, now + 120_000)).toBe(true);
-  expect(canCheckEmpty(currentMarketItem(board, 2), 2, now)).toBe(true);
+  expect(canAutoCheck(currentMarketItem(board, 1), 1, now + 119_999)).toBe(false);
+  expect(canAutoCheck(currentMarketItem(board, 1), 1, now + 120_000)).toBe(true);
+  expect(canAutoCheck(currentMarketItem(board, 2), 2, now)).toBe(true);
 });
 
 test("汇总读取失败时保留未到期品类并禁用补采，已到期或未支持的品类不能恢复旧数据", () => {
@@ -121,35 +134,37 @@ test("汇总读取失败时保留未到期品类并禁用补采，已到期或�
   expect(shop.canRefresh).toBe(true);
 });
 
-test("任一品类到期时重读汇总，换批空档只提前复查一次，长期延迟不加快轮询", () => {
+test("任一品类到期时重读汇总，等待新行情时逐步降低复查频率", () => {
   const fresh = { ...shop, endsAt: new Date(now + 900_000).toISOString() };
   const short = { ...fresh, endsAt: new Date(now + 10_000).toISOString() };
-  expect(boardTiming([fresh], now, false)).toEqual({
+  expect(boardTiming([fresh], now)).toMatchObject({
     expires: now + 900_000,
     refreshAt: now + 60_000,
   });
-  expect(boardTiming([fresh, short], now, false)).toEqual({
+  expect(boardTiming([fresh, short], now)).toMatchObject({
     expires: now + 10_000,
     refreshAt: now + 10_000,
   });
-  expect(() => boardTiming([short], now + 10_000, false)).toThrow();
+  expect(() => boardTiming([short], now + 10_000)).toThrow();
   const delayed = { ...fresh, status: "delayed" } as const;
-  expect(boardTiming([delayed], now, true).refreshAt).toBe(now + 8000);
-  expect(boardTiming([delayed], now, false).refreshAt).toBe(now + 60_000);
-  expect(boardTiming([{ status: "unsupported" }], now, true).refreshAt).toBe(now + 60_000);
+  expect(boardTiming([delayed], now).refreshAt).toBe(now + 8000);
+  expect(boardTiming([delayed], now, 1).refreshAt).toBe(now + 15_000);
+  expect(boardTiming([{ status: "pending" }], now, 2).refreshAt).toBe(now + 30000);
+  expect(boardTiming([fresh], now, 2).attempt).toBe(0);
+  expect(boardTiming([{ status: "unsupported" }], now).refreshAt).toBe(now + 60_000);
 });
 
 test("采集时间只触发重读，跨过常规采集间隔后仍保留明细到官方换批", () => {
   const expires = now + 8 * 3_600_000;
   const until = new Date(expires).toISOString();
   const board = { ...shop, endsAt: until };
-  expect(boardTiming([board], now + 299_000, false)).toEqual({ expires, refreshAt: now + 300_000 });
-  expect(boardTiming([board], now + 300_000, false)).toEqual({ expires, refreshAt: now + 360_000 });
-  expect(boardTiming([{ ...board, status: "delayed" }], expires - 1000, false)).toEqual({
+  expect(boardTiming([board], now + 299_000)).toMatchObject({ expires, refreshAt: now + 300_000 });
+  expect(boardTiming([board], now + 300_000)).toMatchObject({ expires, refreshAt: now + 308_000 });
+  expect(boardTiming([{ ...board, status: "delayed" }], expires - 1000)).toMatchObject({
     expires,
     refreshAt: expires,
   });
-  expect(() => boardTiming([board], expires, false)).toThrow();
+  expect(() => boardTiming([board], expires)).toThrow();
 });
 
 test("明细与补采按区服、品类、物品、版本和请求用途核对，截止时刻拒绝晚到结果", () => {
@@ -161,6 +176,7 @@ test("明细与补采按区服、品类、物品、版本和请求用途核对�
     itemId: page.itemId,
     version: page.version,
     updatedAt: page.updatedAt,
+    checkedAt: null,
     item: null,
   };
   expect(validItemResult(path, page, end, now)).toBe(true);
@@ -238,6 +254,7 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
     version: page.version,
     item,
     updatedAt: checked,
+    checkedAt: checked,
   };
   const next = updateOverview(data, result)!;
   expect(next).toMatchObject({
@@ -263,7 +280,7 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
   const regular = new Date(now + 20_000).toISOString();
   const newer = {
     ...data,
-    clothing: { ...board, updatedAt: regular, checkedAt: { [item.itemId]: checked } },
+    clothing: { ...board, updatedAt: regular, checkedAt: {} },
   };
   expect(updateOverview(newer, result)).toBeUndefined();
   expect(updateOverview(newer, { ...result, updatedAt: regular })).toMatchObject({

@@ -50,11 +50,11 @@ export class AccountTasks {
     const id = [q.server, q.category, q.itemId, q.version].join("/");
     const pending = this.pending.get(id);
     if (pending) {
-      if (!q.ifEmpty) pending.ticket.automatic = false;
+      if (!q.automatic) pending.ticket.automatic = false;
       return pending.result;
     }
     if (this.pending.size >= 8) return Promise.resolve("rate_limited");
-    const ticket = { automatic: q.ifEmpty, resume: () => {} };
+    const ticket = { automatic: q.automatic, resume: () => {} };
     const result = this.exclusive<Result>(
       ticket,
       () => work(ticket.automatic),

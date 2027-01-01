@@ -1,11 +1,6 @@
-import { useContext } from "react";
-import { createPortal } from "react-dom";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
-import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { Button } from "@/ui/components/button";
-import { HeaderAction } from "@/features/site-shell/header-action";
-import { HeaderActionsContext } from "@/features/site-shell/header-actions";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary";
@@ -31,24 +26,6 @@ import { emptyLabel } from "@/features/market/display";
 import { ShopMarketPanel, useShopMarket } from "@/features/market/shop";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { ShopPriceTable } from "./table";
-
-function ShopMarketAction() {
-  const header = useContext(HeaderActionsContext);
-  const market = starmigoMarket(useGameServer());
-  if (!header) return null;
-  return createPortal(
-    <HeaderAction
-      label={m.starmigo_market()}
-      external
-      nativeButton={false}
-      role="link"
-      render={<a {...market.link} />}
-    >
-      <img src={market.icon} alt="" className="size-7 shrink-0" />
-    </HeaderAction>,
-    header,
-  );
-}
 
 export function ShopPage({
   data,
@@ -79,7 +56,6 @@ export function ShopPage({
       view={crops ? "crops" : data.shop.id}
       onViewChange={onShopChange}
     >
-      {main && <ShopMarketAction />}
       {crops ? (
         <CropMarket
           search={search}

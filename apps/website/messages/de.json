@@ -82,6 +82,8 @@
   "market_only_code": "Nur mit Sternencode",
   "market_with_shares": "Von Spielern geteilt",
   "market_shared_by": "Geteilt von: {count}",
+  "market_view_shares": "Freigaben ansehen",
+  "market_auto_update": "Neue Angebote erscheinen automatisch.",
   "market_no_shares": "Noch keine Einträge",
   "market_no_code_shares": "Keine Einträge mit Sternencode",
   "market_shares_error": "Details zum Eintrag konnten nicht geladen werden.",

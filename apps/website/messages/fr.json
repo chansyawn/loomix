@@ -82,6 +82,8 @@
   "market_only_code": "Avec code stellaire",
   "market_with_shares": "Avec des annonces",
   "market_shared_by": "Partagé par : {count}",
+  "market_view_shares": "Voir les partages",
+  "market_auto_update": "Les nouvelles offres apparaîtront automatiquement.",
   "market_no_shares": "Aucune annonce",
   "market_no_code_shares": "Aucune annonce avec un code stellaire",
   "market_shares_error": "Impossible de charger le détail des annonces.",

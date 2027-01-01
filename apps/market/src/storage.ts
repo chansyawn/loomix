@@ -17,6 +17,8 @@ type StoredSession = { fingerprint: string; data: ArrayBuffer };
 export type Dictionary = { until: number; batch: string; ids: number[] };
 type CategoryCache = { until: number; categories: ShopCategories };
 type Attempt = { key: string; time: number; automatic: boolean; empty?: boolean };
+type CropRetry = { batch: string; until: number; attempt: number; at: number | null };
+const cropRetryDelays = [30_000, 60_000, 120_000];
 const keyFor = (server: GameServer, c: MarketCategory) => server + "/" + c;
 
 export class MarketStorage {
@@ -52,6 +54,7 @@ export class MarketStorage {
       for (const server of serverIds) {
         state.delete("missing/" + server);
         state.delete("categories/" + server);
+        state.delete("cropRetry/" + server);
         for (const category of marketCategories) {
           for (const prefix of ["dict/", "fail/", "last/"])
             state.delete(prefix + keyFor(server, category));
@@ -111,19 +114,60 @@ export class MarketStorage {
     if (snapshot?.board.version !== version) return [];
     return this.batches.read(id, snapshot.batchId, key, itemId);
   }
-  async save(run: Run, server: GameServer, collection: Collection, key: CryptoKey) {
+  async save(active: () => boolean, server: GameServer, collection: Collection, key: CryptoKey) {
     const { snapshot } = collection;
     const { category, board } = snapshot;
     const id = keyFor(server, category);
     const deadline = Date.parse(board.endsAt);
-    if (!this.active(run) || !(deadline > Date.now())) return false;
+    if (!active() || !(deadline > Date.now())) return false;
     const previous = this.batches.snapshot(id);
     if (previous && previous.board.updatedAt >= board.updatedAt) return false;
     const write = await this.batches.prepare(id, previous, snapshot, collection, key);
-    if (!this.active(run) || !(deadline > Date.now())) return false;
+    if (!active() || !(deadline > Date.now())) return false;
     this.db.transactionSync(write);
     this.db.kv.delete("fail/" + id);
+    if (category === "crops") {
+      const retryKey = "cropRetry/" + server;
+      const current = this.snapshot(server, category);
+      if (!current || current.filterItemIds?.length || current.board.items.length) {
+        this.db.kv.delete(retryKey);
+      } else if (this.db.kv.get<CropRetry>(retryKey)?.batch !== snapshot.batchId) {
+        // 同批后续的空样本不重置次数。国际服还要采集其他区服，先安排本服闹钟。
+        this.db.kv.put(retryKey, {
+          batch: snapshot.batchId,
+          until: deadline,
+          attempt: 0,
+          at: Date.now() + cropRetryDelays[0],
+        } satisfies CropRetry);
+        await this.scheduleAlarm();
+      }
+    }
     return true;
+  }
+
+  cancelCropRetry(server: GameServer) {
+    this.db.kv.delete("cropRetry/" + server);
+  }
+  dueCrops(now: number) {
+    return serverIds.filter(
+      (server) => (this.db.kv.get<CropRetry>("cropRetry/" + server)?.at ?? Infinity) <= now,
+    );
+  }
+
+  // 在账号队列中领取一次，避免闹钟重投或常规采集已拿到作物时重复请求。
+  takeCropRetry(server: GameServer, now: number) {
+    const key = "cropRetry/" + server;
+    const retry = this.db.kv.get<CropRetry>(key);
+    if (!retry || retry.at === null || retry.at > now) return;
+    if (!this.canRefresh() || this.snapshot(server, "crops")?.batchId !== retry.batch) {
+      this.db.kv.delete(key);
+      return;
+    }
+    retry.attempt++;
+    const delay = cropRetryDelays[retry.attempt];
+    retry.at = delay ? now + delay : null;
+    this.db.kv.put(key, retry);
+    return retry;
   }
 
   // 冷却跨重启和同批次的常规采集。账号每分钟最多六次，留两次给手动刷新。
@@ -188,11 +232,27 @@ export class MarketStorage {
   }
   expire(now: number) {
     this.db.sql.exec("DELETE FROM batches WHERE deadline<=?", now);
+    for (const server of serverIds) {
+      const key = "cropRetry/" + server;
+      const retry = this.db.kv.get<CropRetry>(key);
+      if (retry && retry.until <= now) this.db.kv.delete(key);
+    }
   }
   nextDeadline() {
-    return this.db.sql
+    const deadline = this.db.sql
       .exec<{ due: number | null }>("SELECT min(deadline) AS due FROM batches")
       .toArray()[0].due;
+    const next = Math.min(
+      deadline ?? Infinity,
+      ...serverIds.map(
+        (server) => this.db.kv.get<CropRetry>("cropRetry/" + server)?.at ?? Infinity,
+      ),
+    );
+    return Number.isFinite(next) ? next : null;
+  }
+  async scheduleAlarm() {
+    const deadline = this.nextDeadline();
+    if (deadline !== null) await this.db.setAlarm(deadline);
   }
   dictionary(server: GameServer, c: MarketCategory) {
     const cached = this.db.kv.get<Dictionary>("dict/" + keyFor(server, c));

@@ -82,6 +82,8 @@
   "market_only_code": "Hanya dengan Star Code",
   "market_with_shares": "Dibagikan pemain",
   "market_shared_by": "Dibagikan oleh {count} pemain",
+  "market_view_shares": "Lihat kiriman",
+  "market_auto_update": "Penawaran baru akan muncul secara otomatis.",
   "market_no_shares": "Belum ada yang berbagi",
   "market_no_code_shares": "Belum ada yang berbagi dengan Star Code",
   "market_shares_error": "Gagal memuat detail barang yang dibagikan.",

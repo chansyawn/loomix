@@ -5,7 +5,7 @@ import { marketUrl, refreshOffers, useRefreshAvailableAt } from "./data";
 import { offerSummary, sortOffers, type SelectedItem } from "./format";
 import {
   activeOffers,
-  canCheckEmpty,
+  canAutoCheck,
   type currentMarketItem,
   retryTime,
   validItemResult,
@@ -26,18 +26,19 @@ export function useItemRefresh(
   server: GameServer,
   item: SelectedItem,
   current: ReturnType<typeof currentMarketItem>,
+  source: "detail" | "offers" = "detail",
 ) {
   const board = current?.board;
   const stamp = board?.checkedAt[item.id];
   // undefined 等待首次检查，null 表示检查过且无需请求。
   const [attempt, setAttempt] = useState<RefreshAttempt | null>();
   const waiting = !!current && attempt === undefined;
-  const automatic = waiting && canCheckEmpty(current, item.id, Date.now());
-  async function submit(ifEmpty: boolean) {
+  const automatic = waiting && canAutoCheck(current, item.id, Date.now(), source);
+  async function submit(auto: boolean) {
     if (!board?.canRefresh) return;
     const request = { version: board.version, stamp, started: performance.now(), status: 0 };
     setAttempt(request);
-    const status = await refreshOffers(server, item, board, ifEmpty);
+    const status = await refreshOffers(server, item, board, auto);
     setAttempt((latest) => (latest === request ? { ...request, status } : latest));
   }
   const check = useEffectEvent(() => {
@@ -209,7 +210,7 @@ export function useOfferList(
   const availableAt = useRefreshAvailableAt(stamp);
   const until = board.endsAt;
   const quote = board.items.find((row) => row.itemId === item.id);
-  const refresh = useItemRefresh(server, item, { board, quote });
+  const refresh = useItemRefresh(server, item, { board, quote }, "offers");
   // 空汇总先由补采确认，拿到报价再读明细，避免一次无效请求和空状态闪烁。
   const result = useOffers(quote ? url : undefined, until, codes, mismatch, stamp);
   const rows = result?.data?.offers;
@@ -217,7 +218,6 @@ export function useOfferList(
   const summary = offerSummary(quote, codes);
   const best = ascending ? offers?.at(-1) : offers?.[0];
   return {
-    server,
     board,
     item,
     codes,
