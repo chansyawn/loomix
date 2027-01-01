@@ -9,17 +9,7 @@ import { TableCell } from "@/ui/components/table";
 import { codeDeadline } from "./validity";
 import styles from "./offers.module.css";
 
-function CopyContact({
-  label,
-  value,
-  until,
-  code,
-}: {
-  label: string;
-  value: string;
-  until: string;
-  code?: boolean;
-}) {
+function CopyContact({ label, value, until }: { label: string; value: string; until: string }) {
   const button = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<"copied" | "manual">();
   const copied = status === "copied";
@@ -48,7 +38,7 @@ function CopyContact({
           ref={button}
           type="button"
           className={styles.copy}
-          data-code={code || undefined}
+          data-touch-feedback=""
           data-copied={copied || undefined}
           aria-label={m.market_copy({ label })}
           closeOnClick={false}
@@ -102,7 +92,6 @@ export function ContactCells({ offer, until }: { offer: MarketOffer; until: stri
       <TableCell>
         {offer.visitCode ? (
           <CopyContact
-            code
             label={m.market_visit_code()}
             value={offer.visitCode}
             until={codeDeadline(offer, until)}

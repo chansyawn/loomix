@@ -13,11 +13,10 @@ import {
   shopsPath,
 } from "@/features/shops/location";
 import { ShopPage } from "@/features/shops/page";
-import { CropPlaceholder } from "@/features/market/loading";
+import { CropPlaceholder, CropToolbarPlaceholder } from "@/features/market/loading";
 import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
-import { Skeleton } from "@/ui/components/skeleton";
 import { compactShopSearch, shopFilterFields, shopSearchSchema } from "@/features/shops/query";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
@@ -54,11 +53,7 @@ function ShopLoading() {
     return (
       <ListPage title={m.nav_shops()} layout="table" loading tabPlaceholder>
         <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex h-17 flex-wrap items-center justify-between gap-x-2 @xl/page:h-9">
-            <Skeleton className="h-3 w-1/3 max-w-32" />
-            <Skeleton className="order-last h-4 w-32 @xl/page:order-0" />
-            <Skeleton className="h-8 w-1/2 max-w-40" />
-          </div>
+          <CropToolbarPlaceholder />
           <CropPlaceholder />
         </div>
       </ListPage>

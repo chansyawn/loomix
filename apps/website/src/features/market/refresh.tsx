@@ -13,8 +13,7 @@ type Props = {
   item: Pick<SelectedItem, "id" | "name" | "category">;
   mismatch: () => void;
   entryChecked?: RefObject<boolean>;
-  labelled?: boolean;
-  className?: string;
+  countdown?: boolean;
 };
 
 export function RefreshOffer(props: Props) {
@@ -35,8 +34,7 @@ function RefreshButton({
   board,
   item,
   entryChecked,
-  labelled,
-  className,
+  countdown,
   mismatch,
   url,
   deadline,
@@ -52,10 +50,10 @@ function RefreshButton({
     const delay = Math.max(0, until - Date.now());
     const timer = window.setTimeout(
       () => setNow(Date.now()),
-      labelled ? Math.min(1000, delay) : delay,
+      countdown ? Math.min(1000, delay) : delay,
     );
     return () => window.clearTimeout(timer);
-  }, [cooling, until, labelled, now]);
+  }, [cooling, until, countdown, now]);
 
   async function submit(automatic: boolean) {
     if (entryChecked) entryChecked.current = true;
@@ -83,7 +81,7 @@ function RefreshButton({
   const label = pending
     ? m.loading()
     : cooling
-      ? labelled
+      ? countdown
         ? m.market_cooldown({ seconds })
         : m.market_checked()
       : item.category === "crops"
@@ -99,21 +97,21 @@ function RefreshButton({
   return (
     <>
       <Button
-        className={className}
         size="sm"
-        iconOnly={!labelled}
+        iconOnly
         aria-label={title}
         title={title}
         disabled={pending || cooling}
         aria-busy={pending}
         onClick={() => void submit(false)}
       >
-        {cooling ? (
+        {cooling && countdown ? (
+          <span className="type-caption tabular-nums">{m.market_cooldown_short({ seconds })}</span>
+        ) : cooling ? (
           <CheckIcon aria-hidden />
         ) : (
           <RefreshCwIcon aria-hidden className={pending ? "motion-safe:animate-spin" : undefined} />
         )}
-        {labelled && <span>{label}</span>}
       </Button>
       {error && (
         <span

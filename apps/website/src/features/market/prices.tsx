@@ -1,4 +1,3 @@
-import type { CropItem } from "@loomix/schema/market";
 import type { MarketCrop } from "@loomix/schema/website-resources";
 import { CurrencyIcon } from "@/features/shops/price-values";
 import { m } from "@/paraglide/messages.js";
@@ -25,17 +24,16 @@ export function CropPrice({
   const locale = getLocale();
   return (
     <span
-      className={cn("inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums", className)}
-    >
-      {coin && regular && (
-        <span className="inline-flex self-center">
-          <CurrencyIcon currency={regular.currency} />
-        </span>
+      className={cn(
+        "inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums *:[[role=img]]:self-center",
+        className,
       )}
-      <strong>{amount.toLocaleString(locale)}</strong>
+    >
+      {coin && regular && <CurrencyIcon currency={regular.currency} />}
+      <span>{amount.toLocaleString(locale)}</span>
       {change !== undefined && (
         <span
-          className={`text-xs font-semibold ${change > 0 ? "text-link" : change < 0 ? "text-destructive" : "text-muted-foreground"}`}
+          className={`type-caption ${change > 0 ? "text-link" : change < 0 ? "text-destructive" : "text-muted-foreground"}`}
           title={m.market_baseline()}
         >
           <span className="sr-only">{m.market_baseline()} </span>
@@ -50,19 +48,6 @@ export function CropPrice({
   );
 }
 
-export function CodePrice({ quote, crop }: { quote: CropItem; crop: CropPrice }) {
-  if (quote.withCodeCount === null) return null;
-  const amount = quote.maxPriceWithCode;
-  if (amount === null) return m.market_no_code();
-  if (amount === quote.maxPrice) return m.market_best_code();
-  return (
-    <>
-      <span>{m.market_code_max()}</span>
-      <CropPrice crop={crop} amount={amount} />
-    </>
-  );
-}
-
 export function RangeValue({ range }: { range: NonNullable<MarketCrop["range"]> }) {
   const locale = getLocale();
   return (
@@ -72,21 +57,12 @@ export function RangeValue({ range }: { range: NonNullable<MarketCrop["range"]> 
   );
 }
 
-export function OfferMeta({ item, count }: { item: SelectedItem; count: number }) {
+export function RegularPrice({ item }: { item: SelectedItem }) {
+  if (item.category !== "crops" || !item.regular) return null;
   return (
-    <>
-      <span>
-        {item.category === "crops" ? m.market_players({ count }) : m.market_shared_by({ count })}
-      </span>
-      {item.category === "crops" && item.regular && (
-        <>
-          <span aria-hidden> · </span>
-          <HintTooltip
-            label={m.market_regular({ price: item.regular.amount })}
-            content={m.market_baseline()}
-          />
-        </>
-      )}
-    </>
+    <HintTooltip
+      label={m.market_regular({ price: item.regular.amount })}
+      content={m.market_baseline()}
+    />
   );
 }

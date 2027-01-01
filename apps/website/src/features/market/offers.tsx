@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
@@ -16,13 +16,13 @@ import { HintTooltip } from "@/ui/components/tooltip";
 import { belowMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { serverNames } from "@/features/game-server/servers";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopLocation } from "@/features/shops/location";
 import { useOfferList, type OfferSource } from "./data";
 import { OfficialLink } from "./display";
-import { RefreshOffer } from "./refresh";
+import { MarketHeading } from "./heading";
 import { OfferTable, offerSlots } from "./offer-table";
-import { CropPrice, OfferMeta, RangeValue } from "./prices";
+import { OfferItemLink, OfferToolbar } from "./offer-toolbar";
+import { CropPrice, RangeValue, RegularPrice } from "./prices";
 import styles from "./offers.module.css";
 
 type Props = OfferSource & {
@@ -31,48 +31,70 @@ type Props = OfferSource & {
   initialCodes?: boolean;
 };
 
-function OfferLink({
+function OfferHeading({
   item,
   fromDetail,
   close,
-  codes,
-  ascending,
-}: Pick<Props, "item" | "fromDetail" | "close"> & {
-  codes: boolean;
-  ascending: boolean;
-}) {
+  list: { codes, ascending, price },
+}: Pick<Props, "item" | "fromDetail" | "close"> & { list: ReturnType<typeof useOfferList> }) {
   const crop = item.category === "crops";
-  const location = !fromDetail
-    ? omnidexEntryLocation(item)
-    : {
-        ...shopLocation(defaultShopId),
-        search: crop
-          ? {
-              view: "crops" as const,
-              crop: item.id,
-              codes: codes || undefined,
-              priceOrder: ascending ? ("asc" as const) : undefined,
-            }
-          : {
-              q: item.name,
-              quote: "dailyRefresh" as const,
-              market: codes ? ("coded" as const) : undefined,
-            },
-      };
   return (
-    <Link
-      {...location}
-      onClick={close}
-      className="inline-flex items-center inline-link type-caption"
-    >
-      {!fromDetail ? m.market_detail() : crop ? m.market_open() : m.market_open_shop()}
-      <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
-    </Link>
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+      <ResourceImage image={item.image} variant="sticker" alt="" className="size-12 shrink-0" />
+      <DialogHeader>
+        <DialogTitle
+          aria-label={[item.name, crop ? m.market_crops() : m.market_shops()].join(" · ")}
+        >
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+            {fromDetail ? item.name : <OfferItemLink item={item} close={close} />}
+            {crop && (
+              // 为四位数价格和涨跌幅留位，切换到无报价时也保持标题折行位置。
+              <span className="inline-flex min-h-7 min-w-30 items-center">
+                <span className="sr-only">{codes ? m.market_code_max() : m.market_max()} </span>
+                {price !== null ? <CropPrice crop={item} amount={price} coin /> : "—"}
+              </span>
+            )}
+          </span>
+        </DialogTitle>
+        <DialogDescription>
+          <span className="flex flex-wrap items-center gap-x-3 type-caption tabular-nums">
+            <RegularPrice item={item} />
+            {crop && item.range && (
+              <span className="inline-flex max-w-full items-center gap-1">
+                <HintTooltip label={m.market_range()} content={m.market_range_hint()} />
+                <RangeValue range={item.range} />
+              </span>
+            )}
+            {fromDetail && (
+              <Link
+                {...shopLocation(defaultShopId)}
+                search={
+                  crop
+                    ? {
+                        view: "crops",
+                        crop: item.id,
+                        codes: codes || undefined,
+                        priceOrder: ascending ? "asc" : undefined,
+                      }
+                    : { q: item.name, quote: "dailyRefresh", market: codes ? "coded" : undefined }
+                }
+                onClick={close}
+                className="inline-flex min-h-6 items-center inline-link"
+              >
+                {crop ? m.market_open() : m.market_open_shop()}
+                <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
+              </Link>
+            )}
+            {!crop && !fromDetail && <span className="sr-only">{m.market_shops()}</span>}
+          </span>
+        </DialogDescription>
+      </DialogHeader>
+    </div>
   );
 }
 
 function OfferList(props: Props) {
-  const { item, server } = props;
+  const { item, server, board } = props;
   const [codes, setCodes] = useState(!!props.initialCodes);
   const [ascending, setAscending] = useState(false);
   const list = useOfferList(props, codes, ascending);
@@ -80,60 +102,32 @@ function OfferList(props: Props) {
   const [slots] = useState(() => offerSlots(list.count));
   return (
     <div className={styles.dialog}>
-      <div className={styles.header}>
-        <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
-          <ResourceImage image={item.image} variant="sticker" alt="" className="size-11 shrink-0" />
-          <DialogHeader>
-            <DialogTitle>
-              <span className="flex flex-wrap items-center gap-x-2">
-                {item.name}
-                <OfferLink {...props} codes={codes} ascending={ascending} />
-              </span>
-            </DialogTitle>
-            <DialogDescription>
-              <span className="type-caption tabular-nums">
-                {serverNames[server]()} · <OfferMeta item={item} count={list.count} />
-              </span>
-            </DialogDescription>
-          </DialogHeader>
-        </div>
-        {item.category === "crops" && (
-          <dl className={styles.summary}>
-            <div>
-              <dt className={styles.bestLabel}>
-                <span aria-hidden={codes}>{m.market_max()}</span>
-                <span aria-hidden={!codes}>{m.market_code_max()}</span>
-              </dt>
-              <dd>
-                {list.price !== null ? <CropPrice crop={item} amount={list.price} coin /> : "—"}
-              </dd>
-            </div>
-            {item.range && (
-              <div>
-                <dt>
-                  <HintTooltip label={m.market_range()} content={m.market_range_hint()} />
-                </dt>
-                <dd>
-                  <RangeValue range={item.range} />
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <CheckboxField inline className="w-fit" checked={codes} onCheckedChange={setCodes}>
+      <OfferHeading {...props} list={list} />
+      <OfferToolbar source={props} count={list.count}>
+        <CheckboxField
+          inline
+          className="w-fit max-w-full"
+          checked={codes}
+          onCheckedChange={setCodes}
+        >
           {m.market_only_code()}
         </CheckboxField>
-        <RefreshOffer {...props} labelled />
-      </div>
+      </OfferToolbar>
       <OfferTable
         list={list}
         slots={slots}
         onSort={() => setAscending(!ascending)}
         showAll={() => setCodes(false)}
       />
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-2 type-caption text-muted-foreground">
+        <MarketHeading
+          kind={item.category === "crops" ? "crops" : "shop"}
+          board={board}
+          loading={false}
+          className="flex-1"
+        >
+          {serverNames[server]()}
+        </MarketHeading>
         <OfficialLink />
       </div>
     </div>
@@ -142,6 +136,8 @@ function OfferList(props: Props) {
 
 export function OfferDialog(props: Props) {
   const mobile = useMediaQuery(belowMd);
+  // 先聚焦弹窗本身，避免键盘打开时首个价格提示遮住标题。
+  const popup = useRef<HTMLDivElement>(null);
   if (!props.board.contactUntil || !props.board.version) return null;
   return (
     <Dialog
@@ -152,7 +148,12 @@ export function OfferDialog(props: Props) {
     >
       <DialogPortal>
         <DialogOverlay />
-        <DialogPopup side={mobile ? "bottom" : undefined} className="md:max-w-184">
+        <DialogPopup
+          ref={popup}
+          initialFocus={popup}
+          side={mobile ? "bottom" : undefined}
+          className="md:max-w-184"
+        >
           <OfferList
             key={props.server + "/" + props.board.version + "/" + props.item.id}
             {...props}

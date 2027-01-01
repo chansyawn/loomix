@@ -1,15 +1,16 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import type { CropBoard, ShopBoard } from "@loomix/schema/market";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { m } from "@/paraglide/messages.js";
-import { shopShareHint, type SelectedItem } from "./format";
+import { cn } from "@/ui/lib/utils";
+import type { SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
 import { RefreshOffer } from "./refresh";
 import { OfferDialog } from "./offers";
-import { CodePrice, CropPrice } from "./prices";
+import { CropPrice } from "./prices";
 
 type Props = { item: SelectedItem };
+
 export function InlineMarket({ item }: Props) {
   const server = useGameServer();
   return <MarketLine key={server + item.id} item={item} />;
@@ -20,52 +21,62 @@ function MarketLine({ item }: Props) {
   // 单次进入详情只检查一次。常规采集换版会重新挂载按钮，不能反复触发补采。
   const entryChecked = useRef(false);
   const { category, id } = item;
-  const market = useMarketBoard(category === "crops" ? "crops" : "shop");
-  const data = market.data;
-  let board: CropBoard | ShopBoard;
-  let content: ReactNode;
+  const crop = category === "crops";
+  const market = useMarketBoard(crop ? "crops" : "shop");
+  const { data } = market;
   if (!data) return null;
-  if (category === "crops" && "crops" in data) {
-    const quote = data.crops.items.find((row) => row.itemId === id);
-    if (!quote && !data.crops.filterItemIds?.includes(id)) return null;
-    board = data.crops;
-    content = quote && (
-      <>
-        <span className="inline-flex items-baseline gap-1">
-          {m.market_max()} <CropPrice crop={item} amount={quote.maxPrice} />
-        </span>
-        {quote.withCodeCount !== null && (
-          <span className="inline-flex flex-wrap items-baseline gap-x-1">
-            <span aria-hidden className="hidden @min-[17rem]/market-line:inline">
-              ·
-            </span>
-            <CodePrice crop={item} quote={quote} />
-          </span>
-        )}
-      </>
-    );
-  } else if (category !== "crops" && "furniture" in data) {
-    board = data[category];
-    const quote = board.items.find((row) => row.itemId === id);
-    content = quote && shopShareHint(quote);
-  } else return null;
-  if (!board.asOf) return null;
-  const label = category === "crops" ? m.market_crops() : m.market_shops();
-  const interactive = !!board.contactUntil && !!content;
+  const board = crop ? "crops" in data && data.crops : "furniture" in data && data[category];
+  if (!board || !board.asOf) return null;
+  const quote = board.items.find((row) => row.itemId === id);
+  if ("filterItemIds" in board && !quote && !board.filterItemIds?.includes(id)) return null;
+
+  const interactive = !!board.contactUntil && !!board.version && !!quote;
+  const label = crop ? m.market_crops() : m.market_shops();
+  const summary = quote
+    ? crop
+      ? label
+      : m.market_shared_by({ count: quote.publisherCount })
+    : crop
+      ? m.market_no_offer()
+      : m.market_no_shares();
   return (
     <>
-      <div className="@container/market-line flex flex-wrap items-center gap-x-1.5 gap-y-0.5 type-caption text-muted-foreground">
-        <span>{label}</span>
+      <div className="inline-grid max-w-full min-w-0 grid-cols-[minmax(0,auto)_auto] items-center type-body @xs/page:gap-x-0.5">
         <button
           type="button"
-          className="flex max-w-[calc(100%-2.25rem)] min-w-0 flex-wrap items-center gap-x-1 rounded-sm py-0.5 text-start wrap-anywhere tabular-nums focus-visible:control-focus enabled:cursor-pointer enabled:text-link enabled:hover:underline"
+          className={cn(
+            "group/market flex min-h-7 min-w-0 items-center gap-2 rounded-sm text-start text-balance wrap-anywhere hyphens-auto tabular-nums focus-visible:control-focus enabled:cursor-pointer disabled:text-muted-foreground",
+            crop && quote && "@max-xs/page:gap-0.5",
+          )}
           disabled={!interactive}
+          aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          {content ?? (category === "crops" ? m.market_no_offer() : m.market_no_shares())}
-          {interactive && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
+          {crop && quote ? (
+            <>
+              <span className="sr-only">{m.market_max()}</span>
+              <CropPrice
+                crop={item}
+                amount={quote.maxPrice}
+                coin
+                className="@max-xs/page:gap-0.5"
+              />
+            </>
+          ) : (
+            <span className="type-caption">{label}</span>
+          )}
+          <span
+            className={cn(
+              "inline-flex min-w-0 items-center",
+              crop && quote && "type-caption",
+              interactive &&
+                "inline-link group-hover/market:text-link group-focus-visible/market:text-link",
+            )}
+          >
+            <span className="min-w-0">{summary}</span>
+            {interactive && <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />}
+          </span>
         </button>
-        {board.status === "delayed" && <span>{m.market_delayed()}</span>}
         <RefreshOffer
           server={market.server}
           board={board}
@@ -73,6 +84,11 @@ function MarketLine({ item }: Props) {
           mismatch={market.mismatch}
           entryChecked={entryChecked}
         />
+        {board.status === "delayed" && (
+          <span className="col-span-full type-caption text-muted-foreground">
+            {m.market_delayed()}
+          </span>
+        )}
       </div>
       {open && board.contactUntil && (
         <OfferDialog

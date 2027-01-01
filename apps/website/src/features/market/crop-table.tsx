@@ -1,49 +1,41 @@
 import { useEffect, useEffectEvent } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { CheckboxField } from "@/ui/components/checkbox";
 import { ServerSwitch } from "@/features/game-server/server-switch";
-import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import type { ShopSearch } from "@/features/shops/query";
 import { useMarketBoard, useOfferList, type OfferSource } from "./data";
 import { CropContent, CropPicker, type CropContentProps } from "./crops";
 import { MarketHeading } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
-import { OfferMeta } from "./prices";
-import { RefreshOffer } from "./refresh";
+import { OfferItemLink, OfferToolbar } from "./offer-toolbar";
+import { RegularPrice } from "./prices";
+import styles from "./crops.module.css";
 
 type SearchProps = {
   search: ShopSearch;
   change: (patch: Partial<ShopSearch>, replace?: boolean) => void;
 };
 
+function CropHeading({ item }: Pick<OfferSource, "item">) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 type-title">
+      <OfferItemLink item={item} />
+      <span className="type-caption text-muted-foreground tabular-nums">
+        <RegularPrice item={item} />
+      </span>
+    </div>
+  );
+}
+
 function CropOffers({ source, search, change }: { source: OfferSource } & SearchProps) {
-  const { item } = source;
   const ascending = search.priceOrder === "asc";
   const list = useOfferList(source, !!search.codes, ascending);
   return (
     <>
-      <div data-list-toolbar="" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <p className="min-w-0 type-body wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
-          <Link
-            {...omnidexEntryLocation(item)}
-            aria-label={[item.name, m.market_detail()].join(" · ")}
-            className="inline-flex min-h-7 max-w-full items-center inline-link type-title"
-          >
-            <span className="min-w-0">{item.name}</span>
-            <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0" />
-          </Link>
-          <span aria-hidden> · </span>
-          <OfferMeta item={item} count={list.count} />
-        </p>
-        <RefreshOffer
-          {...source}
-          labelled
-          className="@max-lg/page:w-7 @max-lg/page:[&>span]:sr-only"
-        />
-      </div>
+      <OfferToolbar source={source} count={list.count}>
+        <CropHeading item={source.item} />
+      </OfferToolbar>
       <OfferTable
         list={list}
         onSort={() => change({ priceOrder: ascending ? undefined : "asc" })}
@@ -68,8 +60,15 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
         codes={interactive && !!search.codes}
         select={(crop) => change({ crop })}
       />
-      {interactive && (
+      {interactive ? (
         <CropOffers source={{ ...market, board, item: selected }} search={search} change={change} />
+      ) : (
+        <div data-list-toolbar="" className="flex flex-wrap items-center justify-between gap-2">
+          <CropHeading item={selected} />
+          {board.status === "delayed" && (
+            <span className="type-caption text-muted-foreground">{m.market_delayed()}</span>
+          )}
+        </div>
       )}
     </>
   );
@@ -82,15 +81,12 @@ export function CropMarket(props: SearchProps) {
   const interactive = !!board?.contactUntil && !!board.version;
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      <div
-        data-list-toolbar=""
-        className="grid grid-cols-2 items-center gap-x-2 @xl/page:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-      >
+      <div data-list-toolbar="" className={styles.toolbar}>
         <MarketHeading
           kind="crops"
           board={board}
           loading={loading}
-          className="col-start-1 row-start-1"
+          className={loading || interactive ? undefined : "col-span-2"}
         />
         {(loading || interactive) && (
           <CheckboxField
@@ -98,12 +94,12 @@ export function CropMarket(props: SearchProps) {
             checked={!!props.search.codes}
             disabled={loading}
             onCheckedChange={(checked) => props.change({ codes: checked || undefined })}
-            className="col-span-full row-start-2 w-fit max-w-full @xl/page:col-span-1 @xl/page:row-start-1"
+            className="w-fit max-w-full"
           >
             {m.market_only_code()}
           </CheckboxField>
         )}
-        <div className="@container/server -col-start-2 row-start-1 grid w-full max-w-60 justify-self-end">
+        <div className="grid min-w-0 @lg/page:@container/server">
           <ServerSwitch server={server} />
         </div>
       </div>

@@ -63,7 +63,7 @@ function CardContent({ crop, codes }: { crop: Crop; codes: boolean }) {
   return (
     <>
       <ResourceImage image={crop.image} alt="" variant="sticker" className={styles.image} />
-      <span className="type-name text-balance">{crop.name}</span>
+      <span className={styles.name}>{crop.name}</span>
       <span className={styles.best}>
         {price !== null ? (
           <>
@@ -85,7 +85,7 @@ function CardContent({ crop, codes }: { crop: Crop; codes: boolean }) {
       </span>
       {range && (
         <span className={styles.range}>
-          <span>{m.market_range()}</span> <RangeValue range={range} />
+          {m.market_range()} <RangeValue range={range} />
         </span>
       )}
     </>
@@ -120,6 +120,7 @@ export function CropPicker({
         <label
           key={crop.id}
           className={styles.card}
+          data-touch-feedback=""
           data-active={selected === crop.id || undefined}
         >
           <span className="sr-only">

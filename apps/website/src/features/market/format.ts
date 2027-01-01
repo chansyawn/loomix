@@ -3,7 +3,6 @@ import type { MarketCrop } from "@loomix/schema/website-resources";
 import type { OmnidexCategory } from "@/features/omnidex/category";
 import type { ShopRow } from "@/features/shops/data";
 import type { PriceCurrency, PurchaseQuote } from "@/features/shops/quotes";
-import { m } from "@/paraglide/messages.js";
 
 export type SelectedItem =
   | (MarketCrop & { category: "crops" })
@@ -49,13 +48,4 @@ export function sortCropOffers(rows: readonly MarketOffer[], ascending: boolean)
   return [...rows].sort(
     (a, b) => direction * (a.price - b.price) || Number(!!b.visitCode) - Number(!!a.visitCode),
   );
-}
-
-export function shopShareHint(item: ShopItem) {
-  const posted = m.market_shared_by({ count: item.publisherCount });
-  return item.withCodeCount === null
-    ? posted
-    : posted +
-        " · " +
-        (item.withCodeCount ? m.market_codes({ count: item.withCodeCount }) : m.market_no_code());
 }

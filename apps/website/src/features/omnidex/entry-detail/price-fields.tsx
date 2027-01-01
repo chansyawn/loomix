@@ -91,9 +91,11 @@ export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): D
 export function ItemPurchasePrices({
   name,
   quotes,
+  children,
 }: {
   name: string;
   quotes: readonly ShopPurchaseQuotes[];
+  children?: ReactNode;
 }) {
   return (
     <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
@@ -102,6 +104,7 @@ export function ItemPurchasePrices({
           <PurchaseQuotes quotes={shop.prices} shop={shop} />
         </ShopQuote>
       ))}
+      {children}
     </div>
   );
 }
@@ -109,9 +112,11 @@ export function ItemPurchasePrices({
 export function ItemSellPrices({
   name,
   quotes,
+  children,
 }: {
   name: string;
   quotes: readonly ShopSellQuote[];
+  children?: ReactNode;
 }) {
   return (
     <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
@@ -120,6 +125,7 @@ export function ItemSellPrices({
           <SellValue price={price} currency={currency} detail />
         </ShopQuote>
       ))}
+      {children}
     </div>
   );
 }
@@ -147,14 +153,13 @@ export function priceFields(
         prices[0]?.price.kind !== "fixed" ||
         Boolean(prices[0]?.note),
       value: (
-        <div className="min-w-0">
-          <ItemPurchasePrices name={name} quotes={quotes} />
+        <ItemPurchasePrices name={name} quotes={quotes}>
           {market && (
             <InlineMarket
               item={{ id, name, image, category: market, currency: dailyCurrency(daily.prices) }}
             />
           )}
-        </div>
+        </ItemPurchasePrices>
       ),
     });
   }
@@ -167,14 +172,13 @@ export function priceFields(
       highlightAnchor: true,
       wide: sell.length > 1 || sell[0].price.kind !== "base",
       value: (
-        <div className="min-w-0">
-          <ItemSellPrices name={name} quotes={sell} />
+        <ItemSellPrices name={name} quotes={sell}>
           {crop && (
             <InlineMarket
               item={{ id, name, image, category: "crops", regular, range: marketPriceRange }}
             />
           )}
-        </div>
+        </ItemSellPrices>
       ),
     });
   }

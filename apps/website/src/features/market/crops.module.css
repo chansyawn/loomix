@@ -1,99 +1,135 @@
+@reference "../../app/styles.css";
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(1.5rem, 1fr) fit-content(56%) fit-content(40%);
+  align-items: center;
+  gap: 0.25rem;
+  @container page (width >= 32rem) {
+    grid-template-columns: minmax(1.5rem, 1fr) fit-content(50%) 11rem;
+    gap: 0.5rem;
+  }
+}
+
 .cards {
+  @apply card-surface;
+  --crop-gap: 0.5rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: clamp(0.375rem, 1vw, 0.75rem);
-  row-gap: 0.125rem;
+  gap: 0 var(--crop-gap);
+  padding: 0.25rem;
   container: crops / inline-size;
+
+  @container page (width < 21rem) {
+    --crop-gap: 0.25rem;
+    padding-inline: 0.125rem;
+  }
 }
 
 .card {
   display: grid;
+  position: relative;
   grid-row: span 4;
   grid-template-rows: subgrid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  position: relative;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  padding: 0.625rem 0.25rem;
-  background: var(--card);
-  text-align: center;
+  padding: 0.25rem 0.125rem;
   overflow-wrap: anywhere;
   hyphens: auto;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 
   &:where(label) {
-    cursor: pointer;
+    @apply journal-shape control-feedback cursor-pointer;
+    --hover: color-mix(in srgb, var(--control-hover) 55%, transparent);
   }
-  @media (hover: hover) {
-    &:where(label):hover {
-      background: color-mix(in srgb, var(--control-hover) 50%, var(--card));
-      border-color: var(--ring);
-    }
-  }
-  &[data-active] {
-    background: color-mix(in srgb, var(--link) 9%, var(--background));
-    border-color: var(--link);
-    box-shadow: inset 0 0 0 1px var(--link);
 
+  &:not(:nth-child(3n + 1))::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: calc(var(--crop-gap) / -2);
+    border-inline-start: 1px dashed var(--border);
+  }
+
+  &:where([data-active]) {
+    --fill: color-mix(in srgb, var(--control-selected) 48%, transparent);
+    --hover: color-mix(in srgb, var(--control-selected) 62%, transparent);
+
+    & .name {
+      @apply journal-marker;
+    }
     @media (forced-colors: active) {
-      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
   &:has(:focus-visible) {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    @apply control-focus;
   }
 }
 
 .image {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.name {
+  @apply type-name text-balance;
+  align-self: end;
+  min-width: 0;
 }
 
 .best {
+  @apply type-title;
   display: flex;
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  min-height: 1.5rem;
-  font: 600 1.25rem/1.5rem var(--font-heading);
+  min-height: 1.375rem;
 }
 
 .range {
-  display: flex;
-  flex-wrap: wrap;
-  align-self: stretch;
-  align-items: center;
-  justify-content: center;
-  gap: 0 0.25rem;
+  @apply type-caption text-muted-foreground;
   margin-top: 0.125rem;
-  padding-top: 0.25rem;
-  border-top: 1px dashed var(--border);
-  font-size: 0.75rem;
-  line-height: 1.125rem;
-  color: var(--muted-foreground);
+  align-self: start;
   text-wrap: balance;
 }
 
-@container crops (width < 21rem) {
-  .range {
-    flex-direction: column;
+@container crops (width < 22rem) {
+  .card {
+    padding-inline: 0;
   }
   .best {
-    font-size: 1rem;
+    @apply type-name;
+    & > span {
+      column-gap: 0.125rem;
+    }
   }
 }
 
-@container crops (width >= 44rem) {
+@container crops (width < 18.5rem) {
+  .range {
+    display: grid;
+    justify-items: center;
+    align-self: end;
+
+    & > [data-slot="skeleton"] {
+      margin-block: 0.25rem;
+    }
+  }
+}
+
+@container crops (width >= 37rem) {
   .card {
     grid-row: span 3;
     grid-template-columns: auto minmax(0, max-content);
     justify-content: center;
     justify-items: start;
-    padding: 0.75rem;
-    column-gap: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    column-gap: 0.625rem;
     text-align: start;
   }
   .image {
@@ -102,6 +138,7 @@
     height: 3.5rem;
   }
   .range {
-    justify-content: flex-start;
+    grid-column: 2 / -1;
+    margin-top: 0;
   }
 }
