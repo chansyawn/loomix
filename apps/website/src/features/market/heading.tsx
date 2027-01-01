@@ -16,6 +16,16 @@ type ClockProps = {
   itemId?: number;
 };
 
+const clockSlot = "inline-flex size-6 shrink-0 items-center justify-center";
+
+export function MarketClockSkeleton() {
+  return (
+    <div className={clockSlot} aria-hidden>
+      <Skeleton className="size-3.5" />
+    </div>
+  );
+}
+
 export function MarketClock({ board, kind, itemId }: ClockProps) {
   const server = useGameServer();
   const { rootProps, triggerProps } = useHintTooltip();
@@ -37,11 +47,11 @@ export function MarketClock({ board, kind, itemId }: ClockProps) {
       <TooltipTrigger
         {...triggerProps}
         type="button"
-        className="inline-flex size-6 shrink-0 cursor-help items-center justify-center"
+        className={cn(clockSlot, "cursor-help")}
         aria-label={delayed ? m.market_update_delayed() : (change ?? label)}
         aria-describedby={rootProps.open ? tooltipId : undefined}
       >
-        <Icon className="size-4 text-muted-foreground" aria-hidden />
+        <Icon className="size-3.5 text-muted-foreground" aria-hidden />
       </TooltipTrigger>
       <TooltipContent id={tooltipId} role="tooltip">
         <span className="grid gap-1 text-pretty tabular-nums">
@@ -80,7 +90,7 @@ export function MarketHeading({
     <div className={cn("flex min-w-0 items-center gap-1", className)}>
       <div className="min-w-0 wrap-anywhere hyphens-auto whitespace-normal">{children}</div>
       {loading ? (
-        <Skeleton aria-hidden className="mx-1 size-4 shrink-0" />
+        <MarketClockSkeleton />
       ) : (
         board?.asOf && <MarketClock board={board} kind={kind} itemId={itemId} />
       )}

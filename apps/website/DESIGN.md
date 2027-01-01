@@ -28,7 +28,7 @@
 
 - 切换独立内容或任务用 [Tabs](src/ui/components/tabs.tsx)，调整同一内容的呈现方式或局部选项用 [ToggleGroup](src/ui/components/toggle-group.tsx)。缩小结果范围用筛选。
 - 平铺单选用 RadioGroup，选项多时用 Select。多选用 CheckboxField。将名称和数量纳入整行点击区。[选择示例](http://localhost:3250/zh-hans/dev/design?section=components#choices)
-- 执行操作用 Button，属性、计数和已选条件用 Badge。可操作的标签整枚可点，移除条件显示 ×。纯图标按钮须有可访问名称。焦点、选中和错误应能同时辨认。[操作示例](http://localhost:3250/zh-hans/dev/design?section=components#actions)
+- 执行操作用 Button，属性、计数和已选条件用 Badge。可操作的标签整枚可点，移除条件显示 ×。Button 和 Toggle 的图标默认随控件尺寸缩放，图标边长为控件标准高度的一半。纯图标按钮须有可访问名称。焦点、选中和错误应能同时辨认。[操作示例](http://localhost:3250/zh-hans/dev/design?section=components#actions)
 - 独立信息组用 Card，组内条目用 Item。优先靠图像识别时用[卡片](http://localhost:3250/zh-hans/dev/design?section=patterns#cards)。窄屏仍需逐列比较时用 [ResultsTable](src/features/wiki-pages/list-page/results-table.tsx)，可按行标题分组阅读的短表用 [ComparisonTable](src/features/wiki-pages/comparison-table.tsx)。
 - 列表中的长名称和多项内容分别用 OverflowText、OverflowList。详情正文与浮层内自然换行。优先保留原生滚动条，溢出难以发现或需要整列翻动时用[方向按钮](src/ui/components/scroll-button.tsx)。[溢出示例](http://localhost:3250/zh-hans/dev/design?section=components#overflow)
 - 简短提示用 Tooltip，需要点击阅读、访问链接或操作时用 Popover。Dialog 和 Sheet 统一标题与关闭位置，固定首尾时只滚动正文。[浮层示例](http://localhost:3250/zh-hans/dev/design?section=components#overlays)
