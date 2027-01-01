@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogDescription,
 } from "@/ui/components/dialog";
-import { HintTooltip } from "@/ui/components/tooltip";
 import { belowMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { serverNames } from "@/features/game-server/servers";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -21,7 +20,7 @@ import { OfficialLink } from "./display";
 import { MarketHeading } from "./heading";
 import { OfferTable, offerSlots } from "./offer-table";
 import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
-import { CropPrice, RangeValue, RegularPrice } from "./prices";
+import { CropPrice, CropPriceInfo } from "./prices";
 import styles from "./offers.module.css";
 
 type Props = OfferSource & {
@@ -57,13 +56,7 @@ function OfferHeading({
         </DialogTitle>
         <DialogDescription>
           <span className="flex flex-wrap items-center gap-x-3 type-caption tabular-nums">
-            <RegularPrice item={item} />
-            {crop && item.range && (
-              <span className="inline-flex max-w-full items-center gap-1">
-                <HintTooltip label={m.market_range()} content={m.market_range_hint()} />
-                <RangeValue range={item.range} />
-              </span>
-            )}
+            <CropPriceInfo item={item} />
             {fromDetail && (
               <Link
                 {...shopLocation(defaultShopId)}

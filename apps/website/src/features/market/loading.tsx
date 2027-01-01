@@ -16,14 +16,14 @@ export function CropPlaceholder() {
             <div className={crops.best}>
               <Skeleton className="h-4 w-16 max-w-full" />
             </div>
-            <div className={crops.range}>
-              {m.market_range()} <Skeleton className="inline-block h-2.5 w-8" />
-            </div>
           </div>
         ))}
       </div>
       <div data-list-toolbar="" className={crops.toolbar} aria-hidden>
-        <Skeleton className="my-1.5 h-4 w-28 max-w-full" />
+        <div className={crops.heading}>
+          <Skeleton className="my-1.5 h-4 w-10" />
+          <Skeleton className="my-1.5 h-3 w-36 max-w-full" />
+        </div>
         <div className={crops.filters}>
           <MarketClockSkeleton />
           <Skeleton className="my-2.5 h-4 w-28 max-w-full" />

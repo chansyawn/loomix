@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import type { MarketData } from "./data";
 import { offerSummary } from "./format";
 import { MarketEmpty } from "./display";
-import { CropPrice, RangeValue } from "./prices";
+import { CropPrice } from "./prices";
 import styles from "./crops.module.css";
 
 export type Crop = MarketCrop & { category: "crops"; quote?: CropItem };
@@ -58,7 +58,7 @@ export function CropContent({
 }
 
 function CardContent({ crop, codes }: { crop: Crop; codes: boolean }) {
-  const { quote, range } = crop;
+  const { quote } = crop;
   const { price } = offerSummary(quote, codes);
   return (
     <>
@@ -83,11 +83,6 @@ function CardContent({ crop, codes }: { crop: Crop; codes: boolean }) {
           </>
         )}
       </span>
-      {range && (
-        <span className={styles.range}>
-          {m.market_range()} <RangeValue range={range} />
-        </span>
-      )}
     </>
   );
 }

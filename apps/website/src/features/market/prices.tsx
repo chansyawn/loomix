@@ -57,12 +57,22 @@ export function RangeValue({ range }: { range: NonNullable<MarketCrop["range"]> 
   );
 }
 
-export function RegularPrice({ item }: { item: SelectedItem }) {
-  if (item.category !== "crops" || !item.regular) return null;
+export function CropPriceInfo({ item }: { item: SelectedItem }) {
+  if (item.category !== "crops") return null;
   return (
-    <HintTooltip
-      label={m.market_regular({ price: item.regular.amount })}
-      content={m.market_baseline()}
-    />
+    <>
+      {item.regular && (
+        <HintTooltip
+          label={m.market_regular({ price: item.regular.amount })}
+          content={m.market_baseline()}
+        />
+      )}
+      {item.range && (
+        <span className="inline-flex max-w-full items-center gap-1">
+          <HintTooltip label={m.market_range()} content={m.market_range_hint()} />
+          <RangeValue range={item.range} />
+        </span>
+      )}
+    </>
   );
 }

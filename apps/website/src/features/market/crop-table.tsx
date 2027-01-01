@@ -6,7 +6,7 @@ import { MarketClock, MarketHeading } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
 import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
-import { RegularPrice } from "./prices";
+import { CropPriceInfo } from "./prices";
 import styles from "./crops.module.css";
 
 type SearchProps = {
@@ -16,10 +16,10 @@ type SearchProps = {
 
 function CropHeading({ item }: Pick<OfferSource, "item">) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2 type-title">
+    <div className={styles.heading}>
       <OfferItemLink item={item} />
-      <span className="type-caption text-muted-foreground tabular-nums">
-        <RegularPrice item={item} />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-3 type-caption text-muted-foreground tabular-nums">
+        <CropPriceInfo item={item} />
       </span>
     </div>
   );
