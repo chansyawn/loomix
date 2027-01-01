@@ -1,18 +1,25 @@
 @reference "../../app/styles.css";
 
+.popup {
+  height: min(32.5rem, 90dvh, 100dvh - 2.5rem);
+
+  @variant md {
+    @apply max-w-184;
+  }
+}
+
 .dialog {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 0.75rem;
-  max-height: min(90dvh, 100dvh - 2.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: 100%;
   padding: 1rem;
 }
 
 .page,
 .scroll {
   --offer-head: 2.75rem;
-  --offer-row: 3rem;
   min-width: 0;
   container: offers / inline-size;
 }
@@ -24,7 +31,6 @@
 .scroll {
   overflow: auto;
   min-height: 0;
-  max-height: 100%;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
@@ -50,7 +56,7 @@
     background: var(--background);
   }
   & td {
-    height: var(--offer-row);
+    height: 3rem;
   }
   & td button {
     scroll-margin-top: calc(var(--offer-head) + 0.25rem);
@@ -177,7 +183,5 @@
   }
   .scroll {
     overflow: visible;
-    max-height: none;
-    height: auto !important;
   }
 }

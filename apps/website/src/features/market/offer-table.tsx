@@ -91,11 +91,7 @@ function OfferStatus({ list, showAll }: { list: List; showAll: () => void }) {
   );
 }
 
-const maxOfferSlots = 6;
-
-export function offerSlots(count: number) {
-  return Math.max(3, Math.min(maxOfferSlots, count));
-}
+const maxSkeletonRows = 6;
 
 function OfferSkeletonRows({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => (
@@ -193,7 +189,7 @@ export function CropTableSkeleton() {
     <Table inert aria-hidden className={styles.table} containerProps={{ className: styles.page }}>
       <OfferColumns crop />
       <TableBody>
-        <OfferSkeletonRows count={maxOfferSlots} />
+        <OfferSkeletonRows count={maxSkeletonRows} />
       </TableBody>
     </Table>
   );
@@ -203,33 +199,31 @@ export function OfferTable({
   list,
   onSort,
   showAll,
-  slots,
+  inDialog = false,
 }: {
   list: List;
   onSort: () => void;
   showAll: () => void;
-  slots?: number;
+  inDialog?: boolean;
 }) {
   const { server, item, offers, ascending, result, until } = list;
   const times = useSeenTimes(offers, server);
   const loading = !result;
+  const skeletonRows = inDialog
+    ? maxSkeletonRows
+    : Math.max(3, Math.min(maxSkeletonRows, list.count));
 
   return (
     <Table
       aria-label={item.name}
       aria-busy={loading}
       className={styles.table}
-      containerProps={{
-        className: slots ? styles.scroll : styles.page,
-        style: slots
-          ? { height: `calc(var(--offer-head) + ${slots} * var(--offer-row))` }
-          : undefined,
-      }}
+      containerProps={{ className: inDialog ? styles.scroll : styles.page }}
     >
       <OfferColumns crop={item.category === "crops"} ascending={ascending} onSort={onSort} />
       <TableBody key={list.key}>
         {loading ? (
-          <OfferSkeletonRows count={slots ?? offerSlots(list.count)} />
+          <OfferSkeletonRows count={skeletonRows} />
         ) : offers?.length ? (
           offers.map((offer) => (
             <OfferRow

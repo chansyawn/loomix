@@ -18,7 +18,7 @@ import { defaultShopId, shopLocation } from "@/features/shops/location";
 import { useOfferList, type OfferSource } from "./data";
 import { OfficialLink } from "./display";
 import { MarketHeading } from "./heading";
-import { OfferTable, offerSlots } from "./offer-table";
+import { OfferTable } from "./offer-table";
 import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
 import { CropPrice, CropPriceInfo } from "./prices";
 import styles from "./offers.module.css";
@@ -90,8 +90,6 @@ function OfferList(props: Props) {
   const [codes, setCodes] = useState(!!props.initialCodes);
   const [ascending, setAscending] = useState(false);
   const list = useOfferList(props, codes, ascending);
-  // 只按打开时的发布人数预留行数，刷新、筛选和重试均不改变弹窗尺寸。
-  const [slots] = useState(() => offerSlots(list.count));
   return (
     <div className={styles.dialog}>
       <OfferHeading {...props} list={list} />
@@ -100,8 +98,8 @@ function OfferList(props: Props) {
         <OfferActions source={props} count={list.count} />
       </div>
       <OfferTable
+        inDialog
         list={list}
-        slots={slots}
         onSort={() => setAscending(!ascending)}
         showAll={() => setCodes(false)}
       />
@@ -138,7 +136,7 @@ export function OfferDialog(props: Props) {
           ref={popup}
           initialFocus={popup}
           side={mobile ? "bottom" : undefined}
-          className="md:max-w-184"
+          className={styles.popup}
         >
           <OfferList
             key={props.server + "/" + props.board.version + "/" + props.item.id}
