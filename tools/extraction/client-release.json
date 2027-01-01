@@ -40,10 +40,10 @@
       "catalogSha256": "5616599be5ba2a8fe0cd857842bdefffbe727104d1822d993a0a5f9e6a9c50b1"
     },
     "data": {
-      "revision": 1928364,
-      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1928364_5a4d04f42a/client/General/",
-      "revisionSha256": "988c008edd359910c3cf09e81c32878876f13b8764b91249ed8ff0fc39135e81",
-      "versionsSha256": "3cb63fb14eda8319b3ef4aae01fb1eee087d62fd8531b187741d7a48742e7fc8",
+      "revision": 1933984,
+      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1933984_f3fd1eb6b1/client/General/",
+      "revisionSha256": "f7af6881b17d61b63a7b87ac3cc42e228c90f792caf9a0481a6fc0ab68e5e951",
+      "versionsSha256": "d083a40d54bbd6be84107a21ddaefd07cbfc18382876656afdc2c8687ad4dd5f",
       "branch": "live_1.0"
     },
     "silence_data": {
