@@ -105,7 +105,7 @@ const config = defineConfig(({ mode, command, isPreview }) => {
           cache: false,
         },
         verify: {
-          command: ["vp run validate", "vp run website#verify-deployment"],
+          command: ["vp run --workspace-root validate", "vp run website#verify-deployment"],
           cwd: "../..",
           cache: false,
         },
