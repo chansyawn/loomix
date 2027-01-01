@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import type { CollectionObservations } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { plainText, scaledCreatureSize } from "../extraction/source/catalog/model.ts";
-import { verifyTreeDrops } from "./tree-drops.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { Row } from "../extraction/types.ts";
@@ -111,7 +110,6 @@ export function verifyCollectionFields(catalog: CollectionObservations, tables: 
     for (const field of [
       "flowerColors",
       "hybridRecipes",
-      "treeDrops",
       "creatureSize",
       "creatureGrades",
       "dishEffects",
@@ -126,9 +124,6 @@ export function verifyCollectionFields(catalog: CollectionObservations, tables: 
       requiredFields.set(`item:${record.id}:${field}`, actual);
     };
     if (record.category === "clothing") continue;
-    if (record.category === "plants") {
-      verifyTreeDrops(tables, record.id, detail.treeDrops);
-    }
     if (record.category === "creatures") {
       const row = content.get(record.id);
       const scale = creatureScales.get(record.id);

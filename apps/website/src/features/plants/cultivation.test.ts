@@ -1,7 +1,7 @@
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Growth } from "@loomix/schema/catalog";
 import { expect, test } from "vite-plus/test";
-import { indexCultivation } from "./cultivation";
+import { indexCultivation } from "@loomix/game/cultivation";
 import { growthGuides } from "./guides";
 
 const tags = createGameplayTagIndex([
@@ -33,7 +33,7 @@ test("种子和幼苗使用种植指南，成熟植株和收获物按同一配�
     ],
   };
   const records = new Map(
-    [13, 13, 13, 11, 12].map((tag, i) => [30 + i, { tagIds: [tag], drops: null }]),
+    [13, 13, 13, 11, 12].map((tag, i) => [30 + i, { tagIds: [tag], fruitItemId: null }]),
   );
   const types = indexCultivation([{ id: 1, growth }], records, tags);
   expect(types.get(1)).toBe("crop");
@@ -53,12 +53,12 @@ test("树、灌木、花株按实际种植结果区分，果实产出通道也�
   const types = indexCultivation(
     seeds,
     new Map([
-      [1, { tagIds: [23], drops: [{ source: "fruit" as const, itemId: 5 }] }],
-      [2, { tagIds: [23], drops: [{ source: "fruit" as const, itemId: 6 }] }],
-      [3, { tagIds: [31], drops: null }],
-      [4, { plantType: "flower" as const, tagIds: [], drops: null }],
-      [5, { tagIds: [54], drops: null }],
-      [6, { tagIds: [55], drops: null }],
+      [1, { tagIds: [23], fruitItemId: 5 }],
+      [2, { tagIds: [23], fruitItemId: 6 }],
+      [3, { tagIds: [31], fruitItemId: null }],
+      [4, { plantType: "flower" as const, tagIds: [], fruitItemId: null }],
+      [5, { tagIds: [54], fruitItemId: null }],
+      [6, { tagIds: [55], fruitItemId: null }],
     ]),
     tags,
   );

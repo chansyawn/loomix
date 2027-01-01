@@ -1,17 +1,27 @@
 import type { ContentContext } from "../../context.ts";
-import { tableSource } from "../evidence.ts";
+import { tableSource, type CollectionSource } from "../evidence.ts";
 import { profile } from "../../../../../profile.ts";
-import { treePoolSources } from "./tree-drops.ts";
+import type { RandomPool } from "../../../random-pools/model.ts";
+
+function treePoolSources(pool: RandomPool): CollectionSource[] {
+  return pool.entries.map(({ source }) => ({
+    file: "prepared/ed.obb",
+    table: source.table,
+    row: pool.id,
+    rowOffset: source.rowOffset,
+    fields: [0, 1, 2, 3, 4, 5, 15],
+  }));
+}
 
 export function treeInvestigation({ tables, randomPools }: ContentContext) {
-  const rules = tables.rows(profile.roots.treeDrops);
+  const rules = tables.rows(profile.roots.itemDropLimits);
   return tables.rows(profile.roots.treeGrowth).map((tree) => {
     const poolId = tables.uint(tree, 5);
     const pool = poolId === null ? undefined : randomPools.get(poolId);
     const weights = pool?.entries.map(({ weight }) => weight);
     return {
       id: tables.id(tree),
-      field: "detail.treeDrops",
+      field: "treeHarvest",
       status: "unconfirmed" as const,
       reason: "fruit_count_weights_and_drop_runtime_rules_need_independent_confirmation",
       candidates: {

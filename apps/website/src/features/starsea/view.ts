@@ -1,3 +1,4 @@
+import { hasMinerals, isletCreatureSpawns, isletFlowerIds } from "@loomix/game/starsea";
 import type { SeasonMarks } from "@/features/seasons/relations";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
@@ -5,17 +6,10 @@ import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAliases, neighborAvatar } from "@/features/neighbors/portrait";
-import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { createCardProjector } from "@/features/omnidex/cards/data";
-import {
-  hasMinerals,
-  isletResources,
-  isletFlowerIds,
-  regionalCreatures,
-  isletCreatureSpawns,
-  resourceTagIds,
-} from "./spawns";
+import { isletResources, regionalCreatures, resourceTagIds } from "./spawns";
 
 type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];
@@ -340,8 +334,3 @@ export function toIsletDetail(
 }
 
 export type IsletDetail = NonNullable<ReturnType<typeof toIsletDetail>>;
-
-export function levelProbabilities(weights: readonly number[]) {
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  return weights.map((weight) => weight / total);
-}

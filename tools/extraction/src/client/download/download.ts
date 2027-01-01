@@ -4,7 +4,7 @@ import { clientsRoot, within } from "../../paths.ts";
 import { digest } from "../../workflow/hashing.ts";
 import { errorMessage } from "../../workflow/errors.ts";
 import { readJson } from "../../workflow/json.ts";
-import { withLock } from "../../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { validateJobs } from "../../workflow/concurrency.ts";
 import { atomicJson } from "../../workflow/manifest.ts";
 import {

@@ -1,7 +1,6 @@
 import path from "node:path";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { flowerBreedingFile, parseFlowerBreeding } from "../external/flower-breeding.ts";
-import { guideMediaFile } from "../videos/export.ts";
 import { admissionsFile } from "../source/catalog/admissions.ts";
 import { seasonCalendarFile } from "../external/season-calendar.ts";
 import { starseaMapsFile } from "../external/starsea-maps.ts";
@@ -18,7 +17,6 @@ export function emptyFlowerBreeding() {
 const emptyMaps = { regions: [], connections: [] };
 
 export function freezeFlowerFixture(directory: string) {
-  writeJson(path.join(directory, "source", guideMediaFile), []);
   writeJson(path.join(directory, "source", starseaMapsFile), emptyMaps);
   writeJson(path.join(directory, "source", seasonCalendarFile), { seasons: [] });
   writeJson(path.join(directory, "source", flowerBreedingFile), { recipes: [] });
@@ -53,7 +51,6 @@ export function extractionIdentityFixture(
         path: `source/${seasonCalendarFile}`,
         sha256: digest(JSON.stringify({ seasons: [] }, null, 2) + "\n"),
       },
-      { path: `source/${guideMediaFile}`, sha256: digest("[]\n") },
     ],
   };
 }

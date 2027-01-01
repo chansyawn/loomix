@@ -1,6 +1,20 @@
 import { m } from "@/paraglide/messages.js";
 import type { Rarity } from "@loomix/schema/catalog";
 import { rarityNames } from "./rarity";
+import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import type { ListSort } from "@/features/wiki-pages/list-page/sort";
+
+export function missingSortField<Row>(
+  rows: readonly Row[],
+  columns: readonly Pick<ListColumn<Row>, "id" | "value">[],
+  sort: ListSort,
+) {
+  if (!rows.length || sort === "original") return;
+  const [id] = sort.split("-");
+  const field = columns.find((column) => column.id === id);
+  const read = field?.value;
+  if (read && rows.every((row) => read(row) == null)) return field.id;
+}
 
 export const displayValues = (
   values: readonly (string | { label: string })[] | null,

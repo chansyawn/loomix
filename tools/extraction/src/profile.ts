@@ -31,7 +31,11 @@ export const profile = {
     roads: { table: 600, icon: 6, unlock: 5 },
     decalGroups: { table: 165, icon: 4, unlock: 3 },
     decals: { table: 164, icon: 3, group: 2 },
-    unlinkedRoad: { id: 13, name: "耕种土路" },
+    unlinkedRoad: {
+      id: 13,
+      name: "耕种土路",
+      iconSha256: "f0f04aad9c81fe2ca8861d48e1f72c0ff42c756a7bff53d6ddbd57ebb8337cdb",
+    },
     unlinkedGroup: { id: 1, name: "叶中四季" },
   },
   appearance: {
@@ -161,7 +165,7 @@ export const profile = {
     flowerGroups: 248,
     plantStageLinks: 723,
     treeGrowth: 722,
-    treeDrops: 336,
+    itemDropLimits: 336,
     furniture: 266,
     furnitureTypes: 269,
     clothing: 531,
@@ -256,7 +260,7 @@ export const profile = {
       entries: ["901b237a", "20178225", "c8996446", "9d601007", "bb1cb298"],
     },
   ],
-  expected: { textmap: 129178, tables: 740 },
+  expected: { textmap: 129192, tables: 740 },
   expectedPlantStageCount: 385,
   cookingChance: { unlockText: 735256585, increaseText: 735256590 },
   inspoCardBackgroundSource: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000003.blk",
@@ -275,6 +279,11 @@ export const profile = {
     },
     expected: { admitted: 149, outside: 5, missing: 53 },
   },
+  // 仅用于比对事件奖组与单卡提示的差异，不依此增删卡片或覆盖提示。
+  expectedNeighborCardHintDifferences: [
+    { neighborId: 1008, cardId: 112139, sourceIds: [221] },
+    { neighborId: 1019, cardId: 112594, sourceIds: [] },
+  ],
   expectedNeighbors: {
     neighbors: 11,
     stars: 10,

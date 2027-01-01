@@ -17,6 +17,7 @@ test("帮助可从工作区之外调用，且不初始化客户端或工具", ()
     ["client", "--help"],
     ["client", "--", "import", "--help"],
     ["refresh", "--help"],
+    ["datasets", "--", "--help"],
     ["package", "--", "--help"],
   ]) {
     const help = run(...args);
@@ -24,6 +25,7 @@ test("帮助可从工作区之外调用，且不初始化客户端或工具", ()
     assert.match(help.stdout, /client check/);
     assert.match(help.stdout, /client resolve --output PATH/);
     assert.match(help.stdout, /client download \[--lock PATH\] \[--jobs 1-32\]/);
+    assert.match(help.stdout, /datasets --extraction ID\|NAME --output PATH/);
     assert.match(help.stdout, /package --extraction ID\|NAME/);
     assert.match(help.stdout, /refresh \[--snapshot ID\]/);
     assert.match(help.stdout, /install-resources --resource-package ID\|NAME/);
@@ -49,6 +51,11 @@ test("命令拒绝无效 ID、多余参数和旧命令", () => {
     [["init", "--snapshot", "short"], /Invalid snapshot identity/],
     [["refresh", "--snapshot="], /Invalid snapshot identity/],
     [["extract", "--environment", "short"], /Invalid environment identity/],
+    [["datasets", "--extraction", id], /Missing --output path/],
+    [["datasets", "--extraction", id, "--output="], /Empty --output path/],
+    [["datasets", "--output", "directory"], /Missing --extraction ID/],
+    [["datasets", "--output", "one", "--output", "two"], /Repeated option/],
+    [["datasets", "--extraction", "short", "--output", "dir"], /Invalid extraction identity/],
     [["package", "--extraction", "short"], /Invalid extraction identity/],
     [["package", "--extraction", id, "--extraction", id], /Repeated option/],
     [["package", "--extraction", id, "--website"], /Unknown option/],

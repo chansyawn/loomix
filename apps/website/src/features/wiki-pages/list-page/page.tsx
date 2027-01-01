@@ -5,6 +5,7 @@ import { TabsContent } from "@/ui/components/tabs";
 import { PageFrame } from "../page-frame";
 import { PageTabs, type PageTab } from "../page-tabs";
 import type { ListLayout } from "./layout";
+import { useListFocus } from "./use-list-focus";
 
 export function ListPage<V extends string>({
   title,
@@ -25,8 +26,9 @@ export function ListPage<V extends string>({
   loading?: boolean;
   children: ReactNode;
 }) {
+  const focus = useListFocus(layout, loading);
   const content = (
-    <div data-list-page="" className="flex min-w-0 flex-col">
+    <div {...focus} data-list-page="" className="flex min-w-0 flex-col">
       {children}
     </div>
   );

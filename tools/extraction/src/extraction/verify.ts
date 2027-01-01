@@ -11,6 +11,7 @@ import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
 import { readJson } from "../workflow/json.ts";
+import { verifyUnlinkedPatterns } from "../verify/construction.ts";
 import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
@@ -35,10 +36,14 @@ import { verifyStarseaSpawns } from "../verify/starsea-spawns.ts";
 import { verifyRandomPools } from "../verify/random-pools.ts";
 import { verifyDiggingRules, verifyGathering } from "../verify/gathering.ts";
 import { verifyHangoutGames } from "../verify/hangouts.ts";
-import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
+import { verifyTreeFruit, verifyTreeInvestigation } from "../verify/trees.ts";
 import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
+import {
+  verifyCompanionCardCoverage,
+  verifyNeighborRewardEvents,
+} from "../verify/neighbor-reward-events.ts";
 import { verifyRewards } from "../verify/rewards.ts";
 import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
 import { verifyHairDyeing, verifyMissingDyeingGroups } from "../verify/hair-dyeing.ts";
@@ -121,6 +126,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   );
   verifyStarseaSpawns(dataset, observations.randomPools, fieldProvenance.fields);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
+  verifyUnlinkedPatterns(dataset.construction, originals);
   verifyVignettes(
     tables,
     discovery,
@@ -182,10 +188,13 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     fieldProvenance.fields,
   );
   verifyRewards(dataset, tables, bundle.calendar);
+  verifyNeighborRewardEvents(dataset, tables, fieldProvenance.fields);
+  verifyCompanionCardCoverage(dataset, tables, profile.expectedNeighborCardHintDifferences);
   verifyFlowerBreeding(dataset.catalog, fieldProvenance.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
   verifyPlantings(observations.diagnostics.collection, tables, fieldProvenance.fields);
+  verifyTreeFruit(dataset.catalog.items, tables, fieldProvenance.fields);
   for (const seed of observations.diagnostics.collection.seeds) {
     const item = dataset.catalog.items.find((item) => item.id === seed.id);
     assert.ok(item && item.kind === "seed");

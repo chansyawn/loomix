@@ -194,11 +194,15 @@ export function verifyEvidence(
       }
   for (const tier of dataset.catalog.categoryRewards)
     assert.ok(covered.has(`catalog.categoryRewards:${tier.id}:$`));
+  for (const event of dataset.neighbors.rewardEvents)
+    assert.ok(covered.has(`neighbors.rewardEvents:${event.id}:$`));
   for (const neighbor of dataset.neighbors.neighbors) {
     if (neighbor.keepsakes.length)
       assert.ok(covered.has(`neighbors.neighbors:${neighbor.id}:keepsakes`));
-    if (neighbor.exclusiveRewards)
+    if (neighbor.exclusiveRewards) {
       assert.ok(covered.has(`neighbors.neighbors:${neighbor.id}:exclusiveRewards`));
+      assert.ok(covered.has(`neighbors.neighbors:${neighbor.id}:exclusiveRewards.inspoCardIds`));
+    }
   }
   for (const entry of dataset.catalog.inspoBoxes)
     for (const field of ["name", "acquisitionHint", "image"])
@@ -240,10 +244,10 @@ export function verifyEvidence(
         );
       }
   for (const [collection, entries] of Object.entries(dataset.hairDyeing))
-    for (const entry of entries as Array<{ id: number } | { itemId: number }>) {
-      const id = "id" in entry ? entry.id : entry.itemId;
+    for (const entry of entries) {
+      const id = "id" in entry ? entry.id : "itemId" in entry ? entry.itemId : entry.rarity;
       const fields =
-        collection === "flowerRules"
+        collection === "flowerRules" || collection === "flowerCosts"
           ? ["$"]
           : Object.keys(entry).filter((field) => field !== "id" && field !== "itemId");
       for (const field of fields)

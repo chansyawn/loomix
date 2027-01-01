@@ -1,10 +1,10 @@
+import { datasetFile } from "@loomix/schema/dataset";
 import { createHash } from "node:crypto";
 import type { Plugin } from "vite-plus";
 import { ShopSchema } from "@loomix/schema/catalog";
 import { createImageResolver, parseImageIndex, type ImageRef } from "@loomix/schema/assets";
 import sharp from "sharp";
 import {
-  datasetFile,
   WebsiteDatasetSchema,
   WEBSITE_IMAGE_INDEX_FILE,
   decodeView,

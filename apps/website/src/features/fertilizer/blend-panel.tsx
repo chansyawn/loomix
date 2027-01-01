@@ -13,11 +13,11 @@ import type { FertilizerData } from "./data";
 import {
   calculateFertilizer,
   effectUnlockLevel,
-  fertilizerEffectLabels,
   ingredientCount,
   levelOutputCap,
   type IngredientSelection,
-} from "./model";
+} from "@loomix/game/fertilizer";
+import { fertilizerEffectLabels } from "./model";
 
 export function blendPreview(
   data: FertilizerData,

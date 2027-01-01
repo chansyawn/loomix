@@ -1,11 +1,7 @@
 import { z } from "zod";
+import { hasCatalogItemDetail } from "./catalog-detail.ts";
 import { catalogCardKinds, catalogCardTarget } from "../catalog/cards.ts";
-import {
-  CollectionMemberKindSchema,
-  ItemSchema,
-  flowerSeriesRecipes,
-  hasCatalogItemDetail,
-} from "../catalog/items.ts";
+import { CollectionMemberKindSchema, ItemSchema, flowerSeriesRecipes } from "../catalog/items.ts";
 import { IdSchema } from "../common/identity.ts";
 import type { Dataset } from "../dataset/index.ts";
 

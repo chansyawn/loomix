@@ -2,6 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
 import type { FertilizerEffect } from "@loomix/schema/fertilizer-blend";
 import type { ListSort } from "../list-page/sort";
+import { createPageHistory } from "../page-history";
 
 type ReadingState = {
   expanded: boolean;
@@ -26,7 +27,7 @@ type ReadingState = {
 type ReadingPosition = { id: string | undefined; section: string };
 
 export function createReadingHistory() {
-  const snapshots = new Map<string, Map<string, Partial<ReadingState>>>();
+  const snapshots = createPageHistory<Map<string, Partial<ReadingState>>>();
 
   function restore<Key extends keyof ReadingState>(
     { id, section }: ReadingPosition,
@@ -34,7 +35,7 @@ export function createReadingHistory() {
     initial: ReadingState[Key],
     previous?: { section: string; value: ReadingState[Key] },
   ) {
-    const saved = id ? snapshots.get(id)?.get(section) : undefined;
+    const saved = snapshots.get(id)?.get(section);
     // 取消选择时保存的值也可能是 undefined。
     if (saved && key in saved) return saved[key] as ReadingState[Key];
     return previous?.section === section ? previous.value : initial;
@@ -45,11 +46,9 @@ export function createReadingHistory() {
     key: Key,
     value: ReadingState[Key],
   ) {
-    if (!id) return;
     const sections = snapshots.get(id) ?? new Map<string, Partial<ReadingState>>();
     sections.set(section, { ...sections.get(section), [key]: value });
     snapshots.set(id, sections);
-    if (snapshots.size > 100) snapshots.delete(snapshots.keys().next().value!);
   }
 
   return { restore, save };

@@ -2,7 +2,7 @@ import { emptyConceptIcons, videoPoster } from "@loomix/schema/assets";
 import { context, material, source } from "../../../packages/schema/tests/fixture.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { emptyDataset } from "@loomix/schema/dataset";
+import { datasetFile, emptyDataset } from "@loomix/schema/dataset";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
@@ -11,7 +11,6 @@ import {
   omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
-  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   searchIndexFile,
   staticViewPaths,
@@ -131,6 +130,7 @@ export async function writeDocuments(
     "handbook/guide": projectLifeGuide(dataset.lifeGuide, imageIndex, videoInventory),
     "flowers/index": [],
     "hair-dyeing/index": {
+      flowerCosts: [],
       colors: [],
       colorLabels: emptyMap,
       flowersById: emptyMap,
@@ -190,7 +190,7 @@ export async function writeDocuments(
         detail: {},
         memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
-      overview: { memberships: [] },
+      overview: { memberships: [], otherTags: [], ingredientTags: [] },
     };
   }
   for (const neighbor of dataset.neighbors.neighbors) {

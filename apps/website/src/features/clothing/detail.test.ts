@@ -20,7 +20,7 @@ const second = {
   id: 2,
   name: "木制水壶",
   classificationTags: [{ value: "511", label: "工具" }],
-  acquisitionHints: ["活动奖励"],
+  acquisitionHints: [{ sourceId: 888, label: "活动奖励" }],
 };
 const set: ClothingOutfit = {
   id: 3,

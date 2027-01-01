@@ -4,9 +4,24 @@ import { validateGameplayTags } from "./validate.ts";
 
 export const GameplayTagSchema = z.strictObject({
   id: IdSchema,
-  internalName: z.string().min(1),
+  internalName: z
+    .string()
+    .min(1)
+    .describe("Internal client name shared across languages. Use id to link records."),
   parentId: IdSchema.nullable(),
-  displayName: z.string().min(1).nullable(),
+  displayName: z
+    .string()
+    .min(1)
+    .nullable()
+    .describe(
+      "Localized label. Loomix may supply a translation when the client has none. Null means no label is available.",
+    ),
+  displayNameSupplemented: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present only when Loomix supplied this language's displayName. An unmarked, non-null name comes from the client.",
+    ),
 });
 export const GameplayTagsSchema = z.strictObject({ tags: GameplayTagSchema.array() });
 export type GameplayTag = z.infer<typeof GameplayTagSchema>;

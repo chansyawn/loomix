@@ -3,7 +3,7 @@ import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
 import { m } from "@/paraglide/messages.js";
 import { RewardItems } from "../reward-items";
 import { dropAnchor } from "./location";
-import { gatheringCondition, gatheringReference, gatheringTitle } from "./labels";
+import { gatheringCondition, gatheringReferences, gatheringTitle } from "./labels";
 import { gatheringRewards } from "./search";
 
 export function GatheringRewards({ group }: { group: GatheringGroup }) {
@@ -57,19 +57,18 @@ export function DropSummary({
     condition && hasChance
       ? m.handbook_gathering_summary({ condition })
       : (condition ?? m.handbook_single_drop_chance());
-  const reference = gatheringReference(groups);
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 type-caption text-muted-foreground tabular-nums">
       <p className="text-pretty">{summary}</p>
-      {reference && (
-        <span className="inline-flex flex-wrap items-center gap-x-1.5">
-          {reference.scope}
+      {gatheringReferences(groups).map(({ key, scope, note }) => (
+        <span key={key} className="inline-flex flex-wrap items-center gap-x-1.5">
+          {scope}
           <ReferenceBadge
-            subject={`${reference.scope || referenceSubject} · ${m.handbook_single_drop_chance()}`}
-            description={reference.description}
+            subject={`${scope || referenceSubject} · ${m.handbook_single_drop_chance()}`}
+            note={note}
           />
         </span>
-      )}
+      ))}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export function catalogItemReferences(
     if (item.kind === "inspoCard")
       for (const material of item.craftingRecipe.craftingMaterials ?? [])
         references.add(material.itemId);
-    if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "plant" && item.fruitItemId !== null) references.add(item.fruitItemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
   }

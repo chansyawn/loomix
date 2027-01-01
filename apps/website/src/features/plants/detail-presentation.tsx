@@ -4,6 +4,7 @@ import type { DetailField } from "@/features/wiki-pages/detail-page/detail-page"
 import {
   addRelationField,
   collectionMembers,
+  omnidexRelationEntry,
 } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
@@ -15,7 +16,7 @@ import { GatheringRewards } from "@/features/handbook/activities/gathering/rewar
 import { treeLocation } from "@/features/handbook/activities/gathering/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
-import { PlantDropsInfo } from "./related-items";
+import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
 import { plantSeriesFields } from "./series-fields";
 import { seedDetailPresentation } from "./seed-detail-presentation";
 import { FlowerBreedingChapter } from "./flower-breeding";
@@ -45,8 +46,8 @@ export function plantsDetailPresentation(
     addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
     if (detail.stocks.length) sourceFields.push(...areaLoadFields(areaLoad, m.stock_load()));
     addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
-    const { drops } = detail.record.summary;
-    if (drops.groups.length || felling) {
+    const { fruit } = detail;
+    if (fruit || felling) {
       sections.push({
         id: plantDropsAnchor,
         title: m.produce_and_drops(),
@@ -60,7 +61,17 @@ export function plantsDetailPresentation(
         },
         content: (
           <div className="@container grid min-w-0 gap-3">
-            {!!drops.groups.length && <PlantDropsInfo drops={drops} />}
+            {fruit && (
+              <DetailFieldList
+                fields={[
+                  {
+                    kind: "entries",
+                    label: m.fruit_yields(),
+                    value: [omnidexRelationEntry(fruit)],
+                  },
+                ]}
+              />
+            )}
             {felling && (
               <div className="grid min-w-0 gap-1.5 not-first:border-t not-first:border-dashed not-first:pt-3">
                 <h3 className="type-name">{m.tree_drops()}</h3>

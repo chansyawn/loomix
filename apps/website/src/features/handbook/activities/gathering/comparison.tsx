@@ -76,9 +76,11 @@ function materialCell(items: GatheringReward[], named = false) {
           <EntryLink
             key={key}
             {...itemLocation(item)}
-            className="chapter-link w-fit flex-wrap tabular-nums"
+            className="chapter-link w-fit flex-wrap tabular-nums @max-xl/table:gap-y-0"
           >
-            <span className="sr-only">{item.name}</span>
+            <span className="me-1 type-caption text-muted-foreground @xl/table:sr-only">
+              {item.name}
+            </span>
             {quantity !== undefined && <RelationQuantity value={quantity} />}
             {probability}
           </EntryLink>
@@ -156,6 +158,7 @@ export function GatheringComparison({
       columns={[
         ...common.map((item) => ({
           label: item.name,
+          shortLabel: null,
           paired: true,
           width: showCards ? "14%" : "18%",
           render: ({ group }: Row) =>

@@ -8,7 +8,8 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import type { FertilizerData } from "./data";
-import { fertilizerEffectLabels, levelOutputCap, levelUnlockedEffects } from "./model";
+import { levelOutputCap, levelUnlockedEffects } from "@loomix/game/fertilizer";
+import { fertilizerEffectLabels } from "./model";
 
 function levelNote(blend: FertilizerData["blend"], level: number) {
   const unlocked = levelUnlockedEffects(blend, level);

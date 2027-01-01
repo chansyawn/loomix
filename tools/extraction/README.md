@@ -4,9 +4,7 @@
 
 ## 首次配置
 
-按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
-
-生活指南用已授权的无声 MPEG-1 原片。按[原片清单](data/external/life-guide-videos.json)将文件放在 `LOOMIX_DATA_ROOT/media/life-guide/<sha256>.m1v`，用原片摘要命名。打包视频需要支持 `libx264` 的 `ffmpeg` 和 `ffprobe`。
+按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。打包生活指南视频还会按 [FFmpeg 配置](../resources/src/ffmpeg.ts) 下载固定版本的 `ffmpeg` 和 `ffprobe`（含 `libx264` 的 GPL-3.0 构建）到 `LOOMIX_DATA_ROOT/cache/ffmpeg/`，无需系统安装。
 
 ### 准备客户端快照
 
@@ -35,6 +33,16 @@ vp run --no-cache resources verify --local
 - `vp run @loomix/extraction#verify -- --resource-package ID` 从客户端重新导出配置，验收整条产物链。
 - `vp run @loomix/extraction#install-resources -- --resource-package ID` 安装已有资源包。
 
+## 单独导出多语言资料
+
+有已封存的提取结果时，在仓库根目录执行以下命令。`ID` 填提取结果的完整标识或目录名，输出路径相对于仓库根目录，也可用绝对路径。请选择尚不存在的目录，避开快照、封存产物和已安装资源。
+
+```sh
+vp run @loomix/extraction#datasets -- --extraction ID --output var/datasets
+```
+
+[独立导出](src/dataset-export.ts)与网站打包使用同一份多语言资料。导出目录包含各语言的 `dataset.json`、[英文指南](../resources/src/templates/README.md)、`datasets/schema.json` 和 `datasets.json`。索引用资料语言代码和相对路径定位文件，记录字节数与 SHA-256。归档时保留整个目录。此命令无需网站源码或资源绑定，不生成图片、视频和页面视图。
+
 ## 输入、缓存与产物
 
 - **共享目录**　同机 worktree 共用 `LOOMIX_DATA_ROOT`。在 `clients/` 查只读快照，`cache/` 查工具、批次缓存和日志，`artifacts/` 查封存的提取环境、提取结果与资源包。产物路径见各阶段清单的 `outputs`，客户端路径相对于快照根目录。
@@ -49,13 +57,16 @@ vp run --no-cache resources verify --local
 
 ### 视频与原图
 
-- **生活指南视频**　用读取记录的 `lifeGuide.videos` 核对分页、设备和视频引用，用 `videos.json` 查路径、原片、帧率和帧数。客户端更新时逐条核对[原片清单](data/external/life-guide-videos.json)的引用与 `sourceSha256`，来源变化时先复核并更新原片和清单。转码与封面缓存见 `cache/videos/`。[视频打包](src/resource-package/videos.ts) · [共享数据契约](../../packages/schema/README.md#资料集图片与发布)
+- **生活指南视频**　用读取记录的 `lifeGuide.videos` 核对分页、设备和视频引用，用 `videos.json` 查客户端路径、解码文件、帧率和帧数。提取器直接从客户端快照解码无声零密钥 MPEG-1 USM，遇到音轨、非零密钥或其他编码会报错；客户端文件纳入 `source-audit.json`，复核时从快照重新解码比对。转码与封面缓存见 `cache/videos/`。[视频打包](src/resource-package/videos.ts) · [共享数据契约](../../packages/schema/README.md#资料集图片与发布)
 - **原图**　在提取结果的 `client-icons.json` 中按业务 ID 查 `image.object`，图鉴页签同时匹配 `groupId` 与 `id`。友邻图片在 `neighbor-images.json` 中按 `neighborId` 查对应槽位的 `object`。用该值匹配 `originals.json` 的 `object`，按 `file` 打开 PNG。
 
 ## 多语言资料
 
+[多语言资料生成器](src/resource-package/datasets.ts)完成简中标签补译和各语言取词，按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)校验并写出每种语言的 `dataset.json`。[网站视图生成器](../../apps/website/scripts/generate-resource-views.ts)只读这些文件，清单摘要取自文件原始字节。封包验收时再对照冻结来源和各语言投影。
+
 客户端更新时，用「语言」「种星人默认头像」等文本核对 [TextMap 列映射](src/extraction/source/decode/textmap.ts)。语言范围以文本列为准。增删语言须同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)和 [Paraglide 配置](../../apps/website/project.inlang/settings.json)，更新网站资源格式并按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)切换。
 
+- **获取提示**　按[显示行的来源 ID](src/extraction/source/catalog/acquisition-hints.ts)定位提示定义和文本键。跳过零占位，缺名保留 ID 并记录原因。重复显示行的身份或顺序冲突、引用未知、已有原文缺译时停止。更新客户端时[复核跨玩法引用的提示](src/verify/acquisition-hints.ts)。
 - **缺译或冲突**　按语言、条目和字段回查简中原文及来源，对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键、短名与说明。遇到[生物内联描述](src/resource-package/localization/text.ts)名单变化时，先核实表内原文和 TextMap，再调整投影预期。
 - **生活指南原文变化**　按分页和语言核对键鼠、触屏原文，依照[提取要求与规范](docs/extraction-requirements.md#客户端修正)移除或缩小[修正范围](src/extraction/source/life-guide/corrections.ts)。仍需修正时复核匹配片段、正文摘要与测试，再运行 `refresh`。
 

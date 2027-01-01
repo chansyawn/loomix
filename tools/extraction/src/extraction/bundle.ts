@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { clientIconRecordsSchema } from "./client-icons/model.ts";
 import { neighborImageRecordsSchema } from "./neighbor-images/model.ts";
 import crypto from "node:crypto";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
@@ -20,7 +20,7 @@ import {
   VIDEOS_FILE,
 } from "./files.ts";
 import { guideVideoSchema } from "./videos/model.ts";
-import { guideMediaFile, readVideos, verifyVideoManifest } from "./videos/export.ts";
+import { readVideos, verifyVideoManifest } from "./videos/export.ts";
 import {
   originalImageSchema,
   imageNeedSchema,
@@ -177,12 +177,7 @@ function verifySealedContents(
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.deepEqual(
     external,
-    [
-      flowerPath,
-      `source/${starseaMapsFile}`,
-      `source/${seasonCalendarFile}`,
-      `source/${guideMediaFile}`,
-    ].map((path) => ({
+    [flowerPath, `source/${starseaMapsFile}`, `source/${seasonCalendarFile}`].map((path) => ({
       path,
       sha256: hashes.get(path),
     })),

@@ -16,6 +16,7 @@ import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { listFilterChips } from "./filters/filter-chips";
+import { missingSortField } from "./display/display-values";
 import { FilterPanel, type FilterGroup } from "./filters/filter-panel";
 
 type Presentation = {
@@ -42,7 +43,7 @@ type ResultsProps<Key extends string, Query, Row> = {
   hasEntries: boolean;
   result: { query: Query; rows: Row[]; total: number; groups: FilterGroup<Key>[] };
   columns: ListColumn<Row>[];
-  renderCard: (row: Row) => ReactNode;
+  renderCard: (row: Row, sort: ListSort) => ReactNode;
   quickFilter?: Key;
 };
 
@@ -120,6 +121,7 @@ export function OmnidexResults<
 }) {
   const update = (next: Query, replace?: boolean) => onChange({ ...next, layout }, replace);
   const { sort, sorting, clear, clearFilters } = listControls(query, emptyQuery, options, update);
+  const missingField = layout === "grid" && missingSortField(rows, columns, query.sort);
   const onFilter = (key: Key, values: string[]) => update({ ...query, [key]: values });
   const chips = listFilterChips(groups, query, onFilter);
   if (extraFilters) chips.push(...extraFilters.chips);
@@ -153,7 +155,14 @@ export function OmnidexResults<
   return (
     <>
       <ListToolbar
-        summary={{ total, chips, onClear: clearFilters }}
+        summary={{
+          total,
+          chips,
+          onClear: clearFilters,
+          note: missingField
+            ? m.filter_chip({ group: options[missingField]!, value: m.missing() })
+            : undefined,
+        }}
         title={title}
         searchLabel={searchLabel}
         query={query.q}
@@ -203,7 +212,7 @@ export function OmnidexResults<
         sorting={sorting}
         grid={grid}
         virtualCardSize={virtualCardSize}
-        renderCard={renderCard}
+        renderCard={(row) => renderCard(row, missingField ? "original" : query.sort)}
         empty={<ListEmpty title={emptyTitle} onClear={hasEntries ? clear : undefined} />}
       />
     </>

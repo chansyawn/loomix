@@ -1,14 +1,13 @@
 import type { SeasonMarks } from "@/features/seasons/relations";
-import { searchAliases } from "@loomix/schema/website-resources";
+import { hasCatalogItemDetail, searchAliases } from "@loomix/schema/website-resources";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import {
   createRecordTagResolver,
-  hasCatalogItemDetail,
   type Catalog,
   type Collection,
   type ListedItem,
 } from "@loomix/schema/catalog";
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "./website-tags";
 import { directOptions } from "./tag-facets";
 import { createIngredientTagSource } from "@/features/dishes/ingredients/tag-source";
 import { indexOmnidexCards } from "../cards/data";
@@ -21,7 +20,7 @@ import { indexListedItems, itemAliases } from "./listed-items";
 export function createOmnidexIndexes(
   catalog: Catalog,
   imageIndex: ImageIndex,
-  tagIndex: GameplayTagIndex,
+  tagIndex: WebsiteTagIndex,
   seasons?: SeasonMarks,
 ) {
   const image = createImageResolver(imageIndex);

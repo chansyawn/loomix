@@ -1,7 +1,7 @@
 import { entrySummary } from "@/features/omnidex/data/entry";
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it } from "vite-plus/test";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import type { DishItem, DishSeries } from "./model.ts";
 import { createIngredientTagSource } from "./ingredients/tag-source";
 import { dishesDetail } from "./detail";
@@ -54,7 +54,7 @@ const data = {
     { ...group, id: 4, name: "空系列", dishIds: [] },
     { ...group, id: 5, name: "未知系列", dishIds: null },
   ],
-  ingredientTagSource: createIngredientTagSource(createGameplayTagIndex([]), []),
+  ingredientTagSource: createIngredientTagSource(createWebsiteTagIndex([]), []),
   ingredientItemsById: new Map(),
 };
 

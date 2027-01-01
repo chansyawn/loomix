@@ -5,8 +5,10 @@ import { ItemAmountSchema } from "./recipes.ts";
 export const CatchActivitySchema = z.enum(["fish", "insect", "beach"]);
 export const CatchOutcomeSchema = z.enum(["win", "draw", "lose"]);
 export const HangoutRewardsSchema = ItemAmountSchema.extend({
-  itemId: IdSchema.clone(),
-  weight: IdSchema.clone(),
+  itemId: IdSchema.describe(
+    "One possible reward for this match outcome. References catalog.items[].id.",
+  ),
+  weight: IdSchema.describe("Relative selection weight within this game's win, draw or lose list."),
 })
   .array()
   .min(1);
@@ -21,7 +23,11 @@ export const HangoutGameSchema = z.discriminatedUnion("activity", [
   z.strictObject({
     id: IdSchema,
     activity: z.literal("treasure"),
-    reward: ItemAmountSchema.extend({ itemId: IdSchema.clone() }),
+    reward: ItemAmountSchema.extend({
+      itemId: IdSchema.describe(
+        "Gift box received directly for participating in treasure hunting. References catalog.items[].id.",
+      ),
+    }),
   }),
 ]);
 export type HangoutGame = z.infer<typeof HangoutGameSchema>;

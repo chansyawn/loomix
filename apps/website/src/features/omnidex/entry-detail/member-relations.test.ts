@@ -172,16 +172,16 @@ test("同种子的其他收获物排除已展示的系列成员和非收获阶�
 });
 
 test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅供引用的掉落", () => {
-  const trees = [1, 2].map((id) => ({
+  const trees = [
+    [1, 4],
+    [2, 4],
+    [8, 6],
+    [9, 7],
+  ].map(([id, fruitItemId]) => ({
     id,
     name: `树${id}`,
     kind: "plant",
-    drops: [
-      { source: "fruit", itemId: 4 },
-      { source: "felling", itemId: 5 },
-      { source: "fruit", itemId: 6 },
-      { source: "fruit", itemId: 7 },
-    ],
+    fruitItemId,
   }));
   const { catalog, gameplayTags } = catalogFixture({}, [
     ...trees,
@@ -189,18 +189,28 @@ test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅�
       id: 3,
       name: "树种",
       kind: "seed",
-      growth: { kind: "staged", stages: [{ stageItemId: 1, relatedPlantId: 1 }] },
+      growth: {
+        kind: "staged",
+        stages: [1, 8, 9].map((id) => ({ stageItemId: id, relatedPlantId: id })),
+      },
     },
     { id: 4, name: "果", kind: "plant" },
     { id: 5, name: "碎木", kind: "material" },
     { id: 6, name: "引用果", kind: "reference" },
     { id: 7, name: "另一种果", kind: "material" },
   ]);
+  catalog.gathering.push({
+    id: "felling:1",
+    activity: "felling",
+    itemId: 1,
+    gatherCount: 3,
+    rewards: [{ itemId: 5, quantity: 1, weight: 630 }],
+  });
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const detail = (id: number) => omnidexEntryDetail(data, id);
   expect(detail(1).memberRelations.groups).toEqual([]);
   expect(detail(3).memberRelations.groups).toMatchObject([{ items: [{ id: 4 }, { id: 7 }] }]);
-  expect(detail(4).memberRelations.groups).toMatchObject([{ items: [{ id: 7 }] }]);
+  expect(detail(4).memberRelations.groups).toEqual([]);
   expect(detail(4).detail).toMatchObject({ sourceTrees: [{ id: 1 }, { id: 2 }] });
   expect(detail(4).memberRelations.sourceSeeds).toMatchObject([{ id: 3 }]);
   expect(detail(5).memberRelations.sourceSeeds).toEqual([]);

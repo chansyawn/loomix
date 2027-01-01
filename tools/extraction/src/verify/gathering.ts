@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { Gathering } from "@loomix/schema/catalog";
+import type { Gathering, GatheringReward } from "@loomix/schema/catalog";
 import { z } from "zod";
 import type { EvidenceSource, FieldProvenance } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
@@ -79,21 +79,21 @@ function mineralSources(id: number, { pools, ecology, references }: RandomPoolRe
   return sources;
 }
 
-function expectedProbability(
+function verifyDropConditions(
   group: Gathering,
   entries: RandomPool["entries"],
   tables: Tables,
   main: ReturnType<Tables["byId"]>,
   sources: EvidenceSource[],
-) {
+): { weighted: boolean; dailyDropLimit?: GatheringReward["dailyDropLimit"] } {
   const marked = entries.filter((row) =>
     [row.field6, row.field7, row.trackerId, row.tier, row.field14, row.limitCode].some(
       (value) => value !== null,
     ),
   );
-  const label = `采集单次概率的依据与配置不一致 ${group.id}`;
-  if (!marked.length) return "direct";
-  if (marked.length === entries.length || entries.some((row) => row.quantity !== 1)) return "omit";
+  if (!marked.length) return { weighted: true };
+  if (marked.length === entries.length || entries.some((row) => row.quantity !== 1))
+    return { weighted: false };
 
   const types = entries.map((entry) => {
     const row = main.get(entry.itemId)!;
@@ -105,24 +105,65 @@ function expectedProbability(
       [row.field7, row.trackerId, row.tier, row.field14].some((value) => value !== null),
     )
   )
-    return "omit";
+    return { weighted: false };
   if (
     group.activity === "mining" &&
     types.every((type) => type === 8) &&
     marked.every((row) => row.field6 === 1 && row.limitCode === null)
   )
-    return "mineralSpecialDrop";
+    return { weighted: true };
   if (
     group.activity === "felling" &&
     marked.every((row) => row.field6 === null && row.limitCode === 1) &&
     entries.every((row, index) => types[index] === (marked.includes(row) ? 19 : 8))
   ) {
-    const limit = tables.rows(profile.roots.treeDrops).find((row) => tables.id(row) === 1)!;
-    assert.deepEqual([tables.uint(limit, 1), tables.uint(limit, 2)], [2, 2], label);
+    const limit = tables.rows(profile.roots.itemDropLimits).find((row) => tables.id(row) === 1);
+    assert.ok(limit, `缺少砍树限制配置 ${group.id}`);
+    const count = tables.uint(limit, 2);
+    assert.equal(tables.uint(limit, 1), 2, `砍树限制需复核 ${group.id}`);
+    assert.equal(count, 2, `砍树限制需复核 ${group.id}`);
     sources.push(fieldSource(limit, [0, 1, 2]));
-    return "inspoCardLimit";
+    return { weighted: true, dailyDropLimit: { groupId: tables.id(limit), count } };
   }
-  return "omit";
+  return { weighted: false };
+}
+
+function verifyRewards(
+  group: Gathering,
+  entries: RandomPool["entries"],
+  { weighted, dailyDropLimit }: ReturnType<typeof verifyDropConditions>,
+) {
+  const remaining = new Set(entries);
+  const rewards: readonly GatheringReward[] = group.rewards;
+  for (const reward of rewards) {
+    const label = `${group.id} 奖励 ${reward.itemId}`;
+    const matches = [...remaining].filter(
+      (entry) => entry.itemId === reward.itemId && entry.quantity === reward.quantity,
+    );
+    assert.ok(
+      matches.length && matches.every((entry) => entry.policy === 2 && entry.weight),
+      label,
+    );
+    for (const entry of matches) {
+      assert.equal(
+        reward.specialDrop,
+        weighted && entry.field6 === 1 ? true : undefined,
+        `特殊掉落不符 ${label}`,
+      );
+      assert.deepEqual(
+        reward.dailyDropLimit,
+        entry.limitCode === null ? undefined : dailyDropLimit,
+        `每日掉落限制不符 ${label}`,
+      );
+      remaining.delete(entry);
+    }
+    assert.equal(
+      reward.weight,
+      weighted ? matches.reduce((sum, entry) => sum + entry.weight!, 0) : null,
+      `基础权重不符 ${label}`,
+    );
+  }
+  assert.equal(remaining.size, 0, `采集奖励不完整 ${group.id}`);
 }
 
 export function verifyGathering(
@@ -179,25 +220,8 @@ export function verifyGathering(
       }
     }
     const entries = records.pools.find((pool) => pool.id === ref.poolId)!.entries;
-    const basis = expectedProbability(group, entries, tables, main, sources);
-    assert.equal(
-      group.probabilityReference,
-      basis === "direct" || basis === "omit" ? undefined : basis,
-      `采集单次概率的依据与配置不一致 ${group.id}`,
-    );
-    const remaining = new Set(entries);
-    for (const reward of group.rewards) {
-      const matches = [...remaining].filter(
-        (entry) => entry.itemId === reward.itemId && entry.quantity === reward.quantity,
-      );
-      assert.ok(matches.length && matches.every((entry) => entry.policy === 2 && entry.weight));
-      for (const entry of matches) remaining.delete(entry);
-      assert.equal(
-        reward.weight,
-        basis === "omit" ? null : matches.reduce((sum, entry) => sum + entry.weight!, 0),
-      );
-    }
-    assert.equal(remaining.size, 0, `采集奖励不完整 ${group.id}`);
+    const conditions = verifyDropConditions(group, entries, tables, main, sources);
+    verifyRewards(group, entries, conditions);
     verifyFieldSources(evidence, "catalog.gathering", group.id, "$", [
       ...sources,
       ...entries.map((entry) => entry.source),

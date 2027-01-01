@@ -40,11 +40,13 @@ jq '.hairDyeing' dataset.json > hair-dyeing.json
 | [游戏机制与业务依据](docs/game-mechanics.md)                       | 按玩法查找游戏术语、收录依据与复核条件     |
 | [游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)      | 继承已验证结论，复核外部来源与修正         |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 判断收录范围、处理修正或修改验收逻辑       |
-| [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源     |
-| [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则                 |
+| [客户端资源提取](tools/extraction/README.md)                       | 导入快照、独立导出多语言资料或安装网站资源 |
+| [共享数据契约](packages/schema/README.md)                          | 确定玩法规则归属、修改数据结构与校验       |
+| [公开资料英文指南模板](tools/resources/src/templates/README.md)    | 调整面向数据使用者的跨字段用法与限制       |
 | [好星友市集](apps/market/README.md)                                | 联调动态行情、查询样本或维护采集账号       |
 | [管理后台](apps/admin/README.md)                                   | 接入 Cloudflare Access 或扩展后台管理功能  |
 | [网站应用](apps/website/README.md)                                 | 接入页面、翻译文案、读取资料或检查发布契约 |
+| [网站产品设计](.agents/skills/product-design/SKILL.md)             | 规划或审查玩家操作流程，核对跨页面影响     |
 | [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面           |
 | [首页应用图标](.agents/skills/home-app-icons/SKILL.md)             | 生成、调整和接入首页应用图标               |
 | [游戏数据同步](.agents/skills/sync-game-data/SKILL.md)             | 检查更新、评估适配、自动发布与异常恢复     |

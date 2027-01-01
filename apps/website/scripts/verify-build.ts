@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+import { publicDatasetSchema } from "@loomix/resources/dataset-documents";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { builtResourceBindingFile, verifyLocalBuiltResource } from "./built-resource.ts";
 import {
@@ -6,8 +8,8 @@ import {
   locales,
   resourceLocale,
 } from "../src/features/localization/locales.ts";
-import { DatasetSchema } from "@loomix/schema/dataset";
-import { datasetFile, WebsiteFileDigestSchema } from "@loomix/schema/website-resources";
+import { datasetFile, DatasetSchema } from "@loomix/schema/dataset";
+import { WebsiteFileDigestSchema } from "@loomix/schema/website-resources";
 import { z } from "zod";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { dataGuide, site } from "../src/features/site-info/site.ts";
@@ -94,8 +96,7 @@ const index = z
   .parse(JSON.parse(readFileSync(new URL("datasets.json", client), "utf8")));
 const schema = JSON.parse(readFileSync(new URL("datasets/schema.json", client), "utf8"));
 if (
-  schema.$id !== index.schemaUrl ||
-  schema.properties.context.properties.formatVersion.const !== index.datasetFormatVersion ||
+  !isDeepStrictEqual(schema, publicDatasetSchema(index.schemaUrl)) ||
   !guide.includes(`](${index.schemaUrl})`) ||
   !guide.includes("## Data conventions") ||
   guide.includes("{{") ||

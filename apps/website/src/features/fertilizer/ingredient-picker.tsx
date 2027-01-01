@@ -16,12 +16,8 @@ import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import type { FertilizerData } from "./data";
-import {
-  fertilizerEffectLabels,
-  ingredientSort,
-  listIngredients,
-  type IngredientSelection,
-} from "./model";
+import { fertilizerEffectLabels, ingredientSort, listIngredients } from "./model";
+import type { IngredientSelection } from "@loomix/game/fertilizer";
 
 type Source = FertilizerData["items"] extends Map<number, infer T> ? T : never;
 

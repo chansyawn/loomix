@@ -1,4 +1,4 @@
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "../../omnidex/data/website-tags.ts";
 import { INGREDIENT_TAG_GROUPS, type IngredientTagGroupKey } from "./tag-filter-policy.ts";
 
 export interface IngredientTag {
@@ -50,7 +50,7 @@ function emptySource(): IngredientTagSource {
 }
 
 export function createIngredientTagSource(
-  index: GameplayTagIndex,
+  index: WebsiteTagIndex,
   items: readonly { id: number; tagIds: readonly number[] }[],
 ): IngredientTagSource {
   const root = index.findByName("食材");
@@ -58,7 +58,7 @@ export function createIngredientTagSource(
   const subtree = index.subtree(root.id).sort((a, b) => a.id - b.id);
   const tags: IngredientTag[] = [];
   for (const tag of subtree) {
-    if (tag.id === root.id || !index.isPublic(tag.id)) continue;
+    if (tag.id === root.id || !index.isFilterable(tag)) continue;
     const path = index.ancestors(tag.id);
     const branchIndex = path.findIndex((node) => node.parentId === root.id);
     const branch = path[branchIndex]!;
@@ -68,8 +68,8 @@ export function createIngredientTagSource(
     tags.push({
       id: tag.id,
       internalName: tag.internalName,
-      name: tag.displayName!,
-      parentId: parents.find((parent) => index.isPublic(parent.id))?.id ?? null,
+      name: tag.displayName,
+      parentId: parents.find(index.isFilterable)?.id ?? null,
       group: dimension?.key ?? "ingredientCategories",
     });
   }

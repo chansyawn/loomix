@@ -9,7 +9,7 @@ import { test } from "vite-plus/test";
 import { buildAssetIndex } from "../asset-map.ts";
 import { createAnimeStudio } from "./tool.ts";
 import { runProcess } from "../../workflow/process.ts";
-import { withLock } from "../../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 
 const fixture = `
 const fs = require('node:fs');

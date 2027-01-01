@@ -34,9 +34,13 @@ export const CatalogSchema = z.strictObject({
   shops: ShopSchema.array(),
   purchaseOffers: PurchaseOfferSchema.array(),
   sellPrices: SellPriceSchema.array(),
-  cookingMastery: CookingMasterySchema.array(),
+  cookingMastery: CookingMasterySchema.array().describe(
+    "Proficiency levels in order. saleBonusBasisPoints is the configured selling bonus in ten-thousandths. Null records an unspecified base bonus. Ingredient-priced dishes have no fixed amount.",
+  ),
   hangoutGames: HangoutGameSchema.array(),
-  gathering: GatheringSchema.array(),
+  gathering: GatheringSchema.array().describe(
+    "Mining and felling target an item. gatherCount is the usual number of hits per deposit or daily harvests per tree. Felling excludes fruit. Each digging rule has its own trigger and reward list.",
+  ),
   items: ItemSchema.array(),
   collections: CollectionSchema.array(),
   inspoBoxes: InspoBoxSchema.array(),

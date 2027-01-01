@@ -314,8 +314,10 @@ function createOfferCheck(
   assert.equal(remaining.size, catalog.purchaseOffers.length, "Duplicate published purchase offer");
   function check(
     expected: PurchaseOffer,
-    sources: Record<Exclude<keyof PurchaseOffer, "id" | "note" | "sources">, TableFieldSource[]> & {
-      sources?: EvidenceSource[];
+    sources: {
+      [K in keyof Omit<PurchaseOffer, "id" | "note">]: K extends "sources"
+        ? EvidenceSource[]
+        : TableFieldSource[];
     },
   ) {
     const actual = remaining.get(expected.id);
@@ -477,12 +479,14 @@ export function verifyPurchaseOffers(
       }
       const shopSources = [fieldSource(row, [0, 1]), ...pages.flatMap((entry) => entry.sources)];
       let payment = currency;
+      let currencyFromText = false;
       let source = fieldSource(row, [0, 11]);
       if (currency === null) {
         const configured = pages[0]!.currency;
         assert.ok(pages.every((page) => page.currency?.id === configured?.id));
         if (configured) {
           payment = configured.id;
+          currencyFromText = glenns;
           source = configured.source;
         }
       }
@@ -492,6 +496,7 @@ export function verifyPurchaseOffers(
         payment = magicTicketPayment.currencyId;
         source = textSource(tables, magicTicketPayment.textHash, magicTicketPayment.text);
         usedTicketText = true;
+        currencyFromText = true;
       }
       const identity = currencyIdentity(payment);
       if (identity === null) outcomes.push({ shopId, reason: "currency_unconfirmed" });
@@ -504,6 +509,7 @@ export function verifyPurchaseOffers(
             shopId,
             deliveredItemId: itemId,
             currencyItemId: payment,
+            ...(currencyFromText && { currencyFromText: true as const }),
             price,
             ...(glennsSources && { sources: glennsSources.sources }),
           },
@@ -515,6 +521,7 @@ export function verifyPurchaseOffers(
               source,
               ...identity,
             ],
+            ...(currencyFromText && { currencyFromText: [fieldSource(row, [0, 11]), source] }),
             price: [tier ? fieldSource(tier, [0, 1, 2]) : fieldSource(row, [0, 10])],
             ...(glennsSources && {
               sources: [fieldSource(row, [0, 1]), ...glennsSources.proof, glennsShopUi.source],

@@ -206,11 +206,11 @@ describe("furniture catalog", () => {
   });
 
   it("按路径区分同名分类，父级包含未细分家具，跨分支标签独立计数", () => {
-    const root = { value: "1", label: "基础家具", chipLabel: "基础家具" };
-    const other = { value: "2", label: "户外", chipLabel: "户外" };
-    const tables = { value: "3", label: "桌子", chipLabel: "基础家具 / 桌子" };
-    const desk = { value: "4", label: "书桌", chipLabel: "基础家具 / 桌子 / 书桌" };
-    const outside = { value: "5", label: "桌子", chipLabel: "户外 / 桌子" };
+    const root = { value: "1", label: "基础家具" };
+    const other = { value: "2", label: "户外" };
+    const tables = { value: "3", label: "桌子", parentValue: "1" };
+    const desk = { value: "4", label: "书桌", parentValue: "3" };
+    const outside = { value: "5", label: "桌子", parentValue: "2" };
     const source = {
       sets: [],
       items: [
@@ -230,9 +230,23 @@ describe("furniture catalog", () => {
         {
           ...root,
           count: 2,
-          children: [{ ...tables, count: 2, children: [{ ...desk, count: 1 }] }],
+          children: [
+            {
+              value: "3",
+              label: "桌子",
+              chipLabel: "基础家具 / 桌子",
+              count: 2,
+              children: [
+                { value: "4", label: "书桌", chipLabel: "基础家具 / 桌子 / 书桌", count: 1 },
+              ],
+            },
+          ],
         },
-        { ...other, count: 2, children: [{ ...outside, count: 1 }] },
+        {
+          ...other,
+          count: 2,
+          children: [{ value: "5", label: "桌子", chipLabel: "户外 / 桌子", count: 1 }],
+        },
       ],
     });
     expect(ids(query(["4"]).rows)).toEqual([1]);

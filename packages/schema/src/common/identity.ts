@@ -9,7 +9,7 @@ export const SourceSchema = z.strictObject({
   resourceRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   manifestId: z.string().regex(/^\d+$/),
 });
-export const DATASET_FORMAT_VERSION = 74;
+export const DATASET_FORMAT_VERSION = 78;
 export const translatedLocales = [
   "zh-Hant",
   "en",
@@ -26,10 +26,12 @@ export const translatedLocales = [
   "tr",
   "it",
 ] as const;
+export const datasetLocales = ["zh-CN", ...translatedLocales] as const;
+export type DatasetLocale = (typeof datasetLocales)[number];
 export const ContextSchema = z.strictObject({
   formatVersion: z.literal(DATASET_FORMAT_VERSION),
   datasetId: HashSchema,
-  locale: z.enum(["zh-CN", ...translatedLocales]),
+  locale: z.enum(datasetLocales),
 });
 export type Source = z.infer<typeof SourceSchema>;
 export type DatasetContext = z.infer<typeof ContextSchema>;

@@ -1,5 +1,5 @@
 import type { IngredientExpression } from "@loomix/schema/catalog";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import type { DishItem } from "../model";
 import type { IngredientItem } from "@/features/omnidex/data/entry";
@@ -89,7 +89,7 @@ export const ingredientFixtureItemTags: { id: number; tagIds: number[] }[] = [
 export function ingredientTagSourceFixture(
   itemTags: readonly { id: number; tagIds: number[] }[] = ingredientFixtureItemTags,
 ): IngredientTagSource {
-  return createIngredientTagSource(createGameplayTagIndex(ingredientFixtureTags), itemTags);
+  return createIngredientTagSource(createWebsiteTagIndex(ingredientFixtureTags), itemTags);
 }
 
 export function ingredientsFixture() {

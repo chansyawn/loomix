@@ -1,12 +1,12 @@
 import { directOptions, uniqueChoices, projectTagFacet } from "@/features/omnidex/data/tag-facets";
 import { growthPlantIds, createRecordTagResolver } from "@loomix/schema/catalog";
 import type { Catalog, ItemOf } from "@loomix/schema/catalog";
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
 import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
 import { flowerBreedingSeries } from "./flower-breeding-series";
-import { indexCultivation } from "./cultivation";
+import { indexCultivation } from "@loomix/game/cultivation";
 import { indexPlantSeeds, isNormalMatureForm } from "./growth";
 import type {
   FlowerBreedingImages,
@@ -71,14 +71,10 @@ export function buildPlantsData(
   catalog: Catalog,
   imageIndex: ImageIndex,
   itemRefs: ReadonlyMap<number, IngredientItem>,
-  tagIndex: GameplayTagIndex,
+  tagIndex: WebsiteTagIndex,
 ): PlantsData {
   const image = createImageResolver(imageIndex);
   const tagsFor = createRecordTagResolver(tagIndex);
-  // 有完整采集组时，砍伐产物和反向来源都由采集组提供。果实仍使用植物配置。
-  const fellingTrees = new Set(
-    catalog.gathering.flatMap((group) => (group.activity === "felling" ? [group.itemId] : [])),
-  );
   const seeds: PlantSeed[] = catalog.items
     .filter((item): item is ItemOf<"seed"> => item.kind === "seed")
     .map(({ kind: _kind, tagIds: _tagIds, growth, ...seed }) => ({
@@ -120,22 +116,6 @@ export function buildPlantsData(
         ),
       ),
       seeds: relatedSeeds,
-      drops: {
-        groups: items.flatMap((item) =>
-          item.treeDrops?.length
-            ? [
-                {
-                  treeId: item.id,
-                  treeName: item.name,
-                  entries: item.treeDrops.map((drop) => ({
-                    ...drop,
-                    item: itemRefs.get(drop.itemId) ?? null,
-                  })),
-                },
-              ]
-            : [],
-        ),
-      },
     };
   };
   const items: PlantItem[] = [...records.values()].map((record) => {
@@ -168,11 +148,8 @@ export function buildPlantsData(
       flowerColors: record.flowerColorTagIds
         ? directOptions(tagIndex, record.flowerColorTagIds)
         : null,
-      treeDrops:
-        record.drops?.filter(
-          ({ itemId, source }) =>
-            itemRefs.has(itemId) && (source !== "felling" || !fellingTrees.has(record.id)),
-        ) ?? null,
+      fruitItemId:
+        record.fruitItemId !== null && itemRefs.has(record.fruitItemId) ? record.fruitItemId : null,
     };
     return { ...item, summary: summarize([item]) };
   });
@@ -212,10 +189,13 @@ export function buildPlantsData(
         summary: summarize(members),
       };
     });
-  const sourceTreesByItemId = new Map<number, PlantItem[]>();
-  for (const tree of items)
-    for (const id of unique(tree.treeDrops?.map((drop) => drop.itemId) ?? []))
-      sourceTreesByItemId.set(id, [...(sourceTreesByItemId.get(id) ?? []), tree]);
+  const treesByFruitId = new Map<number, PlantItem[]>();
+  for (const tree of items) {
+    if (tree.fruitItemId === null) continue;
+    const trees = treesByFruitId.get(tree.fruitItemId) ?? [];
+    trees.push(tree);
+    treesByFruitId.set(tree.fruitItemId, trees);
+  }
   const { flowerStagesById, imagesByFlowerId } = indexFlowerStages(catalog, itemRefs);
   return {
     items,
@@ -223,7 +203,7 @@ export function buildPlantsData(
     seeds,
     stocks,
     itemRefs,
-    sourceTreesByItemId,
+    treesByFruitId,
     seedsByPlantId,
     cultivation: indexCultivation(seeds, records, tagIndex),
     flowerStagesById,

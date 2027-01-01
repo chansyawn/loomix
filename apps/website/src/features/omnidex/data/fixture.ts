@@ -2,7 +2,7 @@ import { createOmnidexIndex } from "./omnidex";
 import { createOmnidexDetailData } from "../entry-detail/data";
 import { createOmnidexIndexes } from "./indexes";
 import { createOmnidexProjections } from "./projections";
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { WebsiteTagIndex } from "./website-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { deriveWebsiteViews } from "../../../../scripts/resource-views/derive";
 import { encodeViewFiles } from "../../../../scripts/resource-views/files";
@@ -156,7 +156,7 @@ export function catalogFixture(
       ...(record.group && {
         omnidexTab: { id: Number(record.group.value), label: record.group.label },
       }),
-      drops: record.treeDrops,
+      fruitItemId: record.fruitItemId,
     });
   for (const record of view.plants?.seeds ?? []) {
     for (const stage of record.growth.stages)
@@ -268,7 +268,7 @@ export function fixtureRequest({
   catalog,
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
-  neighbors = { commonUnlocks: [], neighbors: [] },
+  neighbors = { commonUnlocks: [], rewardEvents: [], neighbors: [] },
   starsea = { regions: [], islets: [], iconStyles: [], flowerSpawns: [] },
   imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {
@@ -352,7 +352,7 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     activeWeather: null,
     size: null,
   },
-  plant: { flowerColorTagIds: null, drops: null },
+  plant: { flowerColorTagIds: null, fruitItemId: null },
   dish: { strength: null, effects: null, cookingRecipe: null, areaLoad: null },
   material: {},
   seed: { areaLoad: null },
@@ -442,7 +442,7 @@ export function addFixtureRecords(
 export function projectFixtureOmnidex(
   catalog: Catalog,
   imageIndex: ImageIndex,
-  tagIndex: GameplayTagIndex,
+  tagIndex: WebsiteTagIndex,
 ) {
   return createOmnidexProjections(createOmnidexIndexes(catalog, imageIndex, tagIndex));
 }

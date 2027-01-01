@@ -9,7 +9,7 @@ import {
   createIssueCollector,
 } from "../common/identity.ts";
 import type { ValidationIssue } from "../common/identity.ts";
-import { DatasetSchema, validateDataset } from "../dataset/index.ts";
+import { datasetFile, DatasetSchema, validateDataset } from "../dataset/index.ts";
 import { referencedImages } from "../dataset/images.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 import {
@@ -21,6 +21,7 @@ import {
   viewFile,
   WebsiteResourceFormatVersionSchema,
 } from "./views.ts";
+export { hasCatalogItemDetail } from "./catalog-detail.ts";
 export * from "./life-guide.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";
@@ -28,12 +29,8 @@ export * from "./omnidex-tabs.ts";
 export * from "./omnidex-shards.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
-export const WEBSITE_DATASET_FILE = "dataset.json";
 export const WEBSITE_IMAGE_INDEX_FILE = "image-index.json";
 export const WEBSITE_SEARCH_INDEX_FILE = "search-index.json";
-export function datasetFile(locale: WebsiteViewLocale): string {
-  return `${locale}/${WEBSITE_DATASET_FILE}`;
-}
 export function searchIndexFile(locale: WebsiteViewLocale): string {
   return `${locale}/${WEBSITE_SEARCH_INDEX_FILE}`;
 }

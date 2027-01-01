@@ -1,10 +1,11 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
-import type { Catalog } from "@loomix/schema/catalog";
-import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
+import { isListedItem, type Catalog } from "@loomix/schema/catalog";
+import type { HairDyeing } from "@loomix/schema/hair-dyeing";
+import { createFlowerDyeingIndex, flowerColorKey } from "@loomix/game/hair-dyeing";
 import { hexColor } from "@/features/clothing/hair-dyeing";
-import { hasCatalogItemDetail, isListedItem } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/website-resources";
 
 export interface DyeGroup {
   id: number;
@@ -37,6 +38,7 @@ export interface DyeFlower {
   name: string;
   image: string | null;
   rarity: number | null;
+  quantity?: number;
   browsable?: boolean;
 }
 
@@ -94,7 +96,8 @@ export function buildFlowerDyeing(
     const tag = index.colorForFlower(itemId);
     const flower = items.get(itemId);
     if (tag === null || !flower) continue;
-    flowersById.set(itemId, { ...flower, tag });
+    const quantity = index.quantityForRarity(flower.rarity);
+    flowersById.set(itemId, { ...flower, tag, quantity });
   }
   const flowersByColor = groupFlowers(flowersById.values());
   const colors = [
@@ -108,8 +111,8 @@ export function buildFlowerDyeing(
     }),
   );
   const groupsByColors = new Map<string, DyeGroup>();
-  for (const first of colors) {
-    for (const second of [undefined, ...colors]) {
+  for (const [position, first] of colors.entries()) {
+    for (const second of [undefined, ...colors.slice(0, position + 1)]) {
       const rule = index.ruleForColors(first, second);
       const group = rule && groupsById.get(rule.groupId);
       if (group) groupsByColors.set(flowerColorKey(first, second), group);
@@ -119,10 +122,6 @@ export function buildFlowerDyeing(
 }
 
 export type FlowerDyeing = ReturnType<typeof buildFlowerDyeing>;
-
-function flowerColorKey(first: string, second?: string) {
-  return JSON.stringify([first, second ?? null]);
-}
 
 export function groupForColors(data: FlowerDyeing, first: string, second?: string) {
   return data.groupsByColors.get(flowerColorKey(first, second)) ?? null;
@@ -203,6 +202,7 @@ export function buildHairDyeingData(
   const targets = [...new Set(availableRecipes.map((recipe) => recipe.group))];
   return {
     ...catalogData,
+    flowerCosts: data.flowerCosts,
     families,
     counts,
     countsByRarity,

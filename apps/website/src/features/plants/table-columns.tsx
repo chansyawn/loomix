@@ -26,6 +26,7 @@ function harvestColumn(view: Exclude<View, "stocks">): ListColumn<PlantsRow> {
   return {
     id: "harvestCount",
     header: m.harvest_count_short(),
+    value: (record) => ("harvestCount" in record ? record.harvestCount : null),
     companion:
       view === "seeds"
         ? undefined

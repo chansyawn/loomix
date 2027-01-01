@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { datasetFile, WebsiteDatasetSchema } from "@loomix/schema/website-resources";
+import { datasetFile } from "@loomix/schema/dataset";
+import { WebsiteDatasetSchema } from "@loomix/schema/website-resources";
 import { indexSource } from "../../website/scripts/index-source.ts";
 import { resolveResourceConfig } from "../../website/scripts/resource-config.ts";
 import { marketCatalog, type MarketIndex } from "../src/catalog.ts";

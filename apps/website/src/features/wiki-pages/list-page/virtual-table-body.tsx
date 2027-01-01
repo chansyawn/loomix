@@ -50,6 +50,7 @@ export function VirtualTableBody<T extends { id: string | number }>({
       {rows.slice(start, end).map((row, offset) => (
         <TableRow
           key={row.id}
+          data-list-row={row.id}
           data-index={start + offset}
           aria-rowindex={start + offset + 2}
           ref={first ? virtualizer.measureElement : undefined}

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
@@ -14,17 +13,20 @@ export function FlowerPicker({
   selection,
   slot,
   target,
-  onClearTarget,
+  keyword,
+  onKeywordChange,
+  onReset,
   onChoose,
 }: {
   data: HairDyeingData;
   selection: DyeSelection;
   slot: FlowerSlot;
   target?: DyeGroup;
-  onClearTarget: () => void;
+  keyword: string;
+  onKeywordChange: (keyword: string) => void;
+  onReset: () => void;
   onChoose: (flower: MatchedFlower) => void;
 }) {
-  const [keyword, setKeyword] = useState("");
   const other = slot === "first" ? selection.second : selection.first;
   const options = flowerChoices(data, keyword, other, target?.id);
   return (
@@ -35,7 +37,7 @@ export function FlowerPicker({
           ariaLabel={m.flower_search()}
           placeholder={m.flower_name_search()}
           value={keyword}
-          onValueChange={setKeyword}
+          onValueChange={onKeywordChange}
         />
         <ResultCount count={options.length} />
       </div>
@@ -44,7 +46,7 @@ export function FlowerPicker({
           render={
             <button
               type="button"
-              onClick={onClearTarget}
+              onClick={onReset}
               aria-label={m.remove_filter({ label: target.name })}
             />
           }
@@ -70,13 +72,7 @@ export function FlowerPicker({
           ))}
         </div>
       ) : (
-        <PickerEmpty
-          message={m.no_matching_flowers()}
-          onClear={() => {
-            setKeyword("");
-            onClearTarget();
-          }}
-        />
+        <PickerEmpty message={m.no_matching_flowers()} onClear={onReset} />
       )}
     </>
   );

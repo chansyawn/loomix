@@ -1,5 +1,7 @@
 import { expect, test } from "vite-plus/test";
-import { createGameplayTagIndex, type GameplayTag } from "@loomix/schema/gameplay-tags";
+import type { GameplayTag } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
+import { tagFilterOptions } from "./tag-labels";
 import { createOmnidexTagFilter } from "./tags";
 import { flattenFilterOptions } from "./filter-types";
 import { facetOptions, projectTagFacet } from "../data/tag-facets";
@@ -29,7 +31,7 @@ const records = [
   { id: 12, tagIds: [2] },
   { id: 13, tagIds: [] },
 ];
-const filter = createOmnidexTagFilter(createGameplayTagIndex(tags), records);
+const filter = createOmnidexTagFilter(createWebsiteTagIndex(tags), records);
 
 test("专题重名标签显示可见祖先路径，路径相同时保留独立选项且不展示 ID", () => {
   const source = [
@@ -45,7 +47,7 @@ test("专题重名标签显示可见祖先路径，路径相同时保留独立�
     tag(10, "外墙", 9, "墙面"),
   ];
   const options = facetOptions(
-    projectTagFacet(createGameplayTagIndex(source), [4, 5, 6, 8, 10], "家具"),
+    projectTagFacet(createWebsiteTagIndex(source), [4, 5, 6, 8, 10], "家具"),
   );
   expect(options.map(({ value, label }) => [value, label])).toEqual([
     ["2", "装饰"],
@@ -89,13 +91,13 @@ test("AND 与 OR 组合全部标签条件，空选择不限制结果", () => {
 });
 
 test("只保留实际引用的具名标签和祖先，忽略未引用的同名节点与未知标签", () => {
-  const options = flattenFilterOptions(filter.options());
+  const options = flattenFilterOptions(tagFilterOptions(filter.options()));
   expect(options.map((option) => option.value)).toEqual(["1", "2", "3", "4", "5", "6"]);
   expect(options.find((option) => option.value === "3")?.chipLabel).toBe("颜色 / 红色 / 深红");
   expect(filter.visibleOption(8)).toBeUndefined();
   expect(options.find((option) => option.value === "999")?.label).toBeUndefined();
   expect(options.every((option) => !option.disabled)).toBe(true);
-  expect(createOmnidexTagFilter(createGameplayTagIndex(tags), []).options()).toEqual([]);
+  expect(createOmnidexTagFilter(createWebsiteTagIndex(tags), []).options()).toEqual([]);
 });
 
 test("从引用自动生成所有分支并隐藏空根", () => {
@@ -107,12 +109,12 @@ test("从引用自动生成所有分支并隐藏空根", () => {
     tag(5, "容器_杯", 4, "杯"),
     tag(6, "空根"),
   ];
-  const scoped = createOmnidexTagFilter(createGameplayTagIndex(policyTags), [
+  const scoped = createOmnidexTagFilter(createWebsiteTagIndex(policyTags), [
     { id: 20, tagIds: [2, 5] },
     { id: 21, tagIds: [] },
   ]);
 
-  const options = flattenFilterOptions(scoped.options());
+  const options = flattenFilterOptions(tagFilterOptions(scoped.options()));
   expect(options.map((option) => option.value)).toEqual(["1", "2", "4", "5"]);
   expect(options.find((option) => option.value === "2")?.chipLabel).toBe("颜色 / 红色");
   expect(options.find((option) => option.value === "5")).toMatchObject({
@@ -124,7 +126,7 @@ test("从引用自动生成所有分支并隐藏空根", () => {
 
 test("没有直接引用的根仍然可以匹配后代", () => {
   const policyTags = [tag(1, "颜色"), tag(2, "食材_红色", 1)];
-  const scoped = createOmnidexTagFilter(createGameplayTagIndex(policyTags), [
+  const scoped = createOmnidexTagFilter(createWebsiteTagIndex(policyTags), [
     { id: 30, tagIds: [2] },
   ]);
   expect(scoped.matches(30, ["1"], "and")).toBe(true);
@@ -139,7 +141,7 @@ test("缺译父节点不进入筛选，有译文的后代仍按完整标签关�
     tag(3, "叶", 2),
     tag(4, "另一语种缺译", 1),
   ];
-  const result = createOmnidexTagFilter(createGameplayTagIndex(labels, new Set([1, 3])), [
+  const result = createOmnidexTagFilter(createWebsiteTagIndex(labels, new Set([1, 3])), [
     { id: 10, tagIds: [3, 4] },
   ]);
   expect(flattenFilterOptions(result.options()).map(({ value }) => value)).toEqual(["1", "3"]);

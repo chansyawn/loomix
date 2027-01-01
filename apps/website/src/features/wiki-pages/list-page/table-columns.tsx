@@ -6,7 +6,7 @@ import { OverflowText } from "@/ui/components/overflow-text";
 interface ColumnField<T> {
   id: string;
   header: string;
-  value?: (record: T) => string | number | null;
+  value?: (record: T) => string | number | null | undefined;
 }
 
 export interface ListColumnMetadata<T = never> extends ColumnField<T> {
@@ -78,7 +78,7 @@ export function textColumn<T>(
   width: ListColumnWidth,
   value: (record: T) => string | number | null | undefined,
 ): ListColumn<T> {
-  return { id, header, width, cell: (record) => <TextCell value={value(record)} /> };
+  return { id, header, width, value, cell: (record) => <TextCell value={value(record)} /> };
 }
 
 export function numericColumn<T>(...args: Parameters<typeof textColumn<T>>): ListColumn<T> {

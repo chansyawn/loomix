@@ -80,7 +80,9 @@ export function FlowerLookup({
   selection: DyeSelection;
   onChange: (value: DyeSelection) => void;
 }) {
-  const [picker, setPicker] = useState<{ slot: FlowerSlot; target?: DyeGroup }>({ slot: "first" });
+  const [picker, setPicker] = useState<{ slot: FlowerSlot; target?: DyeGroup; keyword?: string }>({
+    slot: "first",
+  });
   const { slot, target } = picker;
   const { first, second, recipe } = selection;
   const results = flowerDyeingResults(data, first);
@@ -101,7 +103,9 @@ export function FlowerLookup({
           selection={selection}
           slot={slot}
           target={target}
-          onClearTarget={() => setPicker({ slot })}
+          keyword={picker.keyword ?? ""}
+          onKeywordChange={(keyword) => setPicker({ ...picker, keyword })}
+          onReset={() => setPicker({ slot })}
           onChoose={(flower) => {
             onChange(chooseFlower(data, selection, slot, flower));
             close();
@@ -111,7 +115,8 @@ export function FlowerLookup({
     >
       {(showPicker, compact) => {
         function pick(position: FlowerSlot, group?: DyeGroup) {
-          setPicker({ slot: position, target: group });
+          if (slot !== position || target?.id !== group?.id)
+            setPicker({ slot: position, target: group });
           showPicker();
         }
         return (

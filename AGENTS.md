@@ -20,7 +20,7 @@
 - 核对游戏事实、复核人工资料或调整收录范围，先按[游戏资料调查](.agents/skills/investigate-game-data/SKILL.md)查阅对应玩法的已有结论。修改提取与校验逻辑时遵循[提取要求与规范](tools/extraction/docs/extraction-requirements.md)。
 - 同步游戏数据按[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)执行。跨包数据和资源格式变更先查[共享数据契约](packages/schema/README.md)。
 - 开发网站先读[网站应用](apps/website/README.md)相应章节。修改文案或补译标签时遵循[多语言与审校要求](apps/website/README.md#多语言)。
-- 修改 UI 前先读[网站视觉设计](apps/website/DESIGN.md)，对照同类页面和共享组件，按[设计验收](apps/website/DESIGN.md#设计验收)交付。跨页面设计原则或组件用法变化时同步更新规范。
+- 规划、实现或审查网站界面与交互时，按[网站产品设计](.agents/skills/product-design/SKILL.md)判断方案和影响范围，依据[网站视觉设计](apps/website/DESIGN.md)选择组件和验收。仅改逻辑但会改变查询范围、默认选择或跳转结果时同样适用。
 
 ## 检查与测试
 

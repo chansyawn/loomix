@@ -1,7 +1,10 @@
-import { searchAliases } from "@loomix/schema/website-resources";
+import { hasCatalogItemDetail, searchAliases } from "@loomix/schema/website-resources";
 import { loadPageView } from "@/features/resources/page-view";
 import type { SeasonsData } from "@/features/seasons/data";
-import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
+import type { OmnidexIndex } from "../data/omnidex";
+import { distinguishTagOptions } from "../filters/tag-options";
+import { itemKindLabels } from "./kinds";
+import { tagFilterOptions } from "../filters/tag-labels";
 import { restoreOmnidexTagFilter } from "../filters/tags";
 import type { CollectionRewards } from "../rewards/data";
 import type { OmnidexSearch } from "./search";
@@ -35,7 +38,11 @@ export function projectOmnidexBrowse(
       };
     }),
     tags: {
-      roots,
+      roots: distinguishTagOptions(tagFilterOptions(roots), (value) =>
+        browseItems
+          .filter(({ id }) => ancestryByRecord.get(id)?.has(value))
+          .map(({ name, kind }) => ({ name, typeName: itemKindLabels[kind]() })),
+      ),
       ancestryByRecord: new Map(
         [...ancestryByRecord].flatMap(([id, values]) => {
           const visible = new Set([...values].filter((value) => visibleValues.has(value)));

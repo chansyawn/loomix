@@ -77,6 +77,8 @@ export function useZoomViewport({
       return;
     const steps = wheelSteps(event);
     if (!steps || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    // 独立地图缩到最小时，继续向下滚动可阅读图下内容。详情中的 Alt 缩放仍留在图内。
+    if (steps > 0 && zoom === min && !requireAlt) return;
     event.preventDefault();
     zoomAt((current) => current * 1.1 ** -steps, event);
   });

@@ -1,4 +1,4 @@
-import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { translatedLocales } from "@loomix/schema/common";
 import assert from "node:assert/strict";
 import path from "node:path";
 import type { Dataset } from "@loomix/schema/dataset";
@@ -23,7 +23,7 @@ export async function validatePackageWebsite(
   { project, tags }: ReturnType<typeof readProjector>,
 ) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
-  const translations = translatedWebsiteLocales.map((locale) => {
+  const translations = translatedLocales.map((locale) => {
     const expected = project(locale);
     assert.deepEqual(
       content.byLocale.get(locale)?.dataset,
@@ -42,10 +42,9 @@ export async function validatePackageWebsite(
   const { gameplayTags: originalTags, ...sealed } = dataset;
   assert.deepEqual(base, sealed, "Website resources must preserve the sealed game dataset");
   assert.deepEqual(
-    baseTags.tags.map((tag, index) => ({
-      ...tag,
-      displayName: originalTags.tags[index]?.displayName === null ? null : tag.displayName,
-    })),
+    baseTags.tags.map(({ displayNameSupplemented, ...tag }) =>
+      displayNameSupplemented ? { ...tag, displayName: null } : tag,
+    ),
     originalTags.tags,
     "网站标签必须保留客户端身份和层级",
   );

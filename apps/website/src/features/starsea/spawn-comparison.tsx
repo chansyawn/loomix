@@ -4,6 +4,7 @@ import { EntryLink } from "@/features/entry-relations/links";
 import { formatProbability } from "@/features/localization/probability";
 import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
 import { ReferenceBadge } from "@/features/wiki-pages/reference-badge";
+import { referenceNotes } from "@/features/wiki-pages/reference-notes";
 import { ComparisonTable } from "@/features/wiki-pages/comparison-table";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import {
@@ -29,7 +30,7 @@ export function SpawnDisclosure({ section, children }: { section: string; childr
           <AccordionTrigger>
             <AccordionTitle>{label}</AccordionTitle>
           </AccordionTrigger>
-          <ReferenceBadge subject={label} description={m.starsea_spawn_hint()} />
+          <ReferenceBadge subject={label} note={referenceNotes.creatureSpawns()} />
         </div>
         <AccordionContent>{children}</AccordionContent>
       </AccordionItem>

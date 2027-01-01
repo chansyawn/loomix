@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { atomicJson, verifyFiles } from "../workflow/manifest.ts";
 import { digest, filesWithin, inventory } from "../workflow/hashing.ts";
 import { readJson } from "../workflow/json.ts";

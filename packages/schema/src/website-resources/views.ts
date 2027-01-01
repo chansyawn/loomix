@@ -1,6 +1,12 @@
 import { z } from "zod";
+import { hasCatalogItemDetail } from "./catalog-detail.ts";
 import { VignetteSchema } from "../vignettes/index.ts";
-import { AbilitySchema } from "../neighbors/index.ts";
+import { FlowerCostsSchema } from "../hair-dyeing/index.ts";
+import {
+  AbilitySchema,
+  CommonUnlockSchema,
+  NeighborRewardEventSchema,
+} from "../neighbors/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
   AreaLoadSchema,
@@ -9,9 +15,7 @@ import {
   CookingMasterySchema,
   CropMarketRangeSchema,
   DiggingTriggerSchema,
-  GatheringProbabilityReferenceSchema,
-  hasCatalogItemDetail,
-  matchesGatheringActivity,
+  PlantCultivationSchema,
   RaritySchema,
   SellPriceSchema,
   ShopIdSchema,
@@ -22,9 +26,14 @@ import { LockedHourSchema, SpawnVariantSchema } from "../starsea/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
-import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
+import {
+  cardReferenceSchema,
+  IngredientTagGroupSchema,
+  omnidexTabPaths,
+  omnidexTabSchemas,
+} from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 99;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 103;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -226,38 +235,55 @@ const gatheringReward = hangoutReward.extend({
   aliases: z.string().array().optional(),
   card: cardReferenceSchema.optional(),
 });
-const gatheringBase = z.strictObject({
+const gatheringTarget = z.strictObject({
   id: IdSchema,
-  probabilityReference: GatheringProbabilityReferenceSchema,
-});
-const gatheringTarget = gatheringBase.extend({
-  activity: z.enum(["mining", "felling"]),
   name: z.string().min(1),
   image: z.string().nullable(),
   gatherCount: IdSchema,
 });
-const diggingRule = gatheringBase.extend({
+// 物品反查只带当前产物，仍需保留可能影响整个奖池的条件。
+const miningTarget = gatheringTarget.extend({
+  activity: z.literal("mining"),
+  hasSpecialDrops: z.literal(true).optional(),
+});
+const fellingTarget = gatheringTarget.extend({
+  activity: z.literal("felling"),
+  dailyCardLimit: IdSchema.optional(),
+});
+const diggingRule = z.strictObject({
+  id: IdSchema,
   activity: z.literal("digging"),
   trigger: DiggingTriggerSchema,
 });
+function hasDropCondition(
+  group: z.infer<typeof miningTarget | typeof fellingTarget | typeof diggingRule>,
+) {
+  if (group.activity === "mining") return group.hasSpecialDrops;
+  return group.activity === "felling" && group.dailyCardLimit !== undefined;
+}
 const rewardList = { rewards: gatheringReward.array().min(1) };
 const gatheringGroup = z
   .discriminatedUnion("activity", [
-    gatheringTarget.extend(rewardList),
+    miningTarget.extend(rewardList),
+    fellingTarget.extend(rewardList),
     diggingRule.extend(rewardList),
   ])
-  .refine(matchesGatheringActivity)
   .refine(
-    ({ rewards, probabilityReference }) =>
-      (!probabilityReference && rewards.every(({ probability }) => probability === null)) ||
-      (rewards.every(({ probability }) => probability !== null) && completeRewardChances(rewards)),
-    "采集概率应整组留空或合计为 1，有参考说明时必须提供概率",
+    (group) =>
+      (!hasDropCondition(group) &&
+        group.rewards.every(({ probability }) => probability === null)) ||
+      (group.rewards.every(({ probability }) => probability !== null) &&
+        completeRewardChances(group.rewards)),
+    "采集概率应整组留空或合计为 1，带掉落条件时必须提供概率",
   );
 const outcome = { quantity: IdSchema, probability: probability.nullable() };
 const gatheringSource = z
-  .discriminatedUnion("activity", [gatheringTarget.extend(outcome), diggingRule.extend(outcome)])
-  .refine(matchesGatheringActivity)
-  .refine((source) => !source.probabilityReference || source.probability !== null);
+  .discriminatedUnion("activity", [
+    miningTarget.extend(outcome),
+    fellingTarget.extend(outcome),
+    diggingRule.extend(outcome),
+  ])
+  .refine((source) => !hasDropCondition(source) || source.probability !== null);
 const gatheringSources = gatheringSource.array().min(1).optional();
 export type GatheringGroup = z.infer<typeof gatheringGroup>;
 export type GatheringSource = z.infer<typeof gatheringSource>;
@@ -342,18 +368,13 @@ const ingredientPrices = z
       Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
     "食材出售报价引用了未知货币",
   );
-const plantCultivation = z.enum([
-  "tree",
-  "fruitTree",
-  "shrub",
-  "flower",
-  "crop",
-  "largeCrop",
-  "unusualCrop",
-  "kingCrop",
-  "colorfulKingCrop",
-]);
-export type PlantCultivation = z.infer<typeof plantCultivation>;
+
+function distinctTags(tags: { id: number; name: string }[]) {
+  return (
+    new Set(tags.map((tag) => tag.id)).size === tags.length &&
+    new Set(tags.map((tag) => tag.name)).size === tags.length
+  );
+}
 
 const detailSchemas = {
   omnidex: detailRecord.extend({
@@ -372,7 +393,7 @@ const detailSchemas = {
         category: z.string(),
         detail: z.object({
           kind: z.string().optional(),
-          cultivation: plantCultivation.nullable().optional(),
+          cultivation: PlantCultivationSchema.nullable().optional(),
         }),
         memberRelations: z.object({
           groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
@@ -385,7 +406,17 @@ const detailSchemas = {
           category !== "plants" || detail.kind === "series" || detail.cultivation !== undefined,
         "单品植物详情缺少种植类型",
       ),
-    overview: z.object({ memberships: list }),
+    overview: z.object({
+      memberships: list,
+      otherTags: namedRecord
+        .extend({ filterable: z.literal(true) })
+        .array()
+        .refine(distinctTags, "其他标签重复或名称无法区分"),
+      ingredientTags: namedRecord
+        .extend({ group: IngredientTagGroupSchema })
+        .array()
+        .refine(distinctTags, "食材标签重复或名称无法区分"),
+    }),
     uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
     itemRelations: z
       .object({
@@ -399,14 +430,53 @@ const detailSchemas = {
       })
       .optional(),
     cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes, gatheringSources })).optional(),
+    rewards: z
+      .object({
+        exclusive: z
+          .union([
+            z.object({ kind: z.literal("clothing"), minBondLevel: IdSchema }),
+            z.object({ kind: z.enum(["set", "furniture", "recipe"]) }),
+          ])
+          .array()
+          .optional(),
+      })
+      .optional(),
     sell: sellQuote.array().optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
-    neighbor: namedRecord.extend({ bondLevels: list, stories: list }),
+    neighbor: namedRecord.extend({
+      bondLevels: z
+        .object({
+          level: IdSchema,
+          eventKinds: NeighborRewardEventSchema.shape.kind.array(),
+          unlocks: z
+            .discriminatedUnion("personal", [
+              CommonUnlockSchema.extend({
+                personal: z.literal(false),
+                additionalRequirement: z.null(),
+              }),
+              AbilitySchema.extend({ personal: z.literal(true) }),
+            ])
+            .array(),
+        })
+        .array(),
+      stories: list,
+    }),
     rewards: z.object({
       keepsakes: list,
-      exclusive: z.object({ clothing: list, titles: list }).nullable(),
+      exclusive: z
+        .object({
+          clothing: list,
+          titles: list,
+          furniture: z
+            .object({
+              eventHintId: IdSchema.optional(),
+              members: z.object({ cards: z.object({ inEventPool: z.boolean() }).array() }).array(),
+            })
+            .nullable(),
+        })
+        .nullable(),
     }),
     islets: list,
     vignettes: list,
@@ -549,6 +619,7 @@ const staticViewSchemas = {
   "shops/giftarium": shop,
   "flowers/index": list,
   "hair-dyeing/index": z.object({
+    flowerCosts: FlowerCostsSchema,
     colors: list,
     colorLabels: map,
     flowersById: map,

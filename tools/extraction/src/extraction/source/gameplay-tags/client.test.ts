@@ -74,3 +74,61 @@ test("枚举重复或被其他节点明确引用的键不参与推导", () => {
     candidate: "TagDisplayName_Red",
   });
 });
+
+const accessories = {
+  40001: { TagId: 40001, TagName: "服装", ParentId: 4294967295, EnumName: "Clothing" },
+  527973429: { TagId: 527973429, TagName: "手持饰品", ParentId: 40001, EnumName: "HandHeld" },
+  1730872725: {
+    TagId: 1730872725,
+    TagName: "手部饰品",
+    ParentId: 40001,
+    EnumName: "HandOrnaments",
+  },
+  1705670975: { TagId: 1705670975, TagName: "手套", ParentId: 1730872725, EnumName: "Gloves" },
+};
+const handheld = { nameInGame: { textId: "TagDisplayName_HandHeld" } };
+const hand = { nameInGame: { textId: "TagDisplayName_HandOrnaments" } };
+const displays = { 527973429: handheld, 1730872725: handheld };
+const labels = new Map([
+  ["TagDisplayName_HandHeld", "手持配饰"],
+  ["TagDisplayName_HandOrnaments", "手部饰品"],
+]);
+const lookup = { key: (key: string | null | undefined) => labels.get(key ?? "") ?? null };
+
+test("只修正错绑的手部饰品，按原枚举的专用键取词，内部保留原始键", () => {
+  const client = createClientGameplayTags(accessories, displays, lookup);
+  expect(client.index.get(1730872725).displayName).toBe("手部饰品");
+  expect(client.names.get(1730872725)).toEqual({
+    source: "corrected",
+    textId: hand.nameInGame.textId,
+    originalTextId: handheld.nameInGame.textId,
+  });
+  expect(client.index.get(527973429).displayName).toBe("手持配饰");
+  expect(client.names.get(527973429)?.source).toBe("direct");
+  expect(client.index.get(1705670975).parentId).toBe(1730872725);
+});
+
+test("上游修复、常规枚举回退已适用或修正依据变化时阻止沿用旧修正", () => {
+  for (const binding of [hand, {}])
+    expect(() =>
+      createClientGameplayTags(accessories, { ...displays, 1730872725: binding }, lookup),
+    ).toThrow("移除手部饰品修正");
+  expect(() => createClientGameplayTags(accessories, { ...displays, 40001: hand }, lookup)).toThrow(
+    "专用键已有其他引用",
+  );
+  expect(() =>
+    createClientGameplayTags(accessories, { ...displays, 40001: handheld }, lookup),
+  ).toThrow("绑定范围变化");
+  expect(() =>
+    createClientGameplayTags(
+      { ...accessories, 1705670975: { ...accessories[1705670975], ParentId: 40001 } },
+      displays,
+      lookup,
+    ),
+  ).toThrow("Gloves 身份或层级变化");
+  expect(() =>
+    createClientGameplayTags(accessories, displays, {
+      key: (key) => (key === hand.nameInGame.textId ? null : lookup.key(key)),
+    }),
+  ).toThrow("专用文本变化");
+});

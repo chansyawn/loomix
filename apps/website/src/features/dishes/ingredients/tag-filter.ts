@@ -1,3 +1,4 @@
+import { tagFilterOptions } from "@/features/omnidex/filters/tag-labels";
 import { m } from "@/paraglide/messages.js";
 import type { FilterGroup, FilterOption } from "@/features/omnidex/filters/filter-types";
 import { INGREDIENT_TAG_GROUPS, type IngredientTagGroupKey } from "./tag-filter-policy";
@@ -54,19 +55,16 @@ function buildOption(
   source: IngredientTagFilterSource,
   tag: IngredientTag,
   counts: IngredientTagCounts,
-  path: readonly string[],
 ): FilterOption {
-  const namePath = [...path, tag.name];
   const count = counts.get(tag.id) ?? 0;
   return {
     value: String(tag.id),
     label: tag.name,
-    chipLabel: namePath.join(" / "),
     count,
     disabled: count === 0,
     children: (source.childrenByParentId.get(tag.id) ?? [])
       .filter((id) => source.visibleIds.has(id))
-      .map((id) => buildOption(source, source.byId.get(id)!, counts, namePath)),
+      .map((id) => buildOption(source, source.byId.get(id)!, counts)),
   };
 }
 
@@ -84,8 +82,10 @@ export function ingredientFilterGroups(
     tree: true,
     selectionMode: "independent",
     ...(index === 0 ? { description: m.facet_hint() } : {}),
-    options: source.groupRootIds[config.key].map((id) =>
-      buildOption(source, source.byId.get(id)!, counts, []),
+    options: tagFilterOptions(
+      source.groupRootIds[config.key].map((id) =>
+        buildOption(source, source.byId.get(id)!, counts),
+      ),
     ),
   }));
 }

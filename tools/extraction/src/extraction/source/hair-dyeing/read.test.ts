@@ -98,3 +98,46 @@ test("混合发色参数、缺少区域文案或色组名称冲突时停止生�
   tables.textmap[100002] = { ...text, nameZh: "冲突名称" };
   expect(run).toThrow(/Conflicting dyeing group names for 262/);
 });
+
+test("按配置行的品质标识取量，排序与表序无关，重复、越界或零用量会阻止提取", ({
+  onTestFinished,
+}) => {
+  function read(costs: number[][]) {
+    const { inputs, tables, hairstyleIds, flowerIds, cleanup } = hairDyeingFixture(costs);
+    onTestFinished(cleanup);
+    return observeHairDyeing(
+      inputs,
+      tables,
+      [],
+      imageCollector([], new Map()),
+      hairstyleIds,
+      flowerIds,
+    );
+  }
+  const { data, proofs } = read([
+    [3, 7],
+    [1, 28],
+    [2, 4],
+  ]);
+  expect(data.flowerCosts).toEqual([
+    { rarity: 0, quantity: 28 },
+    { rarity: 1, quantity: 4 },
+    { rarity: 2, quantity: 7 },
+  ]);
+  expect(proofs.filter((p) => p.entity.collection === "hairDyeing.flowerCosts")).toContainEqual(
+    expect.objectContaining({
+      entity: { collection: "hairDyeing.flowerCosts", id: "0" },
+      fieldPath: "$",
+      sources: [expect.objectContaining({ table: 244, fields: [0, 2] })],
+    }),
+  );
+  for (const rows of [
+    [
+      [1, 5],
+      [1, 4],
+    ],
+    [[6, 1]],
+    [[1, 0]],
+  ])
+    expect(() => read(rows)).toThrow();
+});

@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./dataset-documents": "./src/dataset-documents.ts",
     "./environment": "./src/environment.ts",
+    "./lock": "./src/lock.ts",
+    "./ffmpeg": "./src/ffmpeg.ts",
     "./concurrency": "./src/concurrency.ts",
     "./website-resources": "./src/website-resources.ts",
     "./release": "./src/release-api.ts",

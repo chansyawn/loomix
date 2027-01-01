@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { createImageResolver } from "@loomix/schema/assets";
-import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { itemGiftPreferences, toNeighborsView } from "./view";
 import { neighborFixture } from "./fixture";
 import { addFixtureRecords } from "@/features/omnidex/data/fixture";
@@ -13,7 +13,7 @@ test("具体礼物按物品 ID 和偏好等级反查友邻，忽略同号标签�
   database.neighbors[1]!.gifts.favor = { itemIds: [107, 107], tagIds: [] };
   database.neighbors[3]!.gifts.love = { itemIds: [], tagIds: [107] };
   const image = createImageResolver(mapping);
-  const tagIndex = createGameplayTagIndex(gameplayTags.tags);
+  const tagIndex = createWebsiteTagIndex(gameplayTags.tags);
   expect(itemGiftPreferences(database, { id: 107, tagIds: [] }, tagIndex, image)).toMatchObject([
     { level: "love", neighbors: [{ id: 3, avatar: null, specified: true, tags: [] }] },
     {
@@ -43,7 +43,7 @@ test("各等级独立匹配直接标签和祖先，同级合并指定物品和�
     itemGiftPreferences(
       database,
       { id, tagIds },
-      createGameplayTagIndex(gameplayTags.tags),
+      createWebsiteTagIndex(gameplayTags.tags),
       createImageResolver(mapping),
     );
   expect(preferences(50, [4, 4])).toMatchObject([
@@ -71,7 +71,7 @@ function fixture() {
       value.database,
       value.mapping,
       value.catalog,
-      value.gameplayTags,
+      createWebsiteTagIndex(value.gameplayTags.tags),
       new Map([1, 2, 4].map((id) => [id, { file: `${id}.webp`, tone: "monochrome" }])),
     ),
   };
@@ -106,7 +106,12 @@ test("selects the same portrait for cards and detail, with a role illustration f
     ...mapping,
     images: mapping.images.filter((entry) => entry.assetId !== "favour"),
   };
-  const missingView = toNeighborsView(database, missingAssets, catalog, gameplayTags);
+  const missingView = toNeighborsView(
+    database,
+    missingAssets,
+    catalog,
+    createWebsiteTagIndex(gameplayTags.tags),
+  );
   expect(missingView.neighbors.map(({ portrait }) => portrait)).toEqual([role, role, null, null]);
 });
 
@@ -158,7 +163,12 @@ test("隐藏只有编号的任务，保留同级能力附加条件和章节，�
   neighbor.abilities[0].additionalRequirement = { description: "完成后续对话", taskId: 901 };
   neighbor.stories[0].unlockLevel = 2;
   neighbor.stories[0].readingReward = { itemId: 106, quantity: 17 };
-  const detail = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0];
+  const detail = toNeighborsView(
+    database,
+    mapping,
+    catalog,
+    createWebsiteTagIndex(gameplayTags.tags),
+  ).neighbors[0];
   expect(detail.bondLevels.find((entry) => entry.level === 2)).toMatchObject({
     conditions: [],
   });
@@ -197,7 +207,12 @@ test("隐藏任务编号时保留单线备忘标题和双路线中的再会条�
       ],
     },
   ];
-  const { neighbors } = toNeighborsView(database, mapping, catalog, gameplayTags);
+  const { neighbors } = toNeighborsView(
+    database,
+    mapping,
+    catalog,
+    createWebsiteTagIndex(gameplayTags.tags),
+  );
   expect(neighbors[0].bondLevels.flatMap((row) => row.conditions)).toEqual([
     { title: null, routes: ["主星", "星屿 · 与友邻再会"] },
     { title: "《寻物》", routes: [] },
@@ -274,8 +289,12 @@ test("喜好保留不可筛选的标签和没有详情的物品，仅对有效�
     },
   );
   database.neighbors[0].gifts.love = { tagIds: [3, 1], itemIds: [300, 301] };
-  const group = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0]
-    .preferences[0];
+  const group = toNeighborsView(
+    database,
+    mapping,
+    catalog,
+    createWebsiteTagIndex(gameplayTags.tags),
+  ).neighbors[0].preferences[0];
   expect(group.tags.map(({ id, filterable }) => [id, filterable])).toEqual([
     [3, true],
     [1, false],
@@ -303,12 +322,13 @@ test("多星球只列出已知的星系归属，缺失的个人资料留空", ()
 test("拒绝未知喜好标签并省略未收录的物品", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
   database.neighbors[0]!.gifts.love = { itemIds: [106, 999], tagIds: [999] };
-  expect(() => toNeighborsView(database, mapping, catalog, gameplayTags)).toThrow(
-    "Unknown GameplayTag 999",
-  );
+  expect(() =>
+    toNeighborsView(database, mapping, catalog, createWebsiteTagIndex(gameplayTags.tags)),
+  ).toThrow("Unknown GameplayTag 999");
   database.neighbors[0]!.gifts.love.tagIds = [1];
   expect(
-    toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0].preferences[0],
+    toNeighborsView(database, mapping, catalog, createWebsiteTagIndex(gameplayTags.tags))
+      .neighbors[0].preferences[0],
   ).toEqual({
     level: "love",
     name: "喜爱",
@@ -322,15 +342,75 @@ test("missing portrait assets do not fall back to a star illustration", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
   const starOnly = { images: mapping.images.filter((entry) => entry.assetId === "star") };
   expect(
-    toNeighborsView(database, starOnly, catalog, gameplayTags).neighbors[0].portrait,
+    toNeighborsView(database, starOnly, catalog, createWebsiteTagIndex(gameplayTags.tags))
+      .neighbors[0].portrait,
   ).toBeNull();
 });
 
 test("preserves story layout intent when illustrations cannot be resolved", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
-  const view = toNeighborsView(database, { ...mapping, images: [] }, catalog, gameplayTags);
+  const view = toNeighborsView(
+    database,
+    { ...mapping, images: [] },
+    catalog,
+    createWebsiteTagIndex(gameplayTags.tags),
+  );
   expect(view.neighbors[0].stories.map((story) => story.paragraphs[0])).toEqual([
     expect.objectContaining({ layout: "image-left", image: null }),
     expect.objectContaining({ layout: "image", image: null }),
   ]);
+});
+
+test("友邻奖励按事件门槛和个人奖组排入等级行，同级卡片事件合并展示，称号独立", () => {
+  const { database, mapping, catalog, gameplayTags } = neighborFixture();
+  const owner = database.neighbors[0]!;
+  owner.exclusiveRewards = {
+    furnitureCollectionId: 10,
+    inspoCardIds: [101],
+    recipeItemId: 102,
+    clothingItemIds: [103],
+    titleIds: [104, 105],
+  };
+  database.neighbors[1]!.exclusiveRewards = {
+    furnitureCollectionId: 12,
+    inspoCardIds: [],
+    recipeItemId: null,
+    clothingItemIds: [],
+    titleIds: [106, 107],
+  };
+  database.rewardEvents = [
+    { id: 6, kind: "inspoCard", minBondLevel: 4 },
+    { id: 7, kind: "inspoCard", minBondLevel: 4 },
+    { id: 16, kind: "recipe", minBondLevel: 3 },
+    { id: 17, kind: "clothing", minBondLevel: 5 },
+  ];
+  database.commonUnlocks.push({
+    unlockLevel: 7,
+    name: "专属称号",
+    description: null,
+    unlocksExclusiveTitles: true,
+  });
+  const tags = createWebsiteTagIndex(gameplayTags.tags);
+  const build = () => toNeighborsView(database, mapping, catalog, tags).neighbors;
+  const [first, second] = build();
+  const levels = first!.bondLevels;
+  expect(
+    levels
+      .filter((row) => row.eventKinds.length)
+      .map(({ level, eventKinds }) => [level, eventKinds]),
+  ).toEqual([
+    [3, ["recipe"]],
+    [4, ["inspoCard"]],
+    [5, ["clothing"]],
+  ]);
+  expect(levels.find((row) => row.level === 7)?.unlocks).toContainEqual(
+    expect.objectContaining({ unlocksExclusiveTitles: true }),
+  );
+  expect(second!.bondLevels.flatMap((row) => row.eventKinds)).toEqual([]);
+  database.rewardEvents[1]!.minBondLevel = 6;
+  expect(
+    build()[0]!
+      .bondLevels.filter((row) => row.eventKinds.includes("inspoCard"))
+      .map((row) => row.level),
+  ).toEqual([4, 6]);
 });

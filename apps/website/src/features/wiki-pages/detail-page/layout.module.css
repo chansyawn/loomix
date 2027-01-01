@@ -47,10 +47,6 @@
     min-height: var(--portrait);
     padding-inline-start: calc(var(--portrait) + 1rem);
   }
-
-  .pendingOverview {
-    display: none;
-  }
 }
 
 @variant @4xl/page {

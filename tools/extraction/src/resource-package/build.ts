@@ -1,12 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  WEBSITE_RESOURCE_FORMAT_VERSION,
-  translatedWebsiteLocales,
-} from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { resourcePackageRevision } from "./identity.ts";
-import { DATASET_FILE } from "../extraction/files.ts";
+import { writeDatasets } from "./datasets.ts";
 import { cacheRoot, repoRoot } from "../paths.ts";
 import {
   assertStageDestination,
@@ -23,7 +20,7 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { profileHash } from "../workflow/identity.ts";
 import { runProcess } from "../workflow/process.ts";
 import { writeJson } from "../workflow/json.ts";
-import { withLock } from "../workflow/lock.ts";
+import { withLock } from "@loomix/resources/lock";
 import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction/bundle.ts";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
@@ -31,7 +28,7 @@ import { installLocalResources } from "./install.ts";
 import { readProjector } from "./localization/project.ts";
 import { syncClientMessages } from "./localization/messages.ts";
 import { renderImages } from "./images.ts";
-import { renderVideos, videoEncoderIdentity } from "./videos.ts";
+import { renderVideos, videoEncoder } from "./videos.ts";
 import {
   assertPackageFileSet,
   validatePackageWebsite,
@@ -68,14 +65,14 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
   syncClientMessages(extractionDirectory, messages === "write");
   const implementation = await resourcePackageRevision();
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
-  const encoder = extraction.videos.length ? await videoEncoderIdentity() : null;
+  const encoder = extraction.videos.length ? await videoEncoder() : null;
   const resourcePackageId = digest({
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     extractionId,
     inputs: inputs.sha256,
     implementation,
-    encoder,
+    encoder: encoder?.identity ?? null,
     profileHash,
   });
   const destination = stageOutput("resource-package", resourcePackageId, extractionDirectory);
@@ -98,24 +95,12 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
       const posters = await renderVideos(staging, extraction, encoder);
       await renderImages(staging, extraction, posters);
       const projector = readProjector(extractionDirectory, extraction.dataset);
-      const translations = path.join(staging, "translations");
-      fs.mkdirSync(translations);
-      const base = path.join(translations, DATASET_FILE);
-      writeJson(base, {
-        ...extraction.dataset,
-        gameplayTags: projector.tags.byLocale.get("zh-CN")!,
-      });
-      for (const locale of translatedWebsiteLocales)
-        writeJson(path.join(translations, `${locale}.json`), {
-          dataset: projector.project(locale).dataset,
-        });
+      const website = path.join(staging, WEBSITE_RESOURCE_DIRECTORY);
+      writeDatasets(website, extraction.dataset, projector);
       await runProcess(process.execPath, [
         path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
-        path.join(staging, WEBSITE_RESOURCE_DIRECTORY),
-        base,
-        translations,
+        website,
       ]);
-      fs.rmSync(translations, { recursive: true });
 
       const { validation, files, websiteFiles } = await validatePackageWebsite(
         staging,
@@ -134,7 +119,7 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
         inputs,
         implementation,
         profileHash,
-        tools: { ...extraction.manifest.tools, ...encoder },
+        tools: { ...extraction.manifest.tools, ...encoder?.identity },
         outputs: [...websiteFiles, ...reports].sort((left, right) =>
           left.path < right.path ? -1 : left.path > right.path ? 1 : 0,
         ),

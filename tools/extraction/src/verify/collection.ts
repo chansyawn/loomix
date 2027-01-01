@@ -40,13 +40,6 @@ export function verifyProofSources(proof: CollectionEvidence, tables: Tables): v
         }),
       );
       add(roots.buffs, (row) => effectIds.has(tables.id(row)), [0, 1, 4, 10, 19]);
-    } else if (proof.field.startsWith("detail.treeDrops")) {
-      const tree = tables.rows(roots.treeGrowth).find((row) => tables.id(row) === proof.id);
-      if (tree) {
-        rows.push({ row: tree, fields: [0, 1, 2, 3, 5] });
-        const groupId = tables.uint(tree, 5);
-        add(roots.randomPools, (row) => tables.uint(row, 0) === groupId, [0, 1, 2, 3, 4, 5, 15]);
-      }
     }
   } else {
     add(roots.recipes, (row) => tables.uint(row, 4) === proof.id, [0, 2, 4, tastes]);
@@ -79,17 +72,13 @@ export function verifyProofSources(proof: CollectionEvidence, tables: Tables): v
   }
   if (proof.value !== null)
     for (const { row, fields } of new Map(
-      rows.map((entry) => [
-        `${entry.row.root}:${proof.field.startsWith("detail.treeDrops") ? entry.row.rowOffset : tables.id(entry.row)}`,
-        entry,
-      ]),
+      rows.map((entry) => [`${entry.row.root}:${tables.id(entry.row)}`, entry]),
     ).values())
       assert.ok(
         proof.sources.some(
           (source) =>
             source.table === row.root &&
             source.row === tables.id(row) &&
-            (!proof.field.startsWith("detail.treeDrops") || source.rowOffset === row.rowOffset) &&
             fields.every((field) => source.fields.includes(field)),
         ),
         "Complete joined source rows",

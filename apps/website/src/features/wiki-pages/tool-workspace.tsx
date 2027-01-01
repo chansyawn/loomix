@@ -27,16 +27,19 @@ export function ToolWorkspace({
   title,
   layout = "balanced",
   summary,
+  initialFocus,
   result,
   children,
 }: {
   title: string;
   layout?: WorkspaceLayout;
   summary?: ReactNode;
+  initialFocus?: "title" | "auto";
   result: ReactNode | ((closeResult: () => void) => ReactNode);
   children: ReactNode | ((showResult: () => void, compact: boolean) => ReactNode);
 }) {
   const panel = useRef<HTMLElement>(null);
+  const sheetTitle = useRef<HTMLSpanElement>(null);
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
   useLayoutEffect(() => {
@@ -101,10 +104,19 @@ export function ToolWorkspace({
           )}
           <SheetContent
             side="bottom"
+            initialFocus={initialFocus === "title" ? sheetTitle : undefined}
             className={cn("max-h-[90dvh]", typeof children === "function" && "h-[90dvh]")}
           >
             <SheetHeader>
-              <SheetTitle>{title}</SheetTitle>
+              <SheetTitle>
+                <span
+                  ref={sheetTitle}
+                  tabIndex={initialFocus === "title" ? -1 : undefined}
+                  className="rounded-sm focus-visible:control-focus"
+                >
+                  {title}
+                </span>
+              </SheetTitle>
             </SheetHeader>
             <SheetBody className="flex flex-col">{compact && details}</SheetBody>
           </SheetContent>

@@ -2,7 +2,6 @@ import type { GatheringSource } from "@loomix/schema/website-resources";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import { indexItemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
-import { sourceTreesForItem } from "@/features/plants/model";
 import {
   compactIngredientSellPrices,
   type IngredientSellQuotes,
@@ -10,16 +9,10 @@ import {
 import type { OmnidexDetailData } from "./data";
 import type { GiftBoxRelation } from "./gift-boxes";
 import type { OmnidexEntryDetail } from "./model";
-import { entrySummary, type EntrySummary } from "../data/entry";
-
-type CardSourceTree = EntrySummary & {
-  note?: string;
-};
 
 export type CardDetail = {
   purchase: ShopPurchaseQuotes[] | undefined;
   sell: ShopSellQuote[];
-  trees: CardSourceTree[];
   gatheringSources?: GatheringSource[];
   sourceGiftBoxes?: GiftBoxRelation[];
 };
@@ -49,10 +42,6 @@ export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryD
       sourceGiftBoxes: data.giftBoxes.byReward.get(id),
       purchase: data.view.purchaseQuotes.get(id),
       sell: quotes.get(id) ?? [],
-      trees: sourceTreesForItem(data.view.plants, id).map((tree) => ({
-        ...entrySummary(tree),
-        note: tree.note,
-      })),
     };
   }
   for (const id of ingredientIds) {

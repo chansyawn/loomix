@@ -16,7 +16,7 @@ export function isletTimeName(hour: Hour) {
 }
 
 export function IsletTime({ hour, compact }: { hour: Hour; compact?: boolean }) {
-  const Icon = hour === 0 ? MoonIcon : SunIcon;
+  const Icon = isletTime(hour) === "night" ? MoonIcon : SunIcon;
   const label = isletTimeName(hour);
   return (
     <span

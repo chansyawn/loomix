@@ -1,11 +1,12 @@
 import { pageScrollId } from "@/features/site-shell/page-scroll";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Fragment, useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { Key, ReactNode } from "react";
 import { gridGeometry, gridRow, initialGridHeight } from "./grid-layout";
 import type { CardSize, GridLayout } from "./grid-layout";
 import { useScrollGeometry } from "./use-scroll-geometry";
+import { useReturningGridRow } from "./use-list-focus";
 
 interface GridProps<T> {
   rows: T[];
@@ -16,6 +17,21 @@ interface GridProps<T> {
 
 type VirtualGridProps<T> = GridProps<T> & { cardSize: CardSize };
 
+function gridCards<T>(
+  rows: readonly T[],
+  getKey: GridProps<T>["getKey"],
+  renderCard: GridProps<T>["renderCard"],
+) {
+  return rows.map((row) => {
+    const key = getKey(row);
+    return (
+      <div key={key} data-list-row={key} className="contents [&_a]:scroll-my-1">
+        {renderCard(row)}
+      </div>
+    );
+  });
+}
+
 export function CardGrid<T>({
   rows,
   getKey,
@@ -25,9 +41,7 @@ export function CardGrid<T>({
 }: GridProps<T> & { minHeight?: string }) {
   return (
     <div className={layout.className} style={{ minHeight }}>
-      {rows.map((row) => (
-        <Fragment key={getKey(row)}>{renderCard(row)}</Fragment>
-      ))}
+      {gridCards(rows, getKey, renderCard)}
     </div>
   );
 }
@@ -84,6 +98,14 @@ function VirtualRows<T>({
     gap,
     overscan: 3,
   });
+  useReturningGridRow((key) => {
+    // 详情页改变窗口宽度后，旧的滚动位置可能已经对应其他卡片。
+    const index = rows.findIndex((row) => String(getKey(row)) === key);
+    if (index < 0) return;
+    const row = Math.floor(index / columns);
+    if (!virtualizer.getVirtualItems().some((item) => item.index === row))
+      virtualizer.scrollToIndex(row, { align: "center" });
+  });
   useLayoutEffect(() => {
     if (measured.current.width === width && measured.current.rowHeight === rowHeight) return;
     measured.current = { width, rowHeight };
@@ -105,9 +127,7 @@ function VirtualRows<T>({
             transform: `translateY(${row.start - scrollMargin}px)`,
           }}
         >
-          {gridRow(rows, row.index, columns).map((record) => (
-            <Fragment key={getKey(record)}>{renderCard(record)}</Fragment>
-          ))}
+          {gridCards(gridRow(rows, row.index, columns), getKey, renderCard)}
         </div>
       ))}
     </div>

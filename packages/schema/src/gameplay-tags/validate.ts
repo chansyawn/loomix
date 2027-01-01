@@ -11,6 +11,8 @@ export function validateGameplayTags(tags: readonly GameplayTag[]): ValidationIs
       issues.push({ code: "invalid_tag", path: ["gameplayTags", "tags", index], message });
     if (ids.has(tag.id)) issue(`Duplicate tag ID ${tag.id}`);
     if (names.has(tag.internalName)) issue(`Duplicate tag name ${tag.internalName}`);
+    if (tag.displayNameSupplemented && !tag.displayName?.trim())
+      issue("Supplemented gameplay tag requires a display name");
     ids.add(tag.id);
     names.add(tag.internalName);
     const seen = new Set<number>();

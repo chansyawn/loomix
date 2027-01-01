@@ -1,3 +1,4 @@
+import { createWebsiteTagIndex } from "@/features/omnidex/data/website-tags";
 import { expect, test } from "vite-plus/test";
 import { neighborFixture } from "./fixture";
 import { queryNeighbors } from "./query";
@@ -6,7 +7,9 @@ import { neighborsSearchSchema } from "./search";
 
 function view() {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
-  return projectNeighborList(toNeighborsView(database, mapping, catalog, gameplayTags));
+  return projectNeighborList(
+    toNeighborsView(database, mapping, catalog, createWebsiteTagIndex(gameplayTags.tags)),
+  );
 }
 
 test("匹配友邻名称、昵称、英文名和拼音", () => {

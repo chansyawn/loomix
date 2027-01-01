@@ -5,7 +5,7 @@ import { evidence } from "./adapters.ts";
 import type { NeighborEvidence, NeighborRecord } from "./types.ts";
 import { nullableText } from "./observations.ts";
 
-export function readUnlocks(tables: Tables, id: number, records: NeighborEvidence[]) {
+function readUnlocks(tables: Tables, id: number, records: NeighborEvidence[]) {
   return tables
     .rows(profile.roots.neighborUnlocks)
     .filter((row) => tables.uint(row, 1, 0) === id)
@@ -29,8 +29,20 @@ export function readUnlocks(tables: Tables, id: number, records: NeighborEvidenc
           status: value[field] === null ? "absent" : "confirmed",
           reasonCode: value[field] === null ? "ability_field_not_configured" : null,
         });
-      return value;
+      return { row, value };
     });
+}
+
+export function readCommonUnlocks(tables: Tables, records: NeighborEvidence[]) {
+  return readUnlocks(tables, 0, records).map(({ row, value }) => {
+    const unlocksExclusiveTitles = value.name === "专属称号";
+    if (unlocksExclusiveTitles) assert.equal(value.description, "可获得友邻专属称号");
+    records.push({
+      ...evidence("commonUnlocks", String(value.unlockLevel), row, [0, 1, 3, 4]),
+      fieldPath: "unlocksExclusiveTitles",
+    });
+    return { ...value, unlocksExclusiveTitles };
+  });
 }
 
 export function readAbilities(
@@ -43,7 +55,7 @@ export function readAbilities(
     .filter(
       (row) => tables.id(row) === id && tables.string(row, 4)?.startsWith(`NpcStar_Ability_${id}_`),
     );
-  const unlocks = readUnlocks(tables, id, records);
+  const unlocks = readUnlocks(tables, id, records).map(({ value }) => value);
   for (const row of rows) {
     const description = tables.text(row, 5);
     assert.ok(

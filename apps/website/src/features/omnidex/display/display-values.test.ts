@@ -1,5 +1,19 @@
 import { expect, it } from "vite-plus/test";
-import { cardSubtitle } from "./display-values";
+import { cardSubtitle, missingSortField } from "./display-values";
+import { areaLoadSubtitle } from "./area-load";
+
+it("只有非空结果的整个比较字段都缺值时才统一说明，零值仍可比较", () => {
+  const columns = [{ id: "areaLoad", value: (row: { load?: number | null }) => row.load }];
+  const unavailable = [{ load: null }, {}];
+  expect(missingSortField(unavailable, columns, "areaLoad-asc")).toBe("areaLoad");
+  expect(missingSortField([...unavailable, { load: 0 }], columns, "areaLoad-desc")).toBeUndefined();
+  expect(missingSortField([], columns, "areaLoad-asc")).toBeUndefined();
+  expect(missingSortField(unavailable, columns, "original")).toBeUndefined();
+  expect(missingSortField(unavailable, columns, "name-asc")).toBeUndefined();
+  expect(areaLoadSubtitle(0, "areaLoad-asc")).toBe("负荷 0");
+  expect(areaLoadSubtitle(undefined, "areaLoad-desc")).toBe("未提供");
+  expect(areaLoadSubtitle(null, "original")).toBeNull();
+});
 
 it("单品副标题略过空值和重复项，按展示顺序取前两个字段", () => {
   expect(cardSubtitle([null, undefined, "  "])).toBeUndefined();

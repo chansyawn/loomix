@@ -60,18 +60,18 @@ const plantsTab = z.strictObject({
 const dishesTab = z.strictObject({
   viewCounts: z.strictObject({ items: count, series: count, ingredients: count }),
 });
-const ingredientGroups = z.enum([
+export const IngredientTagGroupSchema = z.enum([
   "ingredientCategories",
   "ingredientColors",
   "ingredientQualities",
 ]);
 const ingredientTags = z.strictObject({
   tags: named
-    .extend({ internalName: label, parentId: IdSchema.nullable(), group: ingredientGroups })
+    .extend({ internalName: label, parentId: IdSchema.nullable(), group: IngredientTagGroupSchema })
     .array(),
   visibleIds: ids,
   tagIdsByItemId: z.tuple([IdSchema, ids]).array(),
-  groupRootIds: z.record(ingredientGroups, ids),
+  groupRootIds: z.record(IngredientTagGroupSchema, ids),
 });
 
 export const omnidexTabSchemas = {
@@ -79,7 +79,7 @@ export const omnidexTabSchemas = {
     view: z.literal("items"),
     rows: plantRow
       .extend({
-        classificationTags: choice.extend({ chipLabel: label.optional() }).array(),
+        classificationTags: choice.extend({ parentValue: label.optional() }).array(),
         group: choice.nullable(),
         originGalaxy: choice.array().nullable(),
         harvestCount: count.nullable(),

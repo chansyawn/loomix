@@ -176,12 +176,18 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
       name: "椅子卡甲",
       description: "绘有木椅的创想卡。\n用于学习制作木椅。",
       inspoBoxId: 10,
-      acquisitionHints: ["伐木"],
+      acquisitionHints: [{ sourceId: 130, label: "伐木" }],
     },
     { ...card, id: 3, name: "椅子卡乙", inspoBoxId: null },
-    { id: 4, kind: "plant", name: "银杏树", drops: [{ itemId: 2, source: "felling" }] },
-    { id: 5, kind: "plant", name: "其他树", drops: [{ itemId: 1, source: "fruit" }] },
+    { id: 4, kind: "plant", name: "银杏树" },
   );
+  catalog.gathering.push({
+    id: "felling:4",
+    activity: "felling",
+    itemId: 4,
+    gatherCount: 3,
+    rewards: [{ itemId: 2, quantity: 1, weight: 18 }],
+  });
   catalog.inspoBoxes.push({ id: 10, name: "椅子卡集", acquisitionHint: "星屿商店", image: null });
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const model = omnidexEntryDetail(data, 1);
@@ -192,7 +198,7 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
           {
             id: 2,
             description: "绘有木椅的创想卡。\n用于学习制作木椅。",
-            acquisitionHints: ["伐木"],
+            acquisitionHints: [{ sourceId: 130, label: "伐木" }],
             inspoBoxName: "椅子卡集",
             inspoBoxHint: "星屿商店",
           },
@@ -201,10 +207,12 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
       },
     },
   });
-  expect(omnidexCardDetails(data, model).cardDetails).toMatchObject({
-    2: { trees: [{ id: 4, name: "银杏树" }] },
-    3: { trees: [] },
-  });
+  const { cardDetails } = omnidexCardDetails(data, model);
+  expect(cardDetails[2]?.gatheringSources).toMatchObject([
+    { activity: "felling", id: 4, name: "银杏树", probability: 1 },
+  ]);
+  expect(cardDetails[3]?.gatheringSources).toBeUndefined();
+  expect(cardDetails[2]).not.toHaveProperty("trees");
 });
 
 test("共享目录为植物、种子和系列保留独立详情及公共字段", () => {

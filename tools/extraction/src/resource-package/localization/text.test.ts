@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { createFixture } from "../../extraction/source/neighbors/fixtures/tables.ts";
 import { fieldSource } from "../../extraction/evidence/table.ts";
 import { translationColumns } from "../../extraction/source/decode/textmap.ts";
-import { clientTranslation, uniqueTranslation } from "./text.ts";
+import { acquisitionHintTranslation, clientTranslation, uniqueTranslation } from "./text.ts";
 
 test("内联描述须匹配生物原文，出现独立文本来源后拒绝旧名单", ({ onTestFinished }) => {
   const fixture = createFixture({
@@ -64,5 +64,39 @@ test("同组译文冲突时报告语言、实体、字段和候选文本", () =>
   const address = "ja/hairDyeing.hairstyleConfigs/100/regions.0.name";
   expect(() => uniqueTranslation(["前髪", "後ろ髪"], address)).toThrow(
     `译文冲突：${address} (前髪 / 後ろ髪)`,
+  );
+});
+
+test("获取提示按来源 ID 取词，简中同名不串译、目标语言同名不合并", ({ onTestFinished }) => {
+  const fixture = createFixture({
+    631: [[153, { text: "完成友邻事件" }], [178, { text: "完成友邻事件" }], [100]],
+  });
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const hints = [
+    { sourceId: 178, label: "完成友邻事件" },
+    { sourceId: 153, label: "完成友邻事件" },
+    { sourceId: 100, label: null },
+  ];
+  const translate = acquisitionHintTranslation(tables, (entry, locale) => {
+    if (!entry || locale === "de") return null;
+    return locale === "it" ? "Evento" : `Event ${entry.index}`;
+  });
+  const address = "catalog.items/1";
+  expect(translate(hints, "en", address)).toEqual([
+    { sourceId: 178, label: "Event 1001" },
+    { sourceId: 153, label: "Event 1000" },
+    { sourceId: 100, label: null },
+  ]);
+  expect(translate(hints, "it", address)).toEqual([
+    { sourceId: 178, label: "Evento" },
+    { sourceId: 153, label: "Evento" },
+    { sourceId: 100, label: null },
+  ]);
+  expect(translate(null, "en", address)).toBeNull();
+  expect(() => translate(hints, "de", address)).toThrow("de/catalog.items/1/acquisitionHints/178");
+  expect(() => translate([{ sourceId: 999, label: null }], "en", address)).toThrow("未知获取提示");
+  expect(() => translate([{ sourceId: 153, label: "名称变化" }], "en", address)).toThrow(
+    "获取提示原文不符",
   );
 });

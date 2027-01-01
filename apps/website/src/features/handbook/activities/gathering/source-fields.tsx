@@ -10,7 +10,7 @@ import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { activityLabels } from "../model";
-import { gatheringTitle } from "./labels";
+import { gatheringReferenceKey, gatheringTitle } from "./labels";
 import { DropSummary } from "./rewards";
 import { groupGathering } from "./search";
 import { dropLocation, groupLocation } from "./location";
@@ -74,7 +74,7 @@ function SourceList({ item, sources }: { item: number; sources: GatheringSource[
     outcomes,
   }));
   const visible = expanded ? rows : rows.slice(0, initialCount);
-  const groups = groupGathering(visible, ({ source }) => source.probabilityReference);
+  const groups = groupGathering(visible, ({ source }) => gatheringReferenceKey(source));
   return (
     <div className="grid max-w-96 min-w-0 gap-1.5 py-1">
       {Array.from(groups, ([reason, entries]) => (
@@ -119,7 +119,7 @@ export function gatheringSourceFields(item: number, sources?: GatheringSource[])
         item={item}
         sources={entries.sort(
           (a, b) =>
-            Number(!!a.probabilityReference) - Number(!!b.probabilityReference) ||
+            Number(!!gatheringReferenceKey(a)) - Number(!!gatheringReferenceKey(b)) ||
             (b.probability ?? 0) - (a.probability ?? 0),
         )}
       />

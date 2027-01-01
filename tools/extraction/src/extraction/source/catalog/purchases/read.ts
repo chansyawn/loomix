@@ -182,6 +182,14 @@ export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
         ],
         tier ? fieldSource(tier, [0, 1, 2]) : fieldSource(row, [0, 10]),
       );
+      // 商品与商店未配置货币时，只有能核对游戏说明的报价才会用到这条依据。
+      if (payment.source.table === profile.roots.textmap) {
+        offer.currencyFromText = true;
+        prove("catalog.purchaseOffers", offer.id, "currencyFromText", [
+          fieldSource(row, [0, 11]),
+          payment.source,
+        ]);
+      }
       if (glenns) {
         const { sources, proof } = glennsQuoteSources(
           tables,
