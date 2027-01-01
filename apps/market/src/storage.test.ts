@@ -189,11 +189,11 @@ const catalog = marketCatalog({
   ],
   names: { 9: "桌子", 10: "服饰" },
 });
-function prepare() {
+function prepare(account: "cn" | "global" = "global") {
   const client = MarketClient.prototype;
   const collector = new Collector(
     store,
-    { key, cookie: "", account: "global", fingerprint: "v1", demo: false },
+    { key, cookie: "", account, fingerprint: "v1", demo: false },
     catalog,
     new AccountTasks(),
   );
@@ -225,10 +225,20 @@ function prepare() {
       });
     return base;
   });
-  vi.spyOn(console, "log").mockImplementation(() => {});
+  const logs = vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
-  return { collector, start, options, list };
+  const summaries = () =>
+    logs.mock.calls
+      .map(([entry]) => entry as unknown)
+      .filter(
+        (entry) =>
+          typeof entry === "object" &&
+          entry !== null &&
+          "event" in entry &&
+          entry.event === "market.collection",
+      );
+  return { collector, start, options, list, summaries };
 }
 function refreshQuery(category: RefreshQuery["category"] = "furniture"): RefreshQuery {
   const version = store.snapshot("asia", category)!.board.version;
@@ -500,12 +510,16 @@ test("缺角色只跳过该服，每轮重新发现角色，主会话失效和�
   start.mockRejectedValueOnce(new CollectionError("limited", now + 900000));
   await collector.runAll(6 * marketInterval);
   expect(store.db.kv.get("backoff")).toBe(now + 900000);
-  expect(store.start(7, "v1", Date.now())).toBeUndefined();
+  start.mockClear();
+  await collector.runAll(7 * marketInterval);
+  expect(start).not.toHaveBeenCalled();
   vi.advanceTimersByTime(700_000);
   start.mockRejectedValueOnce(new CollectionError("login"));
   await collector.runAll(8 * marketInterval);
   expect(store.db.kv.get("paused")).toBe(true);
-  expect(store.start(9, "v1", Date.now())).toBeUndefined();
+  start.mockClear();
+  await collector.runAll(9 * marketInterval);
+  expect(start).not.toHaveBeenCalled();
 });
 test("账号预算给手动操作预留容量，不同物品和区服共享额度", async () => {
   const { collector } = prepare();
@@ -563,4 +577,102 @@ test("等待菜市换轮时暂停账号或重置凭据，旧闹钟都不能继�
   await collector.retryCrops("europe");
   expect(start).not.toHaveBeenCalled();
   expect(store.nextDeadline()).toBeNull();
+});
+
+test("按账号汇总写入结果，单品补采、重试和重复定时事件不产生额外汇总", async () => {
+  const { collector, summaries, list } = prepare();
+  await collector.runAll(now);
+  await collector.runAll(now);
+  await collector.refresh(refreshQuery());
+  await collector.retryCrops("asia");
+  expect(summaries()).toEqual([
+    {
+      message: "market.collection global success",
+      event: "market.collection",
+      account: "global",
+      status: "success",
+      scheduledAt: new Date(now).toISOString(),
+      durationMs: 0,
+      servers: 4,
+      succeeded: 12,
+      failed: 0,
+      skipped: 0,
+    },
+  ]);
+  vi.advanceTimersByTime(marketInterval);
+  list.mockRejectedValueOnce(new CollectionError("upstream"));
+  await collector.runAll(Date.now());
+  expect(summaries()[1]).toMatchObject({
+    status: "partial",
+    reason: "upstream",
+    succeeded: 11,
+    failed: 1,
+    skipped: 0,
+  });
+  vi.advanceTimersByTime(marketInterval);
+  list.mockRejectedValue(new Error("sensitive details"));
+  await collector.runAll(Date.now());
+  expect(summaries()[2]).toMatchObject({ status: "failed", succeeded: 0, failed: 12, skipped: 0 });
+  expect(JSON.stringify(summaries())).not.toContain("sensitive details");
+});
+test("暂停和退避持续按调度时段上报，无额外上游访问，退避结束后恢复", async () => {
+  const { collector, start, summaries } = prepare();
+  start.mockRejectedValueOnce(new CollectionError("limited", now + 2 * marketInterval));
+  await collector.runAll(now);
+  expect(summaries()[0]).toMatchObject({
+    status: "backoff",
+    reason: "limited",
+    failed: 3,
+    skipped: 9,
+  });
+  vi.advanceTimersByTime(marketInterval);
+  await collector.runAll(Date.now());
+  await collector.runAll(Date.now());
+  expect(summaries()).toHaveLength(2);
+  expect(summaries()[1]).toMatchObject({ status: "backoff", succeeded: 0, failed: 0, skipped: 12 });
+  expect(start).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(marketInterval);
+  await collector.runAll(Date.now());
+  expect(summaries()[2]).toMatchObject({ status: "success" });
+  start.mockClear();
+  start.mockRejectedValueOnce(new CollectionError("session"));
+  for (const slot of [3, 4, 4]) {
+    vi.setSystemTime(now + slot * marketInterval);
+    await collector.runAll(Date.now());
+  }
+  expect(start).toHaveBeenCalledOnce();
+  expect(summaries()).toHaveLength(5);
+  expect(summaries()[3]).toMatchObject({ status: "paused", reason: "login_expired" });
+  expect(summaries()[4]).toMatchObject({
+    message: "market.collection global paused",
+    status: "paused",
+    reason: "login_expired",
+    skipped: 12,
+  });
+});
+
+test("国服中途登录失效保留已完成品类的计数，日志只含固定字段", async () => {
+  const { collector, list, summaries } = prepare("cn");
+  const original = list.getMockImplementation()!;
+  list.mockImplementation(async (server, category, id) => {
+    if (category === "furniture") throw new CollectionError("login");
+    vi.advanceTimersByTime(250);
+    return original(server, category, id);
+  });
+  await collector.runAll(now);
+  expect(summaries()).toEqual([
+    {
+      event: "market.collection",
+      message: "market.collection cn paused",
+      account: "cn",
+      status: "paused",
+      reason: "login_expired",
+      durationMs: 250,
+      scheduledAt: new Date(now).toISOString(),
+      servers: 1,
+      succeeded: 1,
+      failed: 2,
+      skipped: 0,
+    },
+  ]);
 });

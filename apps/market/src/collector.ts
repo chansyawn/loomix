@@ -8,7 +8,7 @@ import {
 } from "@loomix/schema/market";
 import { accountServers, type AccountSettings } from "./account.ts";
 import type { MarketCatalog } from "./catalog.ts";
-import { CollectionError, failure, MarketClient } from "./client.ts";
+import { CollectionError, failure, type Failure, MarketClient } from "./client.ts";
 import { demoCollection, demoItem } from "./demo.ts";
 import type { RefreshQuery } from "./request.ts";
 import { initialSession } from "./session.ts";
@@ -24,6 +24,8 @@ import type { MarketStorage } from "./storage.ts";
 import type { AccountTasks } from "./tasks.ts";
 
 const stops = new Set(["session", "login", "limited", "cancelled"]);
+
+type Progress = { succeeded: number; failed: number; reason?: Failure };
 
 export class Collector {
   private readonly store: MarketStorage;
@@ -76,41 +78,72 @@ export class Collector {
 
   async runAll(scheduled: number) {
     const { account, fingerprint } = this.settings;
-    const run = this.store.start(Math.floor(scheduled / marketInterval), fingerprint, Date.now());
+    const started = Date.now();
+    const run = this.store.start(Math.floor(scheduled / marketInterval), fingerprint, started);
     if (!run) return;
     const servers = accountServers(account);
     // 下一轮从本轮末服开始，有机会复用已选择的角色。
     const offset = -(run.slot % servers.length);
     const order = servers.slice(offset).concat(servers.slice(0, offset));
     const active = () => this.store.active(run);
+    const progress: Progress = { succeeded: 0, failed: 0 };
     try {
+      if (!this.store.canRefresh()) return;
       for (const [i, server] of order.entries()) {
-        const complete = new Set<MarketCategory>();
+        const before = progress.succeeded + progress.failed;
         try {
           await this.tasks.scheduled(async () => {
             if (!active() || !this.store.canRefresh()) throw new CollectionError("cancelled");
-            if (this.settings.demo) return this.sampleServer(active, server, complete);
+            if (this.settings.demo) return this.sampleServer(active, server, progress);
             await this.withRole(
               server,
               active,
-              (client) => this.sampleServer(active, server, complete, client),
+              (client) => this.sampleServer(active, server, progress, client),
               run.until,
             );
           });
         } catch (err) {
           if (!this.store.active(run)) return;
           const { reason } = failure(err);
+          progress.reason = reason;
+          const completed = progress.succeeded + progress.failed - before;
           const stop = stops.has(reason);
           for (const target of stop ? order.slice(i) : [server]) {
-            for (const category of marketCategories)
-              if (target !== server || !complete.has(category)) this.fail(target, category, reason);
+            const pending = marketCategories.slice(target === server ? completed : 0);
+            if (target === server) progress.failed += pending.length;
+            for (const category of pending) this.fail(target, category, reason);
           }
           if (stop) break;
         }
       }
     } finally {
+      if (!active()) progress.reason = "cancelled";
       this.store.finish(run);
+      this.logCollection(scheduled, started, servers.length, progress);
     }
+  }
+
+  private logCollection(scheduled: number, started: number, servers: number, progress: Progress) {
+    const { account } = this.settings;
+    const blocked = this.store.blockedStatus();
+    const { succeeded, failed } = progress;
+    const status = blocked ?? (!succeeded ? "failed" : progress.reason ? "partial" : "success");
+    const reason =
+      blocked === "paused" ? "login_expired" : blocked === "backoff" ? "limited" : progress.reason;
+    // message 供 Cloudflare SQL API 匹配，独立字段供 Workers Logs 筛选。
+    console.log({
+      message: `market.collection ${account} ${status}`,
+      event: "market.collection",
+      account,
+      status,
+      reason,
+      scheduledAt: new Date(scheduled).toISOString(),
+      durationMs: Date.now() - started,
+      servers,
+      succeeded,
+      failed,
+      skipped: servers * marketCategories.length - succeeded - failed,
+    });
   }
 
   async retryCrops(server: GameServer) {
@@ -192,7 +225,7 @@ export class Collector {
     const result = client
       ? await this.sample(active, client, server, category)
       : demoCollection(server, category, Date.now());
-    if (!(await this.store.save(active, server, result, this.settings.key))) return;
+    if (!(await this.store.save(active, server, result, this.settings.key))) return false;
     const { batchId, board, filterItemIds } = result.snapshot;
     if (filterItemIds)
       this.store.setDictionary(server, category, {
@@ -207,23 +240,30 @@ export class Collector {
       unmapped: result.unmapped,
       ...result.sample,
     });
+    return true;
   }
 
   private async sampleServer(
     active: () => boolean,
     server: GameServer,
-    complete: Set<MarketCategory>,
+    progress: Progress,
     client?: MarketClient,
   ) {
     for (const category of marketCategories) {
       try {
-        await this.collectCategory(active, server, category, client);
+        if (await this.collectCategory(active, server, category, client)) progress.succeeded++;
+        else {
+          // 写入时批次可能刚过期，不能因此取消其他品类的采集。
+          progress.failed++;
+          progress.reason ??= "cancelled";
+        }
       } catch (err) {
         const { reason } = failure(err);
         if (stops.has(reason) || !active()) throw err;
+        progress.failed++;
+        progress.reason ??= reason;
         this.fail(server, category, reason);
       }
-      complete.add(category);
     }
     if (client && !this.store.categories(server)) {
       const categories = await this.auxiliary(() => client.categories(server));

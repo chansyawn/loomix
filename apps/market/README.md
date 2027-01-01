@@ -52,4 +52,37 @@
 - **登录失效**　正常响应下保存会话更新。活动会话失效时尝试一次角色登录并复核。主登录失效或持续拒绝时暂停该账号。重新登录官方站，更新对应的 Cookie。下一轮调度识别凭据变化后清理旧会话、样本和暂停状态。仅重复输入相同的有效字段不会重置状态。
 - **停用与轮换**　停用会删除对应账号的密钥，下一轮调度清理旧数据。需要立即撤回匿名汇总时同时清除网站相关缓存。更换 `MARKET_KEY` 会重置两个账号，请在轮换前确认初始 Cookie 仍然可用。
 - **换轮等待**　空菜市按 30、60、120 秒间隔追加最多三次采集，复用到期清理闹钟，仅查询对应区服的作物。前端等待时按 8、15、30 秒间隔重读汇总，之后每 30 秒重读。GET 请求遇到临时网络错误或 502、503、504 时，在预算内重试一次，尊重 Retry-After。
-- **监测**　在 Workers 日志中关注「市集账号需要重新登录」「市集采集异常」「市集补采异常」。按品类核查「市集更新」中的时间、样本数与映射遗漏。连续两轮没有新样本时核对 Cron、角色和可用额度。命中上游限流时该账号自动退避。
+
+## 采集监控
+
+在 Cloudflare 的 Workers & Pages 中选择 `loomix-market`。通过 [Cron Events](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events) 核对调度是否触发，通过 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) 搜索 `market.collection` 核对实际采集结果。Cron 执行成功时账号也可能已暂停。
+
+每个已配置账号每个调度时段记录一条[采集汇总](src/collector.ts)。按 `account` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为计划区服数。`succeeded`、`failed`、`skipped` 按区服和品类计数。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。
+
+| 状态                | 排查方式                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `success`           | 采集完成。若连续两轮没有新样本，核对「市集更新」中的映射遗漏和样本数。                                                        |
+| `partial`、`failed` | 部分异常或全部失败。结合 `reason`、「市集采集异常」和「市集请求异常」定位区服和品类。`no_role` 时检查对应区服是否已创建角色。 |
+| `paused`            | 主登录失效。按[维护账号](#维护账号)更新对应 Cookie。                                                                          |
+| `backoff`           | 上游限流，等待自动退避结束。                                                                                                  |
+
+### 邮件告警
+
+上线并确认有汇总日志后，在 [Alerts → Monitors](https://developers.cloudflare.com/notifications/monitors/) 为每个已启用账号分别创建 Threshold 监控。选择账户范围、Custom SQL、默认执行间隔和 Email 收件人。以下停采查询使用 Manual 时间范围，替换账户 ID，国际服把消息中的 `cn` 换成 `global`。
+
+```sql
+SELECT COUNT(*) AS value
+FROM logs.workersLogs
+WHERE accountTag = '<ACCOUNT_TAG>'
+  AND timestamp >= NOW() - INTERVAL '20' MINUTE
+  AND scriptName = 'loomix-market'
+  AND message LIKE '%market.collection cn %'
+```
+
+| 监控     | 时间窗口 | 最后一行的过滤条件                                                                                    | 阈值   |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------- | ------ |
+| 停止上报 | 20 分钟  | 保持示例                                                                                              | `< 1`  |
+| 登录失效 | 15 分钟  | `AND message LIKE '%market.collection cn paused%'`                                                    | `>= 1` |
+| 采集异常 | 20 分钟  | `AND (message LIKE '%market.collection cn partial%' OR message LIKE '%market.collection cn failed%')` | `>= 3` |
+
+保存前用预览确认正常时停采查询有计数，临时换成不存在的账号时返回一行数值 0。无返回行或查询失败不会触发零值告警。阈值统计窗口内的日志量，不能保证连续失败。停用账号前关闭对应监控。若停止上报但 Cron 正常，先检查账号配置、日志采样和账户日志额度。

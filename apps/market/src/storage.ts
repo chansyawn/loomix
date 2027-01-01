@@ -31,10 +31,12 @@ export class MarketStorage {
   matches(fingerprint: string) {
     return this.db.kv.get<string>("fingerprint") === fingerprint;
   }
+  blockedStatus() {
+    if (this.db.kv.get<boolean>("paused")) return "paused";
+    if ((this.db.kv.get<number>("backoff") ?? 0) > Date.now()) return "backoff";
+  }
   canRefresh() {
-    return (
-      !this.db.kv.get<boolean>("paused") && (this.db.kv.get<number>("backoff") ?? 0) <= Date.now()
-    );
+    return !this.blockedStatus();
   }
   reset(fingerprint?: string) {
     const state = this.db.kv;
@@ -69,11 +71,8 @@ export class MarketStorage {
     if (prev && slot < prev.slot) return;
     if (!this.matches(fingerprint)) this.reset(fingerprint);
     this.expire(now);
-    if (
-      (prev && prev.fingerprint === fingerprint && (slot <= prev.slot || prev.until > now)) ||
-      !this.canRefresh()
-    )
-      return;
+    // 暂停和退避也领取时段，保证重复投递时只记一次账号状态。
+    if (prev && prev.fingerprint === fingerprint && (slot <= prev.slot || prev.until > now)) return;
     const run = {
       slot,
       fingerprint,
