@@ -59,7 +59,7 @@ export function RefreshOffer({ list }: { list: OfferList }) {
           disabled={!board.canRefresh || pending || cooling}
           focusableWhenDisabled
           aria-busy={pending}
-          className="aria-disabled:pointer-events-auto aria-disabled:cursor-not-allowed"
+          className="aria-disabled:pointer-events-auto! aria-disabled:cursor-not-allowed"
           render={<TooltipTrigger {...triggerProps} render={<button />} />}
           onClick={submit}
         >
