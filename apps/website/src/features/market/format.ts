@@ -1,4 +1,11 @@
-import type { CropItem, MarketOffer, ShopCategory, ShopItem } from "@loomix/schema/market";
+import {
+  compareMarketOffers,
+  type CropItem,
+  type MarketCategory,
+  type MarketOffer,
+  type ShopCategory,
+  type ShopItem,
+} from "@loomix/schema/market";
 import type { MarketCrop } from "@loomix/schema/website-resources";
 import type { OmnidexCategory } from "@/features/omnidex/category";
 import type { ShopRow } from "@/features/shops/data";
@@ -43,9 +50,10 @@ export function offerSummary(quote: CropItem | ShopItem | undefined, codes: bool
   return { price: price ?? null, count: count ?? 0 };
 }
 
-export function sortCropOffers(rows: readonly MarketOffer[], ascending: boolean) {
-  const direction = ascending ? 1 : -1;
-  return [...rows].sort(
-    (a, b) => direction * (a.price - b.price) || Number(!!b.visitCode) - Number(!!a.visitCode),
-  );
+export function sortOffers(
+  rows: readonly MarketOffer[],
+  category: MarketCategory,
+  ascending: boolean,
+) {
+  return [...rows].sort((a, b) => compareMarketOffers(a, b, category, ascending));
 }

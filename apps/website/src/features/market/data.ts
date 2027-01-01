@@ -3,7 +3,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { activeOffers, updateOverview, boardTiming, retryTime, validOfferPage } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import type { GameServer } from "@loomix/schema/game-servers";
-import { offerSummary, sortCropOffers, type SelectedItem } from "./format";
+import { offerSummary, sortOffers, type SelectedItem } from "./format";
 import {
   marketPrefix,
   type CropOverview,
@@ -321,11 +321,11 @@ export function useOfferList(
   const result = useOffers(url, until, codes, mismatch, stamp);
   const quote = board.items.find((row) => row.itemId === item.id);
   const rows = result?.data?.offers;
-  const crop = item.category === "crops";
-  const offers = crop && rows ? sortCropOffers(rows, ascending) : rows;
+  const offers = rows && sortOffers(rows, item.category, ascending);
   const summary = offerSummary(quote, codes);
   const best = ascending ? offers?.at(-1) : offers?.[0];
   return {
+    server,
     item,
     codes,
     ascending,

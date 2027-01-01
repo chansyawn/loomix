@@ -1,6 +1,6 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { marketInterval } from "@loomix/schema/market";
+import { marketInterval, marketUpdatedAt } from "@loomix/schema/market";
 import { marketCatalog } from "./catalog.ts";
 import { MarketClient, CollectionError } from "./client.ts";
 import { AccountTasks } from "./tasks.ts";
@@ -99,9 +99,12 @@ test("整批过期时先拒绝读取，再由清理任务同时删除汇总和�
   );
   expect(await store.candidates("europe", "clothing", version, key)).toEqual([]);
   expect(await store.candidates("asia", "clothing", "old", key)).toEqual([]);
-  expect(db.prepare("SELECT summary FROM batches").get()!.summary).not.toMatch(
-    /DEMO-|test-|nickname|publishId|visitCode|uid/,
-  );
+  const summary = db.prepare("SELECT summary FROM batches").get()!.summary;
+  expect(summary).not.toMatch(/Demo |test-|nickname|publishId|visitCode|uid/);
+  for (const { uid, visitCode } of sample.candidates) {
+    expect(summary).not.toContain(uid);
+    if (visitCode) expect(summary).not.toContain(visitCode);
+  }
   expect(db.prepare("SELECT data FROM offers").get()!.data).toBeInstanceOf(Uint8Array);
   const end = Date.parse(sample.snapshot.board.refreshEndAt!);
   expect(store.nextDeadline()).toBe(end);
@@ -303,9 +306,33 @@ test("定时与手动补采在批次内累积，空样本和采集失败不覆�
   expect((await offers()).some((row) => row.uid === "a")).toBe(false);
   batch++;
   await regular(4, [crop("e", 9, "")]);
+  expect(current().checkedAt).toEqual({});
   expect(current().items).toEqual([expect.objectContaining({ publisherCount: 1, maxPrice: 9 })]);
   expect(await offers()).toMatchObject([{ uid: "e" }]);
   expect(store.snapshot("asia", "furniture")?.board.items).toHaveLength(1);
+});
+
+test("临近常规采集的补采在同批换版后继续冷却，单品更新时间取两次采集的较新值", async () => {
+  const { collector, options } = prepare();
+  await collector.runAll(now);
+  const current = () => store.snapshot("asia", "furniture")!.board;
+  const original = current().asOf;
+  vi.setSystemTime(now + marketInterval - 10_000);
+  const checked = new Date(Date.now()).toISOString();
+  await collector.refresh(refreshQuery());
+  expect(marketUpdatedAt(current(), 9)).toBe(checked);
+  expect(marketUpdatedAt(current())).toBe(original);
+  expect(marketUpdatedAt(current(), 10)).toBe(original);
+  vi.setSystemTime(now + marketInterval);
+  await collector.runAll(Date.now());
+  expect(current().checkedAt[9]).toBe(checked);
+  expect(marketUpdatedAt(current(), 9)).toBe(new Date(Date.now()).toISOString());
+  options.mockClear();
+  await collector.refresh(refreshQuery());
+  expect(options).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(20_000);
+  await collector.refresh(refreshQuery());
+  expect(options).toHaveBeenCalledOnce();
 });
 
 test("国际服每轮复查上次末服，连续四轮让每服各优先一次", async () => {

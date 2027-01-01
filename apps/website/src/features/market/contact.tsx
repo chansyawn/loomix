@@ -6,10 +6,22 @@ import { Input } from "@/ui/components/input";
 import { Popover, PopoverContent, PopoverTitle } from "@/ui/components/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { TableCell } from "@/ui/components/table";
+import { cn } from "@/ui/lib/utils";
 import { codeDeadline } from "./validity";
 import styles from "./offers.module.css";
 
-function CopyContact({ label, value, until }: { label: string; value: string; until: string }) {
+function CopyContact({
+  kind,
+  value,
+  until,
+}: {
+  kind: "visitCode" | "uid";
+  value: string;
+  until: string;
+}) {
+  const isCode = kind === "visitCode";
+  const label = isCode ? m.market_visit_code() : "UID";
+  const valueClass = isCode ? "font-mono" : "tabular-nums";
   const button = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<"copied" | "manual">();
   const copied = status === "copied";
@@ -44,7 +56,7 @@ function CopyContact({ label, value, until }: { label: string; value: string; un
           closeOnClick={false}
           onClick={copy}
         >
-          <bdi className={styles.full}>{value}</bdi>
+          <bdi className={cn(styles.full, valueClass)}>{value}</bdi>
           <span className={styles.compact}>{label}</span>
           <Icon aria-hidden className="size-3.5 shrink-0" />
           {copied && (
@@ -58,7 +70,7 @@ function CopyContact({ label, value, until }: { label: string; value: string; un
             m.market_copied()
           ) : (
             <>
-              <span>{label}</span> <bdi>{value}</bdi>
+              <span>{label}</span> <bdi className={valueClass}>{value}</bdi>
             </>
           )}
         </TooltipContent>
@@ -76,6 +88,7 @@ function CopyContact({ label, value, until }: { label: string; value: string; un
               readOnly
               value={value}
               aria-label={label}
+              variant={isCode ? "code" : "tabular"}
               className="select-all"
               onFocus={(event) => event.currentTarget.select()}
             />
@@ -92,7 +105,7 @@ export function ContactCells({ offer, until }: { offer: MarketOffer; until: stri
       <TableCell>
         {offer.visitCode ? (
           <CopyContact
-            label={m.market_visit_code()}
+            kind="visitCode"
             value={offer.visitCode}
             until={codeDeadline(offer, until)}
           />
@@ -101,7 +114,7 @@ export function ContactCells({ offer, until }: { offer: MarketOffer; until: stri
         )}
       </TableCell>
       <TableCell>
-        <CopyContact label="UID" value={offer.uid} until={until} />
+        <CopyContact kind="uid" value={offer.uid} until={until} />
       </TableCell>
     </>
   );

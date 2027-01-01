@@ -30,7 +30,8 @@ export async function accountSettings(env: AccountEnv, account: Account) {
       account,
       demo: true,
       key: await sessionKey(btoa("0".repeat(32))),
-      fingerprint: "demo",
+      // 演示 UID 规则变更后重建本地样本，避免热更新时新旧发布者在同一批次重复计数。
+      fingerprint: "demo-v2",
       cookie: "",
     };
   if (env.MARKET_MODE !== "live") throw new Error("市集数据来源必须为 demo 或 live");

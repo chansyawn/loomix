@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { MarketOffer } from "@loomix/schema/market";
+import type { GameServer } from "@/features/game-server/servers";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { Button } from "@/ui/components/button";
@@ -16,9 +17,9 @@ import { Money } from "@/features/shops/price-values";
 import type { useOfferList } from "./data";
 import type { SelectedItem } from "./format";
 import { ContactCells } from "./contact";
-import { ContactDeadline } from "./display";
 import { Skeleton } from "@/ui/components/skeleton";
 import { CropPrice } from "./prices";
+import { useSeenTimes, SeenTime } from "./seen-time";
 import styles from "./offers.module.css";
 
 type List = ReturnType<typeof useOfferList>;
@@ -27,10 +28,14 @@ function OfferRow({
   item,
   offer,
   until,
+  server,
+  seen,
 }: {
   item: SelectedItem;
   offer: MarketOffer;
   until: string;
+  server: GameServer;
+  seen?: { relative: string; exact: string };
 }) {
   return (
     <TableRow>
@@ -43,10 +48,10 @@ function OfferRow({
           offer.price.toLocaleString(getLocale())
         )}
       </TableCell>
-      <TableCell>
-        <bdi>{offer.nickname}</bdi>
-      </TableCell>
       <ContactCells offer={offer} until={until} />
+      <TableCell>
+        {seen ? <SeenTime server={server} time={offer.lastSeenAt} {...seen} /> : "—"}
+      </TableCell>
     </TableRow>
   );
 }
@@ -95,9 +100,9 @@ export function offerSlots(count: number) {
 function OfferSkeletonRows({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => (
     <TableRow key={i} aria-hidden>
-      {["60%", "75%", "65%", "85%"].map((width) => (
+      {["60%", "65%", "75%", "70%"].map((width) => (
         <TableCell key={width}>
-          <Skeleton className="h-3 in-[td:nth-child(n+3)]:mx-auto" style={{ width }} />
+          <Skeleton className="h-3" style={{ width }} />
         </TableCell>
       ))}
     </TableRow>
@@ -107,16 +112,13 @@ function OfferSkeletonRows({ count }: { count: number }) {
 function OfferColumns({
   crop,
   ascending,
-  until,
   onSort,
 }: {
   crop: boolean;
   ascending?: boolean;
-  until?: string;
   onSort?: () => void;
 }) {
   const header = useRef<HTMLTableSectionElement>(null);
-  const deadline = until ? <ContactDeadline until={until} /> : <span className="size-6 shrink-0" />;
   useLayoutEffect(() => {
     const head = header.current;
     const container = head?.closest<HTMLElement>('[data-slot="table-container"]');
@@ -150,8 +152,15 @@ function OfferColumns({
                 disabled={!onSort}
                 title={ascending ? m.descending() : m.ascending()}
                 onClick={() => {
-                  // 只有表头单元格吸顶。按表头原位置滚动，已在表格开头时保持页面不动。
-                  header.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  // 仅在表头已吸顶时回到第一条报价，避免排序时把上方筛选器滚出视口。
+                  const head = header.current;
+                  const table = head?.closest("table");
+                  if (
+                    head &&
+                    table &&
+                    head.getBoundingClientRect().top > table.getBoundingClientRect().top
+                  )
+                    table.scrollIntoView({ block: "start", inline: "nearest" });
                   onSort?.();
                 }}
               >
@@ -163,22 +172,16 @@ function OfferColumns({
               m.shop_purchase_price()
             )}
           </TableHead>
-          <TableHead scope="col">{m.market_nickname()}</TableHead>
           <TableHead colSpan={2} scope="colgroup" className={styles.compact}>
-            <span className="inline-flex items-center">
-              {m.market_tap_to_copy()}
-              {deadline}
-            </span>
+            {m.market_tap_to_copy()}
           </TableHead>
           <TableHead scope="col" className={styles.full}>
             {m.market_visit_code()}
           </TableHead>
           <TableHead scope="col" className={styles.full}>
-            <span className="inline-flex items-center">
-              UID
-              {deadline}
-            </span>
+            UID
           </TableHead>
+          <TableHead scope="col">{m.market_seen()}</TableHead>
         </TableRow>
       </TableHeader>
     </>
@@ -207,7 +210,8 @@ export function OfferTable({
   showAll: () => void;
   slots?: number;
 }) {
-  const { item, offers, ascending, result, until } = list;
+  const { server, item, offers, ascending, result, until } = list;
+  const times = useSeenTimes(offers, server);
   const loading = !result;
 
   return (
@@ -222,18 +226,20 @@ export function OfferTable({
           : undefined,
       }}
     >
-      <OfferColumns
-        crop={item.category === "crops"}
-        ascending={ascending}
-        until={until}
-        onSort={onSort}
-      />
+      <OfferColumns crop={item.category === "crops"} ascending={ascending} onSort={onSort} />
       <TableBody key={list.key}>
         {loading ? (
           <OfferSkeletonRows count={slots ?? offerSlots(list.count)} />
         ) : offers?.length ? (
           offers.map((offer) => (
-            <OfferRow key={offer.uid} item={item} offer={offer} until={until} />
+            <OfferRow
+              key={offer.uid}
+              item={item}
+              offer={offer}
+              until={until}
+              server={server}
+              seen={times.get(offer.lastSeenAt)}
+            />
           ))
         ) : (
           <TableRow>

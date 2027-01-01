@@ -204,4 +204,13 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
   expect(updateOverview(next, { ...result, item: null })).toMatchObject({
     clothing: { items: board.items },
   });
+  const regular = new Date(now + 20_000).toISOString();
+  const newer = {
+    ...data,
+    clothing: { ...board, asOf: regular, checkedAt: { [item.itemId]: checked } },
+  };
+  expect(updateOverview(newer, result)).toBeUndefined();
+  expect(updateOverview(newer, { ...result, asOf: regular })).toMatchObject({
+    clothing: { checkedAt: { [item.itemId]: checked } },
+  });
 });

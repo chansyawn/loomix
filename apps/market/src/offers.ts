@@ -1,4 +1,5 @@
 import {
+  compareMarketOffers,
   cropPageSize,
   offerPageSize,
   type CropQuotes,
@@ -8,12 +9,6 @@ import {
 import type { Candidate } from "./snapshot.ts";
 import type { OfferQuery } from "./request.ts";
 
-function codedFirst(a: Candidate, b: Candidate) {
-  return Number(!!b.visitCode) - Number(!!a.visitCode);
-}
-function stable(a: Candidate, b: Candidate) {
-  return a.uid.localeCompare(b.uid) || (a.goodsId ?? 0) - (b.goodsId ?? 0);
-}
 function publicOffer({
   uid,
   nickname,
@@ -37,11 +32,7 @@ export function offerPage(
     (row) => (!itemId || row.itemId === itemId) && (!onlyWithCode || row.visitCode),
   );
   const crop = category === "crops";
-  rows.sort(
-    crop
-      ? (a, b) => a.itemId - b.itemId || b.price - a.price || codedFirst(a, b) || stable(a, b)
-      : (a, b) => codedFirst(a, b) || a.price - b.price || stable(a, b),
-  );
+  rows.sort((a, b) => a.itemId - b.itemId || compareMarketOffers(a, b, category));
   const seen = new Set<string>();
   const distinct = rows.filter((row) => {
     const key = `${row.itemId}:${row.uid}`;
@@ -52,9 +43,7 @@ export function offerPage(
   const base = { server, version, page, asOf, contactUntil };
   if (query.kind === "quotes") {
     if (query.asc)
-      distinct.sort(
-        (a, b) => a.itemId - b.itemId || a.price - b.price || codedFirst(a, b) || stable(a, b),
-      );
+      distinct.sort((a, b) => a.itemId - b.itemId || compareMarketOffers(a, b, category, true));
     const end = page * cropPageSize;
     return {
       ...base,

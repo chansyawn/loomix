@@ -1,5 +1,6 @@
 import {
   marketInterval,
+  marketUpdatedAt,
   type CropItem,
   type CropOverview,
   type ShopBoard,
@@ -113,7 +114,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   )
     return problem("refresh_required");
   const read = q.kind === "refresh" ? { ...q, kind: "offers" as const, page: 1 } : q;
-  const asOf = itemId ? (current.checkedAt[itemId] ?? current.asOf) : current.asOf;
+  const asOf = marketUpdatedAt(current, itemId)!;
   const page = offerPage(read, rows, asOf, current.contactUntil);
   if (q.kind === "refresh")
     return json({

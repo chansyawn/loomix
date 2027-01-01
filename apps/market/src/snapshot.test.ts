@@ -194,6 +194,37 @@ test("先筛选再按发布者选优，菜市第二位留给最高有码报价�
   );
   expect(table.offers.map((x) => x.price)).toEqual([37, 38, 39, 40, 95]);
 });
+test("同价且星空码条件相同时，按最近采集时间排序后再分页", () => {
+  const offers = (id: 1 | 101) => {
+    const category = id === 1 ? "crops" : "clothing";
+    const group = (time: number, ...uids: string[]) =>
+      collect(
+        "asia",
+        category,
+        [list(...uids.map((uid) => row(id, 12, uid, "code")))],
+        catalog,
+        time,
+      ).candidates;
+    return [...group(now, "A", "B"), ...group(now + 1000, "D", "C")];
+  };
+  for (const category of ["crops", "clothing"] as const) {
+    const crop = category === "crops";
+    const rows = offers(crop ? 1 : 101);
+    const q = { ...selection, kind: "offers", category, itemId: crop ? 1 : 9 } as const;
+    expect(offerPage(q, rows, "start", "end").offers.map((o) => o.uid)).toEqual(["C", "D", "A"]);
+    expect(offerPage({ ...q, page: 2 }, rows, "start", "end").offers.map((o) => o.uid)).toEqual([
+      "B",
+    ]);
+  }
+  const quotes = { ...selection, kind: "quotes", asc: true, category: "crops" } as const;
+  expect(offerPage(quotes, offers(1), "start", "end").offers.map((o) => o.uid)).toEqual([
+    "C",
+    "D",
+    "A",
+    "B",
+  ]);
+});
+
 test("常规采集延迟不截断报价和联系方式，官方批次到期后全部失效", () => {
   const rows = list(row(1, 12, "A", "demo"));
   const { snapshot } = collect("asia", "crops", [rows], catalog, now);

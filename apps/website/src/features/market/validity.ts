@@ -1,6 +1,7 @@
 import {
   marketPrefix,
   marketInterval,
+  marketUpdatedAt,
   type MarketBoard,
   type CropQuotes,
   type ItemOffers,
@@ -101,7 +102,7 @@ export function updateOverview(data: CropOverview | ShopOverview, page: Refreshe
     board.version !== version ||
     board.contactUntil !== page.contactUntil ||
     !board.asOf ||
-    asOf < (board.checkedAt[itemId] ?? board.asOf)
+    asOf < marketUpdatedAt(board, itemId)!
   )
     return;
   const items = board.items.filter((row) => row.itemId !== itemId);
@@ -112,7 +113,8 @@ export function updateOverview(data: CropOverview | ShopOverview, page: Refreshe
     [category]: {
       ...board,
       items,
-      checkedAt: { ...board.checkedAt, [itemId]: asOf },
+      // 换版后复用冷却中的结果时，常规采集时间不能重启补采冷却。
+      checkedAt: asOf === board.asOf ? board.checkedAt : { ...board.checkedAt, [itemId]: asOf },
     },
   };
 }

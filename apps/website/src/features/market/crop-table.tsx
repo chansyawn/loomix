@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent } from "react";
-import { m } from "@/paraglide/messages.js";
 import type { ShopSearch } from "@/features/shops/query";
 import { useMarketBoard, useOfferList, type OfferSource } from "./data";
 import { CropContent, CropPicker, type CropContentProps } from "./crops";
-import { MarketHeading } from "./heading";
+import { MarketClock, MarketHeading } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
 import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
@@ -34,7 +33,7 @@ function CropOffers({ source, search, change }: { source: OfferSource } & Search
       <div data-list-toolbar="" className={styles.toolbar}>
         <CropHeading item={source.item} />
         <div className={styles.filters}>
-          <MarketHeading kind="crops" board={source.board} loading={false} />
+          <MarketClock kind="crops" board={source.board} itemId={source.item.id} />
           <OfferCodeFilter
             checked={list.codes}
             onChange={(checked) => change({ codes: checked || undefined })}
@@ -70,12 +69,9 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
         <CropOffers source={{ ...market, board, item: selected }} search={search} change={change} />
       ) : (
         <div data-list-toolbar="" className="flex flex-wrap items-center gap-2">
-          <MarketHeading kind="crops" board={board} loading={false} className="flex-auto">
+          <MarketHeading kind="crops" board={board} itemId={selected.id}>
             <CropHeading item={selected} />
           </MarketHeading>
-          {board.status === "delayed" && (
-            <span className="type-caption text-muted-foreground">{m.market_delayed()}</span>
-          )}
         </div>
       )}
     </>

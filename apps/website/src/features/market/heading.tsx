@@ -1,123 +1,88 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { ClockAlertIcon, ClockIcon } from "lucide-react";
-import type { MarketBoard } from "@loomix/schema/market";
+import { useId, type ReactNode } from "react";
+import { ClockAlertIcon, RotateCwClockIcon } from "lucide-react";
+import { marketUpdatedAt, type MarketBoard } from "@loomix/schema/market";
+import { serverZone } from "@/features/game-server/servers";
+import { useGameServer } from "@/features/game-server/use-game-server";
+import { useMinuteTime } from "@/lib/use-minute-time";
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
-import { HintTooltip } from "@/ui/components/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger, useHintTooltip } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
-import { useMarketStamp } from "./display";
+import { marketCountdown, marketTime, updateLabel } from "./time";
 
-type Kind = "crops" | "shop";
-
-function MarketTime({
-  board,
-  kind,
-  compact,
-  textRef,
-}: {
+type ClockProps = {
+  kind: "crops" | "shop";
   board: MarketBoard;
-  kind: Kind;
-  compact: boolean;
-  textRef: Ref<HTMLSpanElement>;
-}) {
-  const stamp = useMarketStamp(board, kind);
-  if (!stamp) return null;
+  itemId?: number;
+};
+
+export function MarketClock({ board, kind, itemId }: ClockProps) {
+  const server = useGameServer();
+  const { rootProps, triggerProps } = useHintTooltip();
+  const tooltipId = useId();
+  const asOf = marketUpdatedAt(board, itemId);
+  const updated = Date.parse(asOf ?? "");
+  const end = Date.parse(board.refreshEndAt ?? "");
+  const sampleTime = useMinuteTime({ anchor: updated });
+  const now = useMinuteTime({ anchor: end });
+  if (!asOf || !Number.isFinite(updated)) return null;
+  const change = marketCountdown(server, kind, end, now);
   const delayed = board.status === "delayed";
-  const label = delayed ? m.market_update_delayed() : (stamp.change?.label ?? stamp.updated);
-  const Icon = delayed ? ClockAlertIcon : ClockIcon;
+  const Icon = delayed ? ClockAlertIcon : RotateCwClockIcon;
+  const label = delayed
+    ? m.market_last_update({ time: marketTime(server, updated, now) })
+    : updateLabel(updated, sampleTime);
   return (
-    <HintTooltip
-      label={label}
-      content={
-        <span className="grid gap-1 text-center text-pretty tabular-nums">
-          {delayed && !board.contactUntil && <strong>{m.market_delayed()}</strong>}
-          {stamp.sample}
-          {stamp.change && (
-            <span>
-              {(compact || delayed) && <span className="block">{stamp.change.label}</span>}
-              {stamp.change.detail}
-            </span>
-          )}
-          <span>{kind === "crops" ? m.market_sample_max() : m.market_shop_sample()}</span>
-        </span>
-      }
-    >
-      <span className="flex min-h-6 min-w-6 items-center justify-center">
-        <span className={compact ? "invisible w-0 overflow-clip" : undefined}>
-          <span ref={textRef} data-hint-label className="inline-block w-max whitespace-nowrap">
-            {label}
+    <Tooltip {...rootProps}>
+      <TooltipTrigger
+        {...triggerProps}
+        type="button"
+        className="inline-flex size-6 shrink-0 cursor-help items-center justify-center"
+        aria-label={delayed ? m.market_update_delayed() : (change ?? label)}
+        aria-describedby={rootProps.open ? tooltipId : undefined}
+      >
+        <Icon className="size-4 text-muted-foreground" aria-hidden />
+      </TooltipTrigger>
+      <TooltipContent id={tooltipId} role="tooltip">
+        <span className="grid gap-1 text-pretty tabular-nums">
+          {change && board.refreshEndAt && <time dateTime={board.refreshEndAt}>{change}</time>}
+          <span>
+            {delayed && (
+              <strong>
+                {board.contactUntil ? m.market_update_delayed() : m.market_delayed()} ·{" "}
+              </strong>
+            )}
+            <time dateTime={asOf}>{label}</time>
+          </span>
+          <span>
+            {m.server_time()} {serverZone(server)}
           </span>
         </span>
-        {compact && <Icon className="size-4" aria-hidden />}
-      </span>
-    </HintTooltip>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
 export function MarketHeading({
   board,
   kind,
+  itemId,
   loading,
   children,
   className,
-}: {
+}: Omit<ClockProps, "board"> & {
   board?: MarketBoard;
-  kind: Kind;
-  loading: boolean;
-  children?: ReactNode;
+  loading?: boolean;
+  children: ReactNode;
   className?: string;
 }) {
-  const areaRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-  const [compact, setCompact] = useState(true);
-  const hasTime = !!board?.asOf;
-
-  useLayoutEffect(() => {
-    const area = areaRef.current;
-    const title = titleRef.current;
-    const text = textRef.current;
-    if (!area || !text) return;
-
-    // 标题含右侧间距。收起后仍测量时间原宽，字体、语言或剩余分钟变化时都能重新展开。
-    const measure = () => {
-      const available =
-        area.getBoundingClientRect().width - (title?.getBoundingClientRect().width ?? 0);
-      setCompact(text.getBoundingClientRect().width > available);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(area);
-    if (title) observer.observe(title);
-    observer.observe(text);
-    measure();
-    return () => observer.disconnect();
-  }, [hasTime]);
-
   return (
-    <div
-      ref={areaRef}
-      className={cn(
-        "flex min-w-0",
-        hasTime && !compact ? "items-baseline" : "items-center",
-        className,
-      )}
-    >
-      {children && (
-        <div
-          ref={titleRef}
-          className={cn(
-            "min-w-0 wrap-anywhere hyphens-auto whitespace-normal",
-            (hasTime || loading) && "max-w-[calc(100%-1.5rem)] shrink-0 pe-2",
-          )}
-        >
-          {children}
-        </div>
-      )}
-      {loading && <Skeleton aria-hidden className="h-2.5 max-w-24 min-w-6 flex-1" />}
-      {hasTime && (
-        <div className="-my-0.5 flex min-w-6 items-baseline type-caption text-muted-foreground tabular-nums">
-          <MarketTime board={board} kind={kind} compact={compact} textRef={textRef} />
-        </div>
+    <div className={cn("flex min-w-0 items-center gap-1", className)}>
+      <div className="min-w-0 wrap-anywhere hyphens-auto whitespace-normal">{children}</div>
+      {loading ? (
+        <Skeleton aria-hidden className="mx-1 size-4 shrink-0" />
+      ) : (
+        board?.asOf && <MarketClock board={board} kind={kind} itemId={itemId} />
       )}
     </div>
   );

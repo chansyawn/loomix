@@ -51,6 +51,28 @@ export type MarketOffer = {
   visitCode: string | null;
   visitCodeExpiresAt: string | null;
 };
+
+// 同批次换版仍需保留单品冷却。最后一次有效更新取常规采集与补采中较新的一次。
+export function marketUpdatedAt(board: Pick<MarketBoard, "asOf" | "checkedAt">, itemId?: number) {
+  const checked = itemId === undefined ? undefined : board.checkedAt[itemId];
+  return checked && board.asOf && checked > board.asOf ? checked : board.asOf;
+}
+
+// 时间统一为 UTC ISO 字符串，直接按新到旧比较。价格反向时其他优先级保持不变。
+export function compareMarketOffers(
+  a: MarketOffer,
+  b: MarketOffer,
+  category: MarketCategory,
+  ascending = false,
+) {
+  const coded = Number(!!b.visitCode) - Number(!!a.visitCode);
+  const price = a.price - b.price;
+  const order = category === "crops" ? (ascending ? price : -price) || coded : coded || price;
+  if (order) return order;
+  if (a.lastSeenAt !== b.lastSeenAt) return a.lastSeenAt > b.lastSeenAt ? -1 : 1;
+  return a.uid.localeCompare(b.uid) || (a.goodsId ?? 0) - (b.goodsId ?? 0);
+}
+
 export type CropQuote = MarketOffer & { itemId: number; goodsId: null };
 type OfferPage<T> = {
   server: GameServer;

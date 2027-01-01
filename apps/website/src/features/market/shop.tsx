@@ -6,7 +6,7 @@ import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 import { dailyCurrency, shopMarketCategory, type SelectedItem } from "./format";
 import type { ShopRow } from "@/features/shops/data";
 import { useMarketBoard } from "./data";
-import { MarketStamp, MarketEmpty } from "./display";
+import { MarketEmpty } from "./display";
 import { MarketHeading } from "./heading";
 import { hasSharedShopTime } from "./time";
 import { RefreshOffer } from "./refresh";
@@ -45,7 +45,14 @@ export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: 
     <>
       {!desktop && (stamp || loading) && (
         <div data-list-toolbar="" className="pb-1.5 md:hidden">
-          <MarketHeading kind="shop" board={stamp} loading={loading} />
+          <MarketHeading
+            kind="shop"
+            board={stamp}
+            loading={loading}
+            className="type-caption text-muted-foreground"
+          >
+            {m.market_shops()}
+          </MarketHeading>
         </div>
       )}
       {!loading && !stamp && (
@@ -79,10 +86,9 @@ export function ShopMarketPanel({ market, codes }: { market: ShopMarket; codes: 
 
 function CategoryStamp({ label, board }: { label: string; board: ShopBoard }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 type-caption text-muted-foreground">
-      <span>{label}</span>
-      {board.asOf ? <MarketStamp board={board} kind="shop" /> : m.market_down()}
-    </div>
+    <MarketHeading kind="shop" board={board} className="type-caption text-muted-foreground">
+      {board.asOf ? label : [label, m.market_down()].join(" · ")}
+    </MarketHeading>
   );
 }
 

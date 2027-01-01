@@ -1,4 +1,4 @@
-import { gameServers, serverIds, type GameServer } from "@loomix/schema/game-servers";
+import { gameServers, type GameServer } from "@loomix/schema/game-servers";
 import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
 import { marketCatalog, type MarketCatalog } from "./catalog.ts";
 import { marketQuery, type RefreshQuery } from "./request.ts";
@@ -30,6 +30,33 @@ const catalog = marketCatalog({
   ],
 });
 
+// 号段只用于区分演示区服。字符集取自国服、亚服市集样本，不用于校验真实数据。
+const demoUidBase: Record<GameServer, number> = {
+  cn: 190_000_000,
+  asia: 890_000_000,
+  "tw-hk-mo": 990_000_000,
+  europe: 790_000_000,
+  america: 690_000_000,
+};
+const codeAlphabet = "2346789ABCDEFGHIJKMNPQRTUVWXYZ";
+
+function demoPublisher(server: GameServer, number: number, withCode: boolean) {
+  // 用固定种子模拟不同发布者，翻页、常规采集和重复补采时保持同一人的联系方式稳定。
+  const base = demoUidBase[server];
+  let seed = base + number;
+  function draw(size: number) {
+    seed = (seed * 48_271) % 2_147_483_647;
+    return seed % size;
+  }
+  return {
+    uid: String(base + draw(10_000_000)),
+    nickname: `Demo ${number}`,
+    visitCode: withCode
+      ? Array.from({ length: 8 }, () => codeAlphabet[draw(codeAlphabet.length)]).join("")
+      : null,
+  };
+}
+
 // 仅演示数据按区服模拟常规换批，真实行情始终以上游返回的截止时间为准。
 function demoBatchEnd(server: GameServer, category: MarketCategory, now: number) {
   const offset = gameServers[server].utcOffset * 3_600_000;
@@ -42,7 +69,6 @@ function demoBatchEnd(server: GameServer, category: MarketCategory, now: number)
 export function demoCollection(server: GameServer, category: MarketCategory, now: number) {
   const slot = Math.floor(now / marketInterval);
   const batchEnd = demoBatchEnd(server, category, now);
-  const offset = serverIds.indexOf(server);
   const items =
     category === "crops"
       ? catalog.crops
@@ -60,6 +86,8 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
     const goods = catalog.byItem.get(id);
     for (let i = 0; i < (category === "crops" ? 9 : id === 60618 ? 12 : 2); i++) {
       const number = ++seq;
+      const withCode = (i + (id === 120054 ? 1 : 0)) % 3 !== 0;
+      const { visitCode, ...publisher } = demoPublisher(server, number, withCode);
       list.entries.push({
         stale_period: false,
         batch_id: batchEnd,
@@ -70,12 +98,8 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
           category_l1: category === "crops" ? 0 : category === "clothing" ? 5 : 4,
           category_l2: goods ? 1 : 0,
         },
-        publisher: {
-          uid: `DEMO-${offset}-${number}`,
-          nickname: `Demo ${number}`,
-          region_name: regions[server],
-        },
-        visit_code: (i + (id === 120054 ? 1 : 0)) % 3 ? `DEMO-${number}` : "",
+        publisher: { ...publisher, region_name: regions[server] },
+        visit_code: visitCode ?? "",
       });
     }
   }
@@ -102,10 +126,8 @@ export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
     lastSeenAt,
     publishId: `demo-${itemId}-${i}`,
     categoryL2Id: null,
-    uid: ["DEMO", server, itemId, i].join("-"),
-    nickname: "Demo " + (i + 101),
+    ...demoPublisher(server, i + 101, i !== 0 || itemId === 120054),
     price: category === "crops" ? (cropPrices.get(itemId) ?? 18) - (seed % 3) - i : 80 + seed + i,
-    visitCode: i === 0 && itemId !== 120054 ? null : "DEMO-" + (i + 101),
     visitCodeExpiresAt: null,
   }));
   return { candidates, invalidated: [] };

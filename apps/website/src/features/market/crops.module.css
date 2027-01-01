@@ -10,7 +10,8 @@
   display: grid;
   grid-column: 1 / -1;
   grid-row: 1;
-  grid-template-columns: minmax(1.5rem, 1fr) minmax(0, max-content);
+  grid-template-columns: 1.5rem minmax(0, max-content);
+  justify-content: end;
   align-items: center;
   gap: 0.25rem;
 }

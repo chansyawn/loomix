@@ -116,7 +116,7 @@ function OfferList(props: Props) {
         <MarketHeading
           kind={item.category === "crops" ? "crops" : "shop"}
           board={board}
-          loading={false}
+          itemId={item.id}
           className="flex-1"
         >
           {serverNames[server]()}

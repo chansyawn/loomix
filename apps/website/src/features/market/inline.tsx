@@ -6,6 +6,7 @@ import { cn } from "@/ui/lib/utils";
 import type { SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
 import { RefreshOffer } from "./refresh";
+import { MarketClock } from "./heading";
 import { OfferDialog } from "./offers";
 import { CropPrice } from "./prices";
 
@@ -41,7 +42,7 @@ function MarketLine({ item }: Props) {
       : m.market_no_shares();
   return (
     <>
-      <div className="inline-grid max-w-full min-w-0 grid-cols-[minmax(0,auto)_auto] items-center type-body @xs/page:gap-x-0.5">
+      <div className="inline-grid max-w-full min-w-0 grid-cols-[minmax(0,auto)_auto_auto] items-center type-body @xs/page:gap-x-0.5">
         <button
           type="button"
           className={cn(
@@ -77,6 +78,7 @@ function MarketLine({ item }: Props) {
             {interactive && <ChevronRightIcon aria-hidden />}
           </span>
         </button>
+        <MarketClock kind={crop ? "crops" : "shop"} board={board} itemId={id} />
         <RefreshOffer
           server={market.server}
           board={board}
@@ -84,11 +86,6 @@ function MarketLine({ item }: Props) {
           mismatch={market.mismatch}
           entryChecked={entryChecked}
         />
-        {board.status === "delayed" && (
-          <span className="col-span-full type-caption text-muted-foreground">
-            {board.contactUntil ? m.market_update_delayed() : m.market_delayed()}
-          </span>
-        )}
       </div>
       {open && board.contactUntil && (
         <OfferDialog

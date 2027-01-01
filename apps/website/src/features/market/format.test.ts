@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import type { CropItem, MarketOffer, ShopItem } from "@loomix/schema/market";
-import { offerSummary, priceChange, sortCropOffers } from "./format";
+import type { CropItem, MarketCategory, MarketOffer, ShopItem } from "@loomix/schema/market";
+import { offerSummary, priceChange, sortOffers } from "./format";
 
 test("菜市涨跌幅按同品相常规售价取整，半个百分点远离零，缺价不显示", () => {
   expect(priceChange(18, 12)).toBe(50);
@@ -48,18 +48,35 @@ test("商店分享按同一筛选条件统计人数，不展示作物最高收�
   expect(offerSummary({ ...item, withCodeCount: null }, true)).toEqual({ price: null, count: 0 });
 });
 
-test("反转收购价排序时仍然同价优先展示星空码，保持原始顺序可复用", () => {
-  const row = (uid: string, price: number, visitCode: string | null = null): MarketOffer => ({
+test("菜市升降序和商店排序保留各自优先级，条件相同的最近采集排在前面", () => {
+  const row = (
+    uid: string,
+    price: number,
+    visitCode: string | null = null,
+    time = 0,
+  ): MarketOffer => ({
     nickname: uid,
     uid,
-    lastSeenAt: new Date(0).toISOString(),
+    lastSeenAt: new Date(time).toISOString(),
     price,
     goodsId: null,
     visitCode,
     visitCodeExpiresAt: null,
   });
-  const rows = [row("A", 9), row("B", 18), row("C", 9, "demo")];
-  expect(sortCropOffers(rows, false).map((item) => item.uid)).toEqual(["B", "C", "A"]);
-  expect(sortCropOffers(rows, true).map((item) => item.uid)).toEqual(["C", "A", "B"]);
-  expect(rows.map((item) => item.uid)).toEqual(["A", "B", "C"]);
+  const rows = [
+    row("A", 9, null, 3000),
+    row("B", 18),
+    row("C", 9, "demo"),
+    row("D", 9, "new", 2000),
+    row("E", 17, "code", 4000),
+  ];
+  const order = (category: MarketCategory, ascending = false) =>
+    sortOffers(rows, category, ascending)
+      .map((item) => item.uid)
+      .join("");
+  expect(order("crops")).toBe("BEDCA");
+  expect(order("crops", true)).toBe("DCAEB");
+  expect(order("furniture")).toBe("DCEAB");
+  expect(order("clothing")).toBe("DCEAB");
+  expect(rows.map((item) => item.uid)).toEqual(["A", "B", "C", "D", "E"]);
 });

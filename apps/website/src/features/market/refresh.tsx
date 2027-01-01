@@ -70,15 +70,16 @@ function RefreshButton({
   const checked = Date.parse(stamp ?? "");
   const seconds = useCooldown(checked + refreshCooldown, rootProps.open);
   const cooling = seconds > 0;
-  const [attempt, setAttempt] = useState<{ stamp?: string; status: number }>();
+  const [attempt, setAttempt] = useState<{ stamp?: string; status: number; started: number }>();
   const status = attempt?.stamp === stamp ? attempt?.status : undefined;
 
   async function submit(automatic: boolean) {
     if (entryChecked) entryChecked.current = true;
-    setAttempt({ stamp, status: 0 });
+    const started = performance.now();
+    setAttempt({ stamp, status: 0, started });
     const code = await refreshOffers(url, deadline, automatic);
     if (code === 409) mismatch();
-    setAttempt({ stamp, status: code });
+    setAttempt({ stamp, status: code, started });
   }
 
   const checkEmpty = useEffectEvent(() => {
@@ -96,41 +97,44 @@ function RefreshButton({
     return () => document.removeEventListener("visibilitychange", visible);
   }, [entryChecked]);
   const pending = status === 0;
-  const label = pending
-    ? m.loading()
-    : item.category === "crops"
-      ? m.market_check()
-      : m.market_refresh_shares();
-  const title = [item.name, label].join(" · ");
+  const label = item.category === "crops" ? m.market_check() : m.market_refresh_shares();
   const error =
     status && status !== 200 && status !== 409
       ? status === 429
         ? m.market_slow()
         : m.market_check_error()
       : null;
+  const hint = pending
+    ? m.market_refreshing()
+    : cooling
+      ? m.market_cooldown({ seconds })
+      : (error ?? label);
   return (
     <>
-      <Tooltip {...rootProps} disabled={!cooling}>
+      <Tooltip {...rootProps}>
         <Button
           size="sm"
           iconOnly
-          aria-label={title}
-          title={cooling ? undefined : title}
-          aria-describedby={cooling && rootProps.open ? tooltipId : undefined}
+          aria-label={[item.name, label].join(" · ")}
+          aria-describedby={rootProps.open ? tooltipId : undefined}
           disabled={pending || cooling}
           focusableWhenDisabled
           aria-busy={pending}
-          className={cooling ? "cursor-not-allowed aria-disabled:pointer-events-auto" : undefined}
-          render={<TooltipTrigger {...(cooling && triggerProps)} render={<button />} />}
+          className="aria-disabled:pointer-events-auto aria-disabled:cursor-not-allowed"
+          render={<TooltipTrigger {...triggerProps} render={<button />} />}
           onClick={() => void submit(false)}
         >
-          <RefreshCwIcon aria-hidden className={pending ? "motion-safe:animate-spin" : undefined} />
+          {/* 请求完成后将动画收至一圈，快速响应也有完整反馈，不延迟数据更新。 */}
+          <RefreshCwIcon
+            key={attempt?.started}
+            aria-hidden
+            className={attempt && "motion-safe:animate-spin motion-safe:animation-duration-[500ms]"}
+            style={{ animationIterationCount: pending ? "infinite" : 1 }}
+          />
         </Button>
-        {cooling && (
-          <TooltipContent id={tooltipId} role="tooltip">
-            <span className="tabular-nums">{m.market_cooldown({ seconds })}</span>
-          </TooltipContent>
-        )}
+        <TooltipContent id={tooltipId} role="tooltip">
+          <span className="tabular-nums">{hint}</span>
+        </TooltipContent>
       </Tooltip>
       {error && (
         <span

@@ -6,7 +6,7 @@ import {
   type CropQuotes,
   type ItemOffers,
 } from "@loomix/schema/market";
-import { demoCollection, demoResponse } from "./demo.ts";
+import { demoCollection, demoItem, demoResponse } from "./demo.ts";
 import { marketCatalog } from "./catalog.ts";
 import { marketQuery, type RefreshQuery } from "./request.ts";
 import { serveMarket, type BoardStore } from "./serve.ts";
@@ -62,12 +62,36 @@ test("演示菜市在服务器时间 12 点和 20 点换批，家具和服饰在
   }
 });
 
+test("五服演示 UID 和星空码格式接近市集样本，换版和重复补采时保持稳定", () => {
+  const catalog = marketCatalog({ crops: [120027], goods: [] });
+  const ids = new Set<string>();
+  for (const server of serverIds) {
+    const query = { ...refresh, server, category: "crops", itemId: 120027 } as const;
+    const contacts = () =>
+      [
+        ...demoCollection(server, "crops", Date.now()).candidates,
+        ...demoItem(query, catalog).candidates,
+      ].map(({ uid, visitCode }) => ({ uid, visitCode }));
+    const first = contacts();
+    expect(first.some(({ visitCode }) => visitCode === null)).toBe(true);
+    expect(first.some(({ visitCode }) => visitCode !== null)).toBe(true);
+    for (const { uid, visitCode } of first) {
+      expect(uid).toMatch(/^[1-9]\d{8}$/);
+      expect(ids.has(uid)).toBe(false);
+      ids.add(uid);
+      if (visitCode !== null) expect(visitCode).toMatch(/^[2346789ABCDEFGHIJKMNPQRTUVWXYZ]{8}$/);
+    }
+    vi.advanceTimersByTime(marketInterval);
+    expect(contacts()).toEqual(first);
+  }
+});
+
 test("按五服读取匿名样本、整页报价和单品明细，版本过期后停止读取", async () => {
   for (const server of serverIds) {
     const root = server + "/crops";
     const overview = await demoResponse(request(root));
     const raw = await overview.text();
-    expect(raw).not.toMatch(/nickname|uid|visitCode|DEMO-/);
+    expect(raw).not.toMatch(/nickname|uid|visitCode|Demo /);
     const { crops } = JSON.parse(raw) as CropOverview;
     expect(crops.items).toHaveLength(3);
     const page = await demoResponse(request(root + "/offers?version=" + crops.version));
@@ -89,6 +113,10 @@ test("按五服读取匿名样本、整页报价和单品明细，版本过期�
     ).json()) as ItemOffers;
     expect(item.offers).toHaveLength(3);
     expect(item.offers.every((offer) => offer.visitCode && offer.uid && offer.nickname)).toBe(true);
+    for (const { uid, visitCode } of item.offers) {
+      expect(raw).not.toContain(uid);
+      if (visitCode) expect(raw).not.toContain(visitCode);
+    }
     const all = await demoResponse(
       request(root + "/120027/offers?all=true&version=" + crops.version),
     );

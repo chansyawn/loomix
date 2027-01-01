@@ -105,7 +105,13 @@ export class BatchStorage {
       if (item) items.set(itemId, item);
       else items.delete(itemId);
     }
-    const board = { ...next.board, items: [...items.values()].sort((a, b) => a.itemId - b.itemId) };
+    const board = {
+      ...next.board,
+      checkedAt: sameBatch
+        ? { ...previous.board.checkedAt, ...next.board.checkedAt }
+        : next.board.checkedAt,
+      items: [...items.values()].sort((a, b) => a.itemId - b.itemId),
+    };
     const summary = JSON.stringify({ ...next, board });
     return () => {
       if (!sameBatch) this.sql.exec("DELETE FROM batches WHERE key=?", id);
