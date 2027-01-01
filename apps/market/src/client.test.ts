@@ -213,9 +213,11 @@ test("角色查询和登录只有明确失效才暂停，未知业务码和访�
   for (const login of [true, false]) {
     for (const [response, reason] of [
       [reply(null, -100), "login"],
+      [Response.json({ retcode: -100 }), "login"],
       [new Response(null, { status: 401 }), "login"],
       [new Response(null, { status: 403 }), "upstream"],
       [reply(null, 123456), "upstream"],
+      [Response.json({ retcode: 123456 }), "upstream"],
     ] as const) {
       const before = login ? [reply({ list: [target] }), reply(null, -100)] : [];
       const { client } = clientFor("cn", [...before, response]);

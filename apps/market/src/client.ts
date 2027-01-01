@@ -5,7 +5,8 @@ import type { Platform } from "./admin.ts";
 import { platforms, sessionHeader, updateSession, type Session } from "./session.ts";
 import { regions, upstreamList } from "./snapshot.ts";
 
-const envelope = z.object({ retcode: z.int(), data: z.unknown() });
+// 失败响应可以省略 data。先识别业务码，成功数据再按各接口的契约解析。
+const envelope = z.object({ retcode: z.int(), data: z.unknown().optional() });
 const role = z.object({ region: z.string(), game_uid: z.string().min(1), game_biz: z.string() });
 const activityRole = role.extend({ game: z.string().optional() });
 const roles = z.object({
