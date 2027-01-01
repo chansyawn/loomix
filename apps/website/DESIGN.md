@@ -20,8 +20,8 @@
 - 优先组合[基础组件](src/ui/components/)，缺少合适组件时通过 shadcn CLI 按需引入。页面专属布局和交互放在业务层。共性问题在共享主题或组件中解决，核对所有调用方并说明影响。
 - 单个元素的布局和简单状态用 Tailwind。多个元素随同一断点联动时，在功能目录用 CSS Module，正文与占位共用。优先使用原生 CSS 和主题变量，运行时坐标、尺寸与颜色由组件传入。
 - [全局入口](src/app/styles.css)组装[共享样式](src/ui/styles/)。按[主题](src/ui/styles/theme.css)和[手帐样式](src/ui/styles/journal.css)区分纸面、卡片、次级底色与浮层。专属配色留在对应模块，稀有度和色样保留游戏含义。修改纸面时同步核对[首屏主题色](src/app/root-document.tsx)和[安装背景](src/features/install-app/manifest.ts)。
-- 按[阅读用途](src/ui/styles/typography.css)选字级并保留行高。比较数值用等宽数字，逐位核对的字母数字代码用等宽字体。[输入框](http://localhost:3250/zh-hans/dev/design?section=components#inputs)分别使用 `variant="tabular"` 和 `variant="code"`。居中标题的图标与首行一起居中，续行独立居中。左对齐图文列表为图标预留独立列。[排版示例](http://localhost:3250/zh-hans/dev/design#typography)
-- 纯文字链接用 `inline-link`。带方向箭头的跳转用 `arrow-link`，图文链接含缺图占位时也保持无下划线。可点开说明的文字用 `inline-hint` 的虚线提示。
+- 按[阅读用途](src/ui/styles/typography.css)选字级并保留行高。比较数值用等宽数字，逐位核对的字母数字代码用等宽字体。[输入框](http://localhost:3250/zh-hans/dev/design?section=components#inputs)分别使用 `variant="tabular"` 和 `variant="code"`。价格按数字基线对齐，货币图标垂直居中。居中标题的图标与首行一起居中，续行独立居中。左对齐图文列表为图标预留独立列。[排版示例](http://localhost:3250/zh-hans/dev/design#typography)
+- 纯文字链接用 `inline-link`。带方向箭头的跳转用 `arrow-link`，图文链接含缺图占位时也保持无下划线。
 - 通过 [ResourceImage](src/features/resources/resource-image.tsx) 区分列表主图、详情大图与贴纸。横图保留原比例，缺图仍对齐名称。表格小图保留原图，照片与贴纸按用途选择轮廓和投影。
 
 ## 组件选择
@@ -42,7 +42,7 @@
 ### 资料与说明
 
 - 按[提取要求与规范](../../tools/extraction/docs/extraction-requirements.md#收录准入)展示资料。缺少依据时连同单位、标题和空入口一起省去。部分覆盖写明范围，约号只表示数值近似。
-- 必要条件直接写在数据旁。术语、数值和表头释义用带虚线的 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
+- 必要条件直接写在数据旁。术语、数值和表头释义用 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。点击展开的文字提示用 [PopoverTrigger](src/ui/components/popover.tsx) 的 `variant="hint"`。两者共用 `inline-hint`，虚线不占布局空间。图文混排时用 `data-hint-label` 标记需要虚线的文字。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
 - 概览中各非空分组统一显示标题。数量、次数、概率和触发条件写在正文。需要独立查阅或比较时用文字链接，指向对应条目或章节。
 - 谷地手册与多主题说明共用[目录样式](src/features/handbook/directory-items.tsx)。双栏时左侧目录用卡片底色，右侧正文直接排在纸面上。速查用纯文字分组，始终展开。游戏指南在分组标题旁显示图标，一次展开一组。子项与分组左对齐，搜索结果和问题列表直接平铺。宽屏手册正文随页面滚动，长目录独立滚动。窄屏从目录进入正文，返回时定位到原选项。
 - 图文、视频和多步规则用 [GuideDialog](src/features/handbook/guide-dialog.tsx)。ⓘ 靠近解释对象，能力说明跟随能力名称，整页共用时放顶栏。单个主题直接展示正文，连续步骤顺序阅读。多个主题用问题目录，宽屏 Dialog 左侧选题、右侧阅读，窄屏在同一个底部 Sheet 内进出正文。切换时保持浮层尺寸、关闭位置和各主题的阅读进度，返回目录时定位到原选项。

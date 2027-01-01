@@ -24,10 +24,7 @@ export function CropPrice({
   const locale = getLocale();
   return (
     <span
-      className={cn(
-        "inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums *:[[role=img]]:self-center",
-        className,
-      )}
+      className={cn("inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums", className)}
     >
       {coin && regular && <CurrencyIcon currency={regular.currency} />}
       <span>{amount.toLocaleString(locale)}</span>

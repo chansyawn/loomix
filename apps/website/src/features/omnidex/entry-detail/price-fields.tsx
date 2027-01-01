@@ -92,7 +92,7 @@ export function ItemPurchasePrices({
   market?: SelectedItem;
 }) {
   return (
-    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
+    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-0.5">
       {quotes.map((shop) => (
         <ShopQuote key={shop.id} shop={shop} name={name} market={market}>
           <PurchaseQuotes quotes={shop.prices} shop={shop} />
@@ -112,7 +112,7 @@ export function ItemSellPrices({
   market?: SelectedItem;
 }) {
   return (
-    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
+    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-0.5">
       {quotes.map(({ shop, price, currency }) => (
         <ShopQuote key={shop.id} shop={shop} name={name} market={market}>
           <SellValue price={price} currency={currency} detail />
@@ -180,7 +180,7 @@ export function priceFields(
       label: m.market_crop_range(),
       hint: m.market_range_hint(),
       value: (
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-baseline gap-1">
           {regular && <CurrencyIcon currency={regular.currency} />}
           <RangeValue range={marketPriceRange} />
         </span>

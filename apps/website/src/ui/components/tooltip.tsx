@@ -117,7 +117,6 @@ export function HintTooltip({
         aria-label={label}
         aria-describedby={rootProps.open ? tooltipId : undefined}
         variant="hint"
-        className={cn("inline-block max-w-full text-start wrap-anywhere", !children && "min-h-6")}
       >
         {children ?? <span data-hint-label>{label}</span>}
       </TooltipTrigger>

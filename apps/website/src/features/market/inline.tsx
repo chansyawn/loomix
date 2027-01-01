@@ -85,8 +85,7 @@ function MarketLine({ item }: Props) {
           {crop && !quote && <span className="type-caption">{m.market_crops()}</span>}
           <span
             className={cn(
-              "min-w-0",
-              crop && quote && "type-caption",
+              "min-w-0 type-caption",
               interactive &&
                 "arrow-link group-hover/market:text-link group-focus-visible/market:text-link",
             )}

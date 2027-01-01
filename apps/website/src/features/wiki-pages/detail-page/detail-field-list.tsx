@@ -44,7 +44,7 @@ export function DetailRow({
     >
       <dt
         id={anchor && `${anchor}-heading`}
-        className="min-h-8 content-center py-1.5 type-caption text-balance wrap-anywhere hyphens-auto text-muted-foreground"
+        className="min-h-8 content-center py-1 type-caption text-balance wrap-anywhere hyphens-auto text-muted-foreground"
       >
         {label}
       </dt>
