@@ -13,9 +13,13 @@ type Selection = {
   category: MarketCategory;
   itemId: number;
   version: string;
+  onlyWithCode: boolean;
 };
-export type OfferQuery = Selection & { kind: "offers"; onlyWithCode: boolean };
-export type RefreshQuery = Selection & { kind: "refresh"; category: ShopCategory };
+export type OfferQuery = Selection & { kind: "offers" };
+export type RefreshQuery = Selection & {
+  kind: "refresh";
+  category: ShopCategory;
+};
 export type MarketQuery =
   | OfferQuery
   | RefreshQuery
@@ -80,15 +84,15 @@ export function marketQuery(req: Request): MarketQuery | Response {
     req.method !== (refresh ? "POST" : "GET") ||
     (req.body && req.headers.get("content-length") !== "0") ||
     [...params.keys()].some(
-      (key) => (key !== "version" && (refresh || key !== option)) || params.getAll(key).length > 1,
+      (key) => (key !== "version" && key !== option) || params.getAll(key).length > 1,
     ) ||
     !version ||
     !/^[A-Za-z0-9_-]{1,128}$/.test(version) ||
     (flag !== "true" && flag !== "false")
   )
     return problem("invalid_request");
-  const base = { server, category, itemId, version };
-  if (!refresh) return { ...base, kind: "offers", onlyWithCode: flag === "true" };
+  const base = { server, category, itemId, version, onlyWithCode: flag === "true" };
+  if (!refresh) return { ...base, kind: "offers" };
   if (category === "crops") return problem("invalid_request");
   return { ...base, category, kind: "refresh" };
 }

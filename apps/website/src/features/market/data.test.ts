@@ -23,6 +23,8 @@ async function setup() {
       version: board.version,
       updatedAt: new Date(Date.now()).toISOString(),
       checkedAt: new Date(Date.now()).toISOString(),
+      endsAt: board.endsAt,
+      offers: [],
       item: null,
     } satisfies RefreshedItem),
   );
@@ -41,7 +43,7 @@ test("同一分享弹窗的并发单查合并为同源 POST，不带自动或手
   const { request, checkShopItem } = await setup();
   expect(
     await Promise.all([checkShopItem("cn", item, board), checkShopItem("cn", item, board)]),
-  ).toEqual([200, 200]);
+  ).toMatchObject([{ offers: [] }, { offers: [] }]);
   expect(request).toHaveBeenCalledOnce();
   expect(request).toHaveBeenCalledWith(
     "/api/market/v1/cn/clothing/60786/refresh?version=v1",
@@ -62,8 +64,11 @@ test("近期有五名带码玩家时跳过网站单查请求，到达有效期�
   expect(await checkShopItem("cn", item, { ...board, items })).toBe(200);
   expect(request).not.toHaveBeenCalled();
   clock.mockReturnValue(now + 1000);
-  expect(await checkShopItem("cn", item, { ...board, items })).toBe(200);
-  expect(request).toHaveBeenCalledOnce();
+  expect(await checkShopItem("cn", item, { ...board, items }, true)).toMatchObject({ offers: [] });
+  expect(request).toHaveBeenCalledWith(
+    "/api/market/v1/cn/clothing/60786/refresh?version=v1&onlyWithCode=true",
+    expect.objectContaining({ method: "POST" }),
+  );
 });
 
 test("重复打开时复用本批空结果，满 15 分钟才再次单查", async () => {
@@ -73,7 +78,7 @@ test("重复打开时复用本批空结果，满 15 分钟才再次单查", asyn
   expect(await checkShopItem("cn", item, cached)).toBe(200);
   expect(request).not.toHaveBeenCalled();
   clock.mockReturnValue(now + 1);
-  expect(await checkShopItem("cn", item, cached)).toBe(200);
+  expect(await checkShopItem("cn", item, cached)).toMatchObject({ item: null, offers: [] });
   expect(request).toHaveBeenCalledOnce();
 });
 

@@ -46,6 +46,8 @@ const result = await request<RefreshedItem>(path + "refresh" + query, "POST");
 assert(result.checkedAt && result.item);
 const { offers } = await request<ItemOffers>(path + "offers" + query);
 assert.equal(offers.length, result.item.publisherCount);
+assert.deepEqual(result.offers, offers);
+assert.equal(result.endsAt, furniture.endsAt);
 const reread = await request<ShopOverview>("asia/shop");
 assert(hasMarketData(reread.furniture));
 assert.equal(reread.furniture.checkedAt[itemId], result.checkedAt);

@@ -27,14 +27,14 @@
 
 网站同源前缀为 `/api/market/v1/{server}`。区服使用 [GameServer](../../packages/schema/src/common/game-servers.ts)，字段见[公开类型](../../packages/schema/src/market/index.ts)，参数约束见[请求校验](../../packages/schema/src/market/request.ts)。
 
-| 方法 | 路径                           | 用途                                                                               |
-| ---- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| GET  | `/crops`                       | 菜市汇总与当期作物候选                                                             |
-| GET  | `/shop`                        | 家具和服饰汇总，各自有独立的版本                                                   |
-| GET  | `/{category}/{itemId}/offers`  | 单品的全部报价。可传 `onlyWithCode=true`，先筛选星空码，再按 UID 选优去重。        |
-| POST | `/{category}/{itemId}/refresh` | 同源空正文，仅限家具和服饰。返回单品更新时间与匿名汇总 `item`，无报价时为 `null`。 |
+| 方法 | 路径                           | 用途                                                                                         |
+| ---- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| GET  | `/crops`                       | 菜市汇总与当期作物候选                                                                       |
+| GET  | `/shop`                        | 家具和服饰汇总，各自有独立的版本                                                             |
+| GET  | `/{category}/{itemId}/offers`  | 单品的全部报价。可传 `onlyWithCode=true`，先筛选星空码，再按 UID 选优去重。                  |
+| POST | `/{category}/{itemId}/refresh` | 同源空正文，仅限家具和服饰。返回与 `offers` 相同的明细，另含 `checkedAt` 和单品汇总 `item`。 |
 
-`category` 可取 `crops`、`furniture`、`clothing`，物品使用图鉴 ID。明细和补采均需通过查询参数传入对应品类的 `version`。补采只更新该物品，已打开的报价列表按需重读明细。收到 `409` 时丢弃旧结果，绕过缓存重读一次汇总。收到 `429` 时按 `X-Loomix-Limit-Scope` 指定的 IP（`ip`）、平台（`platform`）或单品（`item`）范围遵守 `Retry-After`。补采返回 `503` 时重读汇总，保留仍有效的本轮报价。
+`category` 可取 `crops`、`furniture`、`clothing`，物品使用图鉴 ID。明细和补采均需通过查询参数传入对应品类的 `version`。两个接口均可传 `onlyWithCode=true`，仅筛选明细，不改变汇总。补采成功后直接使用返回的明细。无分享时 `item` 为 `null`，`offers` 为空数组。收到 `409` 时丢弃旧结果，绕过缓存重读一次汇总。收到 `429` 时按 `X-Loomix-Limit-Scope` 指定的 IP（`ip`）、平台（`platform`）或单品（`item`）范围遵守 `Retry-After`。补采返回 `503` 时重读汇总，保留仍有效的本轮报价。
 
 - `fresh` 和 `delayed` 均可读取明细，商店只有在 `canRefresh` 为真时才允许补采。登录失效或上游限流期间，已采集的报价仍可查看，无法及时获知玩家撤回或修改。等待本轮商店数据或菜市既无当期作物字典也无报价时返回 `pending`，暂停采集且无有效行情时返回 `unavailable`，未启用的区服返回 `unsupported`。
 - 菜市只读。浏览图鉴、商店列表、物品详情或切换筛选均不触发上游查询。打开格连每日刷新物品的分享弹窗时先展示已有分享。最近 30 分钟内采到至少 5 位不同玩家的有效带码分享时跳过单查，`enoughCodesUntil` 表示该条件的有效截止时间。单查失败时保留有效报价，不能据此判定无人分享。

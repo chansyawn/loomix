@@ -80,9 +80,9 @@ type ItemResult = {
   updatedAt: string;
 };
 export type ItemOffers = ItemResult & { endsAt: string; offers: MarketOffer[] };
-export type RefreshedItem = ItemResult & {
+export type RefreshedItem = ItemOffers & {
   checkedAt: string | null;
-  item: CropItem | MarketItem | null;
+  item: MarketItem | null;
 };
 
 export type MarketProblem =

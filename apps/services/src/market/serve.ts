@@ -94,7 +94,18 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   if (category === "crops" && !item && !snapshot.filterItemIds?.includes(itemId))
     return problem("not_found");
 
-  const base = { server, category, itemId, version };
+  // 校验版本后同步读取同一份汇总和明细，补采等待期间可能已有星空码失效。
+  const details = (board: Snapshot["board"], at: number): ItemOffers => {
+    return {
+      server,
+      category,
+      itemId,
+      version,
+      updatedAt: marketUpdatedAt(board, itemId),
+      endsAt: board.endsAt,
+      offers: itemOffers(q, store.candidates(category, itemId), at),
+    };
+  };
   if (q.kind === "refresh") {
     if (!store.canRefresh()) return problem("unavailable");
     if (needsShopCheck(snapshot.board.checkedAt[itemId], now, item)) {
@@ -108,22 +119,15 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     }
     if (!store.supported()) return problem("disabled");
     const board = store.snapshot(category)?.board;
-    if (board?.version !== version || !(Date.parse(board.endsAt) > Date.now()))
+    const at = Date.now();
+    if (board?.version !== version || !(Date.parse(board.endsAt) > at))
       return problem("refresh_required");
     return json({
-      ...base,
-      updatedAt: marketUpdatedAt(board, itemId),
+      ...details(board, at),
       checkedAt: board.checkedAt[itemId] ?? null,
       item: board.items.find((row) => row.itemId === itemId) ?? null,
     } satisfies RefreshedItem);
   }
 
-  // 从校验授权和版本到读取明细全程同步，补采等异步任务无法插入。
-  const { board } = snapshot;
-  return json({
-    ...base,
-    updatedAt: marketUpdatedAt(board, itemId),
-    endsAt: board.endsAt,
-    offers: itemOffers(q, store.candidates(category, itemId), now),
-  } satisfies ItemOffers);
+  return json(details(snapshot.board, now));
 }

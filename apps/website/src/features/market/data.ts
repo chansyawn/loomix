@@ -181,12 +181,13 @@ export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
 export type MarketData<K extends Board> = ReturnType<typeof useMarketBoard<K>>;
 
 // 仅分享弹窗发起单查，服务端决定是否复用。相同请求共享一次结果。
-const inFlight = new Map<string, Promise<number>>();
+const inFlight = new Map<string, Promise<number | RefreshedItem>>();
 
 export function checkShopItem(
   server: GameServer,
   item: Pick<SelectedItem, "category" | "id">,
   board: ActiveBoard,
+  codes = false,
 ) {
   const now = Date.now();
   if (now >= Date.parse(board.endsAt)) return Promise.resolve(409);
@@ -194,7 +195,10 @@ export function checkShopItem(
   const quote = board.items.find((row) => row.itemId === item.id);
   if (!needsShopCheck(board.checkedAt[item.id], now, quote)) return Promise.resolve(200);
   if (!board.canRefresh) return Promise.resolve(503);
-  const url = marketUrl(server, `${item.category}/${item.id}/refresh?version=${board.version}`);
+  const url = marketUrl(
+    server,
+    `${item.category}/${item.id}/refresh?version=${board.version}${codes ? "&onlyWithCode=true" : ""}`,
+  );
   const running = inFlight.get(url);
   if (running) return running;
   const store = stores.get(marketUrl(server, "shop"));
@@ -213,8 +217,7 @@ export function checkShopItem(
         store?.mismatch();
         return 409;
       }
-      store?.update(result);
-      return 200;
+      return result;
     } catch {
       return 503;
     }
@@ -222,4 +225,8 @@ export function checkShopItem(
   const task = run().finally(() => inFlight.delete(url));
   inFlight.set(url, task);
   return task;
+}
+
+export function publishShopItem(result: RefreshedItem) {
+  stores.get(marketUrl(result.server, "shop"))?.update(result);
 }

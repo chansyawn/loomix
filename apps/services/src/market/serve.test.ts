@@ -18,6 +18,7 @@ const url = "https://market.internal/api/market/v1/";
 const request = (path: string, method = "GET") => new Request(url + path, { method });
 const refresh: RefreshQuery = {
   kind: "refresh",
+  onlyWithCode: false,
   server: "asia",
   category: "furniture",
   itemId: 1489,
@@ -205,6 +206,8 @@ test("独立预览对未采样商品提供空列表和补采，真实服务仍�
     updatedAt: new Date(now).toISOString(),
     checkedAt: new Date(now).toISOString(),
     itemId: 12345,
+    endsAt: board.endsAt,
+    offers: [],
     item: null,
   });
   expect(
@@ -251,7 +254,8 @@ test("仅接受四种路由和各自的参数，拒绝旧路径、分页、重�
     "cn/furniture/4/refresh?version=v&page=2",
     "cn/furniture/4/refresh?version=v&automatic=true",
     "cn/crops/4/refresh?version=v",
-    "cn/furniture/4/refresh?version=v&onlyWithCode=true",
+    "cn/furniture/4/refresh?version=v&onlyWithCode=1",
+    "cn/furniture/4/refresh?version=v&onlyWithCode=true&onlyWithCode=false",
     "cn/crops/4/refresh?version=v&automatic=true&automatic=true",
   ])
     expect(marketQuery(request(path, "POST")), path).toBeInstanceOf(Response);
@@ -260,8 +264,12 @@ test("仅接受四种路由和各自的参数，拒绝旧路径、分页、重�
       new Request(url + "cn/furniture/4/refresh?version=v", { method: "POST", body: "x" }),
     ),
   ).toBeInstanceOf(Response);
+  expect(
+    marketQuery(request("cn/furniture/4/refresh?version=v&onlyWithCode=true", "POST")),
+  ).toMatchObject({ kind: "refresh", onlyWithCode: true });
   expect(marketQuery(request("cn/furniture/4/refresh?version=v", "POST"))).toEqual({
     kind: "refresh",
+    onlyWithCode: false,
     server: "cn",
     category: "furniture",
     version: "v",
@@ -418,20 +426,55 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
   }
 });
 
-test("菜市只能读取本轮作物，商店单查只返回匿名汇总", async () => {
+test("商店单查返回与明细一致的报价，带码筛选不改变汇总", async () => {
   const { store, board } = fixture();
-  store.candidates = vi.fn(() => []);
   store.refresh = async (q) => {
     board.checkedAt[q.itemId] = new Date(now).toISOString();
     return undefined;
   };
-  const result = await serveMarket({ ...refresh, version: board.version }, store);
+  const query = { ...refresh, version: board.version };
+  const result = await serveMarket(query, store);
   expect(result.headers.get("Cache-Control")).toBe("private, no-store");
   expect(await result.json()).toMatchObject({
     item: { itemId: 1489, publisherCount: 2 },
     checkedAt: new Date(now).toISOString(),
   });
-  expect(store.candidates).not.toHaveBeenCalled();
+  for (const onlyWithCode of [true, false]) {
+    const filtered = { ...query, onlyWithCode };
+    const details = (await (
+      await serveMarket({ ...filtered, kind: "offers" }, store)
+    ).json()) as ItemOffers;
+    expect(details.offers).toHaveLength(onlyWithCode ? 1 : 2);
+    expect(await (await serveMarket(filtered, store)).json()).toEqual({
+      ...details,
+      checkedAt: board.checkedAt[query.itemId],
+      item: board.items.find((row) => row.itemId === query.itemId),
+    });
+  }
+  expect(await (await serveMarket({ ...query, itemId: 7 }, store)).json()).toMatchObject({
+    item: null,
+    offers: [],
+  });
+});
+
+test("补采等待期间过期的星空码不进入带码明细", async () => {
+  const { board, store } = fixture();
+  const rows = store.candidates("furniture", refresh.itemId);
+  store.candidates = () =>
+    rows.map((row) => ({ ...row, visitCodeExpiresAt: new Date(now + 1000).toISOString() }));
+  store.refresh = async () => {
+    vi.advanceTimersByTime(1000);
+    return undefined;
+  };
+  const response = await serveMarket(
+    { ...refresh, version: board.version, onlyWithCode: true },
+    store,
+  );
+  expect(await response.json()).toMatchObject({ offers: [], item: { itemId: refresh.itemId } });
+});
+
+test("菜市只能读取本轮作物", async () => {
+  const { store } = fixture();
   const { snapshot } = demoCollection("asia", "crops", now);
   const crops = {
     ...store,

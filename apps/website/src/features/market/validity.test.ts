@@ -135,12 +135,15 @@ test("明细与补采按区服、品类、物品、版本和请求用途核对�
     itemId: page.itemId,
     version: page.version,
     updatedAt: page.updatedAt,
+    endsAt: end,
+    offers: [],
     checkedAt: null,
     item: null,
   };
   expect(validItemResult(path, page, end, now)).toBe(true);
   expect(validItemResult(refresh, result, end, now)).toBe(true);
   expect(validItemResult(refresh, page, end, now)).toBe(false);
+  expect(validItemResult(refresh, { ...result, endsAt: "invalid" }, end, now)).toBe(false);
   expect(validItemResult(path, result, end, now)).toBe(false);
   expect(validItemResult(path, { ...page, endsAt: "invalid" }, end, now)).toBe(false);
   for (const invalid of [
@@ -208,6 +211,17 @@ test("补采只替换同服同版的指定物品，保留其他时间和品类�
     itemId: page.itemId,
     version: page.version,
     item,
+    endsAt: end,
+    offers: [
+      {
+        uid: "private",
+        nickname: "hidden",
+        price: 10,
+        lastSeenAt: checked,
+        visitCode: "hidden",
+        visitCodeExpiresAt: end,
+      },
+    ],
     updatedAt: checked,
     checkedAt: checked,
   };

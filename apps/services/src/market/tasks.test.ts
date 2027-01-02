@@ -4,6 +4,7 @@ import type { RefreshQuery } from "@loomix/schema/market/request";
 
 const query: RefreshQuery = {
   kind: "refresh",
+  onlyWithCode: false,
   server: "cn",
   category: "furniture",
   itemId: 1,

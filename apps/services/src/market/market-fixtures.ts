@@ -129,6 +129,7 @@ export function refreshQuery(
     category,
     itemId: category === "clothing" ? 10 : 9,
     kind: "refresh",
+    onlyWithCode: false,
     version,
   };
 }

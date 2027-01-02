@@ -46,7 +46,7 @@ export function boardTiming(boards: MarketBoard[], now: number, attempt = 0) {
   };
 }
 
-// 补采与明细都必须匹配发起请求时的区服、物品和快照。补采结果只更新匿名汇总。
+// 补采与明细都必须匹配发起请求时的区服、物品、版本和截止时间。
 export function validItemResult(
   path: string,
   data: ItemOffers | RefreshedItem,
@@ -54,15 +54,15 @@ export function validItemResult(
   now: number,
 ) {
   const { pathname, searchParams } = new URL(path, "https://market.internal");
-  const action = "offers" in data ? "offers" : "refresh";
+  const action = "item" in data ? "refresh" : "offers";
   return (
     pathname === marketPrefix + [data.server, data.category, data.itemId, action].join("/") &&
     data.version === searchParams.get("version") &&
     Date.parse(deadline) > now &&
     Date.parse(data.updatedAt) < Date.parse(deadline) &&
-    ("offers" in data
-      ? data.endsAt === deadline && Array.isArray(data.offers)
-      : data.item === null || data.item?.itemId === data.itemId)
+    data.endsAt === deadline &&
+    Array.isArray(data.offers) &&
+    (!("item" in data) || data.item === null || data.item?.itemId === data.itemId)
   );
 }
 
