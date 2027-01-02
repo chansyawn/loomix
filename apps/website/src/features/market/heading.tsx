@@ -5,7 +5,7 @@ import { serverZone, serverNames } from "@/features/game-server/servers";
 import { useGameServer } from "@/features/game-server/use-game-server";
 import { useMinuteTime } from "@/lib/use-minute-time";
 import { m } from "@/paraglide/messages.js";
-import { Skeleton } from "@/ui/components/skeleton";
+import { MarketClockSkeleton } from "./loading";
 import { Tooltip, TooltipContent, TooltipTrigger, useHintTooltip } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { marketCountdown, marketTimes, marketWarning, updateLabel } from "./time";
@@ -16,16 +16,6 @@ type ClockProps = {
   itemId?: number;
   clothing?: MarketBoard;
 };
-
-const clockSlot = "inline-flex size-6 shrink-0 items-center justify-center";
-
-export function MarketClockSkeleton() {
-  return (
-    <div className={clockSlot} aria-hidden>
-      <Skeleton className="size-3.5" />
-    </div>
-  );
-}
 
 function ClockDetails({ board, kind, itemId }: ClockProps) {
   const server = useGameServer();

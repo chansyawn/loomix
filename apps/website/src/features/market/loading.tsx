@@ -1,8 +1,15 @@
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
-import { MarketClockSkeleton } from "./heading";
-import { CropTableSkeleton } from "./offer-table";
+import { CropTableSkeleton } from "./offer-layout";
 import crops from "./crops.module.css";
+
+export function MarketClockSkeleton() {
+  return (
+    <div className="inline-flex size-6 shrink-0 items-center justify-center" aria-hidden>
+      <Skeleton className="size-3.5" />
+    </div>
+  );
+}
 
 export function CropPlaceholder() {
   return (

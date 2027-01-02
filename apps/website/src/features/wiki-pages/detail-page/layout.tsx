@@ -3,7 +3,7 @@ import { LoaderCircleIcon } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
-import { DetailChapter } from "./chapter";
+import { DetailBlock } from "./detail-block";
 import styles from "./layout.module.css";
 
 export type ImageAspect = "aspect-square" | "aspect-video" | "aspect-2/1";
@@ -124,13 +124,19 @@ export function DetailPageLoading({
         {label}
       </span>
       {sectionTitle && (
-        <DetailChapter id="pending-chapter" title={sectionTitle}>
+        <DetailBlock
+          heading={
+            <h2 className="min-w-0 type-section wrap-anywhere">
+              <span className="journal-marker">{sectionTitle}</span>
+            </h2>
+          }
+        >
           <div aria-hidden="true" className="grid gap-3">
             {[0, 1, 2].map((index) => (
               <Skeleton key={index} className="h-8 w-full" />
             ))}
           </div>
-        </DetailChapter>
+        </DetailBlock>
       )}
     </DetailFrame>
   );

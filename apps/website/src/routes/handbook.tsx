@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ActivitiesView, GuideView } from "@loomix/schema/website-resources";
-import { HandbookPage, HandbookLoading } from "@/features/handbook/page";
+import { HandbookLoading } from "@/features/handbook/layout";
+import { HandbookPage } from "@/features/handbook/page";
 import { handbookSearchMiddleware, handbookSearchSchema } from "@/features/handbook/search";
 import { loadPageView, usePageView } from "@/features/resources/page-view";
 import { staticPageHead } from "@/features/site-seo/head";

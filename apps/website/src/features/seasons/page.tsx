@@ -1,6 +1,5 @@
 import { BookOpenIcon, GiftIcon, LayoutGridIcon, TrophyIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { Skeleton } from "@/ui/components/skeleton";
 import { TabsContent } from "@/ui/components/tabs";
 import { AnchorContent } from "@/features/wiki-pages/anchor-content";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
@@ -88,18 +87,6 @@ export function SeasonsPage({
           </AnchorContent>
         </TabsContent>
       </PageTabs>
-    </PageFrame>
-  );
-}
-
-export function SeasonsLoading() {
-  return (
-    <PageFrame title={m.nav_seasons()} heading={<Skeleton className="mb-3 h-16 w-full" />} loading>
-      <Skeleton className="mb-5 h-10 w-full max-w-md" />
-      <div className="grid gap-4 @3xl/page:grid-cols-[1.45fr_1fr]">
-        <Skeleton className="h-52" />
-        <Skeleton className="h-28 @3xl/page:h-52" />
-      </div>
     </PageFrame>
   );
 }
