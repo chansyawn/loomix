@@ -92,7 +92,7 @@ jobs:
   services:
     needs: build
     if: inputs.target != 'website'
-    environment: ${{ inputs.staging && 'staging-publisher' || 'services-production-publisher' }}
+    environment: &publisher ${{ inputs.staging && 'staging-publisher' || 'web-production-publisher' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -125,7 +125,7 @@ jobs:
     if: >-
       !cancelled() && needs.build.result == 'success' && inputs.target != 'services' &&
       (needs.services.result == 'success' || inputs.target == 'website')
-    environment: ${{ inputs.staging && 'staging-publisher' || 'web-production-publisher' }}
+    environment: *publisher
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

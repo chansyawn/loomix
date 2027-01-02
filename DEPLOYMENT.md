@@ -29,7 +29,7 @@
 ### Staging 首次配置
 
 1. 按[后台授权](apps/services/admin/README.md#登录与授权)为两个测试域名分别创建覆盖全部路径的 Access 应用，复用管理员白名单和 GitHub 登录。使用独立受众，后台只接受测试后台的 AUD。
-2. 建立只允许 `master` 的 GitHub Environment `staging-publisher`，将测试后台 AUD 保存为环境变量 `STAGING_ACCESS_AUD`。复用仓库变量 `ACCESS_TEAM_DOMAIN`、`CLOUDFLARE_ACCOUNT_ID` 和[网站监控](#浏览器错误监控)的 DSN。按[服务端发布](#服务端发布)生成并备份独立的 `MARKET_KEY`。
+2. 建立只允许 `master` 的 GitHub Environment `staging-publisher`，将测试后台 AUD 保存为环境变量 `STAGING_ACCESS_AUD`。复用仓库变量 `ACCESS_TEAM_DOMAIN`、`CLOUDFLARE_ACCOUNT_ID` 和[网站监控](#浏览器错误监控)的 DSN。按[服务端发布](#服务端发布)生成独立的测试密钥文件。
 3. 先完成两端预演，再在 `apps/services` 运行下面的命令。将 `ACCESS_TEAM_DOMAIN` 和 `STAGING_ACCESS_AUD` 导出到当前终端，使用具备 Worker 创建和域名绑定权限的身份。
 
    ```sh
@@ -40,7 +40,7 @@
    vp exec wrangler deploy --config dist/server/wrangler.json --env-file /dev/null --domain staging.loomix.fun
    ```
 
-4. 确认两个域名未登录时均跳转到 Access，检查 `loomix-website-staging` 只绑定 `loomix-services-staging#Market`，服务端有独立的 SQLite Durable Object 和每五分钟的 Cron。为这两个 Worker 创建仅有 Individual Workers Editor 的令牌，存为 `staging-publisher` 的 Secret `STAGING_DEPLOY_TOKEN`。执行一次手动发布，核对域名、调度和账号仍然有效。
+4. 确认两个域名未登录时均跳转到 Access，检查 `loomix-website-staging` 只绑定 `loomix-services-staging#Market`，服务端有独立的 SQLite Durable Object 和每五分钟的 Cron。为这两个 Worker 创建仅有 Individual Workers Editor 的令牌，存为 `staging-publisher` 的 Secret `STAGING_DEPLOY_TOKEN`。执行一次手动发布，核对域名、调度和账号仍然有效。确认后删除本地测试密钥文件。测试密钥丢失时可以更换并重新录入测试账号。
 
 ## 正式发布
 
@@ -48,12 +48,12 @@
 
 首发验收后，每次 `master` 推送都走[共用工作流](.github/workflows/publish-workers.yml)。全仓校验后并行构建，两个产物都通过预演后，先发布服务端，成功后再发布网站。正式发布串行排队，在校验和每端发布前核对最新主线，旧任务不能覆盖新提交。手动单端发布只构建所选目标。基础设施由[单独的工作流](#cloudflare-基础设施)处理。
 
-两个发布环境都只允许 `master`，共用仓库变量 `CLOUDFLARE_ACCOUNT_ID`。按 [Workers 权限](https://developers.cloudflare.com/workers/authorization/workers/)给每枚令牌单独授予对应 Worker 的 Editor，避免账户级写权限。域名在首发时绑定。日常部署不声明路由，避免每次写入区域配置。新增或变更自定义域名需要 `loomix.fun` 的 Workers Routes 写权限，保留 `loomix.fun` 仅发布正式站、`preview.loomix.fun` 仅发布 PR 预览的设置。
+网站和服务端共用只允许 `master` 的 GitHub 环境 `web-production-publisher` 和仓库变量 `CLOUDFLARE_ACCOUNT_ID`。按 [Workers 权限](https://developers.cloudflare.com/workers/authorization/workers/)给每枚令牌单独授予对应 Worker 的 Editor，避免账户级写权限。域名在首发时绑定。日常部署不声明路由，避免每次写入区域配置。新增或变更自定义域名需要 `loomix.fun` 的 Workers Routes 写权限，保留 `loomix.fun` 仅发布正式站、`preview.loomix.fun` 仅发布 PR 预览的设置。
 
-| 目标       | GitHub 环境                     | 部署令牌                                           |
-| ---------- | ------------------------------- | -------------------------------------------------- |
-| `website`  | `web-production-publisher`      | 仓库 Secret `CLOUDFLARE_API_TOKEN`，与网站预览共用 |
-| `services` | `services-production-publisher` | 该环境的 Secret `SERVICES_DEPLOY_TOKEN`            |
+| 目标       | 部署令牌                                           |
+| ---------- | -------------------------------------------------- |
+| `website`  | 仓库 Secret `CLOUDFLARE_API_TOKEN`，与网站预览共用 |
+| `services` | 环境 Secret `SERVICES_DEPLOY_TOKEN`                |
 
 - **网站验证**　在仓库根目录运行 `vp run website#verify` 检查产物、资源绑定并执行部署预演。正式与预览部署均核对线上完成标记、清单与构建绑定。部署无需 R2 上传密钥，监控令牌见[浏览器错误监控](#浏览器错误监控)。全量复核见[网站资源管理](tools/resources/README.md#校验与发布)。
 - **网站本地发布**　在根目录 `.env` 配置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`，依次运行 `vp install --frozen-lockfile`、`vp run website#release`。本地发布和直接切换历史 Worker 都会绕过首发门禁与旧分包合并。
@@ -63,7 +63,7 @@
 GitHub 仓库变量 `MARKET_READY` 未设为 `true` 时暂停两端自动发布，工作流只允许手动发布 `services`。PR 只部署网站，用内置样例模拟市集，不绑定生产服务端。服务端在 PR 中构建并执行部署预演。
 
 1. 按[登录与授权](apps/services/admin/README.md#登录与授权)为 `admin.loomix.fun` 配置 Cloudflare Access。设置 GitHub 仓库变量 `ACCESS_TEAM_DOMAIN`（团队域名，不带协议和路径）和 `ACCESS_AUD`（后台应用的 AUD）。缺少任一变量会中止服务端发布。
-2. 为[账号 Cookie](apps/services/README.md#维护账号)独立生成 32 个随机字节，用标准 Base64 编码并安全备份。在仓库外仅自己可读的文件中保存单行 `MARKET_KEY=值`。不要复用本地密钥或将密钥交给 GitHub。
+2. 为[账号 Cookie](apps/services/README.md#维护账号)独立生成 32 个随机字节，用标准 Base64 编码，将正式密钥备份到密码管理器或钥匙串。首次上传时在仓库外仅自己可读的临时文件中保存单行 `MARKET_KEY=值`。不要将根目录 `.env` 整体上传或把线上密钥交给 GitHub。
 3. 首次创建 Worker 需要 Workers 产品级 Admin。确认上线后，在已验收的最新 `master` 上使用目标账户，将两个 Access 变量导出到当前终端，执行以下命令。后续更新由工作流保留已有的 [Worker Secret](https://developers.cloudflare.com/workers/configuration/secrets/)。
 
    ```sh
@@ -74,7 +74,7 @@ GitHub 仓库变量 `MARKET_READY` 未设为 `true` 时暂停两端自动发布�
      --var "ACCESS_TEAM_DOMAIN:${ACCESS_TEAM_DOMAIN:?}" --var "ACCESS_AUD:${ACCESS_AUD:?}"
    ```
 
-4. 核对后台域名、[服务端配置](apps/services/wrangler.jsonc)中的 SQLite Durable Object 和定时触发器。保持 workers.dev 和版本预览地址关闭。创建只面向 `loomix-services` 的发布令牌，存入上表对应环境。验证后台登录、拒绝访问和退出登录，再[添加专用账号](apps/services/README.md#维护账号)，检查区服分配、备用覆盖、两个调度时段的采集结果和[邮件告警](apps/services/README.md#邮件告警)。
+4. 核对后台域名、[服务端配置](apps/services/wrangler.jsonc)中的 SQLite Durable Object 和定时触发器。保持 workers.dev 和版本预览地址关闭。创建只面向 `loomix-services` 的发布令牌，存入 `web-production-publisher`。确认 Worker Secret 已生效且安全备份可用，再删除临时密钥文件。验证后台登录、拒绝访问和退出登录，再[添加专用账号](apps/services/README.md#维护账号)，检查区服分配、备用覆盖、两个调度时段的采集结果和[邮件告警](apps/services/README.md#邮件告警)。
 5. 确认服务端就绪后将 `MARKET_READY` 设为 `true`，手动选择 `website` 发布。检查网站的 `Market` 入口绑定、五服汇总、明细、补采限流和官方入口。必要时先暂停自动发布，保留命名空间和密钥，再按[回滚流程](#回滚与旧标签页)恢复网站及匹配的资源版本。
 
 ### 回滚与旧标签页

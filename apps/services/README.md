@@ -13,13 +13,9 @@
 | `demo` | 生成五服的虚构报价，无需账号，重启后重置。可通过响应头 `X-Loomix-Sample: demo` 确认。  |
 | `live` | 访问官方服务。启动前配置本地加密密钥，启动后在后台添加专用测试账号。没有账号时不采集。 |
 
-首次使用 `live` 时，在根目录执行以下命令生成本地密钥。已有 `apps/services/.dev.vars` 时保留原密钥。
+首次使用 `live` 时，用 `openssl rand -base64 32` 生成本地专用密钥，填入根目录 `.env` 的 `MARKET_KEY`。已有账号时保留原值，避免重新录入 Cookie。
 
-```sh
-(umask 077 && set -C && printf 'MARKET_KEY=%s\n' "$(openssl rand -base64 32)" > apps/services/.dev.vars)
-```
-
-打开[本地后台](http://localhost:3251/market)管理账号。密钥仅放在该文件中，账号和报价由本地 Durable Object 持久化在 `apps/services/.wrangler/state/live`，不要提交或分享。更改开发模式或密钥后重启服务，维护账号无需重启。
+打开[本地后台](http://localhost:3251/market)管理账号。账号和报价由本地 Durable Object 持久化在 `apps/services/.wrangler/state/live`，不要提交或分享。更改开发模式或密钥后重启服务，维护账号无需重启。
 
 同一测试账号只开一个联调进程，避免多个进程同时切换角色。请勿使用生产账号或向外网开放联调服务。PR 预览只使用独立的虚构样本。需要在云端完整验收时使用 [Staging](../../DEPLOYMENT.md#staging-联调)，同一测试账号与本地轮流启用。
 

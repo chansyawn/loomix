@@ -20,11 +20,12 @@ export default defineConfig(({ command, mode, isPreview }) => ({
   },
   plugins: lazyPlugins(async () => {
     if (mode === "test") return [];
-    // 生产构建只让 Vite 打包管理页面，Worker 由 Wrangler 直接构建，避免复制本地 .dev.vars。
+    // 生产构建只让 Vite 打包管理页面，Worker 由 Wrangler 直接构建。
     if (command !== "serve" || isPreview) return [viteReact()];
-    const { mode: marketMode, secrets } = await developmentMarket(
-      readEnvironment().LOOMIX_DEV_MARKET,
-    );
+    const { mode: marketMode, key } = await developmentMarket(readEnvironment());
+    // 仅向当前开发服务的 Wrangler 注入声明的密钥，避免把整个根目录配置传给 Worker。
+    if (key) process.env.MARKET_KEY = key;
+    else delete process.env.MARKET_KEY;
     process.env.CLOUDFLARE_DEV_REGISTRY_PATH = registryPath;
     await buildMarketCatalog("development");
     return [
@@ -36,7 +37,7 @@ export default defineConfig(({ command, mode, isPreview }) => ({
           main: "src/local.ts",
           assets: { binding: "ASSETS", run_worker_first: ["/api/*"] },
           vars: { MARKET_MODE: marketMode },
-          secrets: { required: secrets },
+          secrets: { required: key ? ["MARKET_KEY"] : [] },
         },
       }),
       marketSchedule(marketMode),

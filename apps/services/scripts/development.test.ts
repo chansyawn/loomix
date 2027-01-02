@@ -26,8 +26,19 @@ test("初始化只带入开发配置，保留已有工作区，不复制凭据�
     expect(await readFile(env, "utf8")).toBe(initial);
     await rm(env);
     await expect(setupWorktree(root, dir)).rejects.toThrow("LOOMIX_DEV_MARKET");
-    await writeFile(source, "LOOMIX_DEV_RESOURCES=local\nLOOMIX_DEV_MARKET=live\n");
+    const live = "LOOMIX_DEV_RESOURCES=local\nLOOMIX_DEV_MARKET=live\n";
+    const sourceKey = btoa("a".repeat(32));
+    await writeFile(source, live + "MARKET_KEY=" + sourceKey);
+    await expect(setupWorktree(root, dir)).resolves.toBe("local");
+    const localKey = readEnvironment(env).MARKET_KEY;
+    expect(localKey).not.toBe(sourceKey);
+    expect(atob(localKey!)).toHaveLength(32);
+    await setupWorktree(root, dir);
+    expect(readEnvironment(env).MARKET_KEY).toBe(localKey);
+    await writeFile(env, live);
     await expect(setupWorktree(root, dir)).rejects.toThrow("MARKET_KEY");
+    expect(await readFile(env, "utf8")).toBe(live);
+    await rm(env);
     await writeFile(
       source,
       defaults + "LOOMIX_DATA_ROOT='/tmp/test #data'\nSENTRY_AUTH_TOKEN=private\n",
@@ -94,25 +105,23 @@ test("正式与预发布的采集周期、访问入口和限流相同，绑定�
   expect(namespaces.size).toBe(4);
 });
 
-test("开发模式必须显式指定，真实模式只需要加密密钥", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "market-test-"));
-  try {
-    const file = join(dir, ".dev.vars");
-    for (const mode of [undefined, "", "worker", "staging"])
-      await expect(developmentMarket(mode, file)).rejects.toThrow("LOOMIX_DEV_MARKET");
-    await expect(developmentMarket("demo", file)).resolves.toEqual({ mode: "demo", secrets: [] });
-    await expect(developmentMarket("live", file)).rejects.toThrow("MARKET_KEY");
-    await writeFile(file, "MARKET_KEY=" + btoa("test"));
-    await expect(developmentMarket("live", file)).rejects.toThrow("无效");
-    await writeFile(file, "MARKET_KEY=" + btoa("x".repeat(32)));
-    await expect(developmentMarket("live", file)).resolves.toEqual({
-      mode: "live",
-      secrets: ["MARKET_KEY"],
-    });
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
+test("开发模式只使用显式配置，演示模式忽略密钥", async () => {
+  for (const mode of [undefined, "", "worker", "staging"])
+    await expect(developmentMarket({ LOOMIX_DEV_MARKET: mode })).rejects.toThrow(
+      "LOOMIX_DEV_MARKET",
+    );
+  await expect(
+    developmentMarket({ LOOMIX_DEV_MARKET: "demo", MARKET_KEY: "unused" }),
+  ).resolves.toEqual({ mode: "demo" });
+  const live = { LOOMIX_DEV_MARKET: "live" };
+  await expect(developmentMarket(live)).rejects.toThrow("MARKET_KEY");
+  await expect(developmentMarket({ ...live, MARKET_KEY: btoa("test") })).rejects.toThrow("无效");
+  const key = btoa("x".repeat(32));
+  await expect(
+    developmentMarket({ ...live, MARKET_KEY: key, SENTRY_AUTH_TOKEN: "ignored" }),
+  ).resolves.toEqual({ mode: "live", key });
 });
+
 test("只保留单行 Cookie 中允许的登录字段", () => {
   const raw = "ignored=not-needed; cookie_token_v2=test-value";
   expect(accountSession("cn", raw)).toMatchObject([
