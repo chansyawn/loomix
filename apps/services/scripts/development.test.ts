@@ -7,7 +7,7 @@ import { experimental_readRawConfig } from "wrangler";
 import { marketCron } from "@loomix/schema/market";
 import { readEnvironment } from "@loomix/resources/environment";
 import { setupWorktree } from "../../../scripts/t3-setup.ts";
-import { accountSession } from "../src/account.ts";
+import { accountSession } from "../src/market/account.ts";
 import { developmentMarket } from "./development.ts";
 
 test("初始化只带入开发配置，保留已有工作区，不复制凭据或跟随软链", async () => {
@@ -51,13 +51,26 @@ test("生产采集周期与本地调度一致，预览隔离生产绑定，网�
     const config = fileURLToPath(new URL(`../../${app}/wrangler.jsonc`, import.meta.url));
     return experimental_readRawConfig({ config }).rawConfig;
   }
-  expect(wrangler("market")).toMatchObject({
+  const services = wrangler("services");
+  expect(services).toMatchObject({
+    name: "loomix-services",
+    main: "src/index.ts",
+    workers_dev: false,
+    preview_urls: false,
+    routes: [{ pattern: "admin.loomix.fun", custom_domain: true }],
+    assets: { binding: "ASSETS", run_worker_first: true },
+    durable_objects: { bindings: [{ name: "ACCOUNTS", class_name: "MarketAccount" }] },
+    vars: { MARKET_MODE: "live" },
     secrets: { required: ["MARKET_KEY"] },
     triggers: { crons: [marketCron] },
   });
-  expect(wrangler("website")).toMatchObject({
+  expect(services.services).toBeUndefined();
+  const website = wrangler("website");
+  expect(website.services).toEqual([
+    { binding: "MARKET", service: services.name, entrypoint: "Market" },
+  ]);
+  expect(website).toMatchObject({
     previews: { services: [], ratelimits: [] },
-    services: [{ binding: "MARKET", service: "loomix-market" }],
     ratelimits: [
       { name: "MARKET_READ_LIMIT", simple: { period: 60 } },
       { name: "MARKET_REFRESH_LIMIT", simple: { period: 60 } },

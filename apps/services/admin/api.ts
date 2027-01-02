@@ -1,4 +1,4 @@
-import type { AccountChange, AccountProblem, PlatformView } from "market/admin";
+import type { AccountChange, AccountProblem, PlatformView } from "../src/market/admin.ts";
 
 const endpoint = "/api/market/accounts";
 

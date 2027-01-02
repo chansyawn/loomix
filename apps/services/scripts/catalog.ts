@@ -12,7 +12,7 @@ import { verifyMarketSelection } from "../../website/src/features/market/selecti
 import type { ShopView } from "../../website/src/features/shops/data.ts";
 import { indexSource } from "../../website/scripts/index-source.ts";
 import { resolveResourceConfig } from "../../website/scripts/resource-config.ts";
-import { marketCatalog, type MarketIndex } from "../src/catalog.ts";
+import { marketCatalog, type MarketIndex } from "../src/market/catalog.ts";
 
 export async function buildMarketCatalog(mode: string) {
   const { manifest, read, files } = await indexSource(resolveResourceConfig(mode));

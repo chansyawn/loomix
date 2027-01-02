@@ -1,4 +1,4 @@
-import type { AccountView } from "market/admin";
+import type { AccountView } from "../src/market/admin.ts";
 
 export const platformNames = { cn: "国服", global: "国际服" };
 const serverNames = {

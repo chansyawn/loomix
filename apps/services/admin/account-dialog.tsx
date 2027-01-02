@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type FormEvent } from "react";
-import type { AccountChange, AccountView, Platform } from "market/admin";
+import type { AccountChange, AccountView, Platform } from "../src/market/admin.ts";
 import { platformNames, servers } from "./labels.ts";
 
 export type Editor =

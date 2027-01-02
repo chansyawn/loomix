@@ -1,4 +1,4 @@
-import type { AccountChange, AccountView, PlatformView } from "market/admin";
+import type { AccountChange, AccountView, PlatformView } from "../src/market/admin.ts";
 import type { Editor } from "./account-dialog.tsx";
 import { platformNames, servers } from "./labels.ts";
 

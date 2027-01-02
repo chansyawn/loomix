@@ -8,7 +8,7 @@ import {
   type RefreshedItem,
   type ShopOverview,
 } from "@loomix/schema/market";
-import type { PlatformView } from "../src/admin.ts";
+import type { PlatformView } from "../src/market/admin.ts";
 
 // 只检查运行中的本地演示服务。配置与实际绑定都确认是 demo 后才允许补采。
 assert.equal(readEnvironment().LOOMIX_DEV_MARKET, "demo", "请先用 demo 模式启动 vp run dev");

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { AccountChange } from "market/admin";
+import type { AccountChange } from "../src/market/admin.ts";
 import { AccountDialog, type Editor } from "./account-dialog.tsx";
 import { PlatformAccounts } from "./market.tsx";
 import { changeAccount, load, message } from "./api.ts";

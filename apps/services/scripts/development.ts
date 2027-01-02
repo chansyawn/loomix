@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { readEnvironment } from "@loomix/resources/environment";
-import { marketKey } from "../src/account.ts";
+import { marketKey } from "../src/market/account.ts";
 
 // 同一工作区的两个 Vite 服务只发现彼此注册的 Worker。
 export const registryPath = fileURLToPath(new URL("../.wrangler/dev-registry", import.meta.url));
@@ -24,7 +24,7 @@ export async function developmentMarket(
   const { MARKET_KEY } = readEnvironment(file);
   if (!MARKET_KEY)
     throw new Error(
-      "请按 apps/market/README.md 的本地联调说明，在 apps/market/.dev.vars 配置独立的 MARKET_KEY",
+      "请按 apps/services/README.md 的本地联调说明，在 apps/services/.dev.vars 配置独立的 MARKET_KEY",
     );
   await marketKey({ MARKET_MODE: mode, MARKET_KEY });
   return { mode, secrets: ["MARKET_KEY"] };

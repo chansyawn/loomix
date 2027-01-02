@@ -1,30 +1,21 @@
-import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
+import { DurableObject } from "cloudflare:workers";
 import { gameServers } from "@loomix/schema/game-servers";
-import { marketCron } from "@loomix/schema/market";
-import generated from "../generated/catalog.market.json";
+import generated from "../../generated/catalog.market.json";
 import { marketKey, type AccountEnv } from "./account.ts";
 import { AccountPool } from "./account-pool.ts";
-import {
-  platformIds,
-  type AccountChange,
-  type Platform,
-  type MarketManagement,
-  type ChangeResult,
-} from "./admin.ts";
+import type { AccountChange, Platform } from "./admin.ts";
 import { marketCatalog } from "./catalog.ts";
 import { Collector } from "./collector.ts";
-import { marketQuery, problem } from "./request.ts";
+import { marketQuery } from "./request.ts";
 import { serveMarket } from "./serve.ts";
 import { MarketStorage } from "./storage.ts";
 
-type Env = AccountEnv & { ACCOUNTS: DurableObjectNamespace<MarketAccount> };
 const catalog = marketCatalog(generated);
-const accountPool = (env: Env, platform: Platform) => env.ACCOUNTS.getByName("pool-" + platform);
 
-export class MarketAccount extends DurableObject<Env> {
+export class MarketAccount extends DurableObject<AccountEnv> {
   private readonly store: MarketStorage;
   private pool?: Promise<AccountPool>;
-  constructor(ctx: DurableObjectState, env: Env) {
+  constructor(ctx: DurableObjectState, env: AccountEnv) {
     super(ctx, env);
     this.store = new MarketStorage(ctx.storage);
   }
@@ -79,42 +70,3 @@ export class MarketAccount extends DurableObject<Env> {
     return response;
   }
 }
-
-// 只有管理后台绑定这个具名 RPC 入口。默认入口不接受管理请求。
-export class MarketAdmin extends WorkerEntrypoint<Env> implements MarketManagement {
-  async list() {
-    return Promise.all(
-      platformIds.map((platform) => accountPool(this.env, platform).list(platform)),
-    );
-  }
-  async change(change: AccountChange): Promise<ChangeResult> {
-    const platform =
-      change.action === "add"
-        ? change.data.platform
-        : platformIds.find((p) => change.id.startsWith(p + "-"));
-    if (!platform) return { ok: false, error: "invalid" };
-    return accountPool(this.env, platform).change(platform, change);
-  }
-}
-
-export default {
-  async scheduled(event, env) {
-    if (event.cron !== marketCron) throw new Error("市集定时任务配置不一致");
-    const results = await Promise.allSettled(
-      platformIds.map((platform) =>
-        accountPool(env, platform).update(platform, event.scheduledTime),
-      ),
-    );
-    if (results.some((result) => result.status === "rejected"))
-      throw new Error("市集采集任务未完成");
-  },
-  async fetch(request, env) {
-    const q = marketQuery(request);
-    if (q instanceof Response) return q;
-    try {
-      return await accountPool(env, gameServers[q.server].region).fetch(request);
-    } catch {
-      return problem("unavailable");
-    }
-  },
-} satisfies ExportedHandler<Env>;

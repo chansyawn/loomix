@@ -1,7 +1,7 @@
 import { isPreviewHostname } from "@/features/preview/domain";
-import { marketQuery, problem, rateLimited } from "market/request";
+import { marketQuery, problem, rateLimited } from "services/market/request";
 import { refreshGatewayTimeout } from "@loomix/schema/market";
-import { demoResponse } from "market/demo";
+import { demoResponse } from "services/market/demo";
 
 type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 export type MarketBindings = {

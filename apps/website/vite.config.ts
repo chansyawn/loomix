@@ -1,5 +1,4 @@
-import { localDeny } from "../market/scripts/development.ts";
-import { marketDevelopment } from "./scripts/market-development.ts";
+import { localDeny, registryPath } from "../services/scripts/development.ts";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -132,10 +131,8 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         existsSync(path.join(output, "resources")) &&
         !existsSync(path.join(output, builtResourceBindingFile));
       const resources = resolveResourceConfig(localPreview ? "local-resources" : mode);
-      const market =
-        command === "serve" && !isPreview && mode !== "test"
-          ? await marketDevelopment()
-          : undefined;
+      if (command === "serve" && !isPreview && mode !== "test")
+        process.env.CLOUDFLARE_DEV_REGISTRY_PATH = registryPath;
       const indexes = command === "build" ? await buildSiteIndex(resources) : undefined;
       const proxy =
         command === "serve" && resources.source === "remote"
@@ -197,8 +194,12 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         paraglideVitePlugin(paraglide),
         excludeDevPages,
         tailwindcss(),
-        mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" }, ...market?.config }),
-        market?.schedule,
+        mode !== "test" &&
+          cloudflare({
+            viteEnvironment: { name: "ssr" },
+            remoteBindings: false,
+            persistState: false,
+          }),
         tanstackStart({
           pages: indexes?.pages.flatMap(prerenderPages) ?? [],
           prerender: {

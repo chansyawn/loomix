@@ -51,9 +51,3 @@ export type AccountProblem =
   | "unavailable"
   | "demo";
 export type ChangeResult = { ok: true } | { ok: false; error: AccountProblem };
-
-// 仅由管理 Worker 绑定，公开网站只持有市集查询的 fetch 入口。
-export interface MarketManagement {
-  list(): Promise<PlatformView[]>;
-  change(change: AccountChange): Promise<ChangeResult>;
-}

@@ -12,7 +12,7 @@
   },
   "preview_urls": false,
   "previews": { "services": [], "ratelimits": [] },
-  "services": [{ "binding": "MARKET", "service": "loomix-market" }],
+  "services": [{ "binding": "MARKET", "service": "loomix-services", "entrypoint": "Market" }],
   "ratelimits": [
     {
       "name": "MARKET_READ_LIMIT",

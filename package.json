@@ -6,9 +6,9 @@
   "scripts": {
     "validate": "vp check && vp run website#check-i18n && vp run test && bash .github/deploy-targets.test.sh",
     "ready": "vp run validate && vp run build",
-    "ready:local": "vp run validate && vp run website#verify-contracts && vp run market#build:local && vp run admin#build && vp run website#build -- --mode local-resources",
+    "ready:local": "vp run validate && vp run website#verify-contracts && vp run services#build:local && vp run website#build -- --mode local-resources",
     "lint": "vp lint",
-    "dev": "vp run --parallel -F website -F admin dev",
+    "dev": "vp run --parallel -F website -F services dev",
     "test": "vp run -r --concurrency-limit 1 test",
     "build": "vp run -r build",
     "prepare": "vp config && node apps/website/paraglide.config.ts"

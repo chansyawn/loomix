@@ -1,6 +1,6 @@
 import { lstatSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { developmentMarket } from "../apps/market/scripts/development.ts";
+import { developmentMarket } from "../apps/services/scripts/development.ts";
 import { developmentResources, readEnvironment } from "../tools/resources/src/environment.ts";
 
 function hasConfig(file: string) {
@@ -16,7 +16,7 @@ export async function setupWorktree(root: string, project: string) {
   const config = existing ? file : hasConfig(source) ? source : join(root, ".env.example");
   const resources = developmentResources(config);
   const { LOOMIX_DEV_MARKET, LOOMIX_DATA_ROOT = "" } = readEnvironment(config);
-  const key = join(root, "apps/market/.dev.vars");
+  const key = join(root, "apps/services/.dev.vars");
   if (LOOMIX_DEV_MARKET === "live") hasConfig(key);
   const { mode } = await developmentMarket(LOOMIX_DEV_MARKET, key);
   if (!existing) {

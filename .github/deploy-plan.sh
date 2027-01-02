@@ -15,7 +15,7 @@ if [[ ${1:-} == --check-current ]]; then exit 0; fi
 
 if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
   case "$TARGET" in
-    market|admin) ;;
+    services) ;;
     website) [[ "$MARKET_READY" == true ]] || { echo "::error::请先验收市集并设置 MARKET_READY=true。" >&2; exit 1; } ;;
     *) exit 1 ;;
   esac
@@ -28,7 +28,7 @@ if [[ "$MARKET_READY" != true ]]; then
 fi
 
 # 上一次 push 可能只发了部分 Worker。各端只认自己最后一次成功部署。
-for target in market admin website; do
+for target in services website; do
   environment=${target/website/web}-production-publisher
   endpoint="repos/$GITHUB_REPOSITORY/deployments"
   records=$(gh api "$endpoint?environment=$environment&ref=master&per_page=20" --jq '.[] | [.id, .sha] | @tsv')

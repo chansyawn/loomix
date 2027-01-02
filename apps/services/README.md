@@ -1,33 +1,35 @@
 # 好星友市集
 
-网站通过 Service Binding 访问独立的 `loomix-market` Worker。国服、国际服各用一个 Durable Object 管理多个账号，每五分钟按区服和品类采集一轮。访客可以查看样本、刷新指定物品，不能指定上游地址、角色或商品 ID。口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)，首次上线见[CI/CD 与部署](../../DEPLOYMENT.md#市集发布)。
+`loomix-services` 在[同一个 Worker](src/index.ts) 中运行市集采集和[管理后台](admin/README.md)。网站通过 Service Binding 调用 `Market` 入口，只能查询和补采报价。后台经 Cloudflare Access 验证后直接管理账号池。
+
+国服、国际服各用一个 Durable Object 管理多个账号，每五分钟按区服和品类采集一轮。访客可以查看样本、刷新指定物品，不能指定上游地址、角色或商品 ID。口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)，首次上线见[CI/CD 与部署](../../DEPLOYMENT.md#服务端发布)。
 
 ## 本地联调
 
-按[贡献指南](../../CONTRIBUTING.md#环境配置)准备根目录 `.env`。显式设置 `LOOMIX_DEV_MARKET`，然后在根目录运行 `vp run dev`。网站和[管理后台](../admin/README.md)通过本地绑定访问同一个市集 Worker，启动时采集一次，之后每五分钟触发一次。
+按[贡献指南](../../CONTRIBUTING.md#环境配置)准备根目录 `.env`。显式设置 `LOOMIX_DEV_MARKET`，然后在根目录运行 `vp run dev`。网站通过本地绑定访问服务端。服务端启动时采集一次，之后每五分钟触发一次。
 
 | 模式   | 数据与配置                                                                             |
 | ------ | -------------------------------------------------------------------------------------- |
 | `demo` | 生成五服的虚构报价，无需账号，重启后重置。可通过响应头 `X-Loomix-Sample: demo` 确认。  |
 | `live` | 访问官方服务。启动前配置本地加密密钥，启动后在后台添加专用测试账号。没有账号时不采集。 |
 
-首次使用 `live` 时，在根目录执行以下命令生成本地密钥。已有 `apps/market/.dev.vars` 时保留原密钥。
+首次使用 `live` 时，在根目录执行以下命令生成本地密钥。已有 `apps/services/.dev.vars` 时保留原密钥。
 
 ```sh
-(umask 077 && set -C && printf 'MARKET_KEY=%s\n' "$(openssl rand -base64 32)" > apps/market/.dev.vars)
+(umask 077 && set -C && printf 'MARKET_KEY=%s\n' "$(openssl rand -base64 32)" > apps/services/.dev.vars)
 ```
 
-打开[本地后台](http://localhost:3251/market)管理账号。密钥仅放在该文件中，账号和报价由本地 Durable Object 持久化在 `apps/website/.wrangler/state/live`，不要提交或分享。更改开发模式或密钥后重启服务，维护账号无需重启。
+打开[本地后台](http://localhost:3251/market)管理账号。密钥仅放在该文件中，账号和报价由本地 Durable Object 持久化在 `apps/services/.wrangler/state/live`，不要提交或分享。更改开发模式或密钥后重启服务，维护账号无需重启。
 
 同一测试账号只开一个联调进程，避免多个进程同时切换角色。请勿使用生产账号或向外网开放联调服务。PR 预览只使用独立的虚构样本，不绑定生产服务。
 
-运行 `vp run market#test` 验证采集、会话和接口。启动 `demo` 并完成首轮采集后，在另一终端运行 `vp run market#smoke`，通过本地 HTTP 验证调度、网站和后台绑定、补采及重读。该命令拒绝在 `live` 模式运行。
+运行 `vp run services#test` 验证采集、会话、接口和后台授权。启动 `demo` 并完成首轮采集后，在另一终端运行 `vp run services#smoke`，通过本地 HTTP 验证调度、网站绑定和后台账号列表、补采及重读。该命令拒绝在 `live` 模式运行。
 
-用 `vp run market#build:local` 或 `vp run market#build` 分别检查本地或已发布资料的映射，并执行 Wrangler 部署预演。构建使用与网站相同的资源绑定。若商品 ID 冲突或映射为空，先核对绑定和[格连购买报价](../../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts)，不要手改生成文件。
+用 `vp run services#build:local` 或 `vp run services#build` 分别检查本地或已发布资料的映射，构建后台页面并执行 Wrangler 部署预演。构建使用与网站相同的资源绑定。若商品 ID 冲突或映射为空，先核对绑定和[格连购买报价](../../tools/extraction/src/extraction/source/catalog/purchases/glenns-quotes.ts)，不要手改生成文件。
 
 ## 查询与补采
 
-网站同源前缀为 `/api/market/v1/{server}`。区服使用 [GameServer](../../packages/schema/src/common/game-servers.ts)，字段见[公开类型](../../packages/schema/src/market/index.ts)，参数约束见[请求校验](src/request.ts)。
+网站同源前缀为 `/api/market/v1/{server}`。区服使用 [GameServer](../../packages/schema/src/common/game-servers.ts)，字段见[公开类型](../../packages/schema/src/market/index.ts)，参数约束见[请求校验](src/market/request.ts)。
 
 | 方法 | 路径                           | 用途                                                                             |
 | ---- | ------------------------------ | -------------------------------------------------------------------------------- |
@@ -60,9 +62,9 @@
 
 ## 采集监控
 
-在 Cloudflare 的 Workers & Pages 中选择 `loomix-market`。通过 [Cron Events](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events) 核对调度是否触发，通过 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) 搜索 `market.collection` 核对实际采集结果。Cron 执行成功时账号也可能已暂停。
+在 Cloudflare 的 Workers & Pages 中选择 `loomix-services`。通过 [Cron Events](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events) 核对调度是否触发，通过 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) 搜索 `market.collection` 核对实际采集结果。Cron 执行成功时账号也可能已暂停。
 
-每个有启用账号的平台在每个调度时段记录一条[采集汇总](src/collector.ts)。按 `platform` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为平台区服总数。`supported` 和 `assigned` 分别统计启用账号授权的区服数和已有负责人的区服数。`unassigned` 列出仍有授权却没有可用账号的区服。`succeeded`、`failed`、`skipped` 按区服和品类计数。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。搜索 `market.account cn paused` 或 `market.account global paused` 可发现单个账号失效，`market.failover` 记录接管。即使本轮接管成功，也应更新失效账号。
+每个有启用账号的平台在每个调度时段记录一条[采集汇总](src/market/collector.ts)。按 `platform` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为平台区服总数。`supported` 和 `assigned` 分别统计启用账号授权的区服数和已有负责人的区服数。`unassigned` 列出仍有授权却没有可用账号的区服。`succeeded`、`failed`、`skipped` 按区服和品类计数。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。搜索 `market.account cn paused` 或 `market.account global paused` 可发现单个账号失效，`market.failover` 记录接管。即使本轮接管成功，也应更新失效账号。
 
 角色消失导致某服失去最后一个启用的授权来源时会记录 `market.coverage cn lost` 或 `market.coverage global lost`，主动停用或删除账号除外。搜索 `market.refresh` 可查单品补采结果和排队时间 `waitMs`，`reuse` 和 `automatic_limit` 均表示复用已有快照。
 
@@ -82,7 +84,7 @@ SELECT COUNT(*) AS value
 FROM logs.workersLogs
 WHERE accountTag = '<ACCOUNT_TAG>'
   AND timestamp >= NOW() - INTERVAL '20' MINUTE
-  AND scriptName = 'loomix-market'
+  AND scriptName = 'loomix-services'
   AND message LIKE '%market.collection cn %'
 ```
 

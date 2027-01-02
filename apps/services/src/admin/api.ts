@@ -3,11 +3,10 @@ import {
   editAccount,
   type AccountChange,
   type AccountProblem,
-  type MarketManagement,
-} from "market/admin";
+} from "../market/admin.ts";
+import { changeAccount, listAccounts, type MarketEnv } from "../market/service.ts";
 
-export type Env = {
-  MARKET_ADMIN: MarketManagement;
+export type Env = MarketEnv & {
   ASSETS: { fetch(request: Request): Promise<Response> };
 };
 
@@ -75,7 +74,7 @@ export async function admin(request: Request, env: Env, email: string | null) {
   const { pathname, origin } = new URL(request.url);
   if (request.method === "GET") {
     if (pathname === "/api/me") return Response.json({ email });
-    if (pathname === "/api/market/accounts") return Response.json(await env.MARKET_ADMIN.list());
+    if (pathname === "/api/market/accounts") return Response.json(await listAccounts(env));
     if (pathname.startsWith("/api/")) return error(404, "not_found");
     if (pathname === "/" || pathname === "/market")
       return env.ASSETS.fetch(new Request(origin + "/index.html"));
@@ -88,7 +87,7 @@ export async function admin(request: Request, env: Env, email: string | null) {
     return error(403, "forbidden");
   const action = await command(request, pathname);
   if (!action) return error(400, "invalid");
-  const result = await env.MARKET_ADMIN.change(action);
+  const result = await changeAccount(env, action);
   return Response.json(result, { status: result.ok ? 200 : errorStatus[result.error] });
 }
 

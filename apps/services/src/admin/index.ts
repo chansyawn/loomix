@@ -28,12 +28,10 @@ async function authenticate(request: Request, env: AccessEnv) {
   return error(401, "unauthorized");
 }
 
-export default {
-  fetch(request: Request, env: AccessEnv) {
-    return respond(async () => {
-      const identity = await authenticate(request, env);
-      if (identity instanceof Response) return identity;
-      return admin(request, env, identity);
-    });
-  },
-};
+export function fetchAdmin(request: Request, env: AccessEnv) {
+  return respond(async () => {
+    const identity = await authenticate(request, env);
+    if (identity instanceof Response) return identity;
+    return admin(request, env, identity);
+  });
+}
