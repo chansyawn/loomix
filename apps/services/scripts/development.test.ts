@@ -28,15 +28,15 @@ test("初始化只带入开发配置，保留已有工作区，不复制凭据�
     await expect(setupWorktree(root, dir)).rejects.toThrow("LOOMIX_DEV_MARKET");
     const live = "LOOMIX_DEV_RESOURCES=local\nLOOMIX_DEV_MARKET=live\n";
     const sourceKey = btoa("a".repeat(32));
-    await writeFile(source, live + "MARKET_KEY=" + sourceKey);
+    await writeFile(source, live + "MARKET_COOKIE_KEY=" + sourceKey);
     await expect(setupWorktree(root, dir)).resolves.toBe("local");
-    const localKey = readEnvironment(env).MARKET_KEY;
+    const localKey = readEnvironment(env).MARKET_COOKIE_KEY;
     expect(localKey).not.toBe(sourceKey);
     expect(atob(localKey!)).toHaveLength(32);
     await setupWorktree(root, dir);
-    expect(readEnvironment(env).MARKET_KEY).toBe(localKey);
+    expect(readEnvironment(env).MARKET_COOKIE_KEY).toBe(localKey);
     await writeFile(env, live);
-    await expect(setupWorktree(root, dir)).rejects.toThrow("MARKET_KEY");
+    await expect(setupWorktree(root, dir)).rejects.toThrow("MARKET_COOKIE_KEY");
     expect(await readFile(env, "utf8")).toBe(live);
     await rm(env);
     await writeFile(
@@ -74,7 +74,7 @@ test("正式与预发布的采集周期、访问入口和限流相同，绑定�
       preview_urls: false,
       assets: { binding: "ASSETS", run_worker_first: true },
       vars: { MARKET_MODE: "live", ADMIN_ORIGIN: "https://admin." + host },
-      secrets: { required: ["MARKET_KEY"] },
+      secrets: { required: ["MARKET_COOKIE_KEY"] },
       triggers: { crons: [marketCron] },
       migrations: [{ tag: "v1", new_sqlite_classes: ["MarketAccount"] }],
       services: [],
@@ -111,14 +111,16 @@ test("开发模式只使用显式配置，演示模式忽略密钥", async () =>
       "LOOMIX_DEV_MARKET",
     );
   await expect(
-    developmentMarket({ LOOMIX_DEV_MARKET: "demo", MARKET_KEY: "unused" }),
+    developmentMarket({ LOOMIX_DEV_MARKET: "demo", MARKET_COOKIE_KEY: "unused" }),
   ).resolves.toEqual({ mode: "demo" });
   const live = { LOOMIX_DEV_MARKET: "live" };
-  await expect(developmentMarket(live)).rejects.toThrow("MARKET_KEY");
-  await expect(developmentMarket({ ...live, MARKET_KEY: btoa("test") })).rejects.toThrow("无效");
+  await expect(developmentMarket(live)).rejects.toThrow("MARKET_COOKIE_KEY");
+  await expect(developmentMarket({ ...live, MARKET_COOKIE_KEY: btoa("test") })).rejects.toThrow(
+    "无效",
+  );
   const key = btoa("x".repeat(32));
   await expect(
-    developmentMarket({ ...live, MARKET_KEY: key, SENTRY_AUTH_TOKEN: "ignored" }),
+    developmentMarket({ ...live, MARKET_COOKIE_KEY: key, SENTRY_AUTH_TOKEN: "ignored" }),
   ).resolves.toEqual({ mode: "live", key });
 });
 

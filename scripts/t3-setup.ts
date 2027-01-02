@@ -23,7 +23,8 @@ export async function setupWorktree(root: string, project: string) {
     const { LOOMIX_DEV_MARKET, LOOMIX_DATA_ROOT = "" } = env;
     const { mode, key } = await developmentMarket({
       LOOMIX_DEV_MARKET,
-      MARKET_KEY: LOOMIX_DEV_MARKET === "live" ? randomBytes(32).toString("base64") : undefined,
+      MARKET_COOKIE_KEY:
+        LOOMIX_DEV_MARKET === "live" ? randomBytes(32).toString("base64") : undefined,
     });
     // 仅继承开发选项。不能把主工作区的发布、诊断或账号凭据带到新分支。
     const quote = ["'", '"', "`"].find((value) => !LOOMIX_DATA_ROOT.includes(value));
@@ -33,7 +34,7 @@ export async function setupWorktree(root: string, project: string) {
       `LOOMIX_DEV_MARKET=${mode}`,
       `LOOMIX_DATA_ROOT=${quote}${LOOMIX_DATA_ROOT}${quote}`,
     ];
-    if (key) settings.push("MARKET_KEY=" + key);
+    if (key) settings.push("MARKET_COOKIE_KEY=" + key);
     writeFileSync(file, settings.join("\n") + "\n", { mode: 0o600, flag: "wx" });
   }
   return resources;

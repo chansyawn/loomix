@@ -4,7 +4,7 @@ import { initialSession, sessionKey } from "./session.ts";
 
 export type AccountEnv = {
   MARKET_MODE: string;
-  MARKET_KEY?: string;
+  MARKET_COOKIE_KEY?: string;
 };
 
 export function accountServers(platform: Platform) {
@@ -19,11 +19,11 @@ export function accountSession(platform: Platform, raw: string) {
   return cookies;
 }
 
-export async function marketKey(env: AccountEnv) {
+export async function marketCookieKey(env: AccountEnv) {
   if (env.MARKET_MODE === "demo") return sessionKey(btoa("0".repeat(32)));
-  if (env.MARKET_MODE !== "live" || !env.MARKET_KEY)
+  if (env.MARKET_MODE !== "live" || !env.MARKET_COOKIE_KEY)
     throw new Error("缺少市集运行模式或 Cookie 加密密钥");
-  return sessionKey(env.MARKET_KEY);
+  return sessionKey(env.MARKET_COOKIE_KEY);
 }
 
 // 先分配可选账号少的区服，再按负载和添加顺序选主账号。相同角色集合总是得到相同结果。

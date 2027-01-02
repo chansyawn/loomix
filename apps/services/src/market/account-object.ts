@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { gameServers } from "@loomix/schema/game-servers";
 import generated from "../../generated/catalog.market.json";
-import { marketKey, type AccountEnv } from "./account.ts";
+import { marketCookieKey, type AccountEnv } from "./account.ts";
 import { AccountPool } from "./account-pool.ts";
 import type { AccountChange, Platform } from "./admin.ts";
 import { marketCatalog } from "@loomix/schema/market/catalog";
@@ -20,7 +20,7 @@ export class MarketAccount extends DurableObject<AccountEnv> {
     this.store = new MarketStorage(ctx.storage);
   }
   private accounts(platform: Platform) {
-    this.pool ??= marketKey(this.env).then(
+    this.pool ??= marketCookieKey(this.env).then(
       (key) => new AccountPool(this.store, platform, key, this.env.MARKET_MODE === "demo"),
     );
     return this.pool;

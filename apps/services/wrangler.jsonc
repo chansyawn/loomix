@@ -12,7 +12,7 @@
     "html_handling": "none",
   },
   "vars": { "MARKET_MODE": "live", "ADMIN_ORIGIN": "https://admin.loomix.fun" },
-  "secrets": { "required": ["MARKET_KEY"] },
+  "secrets": { "required": ["MARKET_COOKIE_KEY"] },
   "preview_urls": false,
   "durable_objects": {
     "bindings": [{ "name": "ACCOUNTS", "class_name": "MarketAccount" }],
@@ -24,7 +24,7 @@
     "staging": {
       "name": "loomix-services-staging",
       "vars": { "MARKET_MODE": "live", "ADMIN_ORIGIN": "https://admin.staging.loomix.fun" },
-      "secrets": { "required": ["MARKET_KEY"] },
+      "secrets": { "required": ["MARKET_COOKIE_KEY"] },
       "durable_objects": {
         "bindings": [{ "name": "ACCOUNTS", "class_name": "MarketAccount" }],
       },

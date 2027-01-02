@@ -63,7 +63,7 @@
 GitHub 仓库变量 `MARKET_READY` 未设为 `true` 时暂停两端自动发布，工作流只允许手动发布 `services`。PR 只部署网站，用内置样例模拟市集，不绑定生产服务端。服务端在 PR 中构建并执行部署预演。
 
 1. 按[登录与授权](apps/services/admin/README.md#登录与授权)为 `admin.loomix.fun` 配置 Cloudflare Access。设置 GitHub 仓库变量 `ACCESS_TEAM_DOMAIN`（团队域名，不带协议和路径）和 `ACCESS_AUD`（后台应用的 AUD）。缺少任一变量会中止服务端发布。
-2. 为[账号 Cookie](apps/services/README.md#维护账号)独立生成 32 个随机字节，用标准 Base64 编码，将正式密钥备份到密码管理器或钥匙串。首次上传时在仓库外仅自己可读的临时文件中保存单行 `MARKET_KEY=值`。不要将根目录 `.env` 整体上传或把线上密钥交给 GitHub。
+2. 为[账号 Cookie](apps/services/README.md#维护账号)独立生成 32 个随机字节，用标准 Base64 编码，将正式密钥备份到密码管理器或钥匙串。首次上传时在仓库外仅自己可读的临时文件中保存单行 `MARKET_COOKIE_KEY=值`。不要将根目录 `.env` 整体上传或把线上密钥交给 GitHub。
 3. 首次创建 Worker 需要 Workers 产品级 Admin。确认上线后，在已验收的最新 `master` 上使用目标账户，将两个 Access 变量导出到当前终端，执行以下命令。后续更新由工作流保留已有的 [Worker Secret](https://developers.cloudflare.com/workers/configuration/secrets/)。
 
    ```sh
