@@ -209,7 +209,7 @@ export class Collector {
     const result = client
       ? await this.sample(active, client, server, category)
       : demoCollection(server, category, Date.now());
-    if (!(await this.store.save(active, server, result, this.pool.key))) {
+    if (!(await this.store.save(active, server, result))) {
       if (!active()) throw new CollectionError("cancelled");
       return false;
     }
@@ -351,12 +351,12 @@ export class Collector {
     const attempt = reserve(snapshot.batchId, automatic);
     if (typeof attempt === "string") return;
     if ("reason" in attempt) return attempt;
-    const save = async (changes: OfferChanges) =>
-      active() &&
+    const save = (changes: OfferChanges) =>
       Date.now() < deadline &&
-      this.store.mergeItem(q, changes, this.pool.key, attempt, active);
+      this.pool.current(accountId, server) &&
+      this.store.mergeItem(q, changes, attempt);
     const saved = this.pool.demo
-      ? await save(demoItem(q, this.catalog))
+      ? save(demoItem(q, this.catalog))
       : await this.pool.withRole(
           accountId,
           server,

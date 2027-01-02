@@ -72,7 +72,7 @@ export class MarketAccount extends DurableObject<Env> {
       canRefresh: () => pool.available(server),
       catalog,
       snapshot: (c) => store.snapshot(server, c),
-      candidates: (c, version, itemId) => store.candidates(server, c, version, pool.key, itemId),
+      candidates: (c, itemId) => store.candidates(server, c, itemId),
       refresh: (query) => new Collector(store, pool, catalog).refresh(query),
     });
     if (pool.demo) response.headers.set("X-Loomix-Sample", "demo");

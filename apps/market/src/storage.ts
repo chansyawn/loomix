@@ -70,19 +70,10 @@ export class MarketStorage {
   snapshot(server: GameServer, c: MarketCategory) {
     return this.batches.snapshot(keyFor(server, c));
   }
-  async candidates(
-    server: GameServer,
-    c: MarketCategory,
-    version: string,
-    key: CryptoKey,
-    itemId: number,
-  ) {
-    const id = keyFor(server, c);
-    const snapshot = this.batches.snapshot(id);
-    if (snapshot?.board.version !== version) return [];
-    return this.batches.read(id, snapshot.batchId, key, itemId);
+  candidates(server: GameServer, c: MarketCategory, itemId: number) {
+    return this.batches.read(keyFor(server, c), itemId);
   }
-  async save(active: () => boolean, server: GameServer, collection: Collection, key: CryptoKey) {
+  async save(active: () => boolean, server: GameServer, collection: Collection) {
     const { snapshot } = collection;
     const { category, board } = snapshot;
     const id = keyFor(server, category);
@@ -90,14 +81,14 @@ export class MarketStorage {
     if (!active() || !(deadline > Date.now())) return false;
     const previous = this.batches.snapshot(id);
     if (previous && previous.board.updatedAt >= board.updatedAt) return false;
-    const write = await this.batches.prepare(id, previous, snapshot, collection, key);
-    if (!active() || !(deadline > Date.now())) return false;
-    this.db.transactionSync(write);
-    this.db.kv.delete("fail/" + id);
+    const saved = this.db.transactionSync(() => {
+      const merged = this.batches.write(id, previous, snapshot, collection);
+      this.db.kv.delete("fail/" + id);
+      return merged;
+    });
     if (category === "crops") {
       const retryKey = "cropRetry/" + server;
-      const current = this.snapshot(server, category);
-      if (!current || current.filterItemIds?.length || current.board.items.length) {
+      if (snapshot.filterItemIds?.length || saved.items.length) {
         this.db.kv.delete(retryKey);
       } else if (this.db.kv.get<CropRetry>(retryKey)?.batch !== snapshot.batchId) {
         // 同批后续的空样本不重置次数。国际服还要采集其他区服，先安排本服闹钟。
@@ -167,25 +158,13 @@ export class MarketStorage {
     return attempt;
   }
 
-  async mergeItem(
-    q: RefreshQuery,
-    changes: OfferChanges,
-    key: CryptoKey,
-    attempt: Attempt,
-    active: () => boolean,
-  ) {
+  mergeItem(q: RefreshQuery, changes: OfferChanges, attempt: Attempt) {
     const { server, category, version, itemId } = q;
     const snapshot = this.snapshot(server, category);
     if (snapshot?.board.version !== version) return false;
-    const { board } = snapshot;
-    const id = keyFor(server, category);
-    board.checkedAt[itemId] = new Date(Date.now()).toISOString();
-    const write = await this.batches.prepare(id, snapshot, snapshot, changes, key);
-    const latest = this.snapshot(server, category)?.board;
-    if (latest?.version !== version || !(Date.parse(latest.endsAt) > Date.now()) || !active())
-      return false;
+    snapshot.board.checkedAt[itemId] = new Date(Date.now()).toISOString();
     this.db.transactionSync(() => {
-      write();
+      this.batches.write(keyFor(server, category), snapshot, snapshot, changes);
       const recent = this.db.kv.get<Attempt[]>("attempts") ?? [];
       const match = recent.find((a) => a.key === attempt.key && a.time === attempt.time);
       if (match) {

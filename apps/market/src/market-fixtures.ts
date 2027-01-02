@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.setSystemTime(now);
   db = new DatabaseSync(":memory:");
   const state = new Map<string, unknown>();
-  // 用 Node 自带 SQLite 执行真实 SQL，只适配 DO 的同步游标和二进制表示。
+  // 用 Node 自带 SQLite 执行真实 SQL，KV 写入也随事务回滚。
   store = new MarketStorage({
     setAlarm: vi.fn(),
     kv: {
@@ -42,22 +42,9 @@ beforeEach(() => {
       }
     },
     sql: {
-      exec: (query: string, ...args: (string | number | ArrayBuffer | null)[]) => {
-        const params: SQLInputValue[] = args.map((arg) =>
-          arg instanceof ArrayBuffer ? new Uint8Array(arg) : arg,
-        );
-        const rows = db.prepare(query).all(...params);
-        return {
-          toArray: () =>
-            rows.map((row) =>
-              Object.fromEntries(
-                Object.entries(row).map(([k, v]) => [
-                  k,
-                  v instanceof Uint8Array ? v.slice().buffer : v,
-                ]),
-              ),
-            ),
-        };
+      exec: (query: string, ...args: SQLInputValue[]) => {
+        const rows = db.prepare(query).all(...args);
+        return { toArray: () => rows };
       },
     },
   } as unknown as DurableObjectStorage);

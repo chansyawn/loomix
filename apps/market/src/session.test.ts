@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import {
-  decrypt,
-  encrypt,
+  decryptSession,
+  encryptSession,
   initialSession,
   platforms,
   sessionHeader,
@@ -44,15 +44,20 @@ test("只接受当前平台允许的 Cookie，活动会话不会发给国际服�
   );
   expect(sessionHeader(session, api, now + 1000)).not.toContain("e_hyg");
 });
-test("会话和短期候选独立加密，错版本、错区服及密文受损时均拒绝读取", async () => {
+test("Cookie 密文绑定平台和账号，使用错误密钥或密文受损时拒绝读取", async () => {
   const key = await sessionKey(btoa("x".repeat(32)));
-  const payload = [{ nickname: "Example", uid: "example-user" }];
-  const first = await encrypt(key, "cn/1", payload);
-  expect(new TextDecoder().decode(first)).not.toContain("example-user");
-  expect(new Uint8Array(first)).not.toEqual(new Uint8Array(await encrypt(key, "cn/1", payload)));
-  expect(await decrypt(key, "cn/1", first)).toEqual(payload);
-  await expect(decrypt(key, "cn/2", first)).rejects.toThrow();
-  await expect(decrypt(key, "asia/1", first)).rejects.toThrow();
-  await expect(decrypt(key, "cn/1", first.slice(0, -1))).rejects.toThrow();
+  const session = initialSession("cn", "cookie_token=example-token");
+  const name = "credentials/cn/1";
+  const first = await encryptSession(key, name, session);
+  expect(new TextDecoder().decode(first)).not.toContain("example-token");
+  expect(new Uint8Array(first)).not.toEqual(
+    new Uint8Array(await encryptSession(key, name, session)),
+  );
+  expect(await decryptSession(key, name, first)).toEqual(session);
+  await expect(decryptSession(key, "credentials/cn/2", first)).rejects.toThrow();
+  await expect(decryptSession(key, "credentials/global/1", first)).rejects.toThrow();
+  const other = await sessionKey(btoa("y".repeat(32)));
+  await expect(decryptSession(other, name, first)).rejects.toThrow();
+  await expect(decryptSession(key, name, first.slice(0, -1))).rejects.toThrow();
   await expect(sessionKey(btoa("short"))).rejects.toThrow();
 });

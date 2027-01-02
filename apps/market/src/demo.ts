@@ -154,7 +154,7 @@ export async function demoResponse(req: Request) {
     canRefresh: () => true,
     catalog: { ...catalog, byItem },
     snapshot: (c) => samples.get(c)?.snapshot,
-    candidates: async (c) => samples.get(c)?.candidates ?? [],
+    candidates: (c) => samples.get(c)?.candidates ?? [],
     refresh: async (query) => {
       const sample = samples.get(query.category)!;
       sample.snapshot.board.checkedAt[query.itemId] = new Date(now).toISOString();

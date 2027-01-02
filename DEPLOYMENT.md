@@ -24,16 +24,16 @@
 
 GitHub 仓库变量 `MARKET_READY` 未设为 `true` 时暂停三个目标的自动发布，手动发布也只能选择市集或后台。PR 预览使用虚构样例，不绑定生产市集，后台和私有市集仅构建和执行部署预演。
 
-1. 在同一个 Cloudflare 账户配置私有 Worker `loomix-market`。GitHub 环境 `market-production-publisher` 只允许 `master`，配置独立的 `MARKET_DEPLOY_TOKEN`，使用已有的 `CLOUDFLARE_ACCOUNT_ID`。核查所有可编辑 Worker 脚本的令牌和分支权限，网站与预览的发布者可能仍有权限更改采集代码。
-2. 首次创建 Worker 时一并设置必需的 [Secret](https://developers.cloudflare.com/workers/configuration/secrets/) `MARKET_KEY`。使用独立生成的 32 个随机字节的标准 Base64 编码，安全备份并保持不变。用仓库外仅自己可读的文件保存单行 `MARKET_KEY=值`，切勿复用本地密钥。经确认后从已验收的最新 `master` 运行 `vp run --no-cache market#build`，在 `apps/market` 目录以相同账户和市集发布权限执行 `vp exec wrangler deploy --env-file /dev/null --secrets-file /绝对路径/生产密钥.env`。确认 SQLite Durable Object 命名空间和定时触发器已创建，无公网路由。后续通过工作流选择 `market` 发布，Wrangler 校验已有密钥，GitHub 无需保存该密钥。
+1. 在 GitHub 创建仅允许 `master` 的环境 `market-production-publisher` 和 `admin-production-publisher`，共用已有的 `CLOUDFLARE_ACCOUNT_ID`。按 [Workers 权限](https://developers.cloudflare.com/workers/authorization/workers/)区分首次创建与后续更新。创建需要 Workers 产品级 Admin，创建后可为各自的发布令牌单独授予对应 Worker 的 Editor。核查网站与预览的发布令牌是否也能修改市集或后台。
+2. 私有 Worker `loomix-market` 的 [Secret](https://developers.cloudflare.com/workers/configuration/secrets/) `MARKET_KEY` 只用于[账号 Cookie](apps/market/README.md#维护账号)。独立生成 32 个随机字节并用标准 Base64 编码，安全备份。用仓库外仅自己可读的文件保存单行 `MARKET_KEY=值`，切勿复用本地密钥。经确认后从已验收的最新 `master` 运行 `vp run --no-cache market#build`，在 `apps/market` 目录以目标账户执行 `vp exec wrangler deploy --env-file /dev/null --secrets-file /绝对路径/生产密钥.env`。确认 SQLite Durable Object 命名空间和定时触发器已创建，无公网路由。将独立的 `MARKET_DEPLOY_TOKEN` 配入市集发布环境，后续通过工作流选择 `market` 发布，GitHub 无需保存 `MARKET_KEY`。
 3. 完成[后台发布](#后台发布)，按[维护账号](apps/market/README.md#维护账号)添加专用账号。核对授权范围、区服分配和备用覆盖。检查两个调度时段的实际采集结果并验证[邮件告警](apps/market/README.md#邮件告警)。确认网站限流命名空间独立。
 4. 确认市集就绪后将仓库变量 `MARKET_READY` 设为 `true`，手动选择 `website` 发布。检查网站绑定、五服汇总、明细、补采限流和官方入口。必要时先暂停自动发布，保留命名空间和密钥，再按[回滚流程](#回滚与旧标签页)恢复网站及匹配的资源版本。
 
 ### 后台发布
 
-1. 先按[登录与授权](apps/admin/README.md#登录与授权)为 `admin.loomix.fun` 配置 Cloudflare Access。GitHub 环境 `admin-production-publisher` 只允许 `master`，配置独立的 `ADMIN_DEPLOY_TOKEN`，需要发布 Worker 和绑定自定义域名的权限。
+1. 先按[登录与授权](apps/admin/README.md#登录与授权)为 `admin.loomix.fun` 配置 Cloudflare Access。首次创建 `loomix-admin` 或后续变更域名绑定时，除 [Worker 发布权限](#市集发布)外还需 `loomix.fun` 的 Workers Routes 写权限。
 2. 配置 GitHub 仓库变量 `ACCESS_TEAM_DOMAIN`（团队域名，不带协议和路径）和 `ACCESS_AUD`（后台应用的 AUD）。使用已有的 `CLOUDFLARE_ACCOUNT_ID`。缺少任一变量会中止后台发布。
-3. 首次手动选择 `admin` 发布。检查 [Wrangler 配置](apps/admin/wrangler.jsonc)中的自定义域名和 `MarketAdmin` 绑定，按登录与授权说明验收。后台和市集均关闭 workers.dev 及版本预览地址。
+3. 经确认后从同一 `master` 运行 `vp run --no-cache admin#build`，在本地导出与仓库变量相同的两个值，在 `apps/admin` 目录执行 `vp exec wrangler deploy --env-file /dev/null --var "ACCESS_TEAM_DOMAIN:${ACCESS_TEAM_DOMAIN:?}" --var "ACCESS_AUD:${ACCESS_AUD:?}"`。将独立的 `ADMIN_DEPLOY_TOKEN` 配入后台发布环境，后续通过工作流选择 `admin` 发布。检查 [Wrangler 配置](apps/admin/wrangler.jsonc)中的自定义域名和 `MarketAdmin` 绑定，按登录与授权说明验收。后台和市集均关闭 workers.dev 及版本预览地址。
 
 ### 回滚与旧标签页
 

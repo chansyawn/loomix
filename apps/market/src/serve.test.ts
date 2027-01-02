@@ -228,7 +228,7 @@ function fixture() {
       ],
     }),
     snapshot: () => pages.snapshot,
-    candidates: async () => pages.candidates,
+    candidates: () => pages.candidates,
     refresh: vi.fn(async () => undefined),
   };
   return { board, store };
@@ -281,24 +281,31 @@ test("暂停采集不影响有效明细，停用区服则拒绝明细和补采",
   });
 });
 
-test("解密期间停用、过期、切版或本物品更新时拒绝返回旧明细", async () => {
-  for (const change of ["disabled", "expired", "version", "checked"]) {
+test("授权、版本或有效期不符时不读取明细", async () => {
+  const { board, store } = fixture();
+  const q = { ...refresh, version: board.version, kind: "offers", onlyWithCode: false } as const;
+  store.candidates = vi.fn(store.candidates);
+  expect((await serveMarket(q, { ...store, supported: () => false })).status).toBe(403);
+  expect((await serveMarket({ ...q, version: "old" }, store)).status).toBe(409);
+  vi.setSystemTime(Date.parse(board.endsAt));
+  expect((await serveMarket(q, store)).status).toBe(409);
+  expect(store.candidates).not.toHaveBeenCalled();
+});
+
+test("等待上游补采期间停用、过期或切版时拒绝旧结果", async () => {
+  for (const change of ["disabled", "expired", "version"]) {
     vi.setSystemTime(now);
     const { board, store } = fixture();
-    const get = {
-      ...refresh,
-      version: board.version,
-      kind: "offers",
-      onlyWithCode: false,
-    } as const;
-    store.candidates = async () => {
+    const query = { ...refresh, version: board.version };
+    store.refresh = async () => {
       if (change === "disabled") store.supported = () => false;
       if (change === "expired") vi.setSystemTime(Date.parse(board.endsAt));
       if (change === "version") board.version = "changed";
-      if (change === "checked") board.checkedAt[get.itemId] = new Date(now).toISOString();
-      return [];
+      return undefined;
     };
-    expect((await serveMarket(get, store)).status, change).toBe(change === "disabled" ? 403 : 409);
+    expect((await serveMarket(query, store)).status, change).toBe(
+      change === "disabled" ? 403 : 409,
+    );
   }
 });
 
@@ -340,7 +347,7 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
   }
 });
 
-test("只允许补采当期作物，补采返回匿名汇总且无需读取密文", async () => {
+test("只允许补采当期作物，补采返回匿名汇总且无需读取明细", async () => {
   const { store } = fixture();
   const { snapshot } = demoCollection("asia", "crops", now);
   const board = snapshot.board;
@@ -352,7 +359,7 @@ test("只允许补采当期作物，补采返回匿名汇总且无需读取密�
     ...store,
     catalog: marketCatalog({ crops: [120027, 1], goods: [] }),
     snapshot: () => snapshot,
-    candidates: vi.fn(async () => []),
+    candidates: vi.fn(() => []),
     refresh: call,
   };
   const q = { ...refresh, category: "crops", itemId: 120027, version: board.version } as const;

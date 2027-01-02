@@ -1,4 +1,3 @@
-import { decrypt, encrypt } from "./session.ts";
 import {
   aggregate,
   mergeItemOffers,
@@ -7,7 +6,7 @@ import {
   type Snapshot,
 } from "./snapshot.ts";
 
-// 同批次可累计数百次查询。按物品分块，单品补采无需重写整个品类的密文。
+// 同一物品可累计数百次采集的报价，按块保存以限制单行大小。
 const rowsPerPart = 512;
 
 function byItem(changes: OfferChanges) {
@@ -25,10 +24,6 @@ function byItem(changes: OfferChanges) {
   return groups;
 }
 
-function partName(id: string, batch: string, item: number, part: number) {
-  return [id, batch, item, part].join("/");
-}
-
 export class BatchStorage {
   private readonly sql: SqlStorage;
 
@@ -40,7 +35,7 @@ export class BatchStorage {
     this.sql.exec(
       `CREATE TABLE IF NOT EXISTS offers (
         key TEXT NOT NULL REFERENCES batches(key) ON DELETE CASCADE,
-        item INTEGER NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL,
+        item INTEGER NOT NULL, part INTEGER NOT NULL, data TEXT NOT NULL,
         PRIMARY KEY (key, item, part)
       ) WITHOUT ROWID`,
     );
@@ -57,47 +52,29 @@ export class BatchStorage {
     return row ? (JSON.parse(row.summary) as Snapshot) : undefined;
   }
 
-  async read(id: string, batch: string, key: CryptoKey, itemId: number) {
-    const parts = this.sql
-      .exec<{ part: number; data: ArrayBuffer }>(
-        "SELECT part,data FROM offers WHERE key=? AND item=? ORDER BY part",
+  read(id: string, itemId: number) {
+    return this.sql
+      .exec<{ data: string }>(
+        `SELECT data FROM offers JOIN batches USING (key)
+         WHERE key=? AND item=? AND deadline>? ORDER BY part`,
         id,
         itemId,
+        Date.now(),
       )
-      .toArray();
-    const rows = await Promise.all(
-      parts.map(({ part, data }) =>
-        decrypt<Candidate[]>(key, partName(id, batch, itemId, part), data),
-      ),
-    );
-    return rows.flat();
+      .toArray()
+      .flatMap(({ data }) => JSON.parse(data) as Candidate[]);
   }
 
-  // 先完成异步加解密，再由调用方核对任务、版本和截止时间，在同一事务中提交。
-  async prepare(
-    id: string,
-    previous: Snapshot | undefined,
-    next: Snapshot,
-    changes: OfferChanges,
-    key: CryptoKey,
-  ) {
-    const batch = next.batchId;
-    const sameBatch = previous?.batchId === batch;
+  // 调用方在同一同步事务内写入汇总、变动的明细和补采结果。
+  write(id: string, previous: Snapshot | undefined, next: Snapshot, changes: OfferChanges) {
+    const sameBatch = previous?.batchId === next.batchId;
     const items = new Map(sameBatch ? previous.board.items.map((item) => [item.itemId, item]) : []);
-    const writes = await Promise.all(
-      [...byItem(changes)].map(async ([itemId, update]) => {
-        const old = items.has(itemId) ? await this.read(id, batch, key, itemId) : [];
-        const rows = mergeItemOffers(old, update);
-        const parts: Promise<ArrayBuffer>[] = [];
-        for (let i = 0; i < rows.length; i += rowsPerPart) {
-          const name = partName(id, batch, itemId, parts.length);
-          parts.push(encrypt(key, name, rows.slice(i, i + rowsPerPart)));
-        }
-        const [item] = aggregate(next.category, rows);
-        return { itemId, item, parts: await Promise.all(parts) };
-      }),
-    );
-    for (const { itemId, item } of writes) {
+    const writes = new Map<number, Candidate[]>();
+    for (const [itemId, update] of byItem(changes)) {
+      const old = items.has(itemId) ? this.read(id, itemId) : [];
+      const rows = mergeItemOffers(old, update);
+      writes.set(itemId, rows);
+      const [item] = aggregate(next.category, rows);
       if (item) items.set(itemId, item);
       else items.delete(itemId);
     }
@@ -108,21 +85,21 @@ export class BatchStorage {
         : next.board.checkedAt,
       items: [...items.values()].sort((a, b) => a.itemId - b.itemId),
     };
-    const summary = JSON.stringify({ ...next, board });
-    return () => {
-      if (!sameBatch) this.sql.exec("DELETE FROM batches WHERE key=?", id);
-      this.sql.exec(
-        `INSERT INTO batches VALUES(?,?,?)
-         ON CONFLICT(key) DO UPDATE SET summary=excluded.summary, deadline=excluded.deadline`,
-        id,
-        summary,
-        Date.parse(board.endsAt),
-      );
-      for (const { itemId, parts } of writes) {
-        this.sql.exec("DELETE FROM offers WHERE key=? AND item=?", id, itemId);
-        for (const [part, data] of parts.entries())
-          this.sql.exec("INSERT INTO offers VALUES(?,?,?,?)", id, itemId, part, data);
+    if (!sameBatch) this.sql.exec("DELETE FROM batches WHERE key=?", id);
+    this.sql.exec(
+      `INSERT INTO batches VALUES(?,?,?)
+       ON CONFLICT(key) DO UPDATE SET summary=excluded.summary, deadline=excluded.deadline`,
+      id,
+      JSON.stringify({ ...next, board }),
+      Date.parse(board.endsAt),
+    );
+    for (const [itemId, rows] of writes) {
+      this.sql.exec("DELETE FROM offers WHERE key=? AND item=?", id, itemId);
+      for (let i = 0; i < rows.length; i += rowsPerPart) {
+        const data = JSON.stringify(rows.slice(i, i + rowsPerPart));
+        this.sql.exec("INSERT INTO offers VALUES(?,?,?,?)", id, itemId, i / rowsPerPart, data);
       }
-    };
+    }
+    return board;
   }
 }

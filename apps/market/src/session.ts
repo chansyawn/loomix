@@ -116,27 +116,27 @@ export function updateSession(
 
 export async function sessionKey(encoded: string) {
   const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-  if (bytes.length !== 32) throw new Error("无效的存储密钥");
+  if (bytes.length !== 32) throw new Error("无效的 Cookie 加密密钥");
   return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 const utf8 = new TextEncoder();
-export async function encrypt(key: CryptoKey, name: string, data: unknown) {
+export async function encryptSession(key: CryptoKey, name: string, session: Session) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cipher = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv, additionalData: utf8.encode(name) },
     key,
-    utf8.encode(JSON.stringify(data)),
+    utf8.encode(JSON.stringify(session)),
   );
   const result = new Uint8Array(12 + cipher.byteLength);
   result.set(iv);
   result.set(new Uint8Array(cipher), 12);
   return result.buffer;
 }
-export async function decrypt<T>(key: CryptoKey, name: string, data: ArrayBuffer): Promise<T> {
+export async function decryptSession(key: CryptoKey, name: string, data: ArrayBuffer) {
   const result = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: data.slice(0, 12), additionalData: utf8.encode(name) },
     key,
     data.slice(12),
   );
-  return JSON.parse(new TextDecoder().decode(result)) as T;
+  return JSON.parse(new TextDecoder().decode(result)) as Session;
 }

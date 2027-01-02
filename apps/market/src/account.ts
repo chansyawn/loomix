@@ -21,7 +21,8 @@ export function accountSession(platform: Platform, raw: string) {
 
 export async function marketKey(env: AccountEnv) {
   if (env.MARKET_MODE === "demo") return sessionKey(btoa("0".repeat(32)));
-  if (env.MARKET_MODE !== "live" || !env.MARKET_KEY) throw new Error("缺少市集运行模式或存储密钥");
+  if (env.MARKET_MODE !== "live" || !env.MARKET_KEY)
+    throw new Error("缺少市集运行模式或 Cookie 加密密钥");
   return sessionKey(env.MARKET_KEY);
 }
 

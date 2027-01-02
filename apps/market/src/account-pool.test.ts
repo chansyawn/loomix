@@ -3,9 +3,10 @@ import { marketInterval } from "@loomix/schema/market";
 import { assignments } from "./account.ts";
 import { AccountPool } from "./account-pool.ts";
 import { CollectionError, MarketClient } from "./client.ts";
-import { decrypt, type Session } from "./session.ts";
+import { Collector } from "./collector.ts";
+import { decryptSession, sessionKey } from "./session.ts";
 import { serveMarket, type BoardStore } from "./serve.ts";
-import { catalog, store, key, now, prepare, refreshQuery } from "./market-fixtures.ts";
+import { catalog, db, store, key, now, prepare, refreshQuery } from "./market-fixtures.ts";
 
 test("按角色覆盖和负载分配，国服主备、国际服均分", async () => {
   const { pool, add } = await prepare();
@@ -158,8 +159,7 @@ test("唯一账号失效后，排队补采返回 503，当前版本的报价仍�
     supported: () => pool.supported(server),
     canRefresh: () => pool.available(server),
     snapshot: (category) => store.snapshot(server, category),
-    candidates: (category, version, itemId) =>
-      store.candidates(server, category, version, key, itemId),
+    candidates: (category, itemId) => store.candidates(server, category, itemId),
     refresh: (query) => collector.refresh(query),
   };
   start.mockClear().mockRejectedValueOnce(new CollectionError("login"));
@@ -315,11 +315,60 @@ test("不同账号可并行切服，各自串行并在重启后保留独立会�
   const first = "credentials/global/" + a.id;
   const second = "credentials/global/" + b.id;
   const cipher = store.db.kv.get<ArrayBuffer>(first)!;
-  expect((await decrypt<Session>(key, first, cipher))[0].value).toBe("primary-updated-updated");
+  expect((await decryptSession(key, first, cipher))[0].value).toBe("primary-updated-updated");
+  expect((await decryptSession(key, second, store.db.kv.get<ArrayBuffer>(second)!))[0].value).toBe(
+    "second-updated-updated",
+  );
+  await expect(decryptSession(key, second, cipher)).rejects.toThrow();
+});
+
+test("更换密钥只影响旧 Cookie，仍可读本轮明细，重新录入后可继续累积", async () => {
+  const { pool, collector, target } = await prepare("cn");
+  await collector.runAll(now);
+  const { id } = pool.view().accounts[0];
+  const name = "credentials/cn/" + id;
+  const cipher = store.db.kv.get<ArrayBuffer>(name)!;
+  const q = refreshQuery("furniture", "cn");
+  const offers = () => store.candidates(q.server, q.category, q.itemId);
+  const before = offers();
+  expect(before).toHaveLength(1);
+
+  const nextKey = await sessionKey(btoa("N".repeat(32)));
+  const reopened = new AccountPool(store, "cn", nextKey);
+  target.mockClear();
+  expect(await reopened.change({ action: "verify", id })).toEqual({ ok: false, error: "login" });
+  expect(reopened.view().accounts[0]).toMatchObject({ paused: true, error: "login" });
+  expect(reopened.supported("cn")).toBe(true);
+  expect(reopened.available("cn")).toBe(false);
+  expect(store.db.kv.get(name)).toEqual(cipher);
+  expect(offers()).toEqual(before);
+  expect(target).not.toHaveBeenCalled();
+
   expect(
-    (await decrypt<Session>(key, second, store.db.kv.get<ArrayBuffer>(second)!))[0].value,
-  ).toBe("second-updated-updated");
-  await expect(decrypt(key, second, cipher)).rejects.toThrow();
+    await reopened.change({ action: "edit", id, data: { cookie: "cookie_token=reissued" } }),
+  ).toEqual({ ok: true });
+  expect(reopened.available("cn")).toBe(true);
+  const updated = store.db.kv.get<ArrayBuffer>(name)!;
+  expect((await decryptSession(nextKey, name, updated))[0].value).toBe("reissued");
+  await expect(decryptSession(key, name, updated)).rejects.toThrow();
+  expect(await new Collector(store, reopened, catalog).refresh(q)).toBeUndefined();
+  expect(offers()).toHaveLength(4);
+  expect(offers()).toEqual(expect.arrayContaining(before));
+  expect(JSON.stringify(db.prepare("SELECT data FROM offers").all())).not.toMatch(
+    /cookie_token|reissued|primary/,
+  );
+});
+
+test("调度遇到无法解密的 Cookie 不请求上游，恢复原密钥后可直接验证", async () => {
+  const { pool, start, summaries } = await prepare("cn");
+  const { id } = pool.view().accounts[0];
+  const wrong = new AccountPool(store, "cn", await sessionKey(btoa("N".repeat(32))));
+  await new Collector(store, wrong, catalog).runAll(now);
+  expect(start).not.toHaveBeenCalled();
+  expect(summaries()).toMatchObject([{ status: "paused", assigned: 0 }]);
+  expect(pool.available("cn")).toBe(false);
+  expect(await pool.change({ action: "verify", id })).toEqual({ ok: true });
+  expect(pool.available("cn")).toBe(true);
 });
 
 test("演示账号只读，未配置账号时不发起采集", async () => {

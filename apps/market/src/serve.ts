@@ -25,7 +25,7 @@ import { currentBoard, type Candidate, type Snapshot } from "./snapshot.ts";
 
 export type BoardStore = {
   snapshot: (category: MarketCategory) => Snapshot | undefined;
-  candidates: (category: MarketCategory, version: string, itemId: number) => Promise<Candidate[]>;
+  candidates: (category: MarketCategory, itemId: number) => Candidate[];
   refresh: (query: RefreshQuery) => Promise<RefreshResult>;
   supported: () => boolean;
   canRefresh: () => boolean;
@@ -120,22 +120,12 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     } satisfies RefreshedItem);
   }
 
-  // 读取本轮报价无需上游会话。解密期间仍可能发生撤权、换批或单品补采。
-  const stamp = snapshot.board.checkedAt[itemId];
-  const rows = await store.candidates(category, version, itemId);
-  if (!store.supported()) return problem("disabled");
-  const latest = store.snapshot(category)?.board;
-  const readAt = Date.now();
-  if (
-    latest?.version !== version ||
-    !(Date.parse(latest.endsAt) > readAt) ||
-    latest.checkedAt[itemId] !== stamp
-  )
-    return problem("refresh_required");
+  // 从校验授权和版本到读取明细全程同步，补采等异步任务无法插入。
+  const { board } = snapshot;
   return json({
     ...base,
-    updatedAt: marketUpdatedAt(latest, itemId),
-    endsAt: latest.endsAt,
-    offers: itemOffers(q, rows, readAt),
+    updatedAt: marketUpdatedAt(board, itemId),
+    endsAt: board.endsAt,
+    offers: itemOffers(q, store.candidates(category, itemId), now),
   } satisfies ItemOffers);
 }

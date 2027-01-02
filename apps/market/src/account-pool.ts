@@ -9,7 +9,7 @@ import type {
   PlatformView,
 } from "./admin.ts";
 import { CollectionError, failure, MarketClient } from "./client.ts";
-import { decrypt, encrypt, type Session } from "./session.ts";
+import { decryptSession, encryptSession, type Session } from "./session.ts";
 import type { MarketStorage } from "./storage.ts";
 import { AccountTasks } from "./tasks.ts";
 
@@ -26,7 +26,7 @@ function problem(error: unknown): AccountProblem {
 
 export class AccountPool {
   readonly platform: Platform;
-  readonly key: CryptoKey;
+  private readonly key: CryptoKey;
   readonly demo: boolean;
   readonly servers: GameServer[];
   private readonly store: MarketStorage;
@@ -89,12 +89,17 @@ export class AccountPool {
     const name = this.secret(id);
     const data = this.store.db.kv.get<ArrayBuffer>(name);
     if (!data) throw new CollectionError("cancelled");
-    return decrypt<Session>(this.key, name, data);
+    try {
+      return await decryptSession(this.key, name, data);
+    } catch {
+      // 密钥变更或凭据损坏时按会话失效暂停，保留原密文供恢复。
+      throw new CollectionError("session");
+    }
   }
   private async save(record: Member, session: Session) {
     const { id } = record;
     const name = this.secret(id);
-    const data = await encrypt(this.key, name, session);
+    const data = await encryptSession(this.key, name, session);
     return this.store.db.transactionSync(() => {
       if (
         this.members().some(
