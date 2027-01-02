@@ -2,7 +2,7 @@
 
 `loomix-services` 在[同一个 Worker](src/index.ts) 中运行市集采集和[管理后台](admin/README.md)。网站通过 Service Binding 调用 `Market` 入口，只能查询和补采报价。后台经 Cloudflare Access 验证后直接管理账号池。
 
-国服、国际服各用一个 Durable Object 管理多个账号，每五分钟按区服和品类采集一轮。访客可以查看样本、刷新指定物品，不能指定上游地址、角色或商品 ID。口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)，首次上线见[CI/CD 与部署](../../DEPLOYMENT.md#服务端发布)。
+国服、国际服各用一个 Durable Object 管理多个账号，每五分钟按区服和品类采集一轮。访客可以查看样本、刷新指定物品，不能指定上游地址、角色或商品 ID。口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)，发布和恢复见[CI/CD 与部署](../../DEPLOYMENT.md#服务端发布)。
 
 ## 本地联调
 

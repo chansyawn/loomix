@@ -33,17 +33,11 @@ jobs:
           ref: ${{ inputs.sha }}
           persist-credentials: false
       - &current
-        name: Require current master and a ready market for production
+        name: Require current master for production
         if: ${{ !inputs.staging }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGET: ${{ inputs.target }}
-          MARKET_READY: ${{ vars.MARKET_READY }}
         run: |
-          if [[ "$TARGET" != services && "$MARKET_READY" != true ]]; then
-            echo "::error::请先验收市集并设置 MARKET_READY=true。"
-            exit 1
-          fi
           if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" != "$GITHUB_SHA" ]]; then
             echo "::error::主线已有更新，请使用最新 master 发布。"
             exit 1
