@@ -16,9 +16,8 @@ declare const __WEBSITE_MONITORING__: {
   dsn: string;
   origin: string;
   environment: string;
-  prNumber?: number;
   release: string;
-  resourceRelease: string;
+  tags: { resource_release: string; pr_number?: string };
 } | null;
 
 declare const __WEBSITE_RESOURCE_BINDING__: import("@loomix/resources/resource-address-config").ResourceBinding;

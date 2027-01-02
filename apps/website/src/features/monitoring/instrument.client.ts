@@ -5,7 +5,7 @@ import { documentRay, monitoringSessionId } from "./browser-context";
 import { resourceFailure, resourceFailureGroup } from "./trace-resource";
 
 if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin) {
-  const { prNumber, resourceRelease } = __WEBSITE_MONITORING__;
+  const { tags } = __WEBSITE_MONITORING__;
   const session = monitoringSessionId();
   init({
     dsn: __WEBSITE_MONITORING__.dsn,
@@ -16,10 +16,7 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
     tracePropagationTargets: [],
     initialScope: {
       ...(session && { user: { id: session } }),
-      tags: {
-        resource_release: resourceRelease,
-        pr_number: prNumber,
-      },
+      tags,
     },
     beforeSendSpan(span) {
       const attributes = span.attributes;
@@ -66,10 +63,7 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
       return event;
     },
   });
-  setAttributes({
-    resource_release: resourceRelease,
-    ...(prNumber === undefined ? {} : { pr_number: prNumber }),
-  });
+  setAttributes(tags);
 }
 
 export function captureRouteError(error: unknown, info: { componentStack?: string | null }) {

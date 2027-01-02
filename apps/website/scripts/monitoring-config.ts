@@ -48,8 +48,11 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     origin,
     dsn,
     environment,
-    prNumber,
-    resourceRelease: new URL(resourceBaseUrl).pathname.split("/").at(-2),
+    tags: {
+      resource_release: new URL(resourceBaseUrl).pathname.split("/").at(-2),
+      // Explore 默认按字符串筛选标签，数字属性需要额外指定类型。
+      ...(prNumber === undefined ? {} : { pr_number: String(prNumber) }),
+    },
     release,
   };
   const assets = path.join(websiteRoot, "dist/client");

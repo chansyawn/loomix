@@ -29,12 +29,12 @@ test.each([
   if (environment === "staging") vi.stubEnv("CLOUDFLARE_ENV", "staging");
   if (environment === "validation") vi.stubEnv("PR_NUMBER", "31");
   const monitoring = websiteMonitoring("production", resources);
-  expect(monitoring?.config).toMatchObject({
-    dsn,
-    environment,
-    origin,
-    prNumber: environment === "validation" ? 31 : undefined,
-  });
+  expect(monitoring?.config).toMatchObject({ dsn, environment, origin });
+  expect(monitoring?.config.tags).toStrictEqual(
+    environment === "validation"
+      ? { resource_release: "test", pr_number: "31" }
+      : { resource_release: "test" },
+  );
   expect(sentryVitePlugin).toHaveBeenCalledWith(
     expect.objectContaining({
       project: "loomix-website",
