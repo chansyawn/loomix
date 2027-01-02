@@ -29,7 +29,7 @@
 ### Staging 首次配置
 
 1. 按[后台授权](apps/services/admin/README.md#登录与授权)为两个测试域名分别创建覆盖全部路径的 Access 应用，复用管理员白名单和 GitHub 登录。使用独立受众，后台只接受测试后台的 AUD。
-2. 建立只允许 `master` 的 GitHub Environment `staging-publisher`，将测试后台 AUD 保存为环境变量 `STAGING_ACCESS_AUD`。复用仓库变量 `ACCESS_TEAM_DOMAIN`、`CLOUDFLARE_ACCOUNT_ID` 和[验收项目](#浏览器错误监控)的 DSN。按[服务端发布](#服务端发布)生成并备份独立的 `MARKET_KEY`。
+2. 建立只允许 `master` 的 GitHub Environment `staging-publisher`，将测试后台 AUD 保存为环境变量 `STAGING_ACCESS_AUD`。复用仓库变量 `ACCESS_TEAM_DOMAIN`、`CLOUDFLARE_ACCOUNT_ID` 和[网站监控](#浏览器错误监控)的 DSN。按[服务端发布](#服务端发布)生成并备份独立的 `MARKET_KEY`。
 3. 先完成两端预演，再在 `apps/services` 运行下面的命令。将 `ACCESS_TEAM_DOMAIN` 和 `STAGING_ACCESS_AUD` 导出到当前终端，使用具备 Worker 创建和域名绑定权限的身份。
 
    ```sh
@@ -93,20 +93,20 @@ GitHub 仓库变量 `MARKET_READY` 未设为 `true` 时暂停两端自动发布�
 
 ## 浏览器错误监控
 
-浏览器通过同源 `POST /monitoring` 将异常和性能数据经 Worker 转发到 Sentry。用 `release` 区分提交，`resource_release` 区分资源版本。Worker 自身异常查 Cloudflare Observability。
+正式站、Staging 和同仓库 PR 共用 Sentry 项目 `chansyawn/loomix-website`。浏览器通过同源 `POST /monitoring` 将异常和性能数据经 Worker 转发到该项目。用 `release` 区分提交，`resource_release` 区分资源版本。Worker 自身异常查 Cloudflare Observability。
 
-| 环境      | GitHub Actions 仓库变量 | Sentry 项目                           | 定位方式                                                |
-| --------- | ----------------------- | ------------------------------------- | ------------------------------------------------------- |
-| 正式站    | `SENTRY_DSN`            | `chansyawn/loomix-website`            | 在 Issues 和 Explore 中按提交 SHA 筛选                  |
-| Staging   | `SENTRY_PREVIEW_DSN`    | `chansyawn/loomix-website-validation` | 按 `environment:staging` 和提交 SHA 筛选                |
-| 同仓库 PR | `SENTRY_PREVIEW_DSN`    | `chansyawn/loomix-website-validation` | 在 Issues 中搜索 `environment:validation pr_number:123` |
+| 环境      | Issues 和 Explore 筛选条件             |
+| --------- | -------------------------------------- |
+| 正式站    | `environment:production`               |
+| Staging   | `environment:staging`                  |
+| 同仓库 PR | `environment:validation pr_number:123` |
 
-构建只读取公开 DSN，移除或恢复后重新部署即可停用或启用监控。发布步骤用 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）创建 release、上传源码映射并完成 release。启用监控时，缺少令牌或上传失败会中止发布。
+GitHub Actions 从仓库变量 `SENTRY_DSN` 读取公开 DSN，留空并重新部署可关闭监控。启用监控时，发布步骤用仓库 Secret `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）上传源码映射，缺少令牌或上传失败会中止发布。仅正式站发布时显式创建并完成 release。
 
 ### 排障与验收
 
 - **资料加载**　在 Sentry 用 `has:resource_network` 查找按[失败阶段](apps/website/src/features/monitoring/trace-resource.ts)分组的异常。查看 `resource` 上下文，用 `cloudflare.document_ray` 关联首屏 Worker 日志。资料响应的 `cloudflare.response_ray` 可能来自缓存或缺失。
-- **告警**　正式站资料加载异常仅在同一 Issue 集中发生时通知。调整分组或标签前，复核频率告警的统计范围，以及新增、回归和升为高优先级错误的排除条件。
+- **告警**　网站错误邮件规则只选 `production`。同一 Issue 可能包含多个环境的事件，排查时先按上表筛选。正式站资料加载异常仅在同一 Issue 集中发生时通知。调整分组或标签前，复核频率告警的统计范围，以及新增、回归和升为高优先级错误的排除条件。
 - **流量**　在 Cloudflare 已保存查询中用「Loomix · 正式站业务」查排除上报后的调用量和 CPU 时间，用「Loomix · Sentry 隧道」查转发状态。域名或上报路径变化时同步更新两处完整地址。
 - **性能**　在预览站从图鉴进入详情，打开顶栏搜索，交互后切走标签页以验收 INP。在 Explore 按 `pr_number` 查看首屏、导航和 `resource.load` spans，按 `resource.kind` 对照耗时。仅回滚性能采集时保留 DSN，回退代码并重新部署。
 - **采集范围**　Sentry 按匿名标签页会话估算用户数，禁用会话存储时仅在当前页面有效。两端保留 URL 查询参数，Sentry 使用 SDK 的敏感字段过滤。新增自由输入或凭证参数前复核两端采集范围。

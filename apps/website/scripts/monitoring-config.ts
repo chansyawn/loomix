@@ -6,7 +6,7 @@ import { previewOrigin, stagingOrigin } from "../src/features/preview/domain.ts"
 import { repoRoot, websiteRoot } from "@loomix/resources/resource-config";
 import { stageSourceMaps } from "./stage-source-maps.ts";
 
-export function monitoringTarget(staging: boolean, prNumber?: number) {
+function monitoringTarget(staging: boolean, prNumber?: number) {
   if (staging) {
     if (prNumber !== undefined) throw new Error("Staging 不能使用 PR 预览配置");
     return { environment: "staging", origin: stagingOrigin };
@@ -25,11 +25,11 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     prNumber,
   );
   const env = actions ? process.env : readEnvironment();
-  const dsn = environment === "production" ? env.SENTRY_DSN : env.SENTRY_PREVIEW_DSN;
+  const dsn = env.SENTRY_DSN;
   const authToken = actions ? undefined : env.SENTRY_AUTH_TOKEN;
   if (!dsn) return null;
   if (!actions && !authToken)
-    throw new Error("SENTRY_AUTH_TOKEN is required for production uploads");
+    throw new Error("SENTRY_AUTH_TOKEN is required for source map uploads");
   const key = new URL(dsn);
   if (
     key.protocol !== "https:" ||
@@ -53,9 +53,10 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     release,
   };
   const assets = path.join(websiteRoot, "dist/client");
+  const createRelease = !actions && environment === "production";
   const plugins = sentryVitePlugin({
     org: "chansyawn",
-    project: environment === "production" ? "loomix-website" : "loomix-website-validation",
+    project: "loomix-website",
     authToken,
     telemetry: false,
     errorHandler(error) {
@@ -64,8 +65,8 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     release: {
       name: release,
       inject: false,
-      create: !actions,
-      finalize: !actions,
+      create: createRelease,
+      finalize: createRelease,
       setCommits: false,
     },
     sourcemaps: actions

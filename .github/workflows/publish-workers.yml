@@ -76,9 +76,7 @@ jobs:
       - if: matrix.app == 'website'
         env:
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
-          SENTRY_PREVIEW_DSN: ${{ vars.SENTRY_PREVIEW_DSN }}
         run: |
-          if [[ "$CLOUDFLARE_ENV" == staging ]]; then : "${SENTRY_PREVIEW_DSN:?}"; fi
           vp run --no-cache website#verify-deployment
           vp exec node apps/website/scripts/built-resource.ts
       - uses: actions/upload-artifact@v7.0.2
@@ -139,20 +137,21 @@ jobs:
           name: website-${{ inputs.sha }}
           path: apps/website/dist
       - name: Upload source maps
-        if: inputs.staging || vars.SENTRY_DSN != ''
+        if: vars.SENTRY_DSN != ''
         working-directory: apps/website
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: chansyawn
-          SENTRY_PROJECT: ${{ inputs.staging && 'loomix-website-validation' || 'loomix-website' }}
+          SENTRY_PROJECT: loomix-website
+          CREATE_RELEASE: ${{ !inputs.staging }}
           RELEASE: ${{ inputs.sha }}
         run: |
           : "${SENTRY_AUTH_TOKEN:?}"
-          if [[ "$SENTRY_PROJECT" == loomix-website ]]; then
+          if [[ "$CREATE_RELEASE" == true ]]; then
             vp exec sentry release create "$SENTRY_ORG/$RELEASE" --project "$SENTRY_PROJECT"
           fi
           vp exec sentry sourcemap upload dist/source-maps --release "$RELEASE" --no-rewrite
-          if [[ "$SENTRY_PROJECT" == loomix-website ]]; then
+          if [[ "$CREATE_RELEASE" == true ]]; then
             vp exec sentry release finalize "$SENTRY_ORG/$RELEASE"
           fi
       - name: Archive exact same-origin assets

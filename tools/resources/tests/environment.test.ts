@@ -35,7 +35,6 @@ test("环境模板列出本地和 CI 手填项，凭证留空", async () => {
     R2_ASSETS_ACCESS_KEY_ID: "",
     R2_ASSETS_SECRET_ACCESS_KEY: "",
     SENTRY_DSN: "",
-    SENTRY_PREVIEW_DSN: "",
     SENTRY_AUTH_TOKEN: "",
   });
   expect(await readFile(template, "utf8")).not.toContain("GITHUB_TOKEN");
