@@ -3,13 +3,11 @@
 .toolbar {
   @apply grid min-w-0 items-center gap-1 type-body;
   grid-template-columns: minmax(0, 1fr) fit-content(42%);
-  reading-flow: grid-rows;
 }
 
 .heading {
-  @apply flex min-w-0 flex-wrap items-center gap-x-2 type-title;
+  @apply flex min-w-0 flex-wrap items-center gap-x-2;
   grid-column: 1 / -1;
-  grid-row: 2;
 }
 
 .filters {
@@ -17,18 +15,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
-}
-
-@variant @2xl/page {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr) fit-content(35%) fit-content(24%);
-  }
-  .heading {
-    grid-area: auto;
-  }
-  .filters {
-    margin-inline: 0.5rem;
-  }
 }
 
 .cards {

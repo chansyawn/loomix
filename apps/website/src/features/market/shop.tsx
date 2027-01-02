@@ -38,32 +38,25 @@ export function useShopMarket(enabled: boolean, codes: boolean) {
 
 export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
 
-function ShopMarketHeading({ market }: { market: ShopMarket }) {
-  return (
-    <MarketHeading
-      kind="shop"
-      board={market.data?.furniture}
-      clothing={market.stamp ? undefined : market.data?.clothing}
-      loading={market.loading}
-    >
-      {m.market_shops()}
-      {!market.loading && !market.data && (
-        <Button size="sm" onClick={market.reload}>
-          {m.retry()}
-        </Button>
-      )}
-    </MarketHeading>
-  );
-}
-
 export function ShopMarketPanel({ market }: { market: ShopMarket }) {
   const { item, select, data } = market;
-  // 筛选后可能没有表格可放列名，此时仍需提供异常说明。
   return (
     <>
-      <div data-list-toolbar="" className="flex pb-1.5 type-caption text-muted-foreground">
-        <ShopMarketHeading market={market} />
-      </div>
+      {!market.loading && !data ? (
+        <div className="flex flex-wrap items-center justify-end gap-x-2 type-caption text-muted-foreground">
+          {m.market_down()}
+          <Button size="sm" onClick={market.reload}>
+            {m.retry()}
+          </Button>
+        </div>
+      ) : (
+        <MarketHeading
+          kind="shop"
+          board={data?.furniture}
+          clothing={market.stamp ? undefined : data?.clothing}
+          loading={market.loading}
+        />
+      )}
       {item && (
         <OfferDialog
           {...market}

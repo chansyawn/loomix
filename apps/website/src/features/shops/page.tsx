@@ -122,11 +122,11 @@ function ShopPrices({
 
   return (
     <>
-      {market && <ShopMarketPanel market={market} />}
       <GuideDialog header pages={shopGuides(data.shop.id, selection.category)} />
       <ListToolbar
         summary={{
           total: rows.length,
+          trailing: market && <ShopMarketPanel market={market} />,
           chips,
           onClear: clearFilters,
           formatTotal: waiting ? () => m.loading() : unavailable ? () => "—" : undefined,
