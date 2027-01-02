@@ -177,28 +177,47 @@ export class AccountPool {
     return issue;
   }
 
+  private logRequests(
+    client: MarketClient,
+    purpose: "roles" | "collection" | "refresh" | "retry",
+    server?: GameServer,
+  ) {
+    if (client.requests)
+      console.log({
+        event: "market.requests",
+        platform: this.platform,
+        server,
+        purpose,
+        count: client.requests,
+      });
+  }
+
   private async discover(session: Session, deadline: number) {
     const client = new MarketClient(this.platform, session, () => this.store.canRefresh(), {
       deadline,
     });
-    const roles: string[] = [];
-    const servers: GameServer[] = [];
-    for (const server of this.servers) {
-      try {
-        const target = await client.target(server);
-        // 只保存角色摘要用于查重，防止一个登录会话被分配到两条切服队列。
-        const digest = await crypto.subtle.digest(
-          "SHA-256",
-          new TextEncoder().encode(server + "/" + target.game_uid),
-        );
-        roles.push(btoa(String.fromCharCode(...new Uint8Array(digest))));
-        servers.push(server);
-      } catch (error) {
-        if (failure(error).reason !== "no_role") throw error;
+    try {
+      const roles: string[] = [];
+      const servers: GameServer[] = [];
+      for (const server of this.servers) {
+        try {
+          const target = await client.target(server);
+          // 只保存角色摘要用于查重，防止一个登录会话被分配到两条切服队列。
+          const digest = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(server + "/" + target.game_uid),
+          );
+          roles.push(btoa(String.fromCharCode(...new Uint8Array(digest))));
+          servers.push(server);
+        } catch (error) {
+          if (failure(error).reason !== "no_role") throw error;
+        }
       }
+      if (!servers.length) throw new CollectionError("no_role");
+      return { roles, servers };
+    } finally {
+      this.logRequests(client, "roles");
     }
-    if (!servers.length) throw new CollectionError("no_role");
-    return { roles, servers };
   }
 
   private async verify(
@@ -324,24 +343,29 @@ export class AccountPool {
     server: GameServer,
     active: () => boolean,
     deadline: number,
+    purpose: "collection" | "refresh" | "retry",
     collect: (client: MarketClient) => Promise<boolean>,
   ) {
     if (!active()) throw new CollectionError("cancelled");
     try {
       const session = await this.credentials(id);
       const client = new MarketClient(this.platform, session, active, { deadline });
-      await client.start(server);
-      if (!active()) throw new CollectionError("cancelled");
-      const success = await collect(client);
-      if (active()) {
-        const record = this.find(id)!;
-        if (success) {
-          record.lastSuccessAt = Date.now();
-          delete record.error;
-        } else record.error = "unavailable";
-        await this.save(record, session);
+      try {
+        await client.start(server);
+        if (!active()) throw new CollectionError("cancelled");
+        const success = await collect(client);
+        if (active()) {
+          const record = this.find(id)!;
+          if (success) {
+            record.lastSuccessAt = Date.now();
+            delete record.error;
+          } else record.error = "unavailable";
+          await this.save(record, session);
+        }
+        return success;
+      } finally {
+        this.logRequests(client, purpose, server);
       }
-      return success;
     } catch (error) {
       if (failure(error).reason !== "cancelled")
         this.markFailure(error, active() ? this.find(id) : undefined, server);

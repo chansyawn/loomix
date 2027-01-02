@@ -7,6 +7,7 @@ export type MarketItem = {
   itemId: number;
   publisherCount: number;
   withCodeCount: number;
+  enoughCodesUntil?: string;
 };
 export type CropItem = MarketItem & { maxPrice: number; maxPriceWithCode: number | null };
 export type EmptyBoard = { status: "pending" | "unavailable" | "unsupported" };
@@ -14,6 +15,7 @@ export type ActiveBoard<T extends MarketItem = MarketItem> = {
   status: "fresh" | "delayed";
   version: string;
   updatedAt: string;
+  nextCollectionAt?: string;
   endsAt: string;
   canRefresh: boolean;
   checkedAt: Record<number, string>;
@@ -78,9 +80,9 @@ type ItemResult = {
   updatedAt: string;
 };
 export type ItemOffers = ItemResult & { endsAt: string; offers: MarketOffer[] };
-export type RefreshedItem = ItemResult & {
+export type RefreshedItem = ItemOffers & {
   checkedAt: string | null;
-  item: CropItem | MarketItem | null;
+  item: MarketItem | null;
 };
 
 export type MarketProblem =
@@ -99,17 +101,12 @@ export const refreshBudget = 30_000;
 export const refreshGatewayTimeout = refreshBudget + 5000;
 export const limitScopeHeader = "X-Loomix-Limit-Scope";
 export type LimitScope = "ip" | "platform" | "item";
-export const refreshCooldown = 30_000;
-export const emptyRefreshCooldown = 2 * 60_000;
+export const regularInterval = 15 * 60_000;
+export const shopCheckInterval = 15 * 60_000;
 
-// 分类列表只覆盖部分商品。商店单品本轮查过一次后复用结果，空结果允许稍后再查。
-export function needsMarketCheck(
-  kind: "crops" | "shop",
-  hasQuote: boolean,
-  checkedAt: string | undefined,
-  now: number,
-) {
-  if (hasQuote) return kind === "shop" && !checkedAt;
-  return !checkedAt || now >= Date.parse(checkedAt) + emptyRefreshCooldown;
+export function needsShopCheck(checkedAt: string | undefined, now: number, item?: MarketItem) {
+  if (item?.enoughCodesUntil && now < Date.parse(item.enoughCodesUntil)) return false;
+  return !checkedAt || now >= Date.parse(checkedAt) + shopCheckInterval;
 }
+
 export const categoryNumber = { furniture: 4, clothing: 5 } as const;

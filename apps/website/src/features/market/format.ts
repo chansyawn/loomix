@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import {
   compareMarketOffers,
+  needsShopCheck,
   type CropItem,
   type MarketCategory,
   type MarketOffer,
@@ -51,7 +52,11 @@ export function sortOffers(
   return [...rows].sort((a, b) => compareMarketOffers(a, b, category, ascending));
 }
 
-export function shopShareLabel(count: number | undefined, checkedAt: string | undefined) {
-  if (!checkedAt) return m.market_view_shares();
-  return count ? m.market_shared_by({ count }) : m.market_no_shares();
+export function shopShareLabel(
+  count: number | undefined,
+  checkedAt: string | undefined,
+  now = Date.now(),
+) {
+  if (count) return m.market_shared_by({ count });
+  return needsShopCheck(checkedAt, now) ? m.market_view_shares() : m.market_no_shares();
 }

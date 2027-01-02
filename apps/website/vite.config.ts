@@ -30,6 +30,13 @@ import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 import { prerenderPages } from "./src/features/site-seo/prerender.ts";
 
 const initialChunks = [
+  {
+    name: "react",
+    tags: ["$initial" as const],
+    test: /node_modules\/(react|react-dom|scheduler)\//,
+    priority: 1,
+  },
+  { name: "messages", tags: ["$initial" as const], test: /\/\.paraglide-build\//, priority: 1 },
   { name: "vendor", tags: ["$initial" as const], test: /node_modules/, minShareCount: 2 },
   { name: "shared", tags: ["$initial" as const], minShareCount: 2 },
 ];
@@ -59,6 +66,8 @@ const config = defineConfig(({ mode, command, isPreview }) => {
   const paraglide = command === "build" ? paraglideBuildOptions : paraglideOptions;
   return {
     envDir: false,
+    // Tailwind 在生产构建时也通过该选项决定是否生成 CSS 源码映射。
+    css: { devSourcemap: command === "build" },
     server: {
       fs: {
         deny: localDeny,

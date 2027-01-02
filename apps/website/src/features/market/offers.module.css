@@ -11,7 +11,7 @@
 .dialog {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   gap: 0.75rem;
   height: 100%;
   padding: 1rem;
@@ -38,11 +38,8 @@
 .table {
   --virtual-row-rem: 3;
   table-layout: fixed;
-  & col:nth-child(2) {
-    width: 28%;
-  }
-  & col:last-child {
-    width: 22%;
+  & col:not(:first-child) {
+    width: 34%;
   }
   & :is([data-slot="table-cell"], th) {
     padding: 0.25rem 0.625rem;
@@ -112,8 +109,8 @@
   }
 }
 
-/* 放不下完整的星空码和 UID 时收为复制入口，保留最右侧的采集时间。 */
-@container offers (width < 26rem) {
+/* 极窄屏只保留复制入口，完整值仍可在提示中查看。 */
+@container offers (width < 17rem) {
   .full {
     display: none;
   }
@@ -125,7 +122,7 @@
   }
   .table {
     & col:first-child {
-      width: 29%;
+      width: 6.25rem;
     }
     & col:nth-child(2) {
       width: auto;
@@ -133,10 +130,7 @@
     & col:nth-child(3) {
       width: 2.5rem;
     }
-    & col:last-child {
-      width: 28%;
-    }
-    & :is(td, th):not(:first-child, :last-child) {
+    & :is(td, th):not(:first-child) {
       text-align: center;
       & [data-slot="skeleton"] {
         margin-inline: auto;
@@ -160,14 +154,20 @@
   }
 }
 
-/* 四位数收购价和三位数涨幅共用一行。 */
-@container offers (width < 22rem) {
-  .table col:first-child {
-    width: 6.25rem;
+/* 小屏优先保留可直接核对的码和 UID。 */
+@container offers (17rem <= width < 22rem) {
+  .copy {
+    --copy-inset: 0.125rem;
+    &:not([data-copied]) svg {
+      display: none;
+    }
+    &[data-copied] {
+      color: var(--link);
+    }
   }
 }
 
-/* 横屏时让标题和页脚随正文滚动，避免压缩到看不到任何报价。 */
+/* 横屏时让标题和时间随正文滚动，避免压缩到看不到任何报价。 */
 @media (height < 29rem) {
   .dialog {
     display: flex;

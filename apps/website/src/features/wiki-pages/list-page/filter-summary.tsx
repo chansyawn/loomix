@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FunnelXIcon, XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
@@ -19,6 +20,7 @@ export type FilterSummaryProps =
   | {
       total: number;
       note?: string;
+      trailing?: ReactNode;
       formatTotal?: (input: { count: string }) => string;
       chips: FilterChip[];
       onClear: () => void;
@@ -61,10 +63,14 @@ function focusTotal(element: HTMLElement) {
 export function FilterSummary(summary: FilterSummaryProps) {
   const loading = summary.total === null;
   const selectedCount = loading ? summary.selectedCount : summary.chips.length;
+  const trailing = !loading && summary.trailing;
   const note = !loading && summary.note;
   return (
     <div
-      className={cn("my-2 flex min-h-7 min-w-0 items-center gap-x-2 gap-y-1", note && "flex-wrap")}
+      className={cn(
+        "my-2 flex min-h-7 min-w-0 items-center gap-x-2 gap-y-1",
+        (note || trailing) && "flex-wrap",
+      )}
     >
       {loading ? (
         <Skeleton className="h-4 w-16 shrink-0" />
@@ -114,6 +120,7 @@ export function FilterSummary(summary: FilterSummaryProps) {
           </Button>
         </>
       )}
+      {trailing && <div className="ms-auto min-w-0">{trailing}</div>}
       {note && (
         <span role="status" className="type-caption wrap-anywhere text-muted-foreground">
           {note}

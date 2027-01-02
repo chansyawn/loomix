@@ -3,10 +3,8 @@ import { ChevronRightIcon } from "lucide-react";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { m } from "@/paraglide/messages.js";
 import { Toggle } from "@/ui/components/toggle";
-import { Skeleton } from "@/ui/components/skeleton";
 import type { OfferList } from "./use-offers";
 import type { SelectedItem } from "./format";
-import { RefreshOffer } from "./refresh";
 
 export function OfferItemLink({ item, close }: { item: SelectedItem; close?: () => void }) {
   return (
@@ -43,22 +41,21 @@ export function OfferCodeFilter({
   );
 }
 
-export function OfferActions({ list }: { list: OfferList }) {
-  const { item, count, hasOffers, loading } = list;
+export function OfferCount({ list }: { list: OfferList }) {
+  const { item, count, hasOffers, checking } = list;
+  if (!hasOffers && checking)
+    return (
+      <span role="status" className="text-end type-caption text-muted-foreground">
+        {m.market_searching()}
+      </span>
+    );
   return (
-    <>
-      {!hasOffers && loading ? (
-        <Skeleton className="h-4 w-14 max-w-full justify-self-end" />
-      ) : (
-        <span className="text-end text-balance wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
-          {count === null || (!hasOffers && list.refresh.error)
-            ? "—"
-            : item.category === "crops"
-              ? m.market_players({ count })
-              : m.market_shared_by({ count })}
-        </span>
-      )}
-      <RefreshOffer list={list} />
-    </>
+    <span className="text-end text-balance wrap-anywhere hyphens-auto text-muted-foreground tabular-nums">
+      {count === null
+        ? "—"
+        : item.category === "crops"
+          ? m.market_players({ count })
+          : m.market_shared_by({ count })}
+    </span>
   );
 }

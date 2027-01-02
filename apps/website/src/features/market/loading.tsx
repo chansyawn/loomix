@@ -1,8 +1,15 @@
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
-import { MarketClockSkeleton } from "./heading";
-import { CropTableSkeleton } from "./offer-table";
+import { CropTableSkeleton } from "./offer-layout";
 import crops from "./crops.module.css";
+
+export function MarketClockSkeleton() {
+  return (
+    <div className="inline-flex size-6 shrink-0 items-center justify-center" aria-hidden>
+      <Skeleton className="size-3.5" />
+    </div>
+  );
+}
 
 export function CropPlaceholder() {
   return (
@@ -23,13 +30,14 @@ export function CropPlaceholder() {
         <div className={crops.heading}>
           <Skeleton className="my-1.5 h-4 w-10" />
           <Skeleton className="my-1.5 h-3 w-36 max-w-full" />
+          <div className="ms-auto">
+            <MarketClockSkeleton />
+          </div>
         </div>
         <div className={crops.filters}>
-          <MarketClockSkeleton />
           <Skeleton className="my-2.5 h-4 w-28 max-w-full" />
         </div>
         <Skeleton className="h-4 w-16" />
-        <Skeleton className="size-7" />
       </div>
       <CropTableSkeleton />
     </div>

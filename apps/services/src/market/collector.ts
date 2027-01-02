@@ -3,7 +3,7 @@ import type { GameServer } from "@loomix/schema/game-servers";
 import {
   marketCategories,
   marketInterval,
-  needsMarketCheck,
+  needsShopCheck,
   refreshBudget,
   type MarketCategory,
 } from "@loomix/schema/market";
@@ -14,6 +14,9 @@ import { demoCollection, demoItem } from "./demo.ts";
 import type { RefreshQuery } from "@loomix/schema/market/request";
 import {
   checkListScope,
+  enoughCodesUntil,
+  shopCodeMinimum,
+  nextCollection,
   collect,
   type Collection,
   type OfferChanges,
@@ -77,14 +80,21 @@ export class Collector {
 
   private async collectServer(server: GameServer, running: () => boolean, deadline: number) {
     const progress: Progress = { succeeded: 0, failed: 0 };
+    const now = Date.now();
+    const categories = marketCategories.filter((category) => {
+      const snapshot = this.store.snapshot(server, category);
+      return !snapshot || snapshot.board.status === "delayed" || now >= nextCollection(snapshot);
+    });
+    // 未到采集时间时不进入账号队列，避免无效切服。
+    if (!categories.length) return progress;
     try {
       await this.pool.route(server, (accountId, queue) =>
         queue.scheduled(async () => {
           const active = () => running() && this.pool.current(accountId, server);
           if (!active()) throw new CollectionError("cancelled");
-          if (this.pool.demo) return this.sampleServer(active, server, progress);
-          await this.pool.withRole(accountId, server, active, deadline, (client) =>
-            this.sampleServer(active, server, progress, client),
+          if (this.pool.demo) return this.sampleServer(active, server, categories, progress);
+          await this.pool.withRole(accountId, server, active, deadline, "collection", (client) =>
+            this.sampleServer(active, server, categories, progress, client),
           );
         }),
       );
@@ -92,7 +102,7 @@ export class Collector {
       const { reason } = failure(error);
       progress.reason = reason;
       if (running()) {
-        for (const category of marketCategories.slice(progress.succeeded + progress.failed)) {
+        for (const category of categories.slice(progress.succeeded + progress.failed)) {
           this.fail(server, category, reason);
           progress.failed++;
         }
@@ -111,7 +121,7 @@ export class Collector {
     let status = reason ? "partial" : "success";
     if (backoff) status = "backoff";
     else if (missing && !coverage.assigned) status = "paused";
-    else if (!succeeded) status = "failed";
+    else if (!succeeded && (failed || progress.reason)) status = "failed";
     // message 供 Cloudflare SQL API 匹配，独立字段供 Workers Logs 筛选。
     console.log({
       message: `market.collection ${platform} ${status}`,
@@ -142,9 +152,9 @@ export class Collector {
       await this.pool.route(server, (accountId, queue) =>
         queue.scheduled(async () => {
           const snapshot = current();
-          if (!snapshot || snapshot.filterItemIds?.length || snapshot.board.items.length) return;
+          if (!snapshot || snapshot.board.items.length) return;
           const active = () => this.pool.current(accountId, server) && !!current();
-          await this.pool.withRole(accountId, server, active, deadline, (client) =>
+          await this.pool.withRole(accountId, server, active, deadline, "retry", (client) =>
             this.collectCategory(active, server, "crops", client),
           );
         }),
@@ -181,7 +191,7 @@ export class Collector {
     let ids: number[] | null = null;
     const dict = category === "crops" ? this.store.dictionary(server, category) : undefined;
     if (category === "crops") {
-      ids = dict?.ids ?? (await this.auxiliary(() => client.options(server, category)));
+      ids = dict?.ids ?? (await this.auxiliary(() => client.cropOptions(server)));
       if (!ids?.length || ids.length > 12 || ids.some((id) => !this.catalog.crops.has(id)))
         ids = null;
     }
@@ -234,12 +244,13 @@ export class Collector {
   private async sampleServer(
     active: () => boolean,
     server: GameServer,
+    categories: MarketCategory[],
     progress: Progress,
     client?: MarketClient,
   ) {
     const before = progress.succeeded;
     // 接管中断任务时，已完成的品类无需重复抓取。
-    for (const category of marketCategories.slice(progress.succeeded + progress.failed)) {
+    for (const category of categories.slice(progress.succeeded + progress.failed)) {
       try {
         if (await this.collectCategory(active, server, category, client)) progress.succeeded++;
         else {
@@ -266,22 +277,18 @@ export class Collector {
     if (!this.pool.available(server)) return "unavailable";
     // 接管时复用已预留的同一笔补采额度，不因换号重启冷却或增加预算。
     let reservation: ReturnType<MarketStorage["reserve"]> | undefined;
-    const reserve = (batch: string, automatic: boolean) =>
-      (reservation ??= this.store.reserve(q, batch, automatic, Date.now()));
-    let waitMs = 0;
-    let ranAutomatically: boolean | undefined;
+    const reserve = (batch: string) => (reservation ??= this.store.reserve(q, batch, Date.now()));
+    let waitMs: number | undefined;
     let issue: Failure | undefined;
     let result: RefreshResult;
     try {
       result = await this.pool.route(server, (accountId, queue) => {
         const queued = Date.now();
         return queue.refresh(
-          // 等待时可能已有手动刷新合入，接管不能把它降回自动补采。
-          { ...q, automatic: ranAutomatically ?? q.automatic },
-          (automatic) => {
-            ranAutomatically = automatic;
-            waitMs += Date.now() - queued;
-            return this.refreshItem(q, accountId, automatic, deadline, reserve);
+          q,
+          () => {
+            waitMs = (waitMs ?? 0) + Date.now() - queued;
+            return this.refreshItem(q, accountId, deadline, reserve);
           },
           deadline,
         );
@@ -298,13 +305,12 @@ export class Collector {
         result = current && !this.pool.available(server) ? "unavailable" : "refresh_required";
       } else result = "unavailable";
     }
-    const outcome = typeof reservation === "string" ? reservation : "success";
     const reason =
       typeof result === "object"
         ? result.reason
-        : (issue ?? result ?? (reservation ? outcome : "reuse"));
+        : (issue ?? result ?? (reservation ? "success" : "reuse"));
     // 同一单品的并发等待者共享首个任务的结果，仅实际执行或被队列拒绝时记一次。
-    if (ranAutomatically === undefined && reason !== "queue_full" && reason !== "queue_timeout")
+    if (waitMs === undefined && reason !== "queue_full" && reason !== "queue_timeout")
       return result;
     console.log({
       message: `market.refresh ${this.pool.platform} ${reason}`,
@@ -314,7 +320,6 @@ export class Collector {
       server,
       category,
       itemId,
-      automatic: ranAutomatically ?? q.automatic,
       waitMs: reason === "queue_timeout" ? Date.now() - started : waitMs,
       durationMs: Date.now() - started,
     });
@@ -324,9 +329,8 @@ export class Collector {
   private async refreshItem(
     q: RefreshQuery,
     accountId: string,
-    automatic: boolean,
     deadline: number,
-    reserve: (batch: string, automatic: boolean) => ReturnType<MarketStorage["reserve"]>,
+    reserve: (batch: string) => ReturnType<MarketStorage["reserve"]>,
   ): Promise<RefreshResult> {
     const { server, category, itemId } = q;
     const snapshot = this.store.snapshot(server, category);
@@ -338,24 +342,17 @@ export class Collector {
       this.pool.current(accountId, server) &&
       this.store.snapshot(server, category)?.board.version === q.version &&
       endsAt > Date.now();
-    const hasQuote = snapshot.board.items.some((item) => item.itemId === itemId);
-    if (
-      automatic &&
-      !needsMarketCheck(
-        category === "crops" ? "crops" : "shop",
-        hasQuote,
-        snapshot.board.checkedAt[itemId],
-        Date.now(),
-      )
-    )
-      return;
-    const attempt = reserve(snapshot.batchId, automatic);
-    if (typeof attempt === "string") return;
+    const item = snapshot.board.items.find((row) => row.itemId === itemId);
+    // 旧批次汇总可能还没有带码有效期，按现有明细复核后再占用平台额度。
+    if (item && !item.enoughCodesUntil && item.withCodeCount >= shopCodeMinimum)
+      item.enoughCodesUntil = enoughCodesUntil(this.store.candidates(server, category, itemId));
+    if (!needsShopCheck(snapshot.board.checkedAt[itemId], Date.now(), item)) return;
+    const attempt = reserve(snapshot.batchId);
     if ("reason" in attempt) return attempt;
     const save = (changes: OfferChanges) =>
       Date.now() < deadline &&
       this.pool.current(accountId, server) &&
-      this.store.mergeItem(q, changes, attempt);
+      this.store.mergeItem(q, changes);
     const saved = this.pool.demo
       ? save(demoItem(q, this.catalog))
       : await this.pool.withRole(
@@ -363,6 +360,7 @@ export class Collector {
           server,
           active,
           Math.min(deadline, endsAt),
+          "refresh",
           async (client) => save(await this.itemRows(q, snapshot, client)),
         );
     if (!saved) {
@@ -377,30 +375,18 @@ export class Collector {
     client: MarketClient,
   ): Promise<OfferChanges> {
     const { server, category, itemId } = q;
-    let ids = [itemId];
-    if (category !== "crops") {
-      const name = this.catalog.names[itemId];
-      const goods = this.catalog.byItem.get(itemId);
-      if (!name || !goods) throw new CollectionError("format");
-      const available = await client.options(server, category, name);
-      if (!available) throw new CollectionError("format");
-      ids = goods.goodsIds.filter((id) => available.includes(id));
-      if (!ids.length) return { candidates: [], invalidated: [] };
+    const goods = this.catalog.byItem.get(itemId);
+    if (!goods || goods.category !== category) throw new CollectionError("format");
+    const list = await client.list(server, category, goods.levelThreeId);
+    if (String(list.cur_batch_id) !== snapshot.batchId) {
+      checkListScope(server, category, list, Date.now());
+      if (this.store.snapshot(server, category)?.board.version === q.version)
+        this.store.discardBatch(server, category, snapshot.batchId);
+      throw new CollectionError("cancelled");
     }
-    const lists: SourceList[] = [];
-    for (const id of ids) {
-      const list = await client.list(server, category, id);
-      if (String(list.cur_batch_id) !== snapshot.batchId) {
-        checkListScope(server, category, list, Date.now());
-        if (this.store.snapshot(server, category)?.board.version === q.version)
-          this.store.discardBatch(server, category, snapshot.batchId);
-        throw new CollectionError("cancelled");
-      }
-      if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.endsAt))
-        throw new CollectionError("cancelled");
-      lists.push(list);
-    }
-    const { candidates, invalidated } = collect(server, category, lists, this.catalog, Date.now());
+    if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.endsAt))
+      throw new CollectionError("cancelled");
+    const { candidates, invalidated } = collect(server, category, [list], this.catalog, Date.now());
     if (candidates.some((c) => c.itemId !== itemId)) throw new CollectionError("format");
     return { candidates, invalidated: invalidated.filter((row) => row.itemId === itemId) };
   }

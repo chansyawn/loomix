@@ -5,7 +5,8 @@ import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { seasonsSearch, seasonsMiddleware } from "@/features/seasons/search";
 import type { SeasonsData } from "@/features/seasons/data";
-import { SeasonsPage, SeasonsLoading } from "@/features/seasons/page";
+import { SeasonsLoading } from "@/features/seasons/loading";
+import { SeasonsPage } from "@/features/seasons/page";
 
 export const Route = createFileRoute("/seasons")({
   head: ({ match }) => staticPageHead(match.fullPath),

@@ -53,6 +53,7 @@ export class MarketClient {
   private readonly active: () => boolean;
   private readonly deadline: number;
   private restored = false;
+  requests = 0;
   private server?: GameServer;
   private selected?: z.output<typeof role>;
   constructor(
@@ -78,6 +79,7 @@ export class MarketClient {
       const signal = AbortSignal.timeout(remaining);
       let response: Response | undefined;
       try {
+        this.requests++;
         response = await this.request(url, { ...init, signal });
         if (response.ok) return { res: response, raw: (await response.json()) as unknown };
         if (![502, 503, 504].includes(response.status)) return { res: response };
@@ -232,17 +234,17 @@ export class MarketClient {
       throw new CollectionError("format");
     return list;
   }
-  async options(server: GameServer, kind: MarketCategory, value = "") {
+  async cropOptions(server: GameServer) {
     const parsed = options.parse(
       await this.read(server, "market/filter_options", {
-        dict_type: kind === "crops" ? "crop" : kind,
-        value,
+        dict_type: "crop",
+        value: "",
         offset: "0",
         limit: "100",
       }),
     );
-    // 截断的作物字典不能代表当期完整集合。商店只需要确认命中的商品 ID。
-    if (parsed.has_more && kind === "crops") return null;
+    // 截断的作物字典不能代表当期完整集合。
+    if (parsed.has_more) return null;
     return [...new Set(parsed.items.map((row) => row.id))];
   }
 }

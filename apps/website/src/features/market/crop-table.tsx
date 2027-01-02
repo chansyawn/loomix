@@ -6,7 +6,7 @@ import { CropContent, CropPicker, type CropContentProps } from "./crops";
 import { MarketClock } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
-import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
+import { OfferCount, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
 import { CropPriceInfo } from "./prices";
 import styles from "./crops.module.css";
 
@@ -15,13 +15,18 @@ type SearchProps = {
   change: (patch: Partial<ShopSearch>, replace?: boolean) => void;
 };
 
-function CropHeading({ item }: Pick<OfferSource, "item">) {
+function CropHeading({ item, board }: Pick<OfferSource, "item" | "board">) {
   return (
     <div className={styles.heading}>
-      <OfferItemLink item={item} />
-      <span className="flex min-w-0 flex-wrap items-center gap-x-3 type-caption text-muted-foreground tabular-nums">
-        <CropPriceInfo item={item} />
-      </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 type-title">
+        <OfferItemLink item={item} />
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 type-caption text-muted-foreground tabular-nums">
+          <CropPriceInfo item={item} />
+        </span>
+      </div>
+      <div className="ms-auto min-w-0">
+        <MarketClock kind="crops" board={board} />
+      </div>
     </div>
   );
 }
@@ -32,15 +37,14 @@ function CropOffers({ source, search, change }: { source: OfferSource } & Search
   return (
     <>
       <div data-list-toolbar="" className={styles.toolbar}>
-        <CropHeading item={source.item} />
+        <CropHeading item={source.item} board={source.board} />
         <div className={styles.filters}>
-          <MarketClock kind="crops" board={source.board} itemId={source.item.id} />
           <OfferCodeFilter
             checked={list.codes}
             onChange={(checked) => change({ codes: checked || undefined })}
           />
         </div>
-        <OfferActions list={list} />
+        <OfferCount list={list} />
       </div>
       <OfferTable
         list={list}

@@ -5,7 +5,8 @@ import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { loadConstructionPage } from "@/features/construction/data";
-import { ConstructionLoading, ConstructionPage } from "@/features/construction/page";
+import { ConstructionLoading } from "@/features/construction/layout";
+import { ConstructionPage } from "@/features/construction/page";
 import { constructionSearch, constructionMiddleware } from "@/features/construction/search";
 
 export const Route = createFileRoute("/construction")({

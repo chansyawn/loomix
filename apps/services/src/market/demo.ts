@@ -1,10 +1,11 @@
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
-import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
+import { marketCategories, type MarketCategory } from "@loomix/schema/market";
 import { marketCatalog, type MarketCatalog } from "@loomix/schema/market/catalog";
 import { marketQuery, type RefreshQuery } from "@loomix/schema/market/request";
 import { serveMarket, type BoardStore } from "./serve.ts";
 import {
   collect,
+  collectionInterval,
   regions,
   type Collection,
   type OfferChanges,
@@ -19,14 +20,13 @@ const cropPrices = new Map([
 const catalog = marketCatalog({
   crops: [...cropPrices.keys()],
   goods: [
-    [301325, 60618, "clothing"],
-    [301425, 60618, "clothing"],
-    [300301, 60274, "clothing"],
-    [300901, 60270, "clothing"],
-    [305009, 1489, "furniture"],
-    [311302, 25050, "furniture"],
-    [3053171, 1128, "furniture"],
-    [3053176, 1149, "furniture"],
+    [301425, 60618, "clothing", true],
+    [300501, 60274, "clothing", true],
+    [301101, 60270, "clothing", true],
+    [305215, 1489, "furniture", true],
+    [311302, 25050, "furniture", true],
+    [3055251, 1128, "furniture", true],
+    [3055256, 1149, "furniture", true],
   ],
 });
 
@@ -58,18 +58,22 @@ function demoPublisher(server: GameServer, number: number, withCode: boolean) {
 }
 
 // 仅演示数据按区服模拟常规换批，真实行情始终以上游返回的截止时间为准。
-function demoBatchEnd(server: GameServer, category: MarketCategory, now: number) {
+function demoBatch(server: GameServer, category: MarketCategory, now: number) {
   const offset = gameServers[server].utcOffset * 3_600_000;
   const local = new Date(now + offset);
   const hours = category === "crops" ? [12, 20] : [6];
   const current = local.getUTCHours();
+  const start = hours.findLast((hour) => hour <= current) ?? hours[hours.length - 1] - 24;
   const end = hours.find((hour) => hour > current) ?? hours[0] + 24;
-  return local.setUTCHours(end, 0, 0, 0) - offset;
+  const midnight = local.setUTCHours(0, 0, 0, 0) - offset;
+  return { start: midnight + start * 3_600_000, end: midnight + end * 3_600_000 };
 }
 
 export function demoCollection(server: GameServer, category: MarketCategory, now: number) {
-  const slot = Math.floor(now / marketInterval);
-  const batchEnd = demoBatchEnd(server, category, now) / 1000;
+  const { start, end } = demoBatch(server, category, now);
+  const interval = collectionInterval(category, start, now);
+  const slot = Math.floor(now / interval);
+  const batchEnd = end / 1000;
   const items =
     category === "crops"
       ? catalog.crops
@@ -94,7 +98,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
         batch_id: batchEnd,
         publish_id: "test-" + number,
         item: {
-          item_id: goods ? goods.goodsIds[i % goods.goodsIds.length] : id,
+          item_id: goods ? goods.levelThreeId : id,
           price: goods ? price : price - (i === 8 ? 9 : i),
           category_l1: category === "crops" ? 0 : category === "clothing" ? 5 : 4,
         },
@@ -108,25 +112,26 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
     category,
     [list],
     catalog,
-    slot * marketInterval,
+    slot * interval,
     category === "crops" ? [...items] : null,
   );
+  result.snapshot.firstCollectedAt = start;
   result.snapshot.board.version = `demo-${server}-${category}-${slot}`;
   return result;
 }
 
 export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
-  const { itemId, category, server } = q;
-  const goodsId = index.byItem.get(itemId)?.goodsIds[0] ?? null;
+  const { itemId, server } = q;
+  const goodsId = index.byItem.get(itemId)?.levelThreeId ?? null;
   const seed = Math.floor(Date.now() / 30000) % 10;
   const lastSeenAt = new Date().toISOString();
-  const candidates = Array.from({ length: category === "crops" ? 10 : 4 }, (_, i) => ({
+  const candidates = Array.from({ length: 4 }, (_, i) => ({
     itemId,
     goodsId,
     lastSeenAt,
     publishId: `demo-${itemId}-${i}`,
-    ...demoPublisher(server, i + 101, i !== 0 || itemId === 120054),
-    price: category === "crops" ? (cropPrices.get(itemId) ?? 18) - (seed % 3) - i : 80 + seed + i,
+    ...demoPublisher(server, i + 101, i !== 0),
+    price: 80 + seed + i,
     visitCodeExpiresAt: null,
   }));
   return { candidates, invalidated: [] };
@@ -148,7 +153,7 @@ export async function demoResponse(req: Request) {
     !byItem.has(q.itemId) &&
     !catalog.crops.has(q.itemId)
   )
-    byItem.set(q.itemId, { category: q.category, goodsIds: [] });
+    byItem.set(q.itemId, { category: q.category, levelThreeId: q.itemId });
   const store: BoardStore = {
     supported: () => true,
     canRefresh: () => true,

@@ -90,10 +90,11 @@ test("菜市升降序和商店排序保留各自优先级，条件相同的最�
   expect(rows.map((item) => item.uid)).toEqual(["A", "B", "C", "D", "E"]);
 });
 
-test("分享人数只在单查后展示", () => {
+test("分类已发现的分享直接展示人数，尚未查询的物品不显示零人", () => {
   const checked = new Date(0).toISOString();
-  expect(shopShareLabel(2, undefined)).toBe(m.market_view_shares());
+  expect(shopShareLabel(2, undefined)).toBe(m.market_shared_by({ count: 2 }));
   expect(shopShareLabel(undefined, undefined)).toBe(m.market_view_shares());
   expect(shopShareLabel(2, checked)).toBe(m.market_shared_by({ count: 2 }));
-  expect(shopShareLabel(undefined, checked)).toBe(m.market_no_shares());
+  expect(shopShareLabel(undefined, checked, 15 * 60_000 - 1)).toBe(m.market_no_shares());
+  expect(shopShareLabel(undefined, checked, 15 * 60_000)).toBe(m.market_view_shares());
 });

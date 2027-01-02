@@ -1,67 +1,53 @@
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { GameServer } from "@loomix/schema/game-servers";
-import type { ActiveBoard, ActiveCropBoard, ItemOffers } from "@loomix/schema/market";
-import { marketUrl, refreshOffers, useRefreshAvailableAt } from "./data";
+import type {
+  ActiveBoard,
+  ActiveCropBoard,
+  ItemOffers,
+  RefreshedItem,
+} from "@loomix/schema/market";
+import { marketUrl, checkShopItem, publishShopItem } from "./data";
 import { offerCount, offerPrice, sortOffers, type SelectedItem } from "./format";
-import {
-  activeOffers,
-  canAutoCheck,
-  type currentMarketItem,
-  retryTime,
-  validItemResult,
-} from "./validity";
+import { activeOffers, retryTime, validItemResult } from "./validity";
 
 // 明细仅在当前页面持有，跨物品共享的只有读取限流截止时间。
 let readAfter = 0;
 
-type RefreshAttempt = {
-  version: string;
-  stamp?: string;
-  started: number;
-  status: number;
-};
-
-// 以进入详情、打开弹窗或选中作物为一次检查。改筛选和后台换版都不重复消耗补采额度。
-export function useItemRefresh(
-  server: GameServer,
-  item: SelectedItem,
-  current: ReturnType<typeof currentMarketItem>,
-  source: "detail" | "offers" = "detail",
-) {
-  const board = current?.board;
-  const stamp = board?.checkedAt[item.id];
-  // undefined 等待首次检查，null 表示检查过且无需请求。
-  const [attempt, setAttempt] = useState<RefreshAttempt | null>();
-  const waiting = !!current && attempt === undefined;
-  const automatic = waiting && canAutoCheck(current, item.id, Date.now(), source);
-  async function submit(auto: boolean) {
-    if (!board?.canRefresh) return;
-    const request = { version: board.version, stamp, started: performance.now(), status: 0 };
-    setAttempt(request);
-    const status = await refreshOffers(server, item, board, auto);
-    setAttempt((latest) => (latest === request ? { ...request, status } : latest));
-  }
-  const check = useEffectEvent(() => {
-    if (automatic) void submit(true);
-    else setAttempt(null);
+// 每次打开只查一次商店商品。切换筛选、排序和后台换版都只读明细。
+function useShopCheck({ server, board, item }: OfferSource, url: string, codes: boolean) {
+  const [status, setStatus] = useState<number | "reused">();
+  const incoming = useRef<{ url: string; page: RefreshedItem } | null>(null);
+  const check = useEffectEvent(async () => {
+    const result = await checkShopItem(server, item, board, codes);
+    if (typeof result === "number") {
+      setStatus(result);
+      return;
+    }
+    // 发布汇总前先交给本弹窗，关窗后完成的补采也应更新列表。
+    incoming.current = { url, page: result };
+    publishShopItem(result);
+    // 服务端复用旧结果时单查时间不变，仍需用返回的明细替换在途读取。
+    setStatus((result.checkedAt ?? "") === (board.checkedAt[item.id] ?? "") ? "reused" : 200);
   });
+  const shop = item.category !== "crops";
   useEffect(() => {
-    if (!waiting) return;
-    if (!document.hidden) return check();
+    if (!shop) return;
+    if (!document.hidden) {
+      void check();
+      return;
+    }
     const visible = () => {
-      if (!document.hidden) check();
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", visible);
+      void check();
     };
     document.addEventListener("visibilitychange", visible);
     return () => document.removeEventListener("visibilitychange", visible);
-  }, [waiting]);
-
-  const latest = attempt?.version === board?.version ? attempt : undefined;
-  const status = latest?.stamp === stamp ? latest?.status : undefined;
+  }, [shop]);
   return {
-    pending: automatic || status === 0,
-    started: latest?.started,
-    error: board?.canRefresh && status && status >= 400 && status !== 409 ? status : undefined,
-    submit: () => void submit(false),
+    status: !shop || status === "reused" ? 200 : status,
+    incoming,
+    reused: status === "reused",
   };
 }
 
@@ -85,8 +71,10 @@ function useOffers(
   deadline: string,
   codes: boolean,
   onMismatch: () => void,
+  check: ReturnType<typeof useShopCheck>,
   stamp = "",
 ) {
+  const { incoming, reused } = check;
   const [value, setValue] = useState<OfferResult>();
   const [attempt, setAttempt] = useState(0);
   const [limited, setLimited] = useState(false);
@@ -116,6 +104,8 @@ function useOffers(
     return () => window.clearTimeout(timer);
   }, [value, codes]);
   useEffect(() => {
+    const refreshed = incoming.current;
+    incoming.current = null;
     if (!url) {
       setValue(undefined);
       return;
@@ -169,19 +159,27 @@ function useOffers(
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("pagehide", clear);
     window.addEventListener("pageshow", visible);
-    setValue((previous) =>
-      previous?.url === url && previous.data?.endsAt === deadline && previous.data.offers.length
-        ? previous
-        : undefined,
-    );
-    visible();
+    if (
+      refreshed?.url === url &&
+      refreshed.page.endsAt === deadline &&
+      (refreshed.page.checkedAt ?? "") === stamp
+    ) {
+      setValue(availableResult(url, stamp, refreshed.page, codes));
+    } else {
+      setValue((previous) =>
+        previous?.url === url && previous.data?.endsAt === deadline && previous.data.offers.length
+          ? previous
+          : undefined,
+      );
+      visible();
+    }
     return () => {
       pending?.abort();
       document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("pagehide", clear);
       window.removeEventListener("pageshow", visible);
     };
-  }, [url, deadline, codes, onMismatch, attempt, stamp]);
+  }, [url, deadline, codes, onMismatch, attempt, stamp, incoming, reused]);
   if (!value || value.url !== url || !(Date.parse(deadline) > Date.now())) return;
   if (value.data && value.data.endsAt !== deadline) return;
   const updating = value.stamp !== stamp;
@@ -207,12 +205,14 @@ export function useOfferList(
   if (codes) params.set("onlyWithCode", "true");
   const url = marketUrl(server, `${item.category}/${item.id}/offers?${params}`);
   const stamp = board.checkedAt[item.id];
-  const availableAt = useRefreshAvailableAt(server, item, stamp);
   const until = board.endsAt;
   const quote = board.items.find((row) => row.itemId === item.id);
-  const refresh = useItemRefresh(server, item, { board, quote }, "offers");
-  // 空汇总先由补采确认，拿到报价再读明细，避免一次无效请求和空状态闪烁。
-  const result = useOffers(quote ? url : undefined, until, codes, mismatch, stamp);
+  const check = useShopCheck({ server, board, item, mismatch }, url, codes);
+  const { status } = check;
+  const checking = status === undefined && board.canRefresh;
+  const unavailable = !quote && item.category !== "crops" && !checking && status !== 200;
+  // 空汇总只等待补采。已有报价时并行读取，补采明细到达后取消旧请求。
+  const result = useOffers(quote ? url : undefined, until, codes, mismatch, check, stamp);
   const rows = result?.data?.offers;
   const offers = useMemo(
     () => rows && sortOffers(rows, item.category, ascending),
@@ -228,10 +228,10 @@ export function useOfferList(
     offers,
     until,
     key: url,
-    availableAt,
-    refresh,
-    loading: quote ? !result : refresh.pending,
-    count: offers?.length ?? offerCount(item.category, quote, codes, stamp),
+    checking,
+    unavailable,
+    loading: quote ? !result : checking,
+    count: unavailable ? null : (offers?.length ?? offerCount(item.category, quote, codes, stamp)),
     price: offers ? (best?.price ?? null) : offerPrice(quote, codes),
     hasOffers: !!quote,
   };

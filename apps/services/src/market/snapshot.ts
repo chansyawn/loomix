@@ -3,6 +3,7 @@ import type { GameServer } from "@loomix/schema/game-servers";
 import {
   categoryNumber,
   marketInterval,
+  regularInterval,
   type CropItem,
   type ActiveBoard,
   type MarketCategory,
@@ -52,6 +53,7 @@ export type OfferChanges = { candidates: Candidate[]; invalidated: Publication[]
 export type Snapshot = {
   category: MarketCategory;
   batchId: string;
+  firstCollectedAt?: number;
   board: Omit<ActiveBoard<CropItem | MarketItem>, "canRefresh">;
   filterItemIds: number[] | null;
 };
@@ -121,6 +123,25 @@ export function checkListScope(
     throw new Error("行情区服或品类不一致");
 }
 
+export const shopCodeMinimum = 5;
+const shopCodeWindow = 30 * 60_000;
+
+// 同一玩家有多个商品时取最长有效期。按有效期降序取第五名，决定何时需要重新单查。
+export function enoughCodesUntil(rows: Candidate[]) {
+  const deadlines = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.visitCode) continue;
+    const until = Math.min(
+      Date.parse(row.lastSeenAt) + shopCodeWindow,
+      row.visitCodeExpiresAt ? Date.parse(row.visitCodeExpiresAt) : Infinity,
+    );
+    if (until > (deadlines.get(row.uid) ?? 0)) deadlines.set(row.uid, until);
+  }
+  if (deadlines.size < shopCodeMinimum) return;
+  const until = [...deadlines.values()].sort((a, b) => b - a)[shopCodeMinimum - 1];
+  return new Date(until).toISOString();
+}
+
 export function aggregate(category: MarketCategory, rows: Candidate[]) {
   const grouped = groupCandidates(rows, "itemId");
   return Array.from(grouped, ([itemId, values]): CropItem | MarketItem => {
@@ -138,7 +159,8 @@ export function aggregate(category: MarketCategory, rows: Candidate[]) {
           ? coded.reduce((max, row) => Math.max(max, row.price), 0)
           : null,
       };
-    return base;
+    if (base.withCodeCount < shopCodeMinimum) return base;
+    return { ...base, enoughCodesUntil: enoughCodesUntil(coded) };
   }).sort((a, b) => a.itemId - b.itemId);
 }
 
@@ -215,6 +237,7 @@ export function collect(
     snapshot: {
       category,
       batchId: String(first.cur_batch_id),
+      firstCollectedAt: updatedAt,
       filterItemIds,
       board: {
         status: "fresh",
@@ -232,10 +255,28 @@ export function collect(
   };
 }
 
+// 按调度时段对齐，避免串行切服或快速重试让下次采集逐渐推迟。
+export function collectionInterval(category: MarketCategory, first: number, now: number) {
+  const start = Math.floor(first / marketInterval) * marketInterval;
+  return category === "crops" && now < start + 3_600_000 ? marketInterval : regularInterval;
+}
+
+export function nextCollection(snapshot: Snapshot) {
+  const updated = Date.parse(snapshot.board.updatedAt);
+  // 按下一次调度所在阶段判断，首小时恰好结束时已改用整刻钟。
+  const interval = collectionInterval(
+    snapshot.category,
+    snapshot.firstCollectedAt ?? updated,
+    updated + marketInterval,
+  );
+  return (Math.floor(updated / interval) + 1) * interval;
+}
+
 // 快照只描述已采集的数据，补采能力在响应时按当前账号状态计算。
 export function currentBoard(snapshot: Snapshot | undefined, now: number, canRefresh: boolean) {
   if (!snapshot || !(Date.parse(snapshot.board.endsAt) > now)) return;
   const { board } = snapshot;
-  const status = now >= Date.parse(board.updatedAt) + marketInterval ? "delayed" : board.status;
-  return { ...board, status, canRefresh };
+  const next = nextCollection(snapshot);
+  const status = now >= next ? "delayed" : board.status;
+  return { ...board, status, canRefresh, nextCollectionAt: new Date(next).toISOString() };
 }

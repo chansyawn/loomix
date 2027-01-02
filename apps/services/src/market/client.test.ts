@@ -36,6 +36,7 @@ test("超过单品请求的总时限后不再向上游发出请求", async () =>
   const { client, calls } = clientFor("asia", [], Date.now() - 1);
   await expect(client.start("asia")).rejects.toMatchObject({ reason: "upstream" });
   expect(calls).toHaveLength(0);
+  expect(client.requests).toBe(0);
 });
 
 for (const server of serverIds) {
@@ -52,6 +53,7 @@ for (const server of serverIds) {
     await client.start(server);
     await client.list(server, "furniture", 101);
     expect(calls).toHaveLength(5);
+    expect(client.requests).toBe(5);
     expect(calls[0].url.hostname).toBe(platform.roles);
     expect(calls[0].url.searchParams.get("region")).toBe(target.region);
     expect(calls.slice(1).every((call) => call.url.hostname === platform.api)).toBe(true);
@@ -156,20 +158,21 @@ test("限流遵循 Retry-After，GET 网络错误重试一次，过期任务不�
   const failed = clientFor("cn", []);
   await expect(failed.client.start("cn")).rejects.toMatchObject({ reason: "upstream" });
   expect(failed.calls).toHaveLength(2);
+  expect(failed.client.requests).toBe(2);
 });
-test("不展开截断字典，商品按中文名缩小范围，作物集不完整则降级", async () => {
+test("作物字典截断时降级，完整时去重", async () => {
   const target = profile("cn");
   const dict = { items: [{ id: 20 }, { id: 20 }], has_more: true, offset: 1 };
   const { client, calls } = clientFor("cn", [
     reply({ list: [target] }),
     reply(target),
     reply(dict),
-    reply(dict),
+    reply({ ...dict, has_more: false }),
   ]);
   await client.start("cn");
-  expect(await client.options("cn", "crops")).toBeNull();
-  expect(await client.options("cn", "furniture", "示例")).toEqual([20]);
-  expect(calls[3].url.searchParams.get("value")).toBe("示例");
+  expect(await client.cropOptions("cn")).toBeNull();
+  expect(await client.cropOptions("cn")).toEqual([20]);
+  expect(calls[3].url.searchParams.get("dict_type")).toBe("crop");
   expect(calls).toHaveLength(4);
 });
 

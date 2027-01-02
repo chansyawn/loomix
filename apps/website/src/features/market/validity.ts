@@ -1,7 +1,5 @@
 import {
   marketPrefix,
-  marketInterval,
-  needsMarketCheck,
   marketUpdatedAt,
   type MarketBoard,
   type CropBoard,
@@ -24,39 +22,20 @@ export function currentMarketItem(board: CropBoard | ShopBoard | undefined, id: 
   return { board, quote };
 }
 
-// 详情页只补空报价。打开商店弹窗时，即使分类列表有少量分享，也先查一次单品。
-export function canAutoCheck(
-  current: ReturnType<typeof currentMarketItem>,
-  id: number,
-  now: number,
-  source: "detail" | "offers" = "detail",
-) {
-  if (!current || !current.board.canRefresh || (source === "detail" && current.quote)) return false;
-  const { board, quote } = current;
-  return (
-    now < Date.parse(board.endsAt) &&
-    needsMarketCheck("filterItemIds" in board ? "crops" : "shop", !!quote, board.checkedAt[id], now)
-  );
-}
-
 export function boardTiming(boards: MarketBoard[], now: number, attempt = 0) {
   let waiting = false;
   let expires = Infinity;
   let refreshAt = now + 60_000;
   for (const board of boards) {
-    if (hasMarketData(board)) expires = Math.min(expires, Date.parse(board.endsAt));
-    // 到了采集时间就重读汇总，等待新版本时仍可使用本批报价。
-    if (board.status === "fresh") {
-      const next = Date.parse(board.updatedAt) + marketInterval;
-      if (next > now) refreshAt = Math.min(refreshAt, next);
+    if (!hasMarketData(board)) {
+      if (board.status === "pending") waiting = true;
+      continue;
     }
-    if (
-      board.status === "pending" ||
-      (hasMarketData(board) &&
-        board.canRefresh &&
-        (board.status === "delayed" || Date.parse(board.updatedAt) + marketInterval <= now))
-    )
-      waiting = true;
+    expires = Math.min(expires, Date.parse(board.endsAt));
+    // 以服务端计划为准，旧版汇总仍按分钟复查。
+    const next = board.nextCollectionAt ? Date.parse(board.nextCollectionAt) : Infinity;
+    if (next > now) refreshAt = Math.min(refreshAt, next);
+    if (board.canRefresh && (board.status === "delayed" || next <= now)) waiting = true;
   }
   if (!(expires > now)) throw new Error("行情已过期");
   if (waiting) refreshAt = Math.min(refreshAt, now + ([8000, 15000][attempt] ?? 30000));
@@ -67,7 +46,7 @@ export function boardTiming(boards: MarketBoard[], now: number, attempt = 0) {
   };
 }
 
-// 补采与明细都必须匹配发起请求时的区服、物品和快照。补采结果只更新匿名汇总。
+// 补采与明细都必须匹配发起请求时的区服、物品、版本和截止时间。
 export function validItemResult(
   path: string,
   data: ItemOffers | RefreshedItem,
@@ -75,15 +54,15 @@ export function validItemResult(
   now: number,
 ) {
   const { pathname, searchParams } = new URL(path, "https://market.internal");
-  const action = "offers" in data ? "offers" : "refresh";
+  const action = "item" in data ? "refresh" : "offers";
   return (
     pathname === marketPrefix + [data.server, data.category, data.itemId, action].join("/") &&
     data.version === searchParams.get("version") &&
     Date.parse(deadline) > now &&
     Date.parse(data.updatedAt) < Date.parse(deadline) &&
-    ("offers" in data
-      ? data.endsAt === deadline && Array.isArray(data.offers)
-      : data.item === null || data.item?.itemId === data.itemId)
+    data.endsAt === deadline &&
+    Array.isArray(data.offers) &&
+    (!("item" in data) || data.item === null || data.item?.itemId === data.itemId)
   );
 }
 
@@ -131,7 +110,7 @@ export function delayedOverview(data: Overview, now: number) {
     : { ...data, clothing: delayed(data.clothing), furniture: delayed(data.furniture) };
 }
 
-// 补采不会换版。边缘缓存可能晚于单品请求返回，不能让旧汇总回退报价或提前解除冷却。
+// 补采不会换版。边缘缓存可能晚于单品请求返回，不能让旧汇总回退报价或单查时间。
 export function mergeOverview(current: Overview | null | undefined, next: Overview) {
   if (current?.server !== next.server) return next;
   function merge<T extends MarketBoard>(before: T, after: T): T {
@@ -152,9 +131,7 @@ export function mergeOverview(current: Overview | null | undefined, next: Overvi
     ].sort((a, b) => a.itemId - b.itemId);
     return { ...after, checkedAt, items };
   }
-  if ("crops" in next)
-    return "crops" in current ? { ...next, crops: merge(current.crops, next.crops) } : next;
-  if ("crops" in current) return next;
+  if ("crops" in next || "crops" in current) return next;
   return {
     ...next,
     clothing: merge(current.clothing, next.clothing),
@@ -166,14 +143,8 @@ export function mergeOverview(current: Overview | null | undefined, next: Overvi
 export function updateOverview(data: Overview, result: RefreshedItem) {
   const { category, itemId, item, updatedAt, version } = result;
   if (data.server !== result.server || (item && item.itemId !== itemId)) return;
-  const board =
-    "crops" in data
-      ? category === "crops"
-        ? data.crops
-        : undefined
-      : category !== "crops"
-        ? data[category]
-        : undefined;
+  if ("crops" in data || category === "crops") return;
+  const board = data[category];
   if (
     !hasMarketData(board) ||
     board.version !== version ||
@@ -188,7 +159,7 @@ export function updateOverview(data: Overview, result: RefreshedItem) {
     [category]: {
       ...board,
       items,
-      // 复用单查结果时，常规采集时间不能重启补采冷却。
+      // 复用结果时保留实际单查时间。
       checkedAt: result.checkedAt
         ? { ...board.checkedAt, [itemId]: result.checkedAt }
         : board.checkedAt,

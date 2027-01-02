@@ -82,10 +82,10 @@ function ShopPrices({
   search: ShopSearch;
   onChange: (search: ShopSearch, replace?: boolean) => void;
 }) {
-  const market = useShopMarket(data.shop.id === defaultShopId);
   const options = shopSortOptions(data);
   const filters = shopFilterOptions(data);
   const selection = resolveShopSearch(search, options, filters);
+  const market = useShopMarket(data.shop.id === defaultShopId, selection.market === "coded");
   const { rows, counts } = queryShopPrices(data, selection, market?.items);
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
@@ -122,17 +122,11 @@ function ShopPrices({
 
   return (
     <>
-      {market && (
-        <ShopMarketPanel
-          market={market}
-          codes={selection.market === "coded"}
-          hasRows={rows.length > 0}
-        />
-      )}
       <GuideDialog header pages={shopGuides(data.shop.id, selection.category)} />
       <ListToolbar
         summary={{
           total: rows.length,
+          trailing: market && <ShopMarketPanel market={market} />,
           chips,
           onClear: clearFilters,
           formatTotal: waiting ? () => m.loading() : unavailable ? () => "—" : undefined,

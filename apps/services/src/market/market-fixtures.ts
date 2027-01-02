@@ -58,12 +58,11 @@ afterEach(() => {
 export const catalog = marketCatalog({
   crops: [1],
   goods: [
-    [101, 9, "furniture"],
-    [102, 9, "furniture"],
-    [103, 9, "furniture"],
-    [104, 10, "clothing"],
+    [101, 9, "furniture", false],
+    [102, 9, "furniture", false],
+    [103, 9, "furniture", true],
+    [104, 10, "clothing", true],
   ],
-  names: { 9: "桌子", 10: "服饰" },
 });
 export async function prepare(account: "cn" | "global" = "global") {
   const client = MarketClient.prototype;
@@ -86,11 +85,7 @@ export async function prepare(account: "cn" | "global" = "global") {
     });
   expect(await add("primary")).toEqual({ ok: true });
   const start = vi.spyOn(client, "start").mockResolvedValue(undefined);
-  const options = vi
-    .spyOn(client, "options")
-    .mockImplementation(async (_server, category) =>
-      category === "crops" ? [1] : [101, 102, 103, 999],
-    );
+  const options = vi.spyOn(client, "cropOptions").mockResolvedValue([1]);
   const list = vi.spyOn(client, "list").mockImplementation(async (server, category, id) => {
     const base: SourceList = {
       cur_batch_id: 10,
@@ -132,9 +127,9 @@ export function refreshQuery(
   return {
     server,
     category,
-    itemId: category === "crops" ? 1 : category === "clothing" ? 10 : 9,
-    automatic: false,
+    itemId: category === "clothing" ? 10 : 9,
     kind: "refresh",
+    onlyWithCode: false,
     version,
   };
 }

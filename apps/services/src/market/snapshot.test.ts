@@ -3,6 +3,7 @@ import { marketInterval } from "@loomix/schema/market";
 import { marketCatalog } from "@loomix/schema/market/catalog";
 import { itemOffers } from "./offers.ts";
 import {
+  aggregate,
   collect,
   currentBoard,
   mergeItemOffers,
@@ -15,9 +16,9 @@ const now = Date.UTC(2026, 11, 30);
 const catalog = marketCatalog({
   crops: [1, 2],
   goods: [
-    [101, 9, "clothing"],
-    [102, 9, "clothing"],
-    [103, 10, "furniture"],
+    [101, 9, "clothing", false],
+    [102, 9, "clothing", true],
+    [103, 10, "furniture", true],
   ],
 });
 function row(
@@ -40,6 +41,55 @@ function list(...entries: SourceList["entries"]): SourceList {
   return { cur_batch_id: 42, cur_refresh_end_time: String((now + 3600000) / 1000), entries };
 }
 const selection = { server: "asia", version: "version", onlyWithCode: false } as const;
+
+test("商品索引拒绝缺失、重复或跨分类的三级商品映射", () => {
+  expect(() => marketCatalog({ crops: [], goods: [[1, 9, "clothing", false]] })).toThrow("缺少");
+  expect(() =>
+    marketCatalog({
+      crops: [],
+      goods: [
+        [1, 9, "clothing", true],
+        [2, 9, "clothing", true],
+      ],
+    }),
+  ).toThrow("多个");
+  expect(() =>
+    marketCatalog({
+      crops: [],
+      goods: [
+        [1, 9, "clothing", true],
+        [2, 9, "furniture", false],
+      ],
+    }),
+  ).toThrow("缺少");
+});
+
+test("带码有效期按玩家去重，取最近半小时和星空码期限的交集", () => {
+  const stamp = (minutes: number) => new Date(now + minutes * 60_000).toISOString();
+  const { candidates } = collect(
+    "asia",
+    "clothing",
+    [
+      list(
+        ...["A", "B", "C", "D", "E", "F"].map((uid) => row(102, 50, uid, "code")),
+        row(101, 50, "A", "code"),
+      ),
+    ],
+    catalog,
+    now,
+  );
+  const until = () => aggregate("clothing", candidates)[0].enoughCodesUntil;
+  expect(until()).toBe(stamp(30));
+  candidates[0].visitCodeExpiresAt = stamp(1);
+  candidates[1].lastSeenAt = stamp(-29);
+  expect(until()).toBe(stamp(30));
+  candidates[2].visitCodeExpiresAt = stamp(4);
+  expect(until()).toBe(stamp(4));
+  candidates[2].visitCode = null;
+  expect(until()).toBe(stamp(1));
+  candidates[1].visitCode = null;
+  expect(until()).toBeUndefined();
+});
 
 test("同一发布可含多件物品，同物品多商品只计一位发布者", () => {
   const one = row(101, 200, "A");
@@ -70,13 +120,13 @@ test("同一发布可含多件物品，同物品多商品只计一位发布者",
   ]);
   expect(offers[0]).not.toHaveProperty("goodsId");
   expect(JSON.stringify(sample.snapshot)).not.toContain("Example");
-  expect(catalog.byItem.get(9)?.goodsIds).toEqual([101, 102]);
+  expect(catalog.byItem.get(9)?.levelThreeId).toBe(102);
   expect(() =>
     marketCatalog({
       crops: [],
       goods: [
-        [1, 2, "clothing"],
-        [1, 3, "furniture"],
+        [1, 2, "clothing", true],
+        [1, 3, "furniture", true],
       ],
     }),
   ).toThrow();
