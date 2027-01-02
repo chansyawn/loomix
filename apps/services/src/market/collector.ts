@@ -14,6 +14,8 @@ import { demoCollection, demoItem } from "./demo.ts";
 import type { RefreshQuery } from "@loomix/schema/market/request";
 import {
   checkListScope,
+  enoughCodesUntil,
+  shopCodeMinimum,
   nextCollection,
   collect,
   type Collection,
@@ -189,7 +191,7 @@ export class Collector {
     let ids: number[] | null = null;
     const dict = category === "crops" ? this.store.dictionary(server, category) : undefined;
     if (category === "crops") {
-      ids = dict?.ids ?? (await this.auxiliary(() => client.options(server, category)));
+      ids = dict?.ids ?? (await this.auxiliary(() => client.cropOptions(server)));
       if (!ids?.length || ids.length > 12 || ids.some((id) => !this.catalog.crops.has(id)))
         ids = null;
     }
@@ -340,7 +342,11 @@ export class Collector {
       this.pool.current(accountId, server) &&
       this.store.snapshot(server, category)?.board.version === q.version &&
       endsAt > Date.now();
-    if (!needsShopCheck(snapshot.board.checkedAt[itemId], Date.now())) return;
+    const item = snapshot.board.items.find((row) => row.itemId === itemId);
+    // 旧批次汇总可能还没有带码有效期，按现有明细复核后再占用平台额度。
+    if (item && !item.enoughCodesUntil && item.withCodeCount >= shopCodeMinimum)
+      item.enoughCodesUntil = enoughCodesUntil(this.store.candidates(server, category, itemId));
+    if (!needsShopCheck(snapshot.board.checkedAt[itemId], Date.now(), item)) return;
     const attempt = reserve(snapshot.batchId);
     if ("reason" in attempt) return attempt;
     const save = (changes: OfferChanges) =>
@@ -369,27 +375,18 @@ export class Collector {
     client: MarketClient,
   ): Promise<OfferChanges> {
     const { server, category, itemId } = q;
-    const name = this.catalog.names[itemId];
     const goods = this.catalog.byItem.get(itemId);
-    if (!name || !goods || goods.category !== category) throw new CollectionError("format");
-    const available = await client.options(server, category, name);
-    if (!available) throw new CollectionError("format");
-    const ids = goods.goodsIds.filter((id) => available.includes(id));
-    if (!ids.length) return { candidates: [], invalidated: [] };
-    const lists: SourceList[] = [];
-    for (const id of ids) {
-      const list = await client.list(server, category, id);
-      if (String(list.cur_batch_id) !== snapshot.batchId) {
-        checkListScope(server, category, list, Date.now());
-        if (this.store.snapshot(server, category)?.board.version === q.version)
-          this.store.discardBatch(server, category, snapshot.batchId);
-        throw new CollectionError("cancelled");
-      }
-      if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.endsAt))
-        throw new CollectionError("cancelled");
-      lists.push(list);
+    if (!goods || goods.category !== category) throw new CollectionError("format");
+    const list = await client.list(server, category, goods.levelThreeId);
+    if (String(list.cur_batch_id) !== snapshot.batchId) {
+      checkListScope(server, category, list, Date.now());
+      if (this.store.snapshot(server, category)?.board.version === q.version)
+        this.store.discardBatch(server, category, snapshot.batchId);
+      throw new CollectionError("cancelled");
     }
-    const { candidates, invalidated } = collect(server, category, lists, this.catalog, Date.now());
+    if (Number(list.cur_refresh_end_time) * 1000 !== Date.parse(snapshot.board.endsAt))
+      throw new CollectionError("cancelled");
+    const { candidates, invalidated } = collect(server, category, [list], this.catalog, Date.now());
     if (candidates.some((c) => c.itemId !== itemId)) throw new CollectionError("format");
     return { candidates, invalidated: invalidated.filter((row) => row.itemId === itemId) };
   }

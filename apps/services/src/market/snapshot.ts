@@ -123,6 +123,25 @@ export function checkListScope(
     throw new Error("行情区服或品类不一致");
 }
 
+export const shopCodeMinimum = 5;
+const shopCodeWindow = 30 * 60_000;
+
+// 同一玩家有多个商品时取最长有效期。按有效期降序取第五名，决定何时需要重新单查。
+export function enoughCodesUntil(rows: Candidate[]) {
+  const deadlines = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.visitCode) continue;
+    const until = Math.min(
+      Date.parse(row.lastSeenAt) + shopCodeWindow,
+      row.visitCodeExpiresAt ? Date.parse(row.visitCodeExpiresAt) : Infinity,
+    );
+    if (until > (deadlines.get(row.uid) ?? 0)) deadlines.set(row.uid, until);
+  }
+  if (deadlines.size < shopCodeMinimum) return;
+  const until = [...deadlines.values()].sort((a, b) => b - a)[shopCodeMinimum - 1];
+  return new Date(until).toISOString();
+}
+
 export function aggregate(category: MarketCategory, rows: Candidate[]) {
   const grouped = groupCandidates(rows, "itemId");
   return Array.from(grouped, ([itemId, values]): CropItem | MarketItem => {
@@ -140,7 +159,8 @@ export function aggregate(category: MarketCategory, rows: Candidate[]) {
           ? coded.reduce((max, row) => Math.max(max, row.price), 0)
           : null,
       };
-    return base;
+    if (base.withCodeCount < shopCodeMinimum) return base;
+    return { ...base, enoughCodesUntil: enoughCodesUntil(coded) };
   }).sort((a, b) => a.itemId - b.itemId);
 }
 

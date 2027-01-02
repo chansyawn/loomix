@@ -7,6 +7,7 @@ export type MarketItem = {
   itemId: number;
   publisherCount: number;
   withCodeCount: number;
+  enoughCodesUntil?: string;
 };
 export type CropItem = MarketItem & { maxPrice: number; maxPriceWithCode: number | null };
 export type EmptyBoard = { status: "pending" | "unavailable" | "unsupported" };
@@ -103,7 +104,8 @@ export type LimitScope = "ip" | "platform" | "item";
 export const regularInterval = 15 * 60_000;
 export const shopCheckInterval = 15 * 60_000;
 
-export function needsShopCheck(checkedAt: string | undefined, now: number) {
+export function needsShopCheck(checkedAt: string | undefined, now: number, item?: MarketItem) {
+  if (item?.enoughCodesUntil && now < Date.parse(item.enoughCodesUntil)) return false;
   return !checkedAt || now >= Date.parse(checkedAt) + shopCheckInterval;
 }
 

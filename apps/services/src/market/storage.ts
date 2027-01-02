@@ -9,7 +9,7 @@ export type Run = { slot: number; until: number; id: string };
 export type Dictionary = { until: number; batch: string; ids: number[] };
 type Attempt = { key: string; time: number };
 const refreshWindow = 60_000;
-const platformLimit = 4;
+const platformLimit = 8;
 type CropRetry = { batch: string; until: number; attempt: number; at: number | null };
 const cropRetryDelays = [30_000, 60_000, 120_000];
 const keyFor = (server: GameServer, c: MarketCategory) => server + "/" + c;

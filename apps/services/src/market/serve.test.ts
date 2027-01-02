@@ -112,7 +112,7 @@ test("演示菜市在服务器时间 12 点和 20 点换批，家具和服饰在
 });
 
 test("五服演示 UID 和星空码格式接近市集样本，换版和重复补采时保持稳定", () => {
-  const catalog = marketCatalog({ crops: [120027], goods: [[1, 1489, "furniture"]] });
+  const catalog = marketCatalog({ crops: [120027], goods: [[1, 1489, "furniture", true]] });
   const ids = new Set<string>();
   for (const server of serverIds) {
     const query = { ...refresh, server } as const;
@@ -278,8 +278,8 @@ function fixture() {
     catalog: marketCatalog({
       crops: [1],
       goods: [
-        [1, 1489, "furniture"],
-        [2, 7, "furniture"],
+        [1, 1489, "furniture", true],
+        [2, 7, "furniture", true],
       ],
     }),
     snapshot: () => pages.snapshot,
@@ -288,6 +288,20 @@ function fixture() {
   };
   return { board, store };
 }
+test("近期带码人数足够时直接返回已有分享，不排队或写入单查时间", async () => {
+  const { store, board } = fixture();
+  const q = { ...refresh, version: board.version };
+  const item = board.items.find((row) => row.itemId === q.itemId)!;
+  item.publisherCount = item.withCodeCount = 5;
+  item.enoughCodesUntil = new Date(now + 60_000).toISOString();
+  const response = await serveMarket(q, store);
+  expect(await response.json()).toMatchObject({ checkedAt: null, item });
+  expect(store.refresh).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(60_000);
+  await serveMarket(q, store);
+  expect(store.refresh).toHaveBeenCalledOnce();
+});
+
 test("商店分类命中仍允许首次单查，仅在十五分钟内复用结果", async () => {
   const { board, store } = fixture();
   const q = { ...refresh, version: board.version };

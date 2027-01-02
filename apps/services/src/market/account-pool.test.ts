@@ -348,7 +348,7 @@ test("更换密钥只影响旧 Cookie，仍可读本轮明细，重新录入后�
   expect((await decryptSession(nextKey, name, updated))[0].value).toBe("reissued");
   await expect(decryptSession(key, name, updated)).rejects.toThrow();
   expect(await new Collector(store, reopened, catalog).refresh(q)).toBeUndefined();
-  expect(offers()).toHaveLength(4);
+  expect(offers()).toHaveLength(2);
   expect(offers()).toEqual(expect.arrayContaining(before));
   expect(JSON.stringify(db.prepare("SELECT data FROM offers").all())).not.toMatch(
     /cookie_token|reissued|primary/,

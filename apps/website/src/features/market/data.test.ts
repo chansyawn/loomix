@@ -49,6 +49,23 @@ test("同一分享弹窗的并发单查合并为同源 POST，不带自动或手
   );
 });
 
+test("近期有五名带码玩家时跳过网站单查请求，到达有效期后再查询", async () => {
+  const { request, clock, checkShopItem } = await setup();
+  const items = [
+    {
+      itemId: item.id,
+      publisherCount: 10,
+      withCodeCount: 5,
+      enoughCodesUntil: new Date(now + 1000).toISOString(),
+    },
+  ];
+  expect(await checkShopItem("cn", item, { ...board, items })).toBe(200);
+  expect(request).not.toHaveBeenCalled();
+  clock.mockReturnValue(now + 1000);
+  expect(await checkShopItem("cn", item, { ...board, items })).toBe(200);
+  expect(request).toHaveBeenCalledOnce();
+});
+
 test("重复打开时复用本批空结果，满 15 分钟才再次单查", async () => {
   const { request, checkShopItem, clock } = await setup();
   const checkedAt = { [item.id]: new Date(now - 15 * 60_000 + 1).toISOString() };

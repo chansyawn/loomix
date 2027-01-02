@@ -47,14 +47,11 @@ export async function marketIndex(resources: ResourceConfig) {
     await read(datasetFile("zh-CN"), manifest.languages["zh-CN"].dataset),
   );
   const items = new Map(catalog.items.map((item) => [item.id, item]));
-  // 只用中文名缩小官方筛选字典，最终关联始终以商品 ID 为准。
-  const names: Record<number, string> = {};
   const index: MarketIndex = {
     crops: catalog.items
       .filter((x) => x.kind === "plant" && x.plantType === "crop")
       .map((x) => x.id),
     goods: [],
-    names,
   };
   for (const offer of catalog.purchaseOffers) {
     if (offer.shopId !== "glennsGoods" || !offer.sources?.some((x) => x.kind === "dailyRefresh"))
@@ -72,11 +69,13 @@ export async function marketIndex(resources: ResourceConfig) {
     )
       throw new Error("请核对格连每日刷新商品的市集分类：" + offer.id);
     const category = item.kind === "clothing" ? "clothing" : "furniture";
-    names[item.id] = item.name;
+    const levelThree = offer.sources.some(
+      (source) => source.kind === "dailyRefresh" && source.shopLevel === 3,
+    );
     const goodsId = Number(offer.id.slice(offer.shopId.length + 1));
     if (!offer.id.startsWith(offer.shopId + ":") || !Number.isSafeInteger(goodsId) || goodsId <= 0)
       throw new Error("未知的格连商品标识");
-    index.goods.push([goodsId, offer.deliveredItemId, category]);
+    index.goods.push([goodsId, offer.deliveredItemId, category, levelThree]);
   }
   const { crops, byGoods, byItem } = marketCatalog(index);
   if (!crops.size || !byGoods.size) throw new Error("缺少市集物品映射");

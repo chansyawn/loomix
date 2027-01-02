@@ -97,7 +97,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   const base = { server, category, itemId, version };
   if (q.kind === "refresh") {
     if (!store.canRefresh()) return problem("unavailable");
-    if (needsShopCheck(snapshot.board.checkedAt[itemId], now)) {
+    if (needsShopCheck(snapshot.board.checkedAt[itemId], now, item)) {
       const error = await store.refresh(q);
       if (typeof error === "object") {
         const scope =

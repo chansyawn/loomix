@@ -196,7 +196,7 @@ test("菜市定时采集在批次内累积，空样本和采集失败不覆盖�
 });
 
 test("临近常规采集的补采在同批换版后继续冷却，单品更新时间取两次采集的较新值", async () => {
-  const { collector, options } = await prepare();
+  const { collector, list } = await prepare();
   await collector.runAll(now);
   const current = () => store.snapshot("asia", "furniture")!.board;
   const original = current().updatedAt;
@@ -210,12 +210,12 @@ test("临近常规采集的补采在同批换版后继续冷却，单品更新�
   await collector.runAll(Date.now());
   expect(current().checkedAt[9]).toBe(checked);
   expect(marketUpdatedAt(current(), 9)).toBe(new Date(Date.now()).toISOString());
-  options.mockClear();
+  list.mockClear();
   await collector.refresh(refreshQuery());
-  expect(options).not.toHaveBeenCalled();
+  expect(list).not.toHaveBeenCalled();
   vi.advanceTimersByTime(shopCheckInterval - 10_000);
   await collector.refresh(refreshQuery());
-  expect(options).toHaveBeenCalledOnce();
+  expect(list).toHaveBeenCalledOnce();
 });
 
 test("国际服每轮复查上次末服，连续四轮让每服各优先一次", async () => {
@@ -254,7 +254,43 @@ test("主会话失效后仍可读取同批报价，禁止重新访问上游，�
   expect(offers()).toEqual([]);
 });
 
-test("同物品并发立即合并，只重查指定商品，保留当期版本与截止时间", async () => {
+test("跨等级已有五名近期带码玩家时不切服、不占用额度，旧汇总也按明细复核", async () => {
+  const { collector, list, start } = await prepare("cn");
+  const original = list.getMockImplementation()!;
+  list.mockImplementation(async (server, category, id) => {
+    const result = await original(server, category, id);
+    if (category === "furniture" && !id) {
+      const entry = result.entries[0];
+      result.entries = Array.from({ length: 5 }, (_, i) => ({
+        ...entry,
+        item: { ...entry.item, item_id: 101 + (i % 3) },
+        publish_id: "p" + i,
+        visit_code: "code" + i,
+        publisher: { ...entry.publisher, uid: "uid" + i },
+      }));
+    }
+    return result;
+  });
+  await collector.runAll(now);
+  const q = refreshQuery("furniture", "cn");
+  start.mockClear();
+  list.mockClear();
+  const snapshot = store.snapshot("cn", "furniture")!;
+  expect(snapshot.board.items[0].enoughCodesUntil).toBe(new Date(now + 30 * 60_000).toISOString());
+  await collector.refresh(q);
+  delete snapshot.board.items[0].enoughCodesUntil;
+  db.prepare("UPDATE batches SET summary=? WHERE key=?").run(
+    JSON.stringify(snapshot),
+    "cn/furniture",
+  );
+  await collector.refresh(q);
+  expect(start).not.toHaveBeenCalled();
+  expect(list).not.toHaveBeenCalled();
+  expect(store.db.kv.get("attempts")).toBeUndefined();
+  expect(store.snapshot("cn", "furniture")?.board.checkedAt).toEqual({});
+});
+
+test("同物品并发立即合并，只查三级商品并保留低等级分享，保留当期版本与截止时间", async () => {
   const { collector, list, options } = await prepare();
   await collector.runAll(4 * marketInterval);
   list.mockClear();
@@ -266,24 +302,24 @@ test("同物品并发立即合并，只重查指定商品，保留当期版本�
     undefined,
     undefined,
   ]);
-  expect(options.mock.calls).toEqual([["asia", "furniture", "桌子"]]);
-  expect(list.mock.calls.map(([, , id]) => id)).toEqual([101, 102, 103]);
+  expect(options).not.toHaveBeenCalled();
+  expect(list.mock.calls).toEqual([["asia", "furniture", 103]]);
   const updated = store.snapshot("asia", "furniture")!.board;
   expect(updated.version).toEqual(board.version);
   expect(updated.endsAt).toEqual(board.endsAt);
   expect(updated.updatedAt).toEqual(board.updatedAt);
   expect(updated.checkedAt[9]).toEqual(new Date(Date.now()).toISOString());
-  expect(updated.items[0].publisherCount).toBe(4);
+  expect(updated.items[0].publisherCount).toBe(2);
   const rows = store.candidates("asia", "furniture", q.itemId);
-  expect(rows.map((row) => row.goodsId)).toEqual([101, 101, 102, 103]);
+  expect(rows.map((row) => row.goodsId)).toEqual([101, 103]);
   expect(await collector.refresh(q)).toBeUndefined();
-  expect(options).toHaveBeenCalledOnce();
+  expect(list).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(shopCheckInterval - 1);
   await collector.refresh(q);
-  expect(options).toHaveBeenCalledOnce();
+  expect(list).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(1);
   await collector.refresh(q);
-  expect(options).toHaveBeenCalledTimes(2);
+  expect(list).toHaveBeenCalledTimes(2);
 });
 test("商店单查为空也复用十五分钟，不消耗后续平台额度", async () => {
   const { collector, list, options } = await prepare();
@@ -294,11 +330,11 @@ test("商店单查为空也复用十五分钟，不消耗后续平台额度", as
   await collector.refresh(q);
   vi.advanceTimersByTime(shopCheckInterval - 1);
   await collector.refresh(q);
-  expect(options).toHaveBeenCalledOnce();
-  expect(list).not.toHaveBeenCalled();
+  expect(list.mock.calls).toEqual([["asia", "clothing", 104]]);
+  expect(options).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   await collector.refresh(q);
-  expect(options).toHaveBeenCalledTimes(2);
+  expect(list).toHaveBeenCalledTimes(2);
 });
 
 test("首次补齐全部分类，首小时每五分钟查作物，每刻钟查商店，缺失的分类提前补齐", async () => {
@@ -317,26 +353,25 @@ test("首次补齐全部分类，首小时每五分钟查作物，每刻钟查�
   expect(await round(3)).toEqual(["crops", "furniture"]);
   expect(await round(4)).toEqual(all);
 });
-test("字典未列出已知商品时合并其余商品，查询失败不误报刷新成功", async () => {
-  const { collector, options, list } = await prepare();
+test("三级商店单查失败触发短暂冷却，查询失败不误报刷新成功", async () => {
+  const { collector, list } = await prepare();
   await collector.runAll(4 * marketInterval);
   const q = refreshQuery();
   list.mockClear();
-  options.mockResolvedValueOnce([102]);
   expect(await collector.refresh(q)).toBeUndefined();
-  expect(list.mock.calls).toEqual([["asia", "furniture", 102]]);
+  expect(list.mock.calls).toEqual([["asia", "furniture", 103]]);
   const before = store.snapshot("asia", "furniture");
   expect(before?.board.items[0].publisherCount).toBe(2);
   vi.advanceTimersByTime(shopCheckInterval);
   list.mockClear();
-  options.mockRejectedValueOnce(new CollectionError("upstream"));
+  list.mockRejectedValueOnce(new CollectionError("upstream"));
   expect(await collector.refresh(q)).toBe("unavailable");
   expect(await collector.refresh(q)).toEqual({ reason: "item", retryAt: Date.now() + 30_000 });
-  expect(list).not.toHaveBeenCalled();
+  expect(list).toHaveBeenCalledOnce();
   expect(store.snapshot("asia", "furniture")).toEqual(before);
   vi.advanceTimersByTime(31_000);
   expect(await collector.refresh(q)).toBeUndefined();
-  expect(list).toHaveBeenCalledTimes(3);
+  expect(list).toHaveBeenCalledTimes(2);
 });
 test("补采先发现新批次时停止提供对应旧版，其他品类和区服独立，限流暂停补采", async () => {
   const { collector, list, start } = await prepare();
@@ -457,11 +492,11 @@ test("缺角色只跳过该服，验证时重新发现角色，主会话失效�
   await collector.runAll(9 * marketInterval);
   expect(start).not.toHaveBeenCalled();
 });
-test("平台额度按任务开始时间计算，各区服和商品共用每分钟四次", async () => {
+test("平台额度按任务开始时间计算，各区服和商品共用每分钟八次", async () => {
   const { collector } = await prepare();
   await collector.runAll(now);
   const q = refreshQuery();
-  for (let itemId = 1; itemId <= 4; itemId++)
+  for (let itemId = 1; itemId <= 8; itemId++)
     expect(store.reserve({ ...q, itemId }, "10", now)).toHaveProperty("key");
   expect(store.reserve({ ...q, server: "america" }, "10", now + 59_999)).toEqual({
     reason: "platform",
@@ -650,7 +685,7 @@ test("平台额度用完时不伪造单查时间；慢请求按开始时间释�
   const { collector, list } = await prepare();
   await collector.runAll(now);
   const q = refreshQuery();
-  for (let itemId = 1; itemId <= 4; itemId++) store.reserve({ ...q, itemId }, "10", now);
+  for (let itemId = 1; itemId <= 8; itemId++) store.reserve({ ...q, itemId }, "10", now);
   list.mockClear();
   const before = store.snapshot(q.server, q.category);
   expect(await collector.refresh(q)).toEqual({ reason: "platform", retryAt: now + 60_000 });
@@ -666,7 +701,7 @@ test("平台额度用完时不伪造单查时间；慢请求按开始时间释�
     return original(...args);
   });
   expect(await collector.refresh(q)).toBeUndefined();
-  expect(list).toHaveBeenCalledTimes(3);
+  expect(list).toHaveBeenCalledOnce();
   expect(store.snapshot(q.server, q.category)?.board.checkedAt[q.itemId]).toBe(
     new Date(now + 75_000).toISOString(),
   );

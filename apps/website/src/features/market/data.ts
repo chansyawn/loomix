@@ -191,7 +191,8 @@ export function checkShopItem(
   const now = Date.now();
   if (now >= Date.parse(board.endsAt)) return Promise.resolve(409);
   if (item.category === "crops") return Promise.resolve(503);
-  if (!needsShopCheck(board.checkedAt[item.id], now)) return Promise.resolve(200);
+  const quote = board.items.find((row) => row.itemId === item.id);
+  if (!needsShopCheck(board.checkedAt[item.id], now, quote)) return Promise.resolve(200);
   if (!board.canRefresh) return Promise.resolve(503);
   const url = marketUrl(server, `${item.category}/${item.id}/refresh?version=${board.version}`);
   const running = inFlight.get(url);

@@ -2,21 +2,25 @@ import type { ShopCategory } from "./index.ts";
 
 export type MarketIndex = {
   crops: number[];
-  goods: [number, number, ShopCategory][];
-  names?: Record<number, string>;
+  goods: [goodsId: number, itemId: number, category: ShopCategory, levelThree: boolean][];
 };
 export function marketCatalog(index: MarketIndex) {
   const crops = new Set(index.crops);
   const byGoods = new Map<number, { itemId: number; category: ShopCategory }>();
-  const byItem = new Map<number, { goodsIds: number[]; category: ShopCategory }>();
-  for (const [goodsId, itemId, category] of index.goods) {
-    const entry = byItem.get(itemId) ?? { goodsIds: [], category };
-    if (byGoods.has(goodsId) || entry.category !== category) throw new Error("市集商品映射冲突");
+  // 分类采集接受全部等级，单查只使用三级店页的商品。
+  const byItem = new Map<number, { levelThreeId: number; category: ShopCategory }>();
+  for (const [goodsId, itemId, category, levelThree] of index.goods) {
+    if (byGoods.has(goodsId)) throw new Error("市集商品映射冲突");
     byGoods.set(goodsId, { itemId, category });
-    entry.goodsIds.push(goodsId);
-    byItem.set(itemId, entry);
+    if (!levelThree) continue;
+    if (byItem.has(itemId)) throw new Error(`物品 ${itemId} 有多个三级商店商品`);
+    byItem.set(itemId, { levelThreeId: goodsId, category });
   }
-  return { crops, byGoods, byItem, names: index.names ?? {} };
+  for (const { itemId, category } of byGoods.values()) {
+    if (byItem.get(itemId)?.category !== category)
+      throw new Error(`物品 ${itemId} 缺少同分类的三级商店商品`);
+  }
+  return { crops, byGoods, byItem };
 }
 export type MarketCatalog = ReturnType<typeof marketCatalog>;
 

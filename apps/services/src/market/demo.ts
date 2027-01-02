@@ -20,14 +20,13 @@ const cropPrices = new Map([
 const catalog = marketCatalog({
   crops: [...cropPrices.keys()],
   goods: [
-    [301325, 60618, "clothing"],
-    [301425, 60618, "clothing"],
-    [300301, 60274, "clothing"],
-    [300901, 60270, "clothing"],
-    [305009, 1489, "furniture"],
-    [311302, 25050, "furniture"],
-    [3053171, 1128, "furniture"],
-    [3053176, 1149, "furniture"],
+    [301425, 60618, "clothing", true],
+    [300501, 60274, "clothing", true],
+    [301101, 60270, "clothing", true],
+    [305215, 1489, "furniture", true],
+    [311302, 25050, "furniture", true],
+    [3055251, 1128, "furniture", true],
+    [3055256, 1149, "furniture", true],
   ],
 });
 
@@ -99,7 +98,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
         batch_id: batchEnd,
         publish_id: "test-" + number,
         item: {
-          item_id: goods ? goods.goodsIds[i % goods.goodsIds.length] : id,
+          item_id: goods ? goods.levelThreeId : id,
           price: goods ? price : price - (i === 8 ? 9 : i),
           category_l1: category === "crops" ? 0 : category === "clothing" ? 5 : 4,
         },
@@ -123,7 +122,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
 
 export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
   const { itemId, server } = q;
-  const goodsId = index.byItem.get(itemId)?.goodsIds[0] ?? null;
+  const goodsId = index.byItem.get(itemId)?.levelThreeId ?? null;
   const seed = Math.floor(Date.now() / 30000) % 10;
   const lastSeenAt = new Date().toISOString();
   const candidates = Array.from({ length: 4 }, (_, i) => ({
@@ -154,7 +153,7 @@ export async function demoResponse(req: Request) {
     !byItem.has(q.itemId) &&
     !catalog.crops.has(q.itemId)
   )
-    byItem.set(q.itemId, { category: q.category, goodsIds: [] });
+    byItem.set(q.itemId, { category: q.category, levelThreeId: q.itemId });
   const store: BoardStore = {
     supported: () => true,
     canRefresh: () => true,
