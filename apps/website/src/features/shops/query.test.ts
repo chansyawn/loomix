@@ -1,8 +1,5 @@
-import {
-  dailyShopCurrency,
-  shopMarketCategory,
-  verifyMarketSelection,
-} from "@/features/market/selection";
+import { verifyMarketSelection } from "@loomix/resources/market-index";
+import { dailyShopCurrency, shopMarketCategory } from "@/features/market/selection";
 import { itemLocation } from "@/features/omnidex/entry-location";
 import { shopGuides } from "./guides";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";

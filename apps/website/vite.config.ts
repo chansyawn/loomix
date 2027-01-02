@@ -1,4 +1,4 @@
-import { localDeny, registryPath } from "../services/scripts/development.ts";
+import { localDeny, registryPath } from "../../scripts/vite-development.ts";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -18,9 +18,9 @@ import {
   localResourceBinding,
   requireRemoteResources,
   resolveResourceConfig,
-} from "./scripts/resource-config.ts";
+} from "@loomix/resources/resource-config";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
-import type { ResourceBinding } from "./scripts/resource-address-config.ts";
+import type { ResourceBinding } from "@loomix/resources/resource-address-config";
 import {
   omnidexShardStarts,
   websiteViewLocales,

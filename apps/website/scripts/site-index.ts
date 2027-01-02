@@ -26,8 +26,8 @@ import { seasonNavigation } from "../src/features/seasons/navigation-index.ts";
 import type { SeasonsData } from "../src/features/seasons/data.ts";
 import { datasetDocuments, documentTypes } from "./dataset-documents.ts";
 import { sitemapLocations, sitemapXml } from "../src/features/site-seo/sitemap.ts";
-import type { ResourceConfig } from "./resource-config.ts";
-import { indexSource, type IndexSource } from "./index-source.ts";
+import type { ResourceConfig } from "@loomix/resources/resource-config";
+import { indexSource, type IndexSource } from "@loomix/resources/index-source";
 
 const shopList = z.object({
   visibleShops: ShopSchema.array().min(1),

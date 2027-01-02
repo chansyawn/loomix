@@ -5,12 +5,12 @@ import { verifyPublishedManifest } from "@loomix/resources/release";
 import {
   parseResourceAddressConfig,
   type PublishedResourceBinding,
-} from "./resource-address-config.ts";
+} from "@loomix/resources/resource-address-config";
 import {
   requireRemoteResources,
   resolveResourceConfig,
   verifyResourceVersion,
-} from "./resource-config.ts";
+} from "@loomix/resources/resource-config";
 
 export const builtResourceBindingFile = "resource-binding.json";
 

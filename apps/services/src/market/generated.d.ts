@@ -1,4 +1,4 @@
 declare module "*.market.json" {
-  const index: import("./catalog.ts").MarketIndex;
+  const index: import("@loomix/schema/market/catalog").MarketIndex;
   export default index;
 }

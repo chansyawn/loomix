@@ -7,8 +7,8 @@ import {
   type ItemOffers,
 } from "@loomix/schema/market";
 import { demoCollection, demoItem, demoResponse } from "./demo.ts";
-import { marketCatalog } from "./catalog.ts";
-import { marketQuery, type RefreshQuery } from "./request.ts";
+import { marketCatalog } from "@loomix/schema/market/catalog";
+import { marketQuery, type RefreshQuery } from "@loomix/schema/market/request";
 import { serveMarket, type BoardStore } from "./serve.ts";
 
 const now = Date.UTC(2026, 11, 30, 15, 0, 5);

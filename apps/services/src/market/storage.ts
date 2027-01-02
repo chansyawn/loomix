@@ -6,7 +6,8 @@ import {
   emptyRefreshCooldown,
   type MarketCategory,
 } from "@loomix/schema/market";
-import type { RefreshLimit, RefreshQuery } from "./request.ts";
+import type { RefreshLimit } from "./tasks.ts";
+import type { RefreshQuery } from "@loomix/schema/market/request";
 import { BatchStorage } from "./batch-storage.ts";
 import type { Collection, OfferChanges } from "./snapshot.ts";
 

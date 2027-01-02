@@ -26,6 +26,7 @@ function environment() {
     pool,
     ACCOUNTS: { getByName: vi.fn().mockReturnValue(pool) },
     ASSETS: { fetch: assets },
+    ADMIN_ORIGIN: origin,
     ACCESS_TEAM_DOMAIN: team,
     ACCESS_AUD: audience,
   };
@@ -65,6 +66,17 @@ test("管理页面、静态文件和 API 都必须通过签名、团队、应用
   expect(certificates).not.toHaveBeenCalled();
   const valid = await assertion();
   expect((await get(accounts, valid, "http://localhost:3251")).status).toBe(403);
+  const stagingOrigin = "https://admin.staging.loomix.fun";
+  expect((await get(accounts, valid, stagingOrigin)).status).toBe(403);
+  const staging = { ...env, ADMIN_ORIGIN: stagingOrigin, ACCESS_AUD: "staging-app" };
+  const stagingRequest = (token: string) =>
+    new Request(stagingOrigin + "/api/me", {
+      headers: { "Cf-Access-Jwt-Assertion": token },
+    });
+  expect((await fetchAdmin(stagingRequest(valid), staging)).status).toBe(401);
+  const stagingToken = await assertion({ aud: [staging.ACCESS_AUD] });
+  expect((await fetchAdmin(stagingRequest(stagingToken), staging)).status).toBe(200);
+  expect((await get(accounts, stagingToken)).status).toBe(401);
   for (const token of [
     await assertion({ aud: ["other"] }),
     await assertion({ iss: "https://other.cloudflareaccess.com" }),
@@ -97,6 +109,7 @@ test("缺失或错误的 Access 配置关闭管理入口，本地入口仅限回
   const env = environment();
   const request = new Request(origin + "/api/me");
   for (const config of [
+    { ADMIN_ORIGIN: "" },
     { ACCESS_TEAM_DOMAIN: "" },
     { ACCESS_TEAM_DOMAIN: "bad.example.org" },
     { ACCESS_AUD: "" },

@@ -1,7 +1,7 @@
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
 import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
-import { marketCatalog, type MarketCatalog } from "./catalog.ts";
-import { marketQuery, type RefreshQuery } from "./request.ts";
+import { marketCatalog, type MarketCatalog } from "@loomix/schema/market/catalog";
+import { marketQuery, type RefreshQuery } from "@loomix/schema/market/request";
 import { serveMarket, type BoardStore } from "./serve.ts";
 import {
   collect,

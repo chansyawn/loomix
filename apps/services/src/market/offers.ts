@@ -1,6 +1,6 @@
 import { compareMarketOffers, type MarketOffer } from "@loomix/schema/market";
 import type { Candidate } from "./snapshot.ts";
-import type { OfferQuery } from "./request.ts";
+import type { OfferQuery } from "@loomix/schema/market/request";
 
 // 同一人可能发布多件映射到同一物品的商品。先筛选再选优，列表顺序由页面决定。
 export function itemOffers(query: OfferQuery, candidates: Candidate[], now: number) {

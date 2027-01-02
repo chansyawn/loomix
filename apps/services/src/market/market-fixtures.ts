@@ -1,9 +1,9 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, expect, vi } from "vite-plus/test";
-import { marketCatalog } from "./catalog.ts";
+import { marketCatalog } from "@loomix/schema/market/catalog";
 import { MarketClient } from "./client.ts";
 import { AccountPool } from "./account-pool.ts";
-import type { RefreshQuery } from "./request.ts";
+import type { RefreshQuery } from "@loomix/schema/market/request";
 import { Collector } from "./collector.ts";
 import { sessionKey } from "./session.ts";
 import { regions, type SourceList } from "./snapshot.ts";

@@ -14,7 +14,6 @@ on:
 permissions:
   actions: read
   contents: read
-  deployments: read
 
 concurrency:
   group: deploy-website-production
@@ -22,124 +21,13 @@ concurrency:
   queue: max
 
 jobs:
-  changes:
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    outputs:
-      website: ${{ steps.targets.outputs.website }}
-      services: ${{ steps.targets.outputs.services }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Select affected workers
-        id: targets
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MARKET_READY: ${{ vars.MARKET_READY }}
-          TARGET: ${{ inputs.target }}
-        run: bash .github/deploy-plan.sh >> "$GITHUB_OUTPUT"
-
-  validate:
-    needs: changes
-    if: >-
-      needs.changes.outputs.services == 'true' || needs.changes.outputs.website == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - &checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - &setup-vp
-        uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          run-install: false
-          cache: false
-      - &install
-        run: vp install --frozen-lockfile
-      - run: vp run --no-cache validate
-
-  services:
-    needs: [changes, validate]
-    if: needs.changes.outputs.services == 'true'
-    environment: services-production-publisher
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - *checkout
-      - *setup-vp
-      - *install
-      - run: vp run --no-cache services#build
-      - name: Check current master
-        run: bash .github/deploy-plan.sh --check-current
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Deploy services and Access-protected admin
-        working-directory: apps/services
-        run: |
-          : "${CLOUDFLARE_API_TOKEN:?}" "${CLOUDFLARE_ACCOUNT_ID:?}"
-          : "${ACCESS_TEAM_DOMAIN:?}" "${ACCESS_AUD:?}"
-          vp exec wrangler deploy --env-file /dev/null \
-            --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" --var "ACCESS_AUD:$ACCESS_AUD"
-        env:
-          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.SERVICES_DEPLOY_TOKEN }}
-
-  deploy:
-    needs: [changes, validate, services]
-    if: >-
-      !cancelled() && needs.validate.result == 'success' && needs.changes.outputs.website == 'true' &&
-      (needs.services.result == 'success' || needs.services.result == 'skipped')
-    environment: web-production-publisher
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - *checkout
-      - *setup-vp
-      - *install
-      - name: Verify website for deployment
-        run: vp run --no-cache website#verify-deployment
-        env:
-          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
-      - name: Upload production source maps
-        if: vars.SENTRY_DSN != ''
-        working-directory: apps/website
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: chansyawn
-          SENTRY_PROJECT: loomix-website
-        run: |
-          test -n "$SENTRY_AUTH_TOKEN"
-          vp exec sentry release create "$SENTRY_ORG/$GITHUB_SHA" --project "$SENTRY_PROJECT"
-          vp exec sentry sourcemap upload dist/source-maps --release "$GITHUB_SHA" --no-rewrite
-          vp exec sentry release finalize "$SENTRY_ORG/$GITHUB_SHA"
-      - name: Archive exact same-origin assets
-        run: |
-          cd apps/website/dist/client
-          mkdir "$RUNNER_TEMP/production-assets"
-          cp -R assets "$RUNNER_TEMP/production-assets/"
-          find assets -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/production-assets/SHA256SUMS"
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: production-assets-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/production-assets
-          if-no-files-found: error
-          retention-days: 90
-      - name: Retain assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: vp exec node apps/website/scripts/retain-production-assets.ts
-      - name: Check current master
-        run: bash .github/deploy-plan.sh --check-current
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Deploy website
-        run: vp run --no-cache website#deploy
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  publish:
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || vars.MARKET_READY == 'true')
+    uses: ./.github/workflows/publish-workers.yml
+    with:
+      sha: ${{ github.sha }}
+      target: ${{ inputs.target || 'both' }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      SERVICES_DEPLOY_TOKEN: ${{ secrets.SERVICES_DEPLOY_TOKEN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

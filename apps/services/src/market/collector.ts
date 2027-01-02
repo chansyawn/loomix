@@ -1,3 +1,4 @@
+import type { RefreshResult } from "./tasks.ts";
 import type { GameServer } from "@loomix/schema/game-servers";
 import {
   marketCategories,
@@ -7,10 +8,10 @@ import {
   type MarketCategory,
 } from "@loomix/schema/market";
 import type { AccountPool } from "./account-pool.ts";
-import type { MarketCatalog } from "./catalog.ts";
+import type { MarketCatalog } from "@loomix/schema/market/catalog";
 import { CollectionError, failure, type Failure, MarketClient } from "./client.ts";
 import { demoCollection, demoItem } from "./demo.ts";
-import type { RefreshQuery, RefreshResult } from "./request.ts";
+import type { RefreshQuery } from "@loomix/schema/market/request";
 import {
   checkListScope,
   collect,

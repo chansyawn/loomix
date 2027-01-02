@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { marketInterval } from "@loomix/schema/market";
-import { marketCatalog } from "./catalog.ts";
+import { marketCatalog } from "@loomix/schema/market/catalog";
 import { itemOffers } from "./offers.ts";
 import {
   collect,

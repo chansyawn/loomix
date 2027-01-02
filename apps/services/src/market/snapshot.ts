@@ -9,7 +9,7 @@ import {
   type MarketOffer,
   type MarketItem,
 } from "@loomix/schema/market";
-import type { MarketCatalog } from "./catalog.ts";
+import type { MarketCatalog } from "@loomix/schema/market/catalog";
 
 export const regions = {
   cn: "prod_gf_cn",

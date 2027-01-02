@@ -4,6 +4,10 @@
   "type": "module",
   "exports": {
     "./dataset-documents": "./src/dataset-documents.ts",
+    "./resource-address-config": "./src/resource-address-config.ts",
+    "./resource-config": "./src/resource-config.ts",
+    "./index-source": "./src/index-source.ts",
+    "./market-index": "./src/market-index.ts",
     "./environment": "./src/environment.ts",
     "./lock": "./src/lock.ts",
     "./ffmpeg": "./src/ffmpeg.ts",

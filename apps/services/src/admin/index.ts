@@ -1,14 +1,19 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { admin, error, respond, type Env } from "./api.ts";
 
-type AccessEnv = Env & { ACCESS_TEAM_DOMAIN?: string; ACCESS_AUD?: string };
+type AccessEnv = Env & { ADMIN_ORIGIN?: string; ACCESS_TEAM_DOMAIN?: string; ACCESS_AUD?: string };
 let certificates: { issuer: string; keys: ReturnType<typeof createRemoteJWKSet> } | undefined;
 
 async function authenticate(request: Request, env: AccessEnv) {
   const { ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: audience } = env;
-  if (!team || !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(team) || !audience?.trim())
+  if (
+    !env.ADMIN_ORIGIN ||
+    !team ||
+    !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(team) ||
+    !audience?.trim()
+  )
     return error(503, "configuration");
-  if (new URL(request.url).origin !== "https://admin.loomix.fun") return error(403, "forbidden");
+  if (new URL(request.url).origin !== env.ADMIN_ORIGIN) return error(403, "forbidden");
   const token = request.headers.get("Cf-Access-Jwt-Assertion");
   if (!token) return error(401, "unauthorized");
   const issuer = "https://" + team;

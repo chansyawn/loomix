@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "validate": "vp check && vp run website#check-i18n && vp run test && bash .github/deploy-targets.test.sh",
+    "validate": "vp check && vp run website#check-i18n && vp run test && bash .github/staging-source.test.sh",
     "ready": "vp run validate && vp run build",
     "ready:local": "vp run validate && vp run website#verify-contracts && vp run services#build:local && vp run website#build -- --mode local-resources",
     "lint": "vp lint",

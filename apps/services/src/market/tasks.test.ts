@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vite-plus/test";
 import { AccountTasks } from "./tasks.ts";
-import type { RefreshQuery } from "./request.ts";
+import type { RefreshQuery } from "@loomix/schema/market/request";
 
 const automatic: RefreshQuery = {
   kind: "refresh",

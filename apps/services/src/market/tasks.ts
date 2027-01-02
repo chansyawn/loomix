@@ -1,4 +1,15 @@
-import type { RefreshQuery, RefreshResult } from "./request.ts";
+import type { RefreshQuery } from "@loomix/schema/market/request";
+
+export type RefreshLimit = {
+  reason: "item" | "platform" | "backoff" | "queue_full" | "queue_timeout";
+  retryAt: number;
+};
+export type RefreshResult =
+  | "disabled"
+  | "unavailable"
+  | "refresh_required"
+  | RefreshLimit
+  | undefined;
 
 type Ticket = { automatic: boolean; resume: () => void };
 type Pending = { ticket: Ticket; result: Promise<RefreshResult> };

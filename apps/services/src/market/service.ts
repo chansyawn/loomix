@@ -2,7 +2,7 @@ import { gameServers } from "@loomix/schema/game-servers";
 import { marketCron } from "@loomix/schema/market";
 import type { MarketAccount } from "./account-object.ts";
 import { platformIds, type AccountChange, type ChangeResult, type Platform } from "./admin.ts";
-import { marketQuery, problem } from "./request.ts";
+import { marketQuery, problem } from "@loomix/schema/market/request";
 
 export type MarketEnv = {
   ACCOUNTS: Pick<DurableObjectNamespace<MarketAccount>, "getByName">;

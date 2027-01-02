@@ -4,9 +4,9 @@ import generated from "../../generated/catalog.market.json";
 import { marketKey, type AccountEnv } from "./account.ts";
 import { AccountPool } from "./account-pool.ts";
 import type { AccountChange, Platform } from "./admin.ts";
-import { marketCatalog } from "./catalog.ts";
+import { marketCatalog } from "@loomix/schema/market/catalog";
 import { Collector } from "./collector.ts";
-import { marketQuery } from "./request.ts";
+import { marketQuery } from "@loomix/schema/market/request";
 import { serveMarket } from "./serve.ts";
 import { MarketStorage } from "./storage.ts";
 

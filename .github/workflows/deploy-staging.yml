@@ -1,0 +1,47 @@
+name: Deploy staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 已审查的同仓库分支名或 PR 编号（例如 148）
+        type: string
+        required: true
+        default: master
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  resolve:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pin the reviewed branch or PR
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source }}
+        run: bash .github/staging-source.sh >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: resolve
+    uses: ./.github/workflows/publish-workers.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+      staging: true
+    secrets:
+      STAGING_DEPLOY_TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

@@ -3,7 +3,8 @@ import viteReact from "@vitejs/plugin-react";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { readEnvironment } from "@loomix/resources/environment";
 import { buildMarketCatalog } from "./scripts/catalog.ts";
-import { developmentMarket, localDeny, registryPath } from "./scripts/development.ts";
+import { localDeny, registryPath } from "../../scripts/vite-development.ts";
+import { developmentMarket } from "./scripts/development.ts";
 import { marketSchedule } from "./scripts/schedule.ts";
 
 export default defineConfig(({ command, mode, isPreview }) => ({

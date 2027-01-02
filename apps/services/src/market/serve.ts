@@ -1,3 +1,4 @@
+import type { RefreshResult } from "./tasks.ts";
 import {
   marketInterval,
   marketUpdatedAt,
@@ -11,16 +12,15 @@ import {
   type ItemOffers,
   type RefreshedItem,
 } from "@loomix/schema/market";
-import type { MarketCatalog } from "./catalog.ts";
+import type { MarketCatalog } from "@loomix/schema/market/catalog";
 import { itemOffers } from "./offers.ts";
 import {
   json,
   problem,
   rateLimited,
-  type RefreshResult,
   type RefreshQuery,
   type MarketQuery,
-} from "./request.ts";
+} from "@loomix/schema/market/request";
 import { currentBoard, type Candidate, type Snapshot } from "./snapshot.ts";
 
 export type BoardStore = {

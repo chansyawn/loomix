@@ -1,5 +1,5 @@
 import { isPreviewHostname } from "@/features/preview/domain";
-import { marketQuery, problem, rateLimited } from "services/market/request";
+import { marketQuery, problem, rateLimited } from "@loomix/schema/market/request";
 import { refreshGatewayTimeout } from "@loomix/schema/market";
 import { demoResponse } from "services/market/demo";
 

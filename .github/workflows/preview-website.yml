@@ -34,9 +34,9 @@ jobs:
       - name: Verify website for deployment
         env:
           SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-          SENTRY_DSN: ${{ github.event.pull_request.head.repo.full_name == github.repository && vars.SENTRY_PREVIEW_DSN || '' }}
+          SENTRY_PREVIEW_DSN: ${{ github.event.pull_request.head.repo.full_name == github.repository && vars.SENTRY_PREVIEW_DSN || '' }}
         run: |
-          if [[ "$SAME_REPOSITORY" == true && -z "$SENTRY_DSN" ]]; then
+          if [[ "$SAME_REPOSITORY" == true && -z "$SENTRY_PREVIEW_DSN" ]]; then
             echo "::error::缺少验收项目的 SENTRY_PREVIEW_DSN"
             exit 1
           fi

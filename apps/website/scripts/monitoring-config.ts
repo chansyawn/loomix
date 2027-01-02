@@ -2,21 +2,32 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { readEnvironment } from "@loomix/resources/environment";
-import { previewOrigin } from "../src/features/preview/domain.ts";
-import { repoRoot, websiteRoot } from "./resource-config.ts";
+import { previewOrigin, stagingOrigin } from "../src/features/preview/domain.ts";
+import { repoRoot, websiteRoot } from "@loomix/resources/resource-config";
 import { stageSourceMaps } from "./stage-source-maps.ts";
+
+export function monitoringTarget(staging: boolean, prNumber?: number) {
+  if (staging) {
+    if (prNumber !== undefined) throw new Error("Staging 不能使用 PR 预览配置");
+    return { environment: "staging", origin: stagingOrigin };
+  }
+  if (prNumber !== undefined) return { environment: "validation", origin: previewOrigin(prNumber) };
+  return { environment: "production", origin: "https://loomix.fun" };
+}
 
 export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   if (mode !== "production") return null;
   const actions = process.env.GITHUB_ACTIONS === "true";
-  const { SENTRY_DSN: dsn, SENTRY_AUTH_TOKEN: authToken } = actions
-    ? { SENTRY_DSN: process.env.SENTRY_DSN, SENTRY_AUTH_TOKEN: undefined }
-    : readEnvironment();
-  if (!dsn) return null;
   const prNumber =
     actions && process.env.PR_NUMBER !== undefined ? Number(process.env.PR_NUMBER) : undefined;
-  const preview = prNumber !== undefined;
-  const origin = preview ? previewOrigin(prNumber) : "https://loomix.fun";
+  const { environment, origin } = monitoringTarget(
+    process.env.CLOUDFLARE_ENV === "staging",
+    prNumber,
+  );
+  const env = actions ? process.env : readEnvironment();
+  const dsn = environment === "production" ? env.SENTRY_DSN : env.SENTRY_PREVIEW_DSN;
+  const authToken = actions ? undefined : env.SENTRY_AUTH_TOKEN;
+  if (!dsn) return null;
   if (!actions && !authToken)
     throw new Error("SENTRY_AUTH_TOKEN is required for production uploads");
   const key = new URL(dsn);
@@ -36,7 +47,7 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   const config = {
     origin,
     dsn,
-    environment: preview ? "validation" : "production",
+    environment,
     prNumber,
     resourceRelease: new URL(resourceBaseUrl).pathname.split("/").at(-2),
     release,
@@ -44,7 +55,7 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   const assets = path.join(websiteRoot, "dist/client");
   const plugins = sentryVitePlugin({
     org: "chansyawn",
-    project: preview ? "loomix-website-validation" : "loomix-website",
+    project: environment === "production" ? "loomix-website" : "loomix-website-validation",
     authToken,
     telemetry: false,
     errorHandler(error) {

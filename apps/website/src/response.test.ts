@@ -14,16 +14,19 @@ test("页面通过 Server-Timing 传递当前请求的 Ray ID，保留已有时�
   expect(withSiteHeaders(request, Response.json({})).headers.has("Server-Timing")).toBe(false);
 });
 
-test.each(["loomix.fun", "pr-42.preview.loomix.fun"])("为 %s 的页面追加访问说明", (host) => {
-  const response = new Response("page", {
-    headers: { "Content-Type": "text/html; charset=utf-8", Link: "</logo.png>; rel=preload" },
-  });
-  const result = withSiteHeaders(new Request(`https://${host}/zh-hans`), response);
-  expect(result.headers.get("Link")).toBe(
-    '</logo.png>; rel=preload, </README.md>; rel="describedby"; type="text/markdown"; hreflang="en"; title="Loomix data guide for AI agents and developers: multilingual datasets, JSON Schema and download links"',
-  );
-  expect(result.headers.get("X-Robots-Tag")).toBe(host === "loomix.fun" ? null : "noindex");
-});
+test.each(["loomix.fun", "staging.loomix.fun", "pr-42.preview.loomix.fun"])(
+  "为 %s 的页面追加访问说明",
+  (host) => {
+    const response = new Response("page", {
+      headers: { "Content-Type": "text/html; charset=utf-8", Link: "</logo.png>; rel=preload" },
+    });
+    const result = withSiteHeaders(new Request(`https://${host}/zh-hans`), response);
+    expect(result.headers.get("Link")).toBe(
+      '</logo.png>; rel=preload, </README.md>; rel="describedby"; type="text/markdown"; hreflang="en"; title="Loomix data guide for AI agents and developers: multilingual datasets, JSON Schema and download links"',
+    );
+    expect(result.headers.get("X-Robots-Tag")).toBe(host === "loomix.fun" ? null : "noindex");
+  },
+);
 
 test.each(["pr-42", "deployment-pr-42"])("marks %s responses as noindex", async (name) => {
   const stream = new ReadableStream<Uint8Array>({

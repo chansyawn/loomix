@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { readPublishedDocument, verifyPublishedManifest } from "@loomix/resources/release";
+import { readPublishedDocument, verifyPublishedManifest } from "./release.ts";
 import { sharedAssetPath } from "@loomix/schema/assets";
 import type { WebsiteFileDigest } from "@loomix/schema/website-resources";
 import {

@@ -23,6 +23,16 @@ function service() {
 }
 const refresh = "america/furniture/9/refresh?version=v";
 const offers = "asia/crops/1/offers?version=v";
+test("预发布站使用真实服务绑定和限流，不回退到 PR 样例", async () => {
+  const { env, fetch, allow } = service();
+  const request = api(offers, {}, "https://staging.loomix.fun");
+  expect((await marketGateway(request, {})).status).toBe(503);
+  const result = await marketGateway(request, env);
+  expect(result.status).toBe(200);
+  expect(result.headers.has("X-Loomix-Sample")).toBe(false);
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(allow).toHaveBeenCalledOnce();
+});
 test("按白名单构造内部请求，浏览器标识、Cookie 与认证头不进入市集服务", async () => {
   const { env, fetch, allow, demand } = service();
   const response = await marketGateway(

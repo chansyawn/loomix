@@ -1,4 +1,4 @@
-import type { ShopCategory } from "@loomix/schema/market";
+import type { ShopCategory } from "./index.ts";
 
 export type MarketIndex = {
   crops: number[];
@@ -19,3 +19,15 @@ export function marketCatalog(index: MarketIndex) {
   return { crops, byGoods, byItem, names: index.names ?? {} };
 }
 export type MarketCatalog = ReturnType<typeof marketCatalog>;
+
+// 格连每日刷新的道路解锁和创想礼盒，在活动中都归到家具。
+export function dailyMarketCategory(category: string): ShopCategory | undefined {
+  if (category === "construction" || category === "miscellaneous") return "furniture";
+  if (category === "furniture" || category === "clothing") return category;
+}
+
+export type DailyQuote<T> = { sources: readonly { kind: string }[]; currency: T };
+export function dailyCurrency<T>(quotes: readonly DailyQuote<T>[]) {
+  return quotes.find((quote) => quote.sources.some((source) => source.kind === "dailyRefresh"))
+    ?.currency;
+}

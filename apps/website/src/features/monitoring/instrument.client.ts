@@ -12,7 +12,7 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
     tunnel: monitoringPath,
     environment: __WEBSITE_MONITORING__.environment,
     release: __WEBSITE_MONITORING__.release,
-    tracesSampleRate: __WEBSITE_MONITORING__.environment === "validation" ? 1 : 0.1,
+    tracesSampleRate: __WEBSITE_MONITORING__.environment === "production" ? 0.1 : 1,
     tracePropagationTargets: [],
     initialScope: {
       ...(session && { user: { id: session } }),

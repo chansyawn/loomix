@@ -1,5 +1,6 @@
 import type { SelectedItem } from "@/features/market/format";
-import { dailyMarketCategory, dailyShopCurrency } from "@/features/market/selection";
+import { dailyMarketCategory } from "@loomix/schema/market/catalog";
+import { dailyShopCurrency } from "@/features/market/selection";
 import { regularCropPrice } from "@/features/market/catalog";
 import { RangeValue } from "@/features/market/prices";
 import { InlineMarket } from "@/features/market/inline";

@@ -21,7 +21,7 @@ declare const __WEBSITE_MONITORING__: {
   resourceRelease: string;
 } | null;
 
-declare const __WEBSITE_RESOURCE_BINDING__: import("../scripts/resource-address-config").ResourceBinding;
+declare const __WEBSITE_RESOURCE_BINDING__: import("@loomix/resources/resource-address-config").ResourceBinding;
 
 interface CacheStorage {
   readonly default?: Cache;

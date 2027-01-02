@@ -8,9 +8,9 @@ import {
   requireRemoteResources,
   resolveResourceConfig,
   verifyResourceVersion,
-} from "./resource-config.ts";
+} from "@loomix/resources/resource-config";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
-import type { PublishedResourceBinding } from "./resource-address-config.ts";
+import type { PublishedResourceBinding } from "@loomix/resources/resource-address-config";
 
 export async function verifyWebsiteRelease(
   target: string | PublishedResourceBinding = requireRemoteResources(

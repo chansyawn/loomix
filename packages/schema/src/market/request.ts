@@ -1,4 +1,4 @@
-import { serverIds, type GameServer } from "@loomix/schema/game-servers";
+import { serverIds, type GameServer } from "../common/game-servers.ts";
 import {
   marketPrefix,
   marketCategories,
@@ -6,7 +6,7 @@ import {
   type LimitScope,
   type MarketCategory,
   type MarketProblem,
-} from "@loomix/schema/market";
+} from "./index.ts";
 type Selection = {
   server: GameServer;
   category: MarketCategory;
@@ -15,16 +15,6 @@ type Selection = {
 };
 export type OfferQuery = Selection & { kind: "offers"; onlyWithCode: boolean };
 export type RefreshQuery = Selection & { kind: "refresh"; automatic: boolean };
-export type RefreshLimit = {
-  reason: "item" | "platform" | "backoff" | "queue_full" | "queue_timeout";
-  retryAt: number;
-};
-export type RefreshResult =
-  | "disabled"
-  | "unavailable"
-  | "refresh_required"
-  | RefreshLimit
-  | undefined;
 export type MarketQuery =
   | OfferQuery
   | RefreshQuery

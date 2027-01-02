@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import {
   parseResourceAddressConfig,
   withResourceAddressConfig,
-} from "./resource-address-config.ts";
+} from "../src/resource-address-config.ts";
 
 const views = {
   manifestSha256: "a".repeat(64),
