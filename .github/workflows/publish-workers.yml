@@ -68,7 +68,9 @@ jobs:
       - *source
       - *setup
       - *install
-      - name: Select Staging before building
+      # Wrangler 区分空字符串和未设置，构建与发布仅在 Staging 注入环境名。
+      - &select-environment
+        name: Select Staging environment
         if: inputs.staging
         run: echo 'CLOUDFLARE_ENV=staging' >> "$GITHUB_ENV"
       - if: matrix.app == 'services'
@@ -174,9 +176,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: vp exec node apps/website/scripts/retain-production-assets.ts
       - *current
+      - *select-environment
       - name: Deploy website
         env:
-          CLOUDFLARE_ENV: ${{ inputs.staging && 'staging' || '' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets[inputs.staging && 'STAGING_DEPLOY_TOKEN' || 'CLOUDFLARE_API_TOKEN'] }}
         run: vp exec node apps/website/scripts/deploy.ts

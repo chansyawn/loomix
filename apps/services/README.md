@@ -73,23 +73,25 @@
 
 ### 邮件告警
 
-上线并确认有汇总日志后，在 [Alerts → Monitors](https://developers.cloudflare.com/notifications/monitors/) 为每个已启用平台分别创建 Threshold 监控。选择账户范围、Custom SQL、默认执行间隔和 Email 收件人。以下停采查询使用 Manual 时间范围，替换账户 ID，国际服把消息中的 `cn` 换成 `global`。
+正式账户最多可创建 5 条自定义监控。在 [Alerts → Monitors](https://developers.cloudflare.com/notifications/monitors/) 按异常类型各建一条 Threshold 监控，共用管理员邮箱。选择账户范围和 Custom SQL，使用自动时间范围，运行间隔和平均周期均设为表中的窗口，重复通知间隔为 1 小时。控制台会添加时间条件，SQL 中不要再指定 `timestamp`。
+
+| 监控     | 窗口    | 任一平台在窗口内的触发条件                 |
+| -------- | ------- | ------------------------------------------ |
+| 停止上报 | 20 分钟 | 没有采集汇总                               |
+| 登录失效 | 15 分钟 | 账号或采集汇总出现 `paused`                |
+| 采集异常 | 20 分钟 | 汇总中 `partial` 和 `failed` 合计至少 3 次 |
+| 失去授权 | 15 分钟 | 出现 `market.coverage` 的 `lost` 记录      |
+| 持续退避 | 20 分钟 | 汇总中 `backoff` 至少 3 次                 |
+
+所有监控的触发阈值为 `value >= 1`。单次触发的查询直接统计两平台匹配的日志总数。其余查询用 `CASE` 分平台计数，任一平台满足条件就返回 1。以下为停止上报的查询，使用时替换账户 ID。
 
 ```sql
-SELECT COUNT(*) AS value
+SELECT CASE WHEN COUNT(*) = 0
+  OR SUM(CASE WHEN message LIKE '%market.collection cn %' THEN 1 ELSE 0 END) < 1
+  OR SUM(CASE WHEN message LIKE '%market.collection global %' THEN 1 ELSE 0 END) < 1
+  THEN 1 ELSE 0 END AS value
 FROM logs.workersLogs
-WHERE accountTag = '<ACCOUNT_TAG>'
-  AND timestamp >= NOW() - INTERVAL '20' MINUTE
-  AND scriptName = 'loomix-services'
-  AND message LIKE '%market.collection cn %'
+WHERE accountTag = '<ACCOUNT_TAG>' AND scriptName = 'loomix-services'
 ```
 
-| 监控     | 时间窗口 | 最后一行的过滤条件                                                                                    | 阈值   |
-| -------- | -------- | ----------------------------------------------------------------------------------------------------- | ------ |
-| 停止上报 | 20 分钟  | 保持示例                                                                                              | `< 1`  |
-| 登录失效 | 15 分钟  | `AND (message LIKE '%market.account cn paused%' OR message LIKE '%market.collection cn paused%')`     | `>= 1` |
-| 采集异常 | 20 分钟  | `AND (message LIKE '%market.collection cn partial%' OR message LIKE '%market.collection cn failed%')` | `>= 3` |
-| 失去授权 | 15 分钟  | `AND message LIKE '%market.coverage cn lost%'`                                                        | `>= 1` |
-| 持续退避 | 20 分钟  | `AND message LIKE '%market.collection cn backoff%'`                                                   | `>= 3` |
-
-保存前用预览确认正常时停采查询有计数，临时换成不存在的平台时返回一行数值 0。无返回行或查询失败不会触发零值告警。阈值统计窗口内的日志量，不能保证连续失败。停用整个平台前关闭对应监控。若停止上报但 Cron 正常，先检查账号配置、日志采样和账户日志额度。
+两平台正常时应返回一行 0。将任一平台名替换为不存在的值，确认返回一行 1。无返回行或查询失败不会触发告警。停用整个平台前，先从停采条件中移除该平台。收到告警后在 Workers Logs 核对平台与时间，窗口内累计异常可能不连续。若停止上报但 Cron 正常，检查账号配置、日志采样和账户日志额度。
