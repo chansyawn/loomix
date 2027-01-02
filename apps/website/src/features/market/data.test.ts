@@ -27,8 +27,8 @@ async function setup() {
     } satisfies RefreshedItem),
   );
   vi.stubGlobal("fetch", request);
-  const { refreshOffers, refreshAvailableAt } = await import("./data");
-  return { request, clock, refreshOffers, refreshAvailableAt };
+  const { checkShopItem } = await import("./data");
+  return { request, clock, checkShopItem };
 }
 
 afterEach(() => {
@@ -37,81 +37,44 @@ afterEach(() => {
   vi.resetModules();
 });
 
-test("详情和弹窗同时查询空报价只发一次条件补采，后续手动刷新不带空值条件", async () => {
-  const { request, refreshOffers, clock } = await setup();
-  const detail = refreshOffers("cn", item, board, true);
-  const dialog = refreshOffers("cn", item, board, true);
-  expect(await Promise.all([detail, dialog])).toEqual([200, 200]);
-  expect(request).toHaveBeenCalledTimes(1);
-  const path = "/api/market/v1/cn/clothing/60786/refresh?version=v1";
-  expect(request).toHaveBeenCalledWith(
-    path + "&automatic=true",
-    expect.objectContaining({ method: "POST" }),
-  );
-  clock.mockReturnValue(now + 30_000);
-  expect(await refreshOffers("cn", item, board, false)).toBe(200);
-  expect(request).toHaveBeenLastCalledWith(path, expect.objectContaining({ method: "POST" }));
-});
-
-test("暂停和到期时跳过补采，限流时按服务端等待时间与物品冷却中较晚的时间恢复", async () => {
-  const { request, refreshOffers, refreshAvailableAt, clock } = await setup();
-  expect(await refreshOffers("cn", item, { ...board, canRefresh: false }, true)).toBe(503);
-  expect(await refreshOffers("cn", item, { ...board, endsAt: board.updatedAt }, false)).toBe(409);
-  expect(request).not.toHaveBeenCalled();
-  request.mockResolvedValueOnce(
-    new Response(null, {
-      status: 429,
-      headers: { "Retry-After": "45", "X-Loomix-Limit-Scope": "ip" },
-    }),
-  );
-  expect(await refreshOffers("cn", item, board, true)).toBe(429);
-  expect(refreshAvailableAt("cn", item, board.updatedAt)).toBe(now + 45_000);
-  expect(await refreshOffers("asia", item, board, false)).toBe(429);
-  clock.mockReturnValue(now + 44_999);
-  expect(await refreshOffers("cn", item, board, false)).toBe(429);
-  expect(request).toHaveBeenCalledTimes(1);
-  clock.mockReturnValue(now + 45_000);
-  expect(await refreshOffers("cn", item, board, false)).toBe(200);
-  expect(refreshAvailableAt("cn", item, new Date(Date.now()).toISOString())).toBe(now + 75_000);
-  expect(request).toHaveBeenCalledTimes(2);
-});
-
-test("平台冷却只影响同平台，单品冷却只影响本服同物品，过期可立即发起请求", async () => {
-  const { request, clock, refreshOffers, refreshAvailableAt } = await setup();
-  const block = (scope: string) =>
-    new Response(null, {
-      status: 429,
-      headers: { "Retry-After": "17", "X-Loomix-Limit-Scope": scope },
-    });
-  request.mockResolvedValueOnce(block("platform"));
-  expect(await refreshOffers("asia", item, board, true)).toBe(429);
-  expect(await refreshOffers("europe", { ...item, id: 1 }, board, false)).toBe(429);
+test("同一分享弹窗的并发单查合并为同源 POST，不带自动或手动标志", async () => {
+  const { request, checkShopItem } = await setup();
+  expect(
+    await Promise.all([checkShopItem("cn", item, board), checkShopItem("cn", item, board)]),
+  ).toEqual([200, 200]);
   expect(request).toHaveBeenCalledOnce();
-  expect(await refreshOffers("cn", item, board, false)).toBe(200);
-  expect(refreshAvailableAt("europe", item)).toBe(now + 17_000);
-  clock.mockReturnValue(now + 17_000);
-  request.mockResolvedValueOnce(block("item"));
-  expect(await refreshOffers("asia", item, board, false)).toBe(429);
-  expect(refreshAvailableAt("asia", { ...item, id: 1 })).toBeLessThanOrEqual(Date.now());
-  expect(refreshAvailableAt("europe", item)).toBeLessThanOrEqual(Date.now());
-  expect(await refreshOffers("asia", item, { ...board, version: "v2" }, false)).toBe(429);
-  expect(request).toHaveBeenCalledTimes(3);
+  expect(request).toHaveBeenCalledWith(
+    "/api/market/v1/cn/clothing/60786/refresh?version=v1",
+    expect.objectContaining({ method: "POST", cache: "no-store" }),
+  );
 });
 
-test("自动请求复用未单查的快照后不阻止跨平台手动补采", async () => {
-  const { request, refreshOffers } = await setup();
-  request.mockResolvedValueOnce(
-    Response.json({
-      server: "asia",
-      category: item.category,
-      itemId: item.id,
-      version: board.version,
-      updatedAt: board.updatedAt,
-      checkedAt: null,
-      item: null,
-    } satisfies RefreshedItem),
-  );
-  expect(await refreshOffers("asia", item, board, true)).toBe(200);
-  expect(await refreshOffers("cn", item, board, false)).toBe(200);
-  expect(request).toHaveBeenCalledTimes(2);
+test("重复打开时复用本批空结果，满 15 分钟才再次单查", async () => {
+  const { request, checkShopItem, clock } = await setup();
+  const checkedAt = { [item.id]: new Date(now - 15 * 60_000 + 1).toISOString() };
+  const cached = { ...board, checkedAt };
+  expect(await checkShopItem("cn", item, cached)).toBe(200);
+  expect(request).not.toHaveBeenCalled();
+  clock.mockReturnValue(now + 1);
+  expect(await checkShopItem("cn", item, cached)).toBe(200);
+  expect(request).toHaveBeenCalledOnce();
+});
+
+test("菜市、采集暂停和已过期的商店不会向服务端发起补采", async () => {
+  const { request, checkShopItem } = await setup();
+  expect(await checkShopItem("cn", { ...item, category: "crops" }, board)).toBe(503);
+  expect(await checkShopItem("cn", item, { ...board, canRefresh: false })).toBe(503);
+  expect(await checkShopItem("cn", item, { ...board, endsAt: board.updatedAt })).toBe(409);
+  expect(request).not.toHaveBeenCalled();
+});
+
+test("单查被限流或网络失败不会伪造空结果，拒绝晚到的响应", async () => {
+  const { request, checkShopItem, clock } = await setup();
+  request.mockResolvedValueOnce(new Response(null, { status: 429 }));
+  expect(await checkShopItem("cn", item, board)).toBe(429);
+  request.mockRejectedValueOnce(new Error("offline"));
+  expect(await checkShopItem("cn", item, board)).toBe(503);
+  const result = checkShopItem("cn", item, board);
+  clock.mockReturnValue(Date.parse(board.endsAt));
+  expect(await result).toBe(409);
 });

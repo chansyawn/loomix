@@ -156,12 +156,12 @@ test("补采成功只清理对应区服和板块的匿名汇总，失败沿用�
   const post = (path: string) =>
     marketGateway(api(path, { method: "POST", headers: { Origin: origin } }), env, cache);
   await post(refresh);
-  await post("asia/crops/1/refresh?version=v&automatic=true");
+  expect((await post("asia/crops/1/refresh?version=v")).status).toBe(400);
+  expect((await post(refresh + "&automatic=true")).status).toBe(400);
   fetch.mockResolvedValueOnce(new Response(null, { status: 409 }));
   await post(refresh);
   expect(deleted.mock.calls.map(([key]) => (key as Request).url)).toEqual([
     origin + "/api/market/v1/america/shop",
-    origin + "/api/market/v1/asia/crops",
   ]);
   expect(cache.match).not.toHaveBeenCalled();
   expect(cache.put).not.toHaveBeenCalled();

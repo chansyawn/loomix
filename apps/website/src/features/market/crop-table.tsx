@@ -6,7 +6,7 @@ import { CropContent, CropPicker, type CropContentProps } from "./crops";
 import { MarketClock } from "./heading";
 import { CropPlaceholder } from "./loading";
 import { OfferTable } from "./offer-table";
-import { OfferActions, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
+import { OfferCount, OfferCodeFilter, OfferItemLink } from "./offer-toolbar";
 import { CropPriceInfo } from "./prices";
 import styles from "./crops.module.css";
 
@@ -34,13 +34,12 @@ function CropOffers({ source, search, change }: { source: OfferSource } & Search
       <div data-list-toolbar="" className={styles.toolbar}>
         <CropHeading item={source.item} />
         <div className={styles.filters}>
-          <MarketClock kind="crops" board={source.board} itemId={source.item.id} />
           <OfferCodeFilter
             checked={list.codes}
             onChange={(checked) => change({ codes: checked || undefined })}
           />
         </div>
-        <OfferActions list={list} />
+        <OfferCount list={list} />
       </div>
       <OfferTable
         list={list}
@@ -59,6 +58,9 @@ function CropTable({ board, market, crops, search, change }: CropContentProps & 
   }, [search.crop, selected.id]);
   return (
     <>
+      <div data-list-toolbar="">
+        <MarketClock kind="crops" board={board} />
+      </div>
       <CropPicker
         crops={crops}
         selected={selected.id}

@@ -5,17 +5,15 @@ import {
   boardTiming,
   delayedOverview,
   mergeOverview,
-  retryTime,
   validItemResult,
 } from "./validity";
 import { useGameServer } from "@/features/game-server/use-game-server";
-import { gameServers, type GameServer } from "@loomix/schema/game-servers";
+import type { GameServer } from "@loomix/schema/game-servers";
 import type { SelectedItem } from "./format";
 import {
   marketPrefix,
-  limitScopeHeader,
+  needsShopCheck,
   refreshGatewayTimeout,
-  refreshCooldown,
   type CropOverview,
   type RefreshedItem,
   hasMarketData,
@@ -182,102 +180,45 @@ export function useMarketBoard<K extends Board>(kind: K, enabled = true) {
 }
 export type MarketData<K extends Board> = ReturnType<typeof useMarketBoard<K>>;
 
-type RefreshItem = Pick<SelectedItem, "category" | "id">;
-// 详情页和弹窗共享匿名请求和等待时间，平台与单品冷却不能冻结其他区服。
-const limits = new Map<string, number>();
-const limitListeners = new Set<() => void>();
+// 仅分享弹窗发起单查，服务端决定是否复用。相同请求共享一次结果。
 const inFlight = new Map<string, Promise<number>>();
 
-function itemKey(server: GameServer, item: RefreshItem) {
-  return marketUrl(server, `${item.category}/${item.id}`);
-}
-
-export function refreshAvailableAt(server: GameServer, item: RefreshItem, checkedAt?: string) {
-  return Math.max(
-    limits.get("ip") ?? 0,
-    limits.get(gameServers[server].region) ?? 0,
-    limits.get(itemKey(server, item)) ?? 0,
-    checkedAt ? Date.parse(checkedAt) + refreshCooldown : 0,
-  );
-}
-
-function subscribeLimit(update: () => void) {
-  limitListeners.add(update);
-  return () => limitListeners.delete(update);
-}
-
-// 限流不会更新物品的 checkedAt。切换物品后才返回的限流也要让当前按钮进入冷却。
-export function useRefreshAvailableAt(server: GameServer, item: RefreshItem, checkedAt?: string) {
-  return useSyncExternalStore(subscribeLimit, () => refreshAvailableAt(server, item, checkedAt));
-}
-
-export function refreshOffers(
+export function checkShopItem(
   server: GameServer,
-  item: RefreshItem,
+  item: Pick<SelectedItem, "category" | "id">,
   board: ActiveBoard,
-  automatic: boolean,
 ) {
+  const now = Date.now();
+  if (now >= Date.parse(board.endsAt)) return Promise.resolve(409);
+  if (item.category === "crops") return Promise.resolve(503);
+  if (!needsShopCheck(board.checkedAt[item.id], now)) return Promise.resolve(200);
   if (!board.canRefresh) return Promise.resolve(503);
-  const url = itemKey(server, item) + "/refresh?version=" + board.version;
+  const url = marketUrl(server, `${item.category}/${item.id}/refresh?version=${board.version}`);
   const running = inFlight.get(url);
   if (running) return running;
-  if (Date.now() >= Date.parse(board.endsAt)) return Promise.resolve(409);
-  if (Date.now() < refreshAvailableAt(server, item)) return Promise.resolve(429);
-  const store = stores.get(marketUrl(server, item.category === "crops" ? "crops" : "shop"));
+  const store = stores.get(marketUrl(server, "shop"));
   async function run() {
     try {
-      const result = await submitRefresh(url, board.endsAt, automatic, server, item);
-      if (typeof result !== "number") {
-        store?.update(result);
-        return 200;
+      const response = await fetch(url, {
+        method: "POST",
+        cache: "no-store",
+        signal: AbortSignal.timeout(refreshGatewayTimeout + 2000),
+      });
+      if (response.status === 503) store?.revalidate();
+      if (response.status === 409) store?.mismatch();
+      if (!response.ok) return response.status;
+      const result = (await response.json()) as RefreshedItem;
+      if (!validItemResult(url, result, board.endsAt, Date.now())) {
+        store?.mismatch();
+        return 409;
       }
-      if (result === 409) store?.mismatch();
-      // 旧汇总仍可能允许补采，绕过缓存核对状态，保留当前有效报价。
-      if (result === 503) store?.revalidate();
-      return result;
-    } finally {
-      inFlight.delete(url);
+      store?.update(result);
+      return 200;
+    } catch {
+      return 503;
     }
   }
-  const task = run();
+  const task = run().finally(() => inFlight.delete(url));
   inFlight.set(url, task);
   return task;
-}
-
-async function submitRefresh(
-  url: string,
-  deadline: string,
-  automatic: boolean,
-  server: GameServer,
-  item: RefreshItem,
-) {
-  try {
-    const response = await fetch(url + (automatic ? "&automatic=true" : ""), {
-      method: "POST",
-      cache: "no-store",
-      signal: AbortSignal.timeout(refreshGatewayTimeout + 2000),
-    });
-    if (response.status === 429) {
-      const now = Date.now();
-      for (const [key, until] of limits) if (until <= now) limits.delete(key);
-      const scope = response.headers.get(limitScopeHeader);
-      const key =
-        scope === "ip"
-          ? "ip"
-          : scope === "platform"
-            ? gameServers[server].region
-            : itemKey(server, item);
-      const retry = retryTime(response, now);
-      const until =
-        scope === "ip" || scope === "platform" ? retry : Math.min(retry, Date.parse(deadline));
-      limits.set(key, Math.max(limits.get(key) ?? 0, until));
-      for (const update of limitListeners) update();
-    }
-    if (!response.ok) return response.status;
-    const result = (await response.json()) as RefreshedItem;
-    if (!validItemResult(url, result, deadline, Date.now())) return 409;
-    return result;
-  } catch {
-    return 503;
-  }
 }

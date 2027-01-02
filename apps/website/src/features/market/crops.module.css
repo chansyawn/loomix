@@ -2,7 +2,7 @@
 
 .toolbar {
   @apply grid min-w-0 items-center gap-1 type-body;
-  grid-template-columns: minmax(0, 1fr) fit-content(42%) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(42%);
   reading-flow: grid-rows;
 }
 
@@ -13,15 +13,15 @@
 }
 
 .filters {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, max-content);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
 }
 
 @variant @2xl/page {
   .toolbar {
-    grid-template-columns: minmax(0, 1fr) fit-content(35%) fit-content(24%) auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(35%) fit-content(24%);
   }
   .heading {
     grid-area: auto;

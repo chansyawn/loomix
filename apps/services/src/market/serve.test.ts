@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { serverIds } from "@loomix/schema/game-servers";
 import {
   marketInterval,
+  shopInterval,
   type CropOverview,
   hasMarketData,
   type ItemOffers,
@@ -20,7 +21,6 @@ const refresh: RefreshQuery = {
   category: "furniture",
   itemId: 1489,
   version: "v",
-  automatic: false,
 };
 
 beforeEach(() => {
@@ -58,10 +58,10 @@ test("演示菜市在服务器时间 12 点和 20 点换批，家具和服饰在
 });
 
 test("五服演示 UID 和星空码格式接近市集样本，换版和重复补采时保持稳定", () => {
-  const catalog = marketCatalog({ crops: [120027], goods: [] });
+  const catalog = marketCatalog({ crops: [120027], goods: [[1, 1489, "furniture"]] });
   const ids = new Set<string>();
   for (const server of serverIds) {
-    const query = { ...refresh, server, category: "crops", itemId: 120027 } as const;
+    const query = { ...refresh, server } as const;
     const contacts = () =>
       [
         ...demoCollection(server, "crops", Date.now()).candidates,
@@ -194,7 +194,8 @@ test("仅接受四种路由和各自的参数，拒绝旧路径、分页、重�
     "cn/furniture/4/offers?version=v",
     "cn/crops/offers?version=v",
     "cn/furniture/4/refresh?version=v&page=2",
-    "cn/furniture/4/refresh?version=v&automatic=1",
+    "cn/furniture/4/refresh?version=v&automatic=true",
+    "cn/crops/4/refresh?version=v",
     "cn/furniture/4/refresh?version=v&onlyWithCode=true",
     "cn/crops/4/refresh?version=v&automatic=true&automatic=true",
   ])
@@ -204,13 +205,12 @@ test("仅接受四种路由和各自的参数，拒绝旧路径、分页、重�
       new Request(url + "cn/furniture/4/refresh?version=v", { method: "POST", body: "x" }),
     ),
   ).toBeInstanceOf(Response);
-  expect(marketQuery(request("cn/crops/4/refresh?version=v&automatic=true", "POST"))).toEqual({
+  expect(marketQuery(request("cn/furniture/4/refresh?version=v", "POST"))).toEqual({
     kind: "refresh",
     server: "cn",
-    category: "crops",
+    category: "furniture",
     version: "v",
     itemId: 4,
-    automatic: true,
   });
 });
 
@@ -233,13 +233,16 @@ function fixture() {
   };
   return { board, store };
 }
-test("商店分类命中仍允许首次单查，查过后复用本轮结果", async () => {
+test("商店分类命中仍允许首次单查，仅在十五分钟内复用结果", async () => {
   const { board, store } = fixture();
-  const q = { ...refresh, version: board.version, automatic: true };
+  const q = { ...refresh, version: board.version };
   await serveMarket(q, store);
   board.checkedAt[q.itemId] = new Date(now - 180000).toISOString();
   await serveMarket(q, store);
   expect(store.refresh).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(shopInterval - 180000);
+  await serveMarket(q, store);
+  expect(store.refresh).toHaveBeenCalledTimes(2);
 });
 test("菜市无作物时等待，有字典无报价时仍可选择作物", async () => {
   const { store } = fixture();
@@ -262,13 +265,12 @@ test("暂停采集不影响有效明细，停用区服则拒绝明细和补采",
   const get = { ...q, kind: "offers", onlyWithCode: false } as const;
   expect((await serveMarket(q, store)).status).toBe(200);
   board.checkedAt[q.itemId] = new Date(now).toISOString();
-  expect((await serveMarket({ ...q, automatic: true }, store)).status).toBe(200);
+  expect((await serveMarket({ ...q }, store)).status).toBe(200);
   expect(store.refresh).toHaveBeenCalledOnce();
-  expect((await serveMarket({ ...q, itemId: 7, automatic: true }, store)).status).toBe(200);
+  expect((await serveMarket({ ...q, itemId: 7 }, store)).status).toBe(200);
   expect(store.refresh).toHaveBeenCalledTimes(2);
   const paused = { ...store, canRefresh: () => false };
   expect((await serveMarket(q, paused)).status).toBe(503);
-  expect((await serveMarket({ ...q, automatic: true }, paused)).status).toBe(503);
   expect(store.refresh).toHaveBeenCalledTimes(2);
   const normal = await serveMarket(get, store);
   expect(await (await serveMarket(get, paused)).json()).toEqual(await normal.json());
@@ -319,9 +321,9 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
   expect(await (await serveMarket(shop, paused)).json()).toMatchObject({
     furniture: { status: "fresh", canRefresh: false, items: board.items },
   });
-  vi.setSystemTime(Date.parse(board.updatedAt) + marketInterval - 9500);
+  vi.setSystemTime(Date.parse(board.updatedAt) + shopInterval - 9500);
   expect(await ttl()).toContain("s-maxage=9");
-  vi.setSystemTime(now + marketInterval);
+  vi.setSystemTime(now + shopInterval);
   expect(await ttl()).toBe("private, no-store");
   expect(await (await serveMarket(shop, store)).json()).toMatchObject({
     furniture: { status: "delayed", canRefresh: true, endsAt: board.endsAt, items: board.items },
@@ -338,7 +340,7 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
   expect((await serveMarket(query, paused)).status).toBe(409);
   for (const supported of [true, false]) {
     const result = await serveMarket(shop, { ...store, supported: () => supported });
-    const empty = { status: supported ? "unavailable" : "unsupported" };
+    const empty = { status: supported ? "pending" : "unsupported" };
     expect(await result.json()).toEqual({
       server: "asia",
       furniture: empty,
@@ -347,40 +349,36 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
   }
 });
 
-test("只允许补采当期作物，补采返回匿名汇总且无需读取明细", async () => {
-  const { store } = fixture();
-  const { snapshot } = demoCollection("asia", "crops", now);
-  const board = snapshot.board;
-  const call = vi.fn(async () => {
-    board.checkedAt[120027] = new Date(Date.now()).toISOString();
+test("菜市只能读取本轮作物，商店单查只返回匿名汇总", async () => {
+  const { store, board } = fixture();
+  store.candidates = vi.fn(() => []);
+  store.refresh = async (q) => {
+    board.checkedAt[q.itemId] = new Date(now).toISOString();
     return undefined;
+  };
+  const result = await serveMarket({ ...refresh, version: board.version }, store);
+  expect(result.headers.get("Cache-Control")).toBe("private, no-store");
+  expect(await result.json()).toMatchObject({
+    item: { itemId: 1489, publisherCount: 2 },
+    checkedAt: new Date(now).toISOString(),
   });
-  const crops: BoardStore = {
+  expect(store.candidates).not.toHaveBeenCalled();
+  const { snapshot } = demoCollection("asia", "crops", now);
+  const crops = {
     ...store,
     catalog: marketCatalog({ crops: [120027, 1], goods: [] }),
     snapshot: () => snapshot,
-    candidates: vi.fn(() => []),
-    refresh: call,
   };
-  const q = { ...refresh, category: "crops", itemId: 120027, version: board.version } as const;
+  const q = {
+    kind: "offers",
+    server: "asia",
+    category: "crops",
+    itemId: 120027,
+    version: snapshot.board.version,
+    onlyWithCode: false,
+  } as const;
   expect((await serveMarket({ ...q, itemId: 1 }, crops)).status).toBe(404);
-  expect((await serveMarket({ ...q, version: "old" }, crops)).status).toBe(409);
-  expect(call).not.toHaveBeenCalled();
-  const result = await serveMarket(q, crops);
-  expect(result.headers.get("Cache-Control")).toBe("private, no-store");
-  expect(await result.json()).toEqual({
-    server: q.server,
-    category: q.category,
-    itemId: q.itemId,
-    version: q.version,
-    updatedAt: new Date(now).toISOString(),
-    checkedAt: new Date(now).toISOString(),
-    item: expect.objectContaining({ itemId: 120027, publisherCount: 9, withCodeCount: 6 }),
-  });
-  expect(crops.candidates).not.toHaveBeenCalled();
-  vi.setSystemTime(Date.parse(board.endsAt));
-  expect((await serveMarket(q, crops)).status).toBe(409);
-  expect(call).toHaveBeenCalledOnce();
+  expect((await serveMarket(q, crops)).status).toBe(200);
 });
 
 test("单品、平台和队列均返回对应范围，等待时间向上取整", async () => {

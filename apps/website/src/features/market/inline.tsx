@@ -5,7 +5,6 @@ import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
 import { offerPrice, shopShareLabel, type SelectedItem } from "./format";
 import { useMarketBoard } from "./data";
-import { useItemRefresh } from "./use-offers";
 import { MarketClock } from "./heading";
 import { OfferDialog } from "./offers";
 import { CropPrice } from "./prices";
@@ -35,24 +34,20 @@ function MarketLine({ item }: Props) {
   const current = currentMarketItem(board, id);
   const quote = current?.quote;
   const price = offerPrice(quote, false);
-  const refresh = useItemRefresh(market.server, item, current);
   const dialog = open && (
     <OfferDialog fromDetail item={item} {...market} board={board} close={() => setOpen(false)} />
   );
-  const summary =
-    !quote && refresh.pending
-      ? m.market_refreshing()
-      : crop
-        ? quote
-          ? m.market_crops()
-          : m.market_no_offer()
-        : shopShareLabel(quote?.publisherCount, current?.board.checkedAt[id]);
+  const summary = crop
+    ? quote
+      ? m.market_crops()
+      : m.market_no_offer()
+    : shopShareLabel(quote?.publisherCount, current?.board.checkedAt[id]);
   return (
     <>
       {current && (
         <div
           className={cn(
-            "relative inline-grid max-w-full min-w-0 grid-cols-[minmax(0,auto)_auto] items-center type-body @xs/page:gap-x-0.5",
+            "relative inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-2 type-body",
             "before:absolute before:-inset-s-2.5 before:top-1/2 before:h-4 before:-translate-y-1/2 before:border-s before:border-dashed before:border-border",
           )}
         >
@@ -63,7 +58,6 @@ function MarketLine({ item }: Props) {
               !quote && "text-muted-foreground",
               crop && quote && "@max-xs/page:gap-x-0.5",
             )}
-            aria-busy={refresh.pending}
             aria-label={crop ? undefined : [item.name, m.market_shops(), summary].join(" · ")}
             aria-haspopup="dialog"
             onClick={() => setOpen(true)}

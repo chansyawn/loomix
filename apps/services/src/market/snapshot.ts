@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { GameServer } from "@loomix/schema/game-servers";
 import {
   categoryNumber,
-  marketInterval,
+  collectionInterval,
   type CropItem,
   type ActiveBoard,
   type MarketCategory,
@@ -236,6 +236,9 @@ export function collect(
 export function currentBoard(snapshot: Snapshot | undefined, now: number, canRefresh: boolean) {
   if (!snapshot || !(Date.parse(snapshot.board.endsAt) > now)) return;
   const { board } = snapshot;
-  const status = now >= Date.parse(board.updatedAt) + marketInterval ? "delayed" : board.status;
+  const status =
+    now >= Date.parse(board.updatedAt) + collectionInterval(snapshot.category)
+      ? "delayed"
+      : board.status;
   return { ...board, status, canRefresh };
 }

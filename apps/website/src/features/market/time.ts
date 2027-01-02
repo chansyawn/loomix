@@ -5,8 +5,7 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
 const minute = 60_000;
-const hour = 60 * minute;
-const day = 24 * hour;
+const day = 24 * 60 * minute;
 
 export function hasSharedShopStatus(furniture: ShopBoard, clothing: ShopBoard) {
   if (furniture.status !== clothing.status) return false;
@@ -21,47 +20,27 @@ export function hasSharedShopStatus(furniture: ShopBoard, clothing: ShopBoard) {
 
 export function marketWarning(board: MarketBoard) {
   if (!hasMarketData(board))
-    return board.status === "unsupported" ? m.market_unsupported() : m.market_pending();
+    return board.status === "unsupported"
+      ? m.market_unsupported()
+      : board.status === "pending"
+        ? m.market_pending()
+        : m.market_query_unavailable();
   if (!board.canRefresh) return m.market_refresh_unavailable();
   if (board.status === "delayed") return m.market_update_delayed();
 }
 
-// 长表中的每一行都要格式化相对时间和服务器时刻，按界面语言复用格式化器。
-const formatters = new Map<
-  string,
-  { time: Intl.DateTimeFormat; relative: Intl.RelativeTimeFormat }
->();
-
-function formats() {
-  const locale = getLocale();
-  let value = formatters.get(locale);
-  if (!value) {
-    value = {
-      time: new Intl.DateTimeFormat(locale, {
-        timeZone: "UTC",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-      }),
-      relative: new Intl.RelativeTimeFormat(locale, { style: "short", numeric: "always" }),
-    };
-    formatters.set(locale, value);
-  }
-  return value;
-}
-
-function serverTime(server: GameServer, time: number) {
-  return time + gameServers[server].utcOffset * 3_600_000;
-}
-
-export function marketTime(server: GameServer, time: number, now: number) {
-  const local = serverTime(server, time);
-  const days = Math.floor(local / day) - Math.floor(serverTime(server, now) / day);
-  const label = formats().time.format(local);
-  if (days === 0) return label;
-  if (days === -1) return m.market_yesterday_time({ time: label });
+// 服务器使用固定偏移，本地偏移分别按截止时刻和当前时刻计算，以覆盖夏令时切换。
+function dayTime(time: number, now: number) {
+  const days = Math.floor(time / day) - Math.floor(now / day);
+  const label = new Date(time).toLocaleTimeString(getLocale(), {
+    timeZone: "UTC",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  if (days === 0) return m.market_today_time({ time: label });
   if (days === 1) return m.market_tomorrow_time({ time: label });
-  return new Date(local).toLocaleString(getLocale(), {
+  return new Date(time).toLocaleString(getLocale(), {
     timeZone: "UTC",
     dateStyle: "short",
     timeStyle: "short",
@@ -69,31 +48,21 @@ export function marketTime(server: GameServer, time: number, now: number) {
   });
 }
 
-export function lastSeenLabel(seen: number, now: number) {
-  const minutes = Math.floor((now - seen) / minute);
-  if (minutes < 1) return m.market_just_now();
-  if (minutes < 60) return formats().relative.format(-minutes, "minute");
-  return formats().relative.format(-Math.floor(minutes / 60), "hour");
-}
-
-// 不同时间采到的报价分别在满一分钟或一小时时变更。区服均为整小时偏移，
-// 整点也要重算日期提示，以免跨过服务器午夜后仍把昨日当作今天。
-export function offerClock(times: Iterable<number>, now: number) {
-  let current = now - (now % hour);
-  let next = current + hour;
-  for (const seen of times) {
-    if (!Number.isFinite(seen)) continue;
-    if (seen > now) {
-      next = Math.min(next, seen + minute);
-      continue;
-    }
-    const age = now - seen;
-    const period = age < hour ? minute : hour;
-    const tick = now - (age % period);
-    current = Math.max(current, tick);
-    next = Math.min(next, tick + period);
-  }
-  return { current, next };
+export function marketTimes(
+  server: GameServer,
+  end: number,
+  now: number,
+  offsetAt = (at: number) => -new Date(at).getTimezoneOffset(),
+) {
+  const offset = gameServers[server].utcOffset * 60;
+  const localOffset = offsetAt(end);
+  const currentOffset = offsetAt(now);
+  const serverTime = dayTime(end + offset * minute, now + offset * minute);
+  const localTime =
+    localOffset === offset && currentOffset === offset
+      ? undefined
+      : dayTime(end + localOffset * minute, now + currentOffset * minute);
+  return { serverTime, localTime };
 }
 
 export function updateLabel(updatedAt: number, now: number) {
@@ -103,17 +72,8 @@ export function updateLabel(updatedAt: number, now: number) {
     : m.market_just_updated();
 }
 
-export function marketCountdown(
-  server: GameServer,
-  kind: "crops" | "shop",
-  end: number,
-  now: number,
-) {
+export function marketCountdown(kind: "crops" | "shop", end: number, now: number) {
   if (!(end > now)) return;
   const duration = minutesLabel(Math.ceil((end - now) / minute));
-  const time = marketTime(server, end, now);
-  return m.with_detail({
-    label: kind === "crops" ? m.market_price_at({ time }) : m.market_shop_at({ time }),
-    detail: m.market_in({ duration }),
-  });
+  return kind === "crops" ? m.market_price_in({ duration }) : m.market_stock_in({ duration });
 }

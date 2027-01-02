@@ -60,8 +60,7 @@ export async function marketGateway(
     if (!(await limiter.limit({ key: ip })).success) return rateLimited("ip", Date.now() + 60_000);
     const result = await env.MARKET.fetch(internal);
     if (query.kind === "refresh" && result.ok && cache?.delete) {
-      const path = query.category === "crops" ? "crops" : "shop";
-      const summary = new URL("../../" + path, url);
+      const summary = new URL("../../shop", url);
       await cache.delete(new Request(summary)).catch(() => false);
     }
     return result;

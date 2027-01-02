@@ -1,5 +1,5 @@
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
-import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
+import { marketCategories, collectionInterval, type MarketCategory } from "@loomix/schema/market";
 import { marketCatalog, type MarketCatalog } from "@loomix/schema/market/catalog";
 import { marketQuery, type RefreshQuery } from "@loomix/schema/market/request";
 import { serveMarket, type BoardStore } from "./serve.ts";
@@ -68,7 +68,8 @@ function demoBatchEnd(server: GameServer, category: MarketCategory, now: number)
 }
 
 export function demoCollection(server: GameServer, category: MarketCategory, now: number) {
-  const slot = Math.floor(now / marketInterval);
+  const interval = collectionInterval(category);
+  const slot = Math.floor(now / interval);
   const batchEnd = demoBatchEnd(server, category, now) / 1000;
   const items =
     category === "crops"
@@ -108,7 +109,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
     category,
     [list],
     catalog,
-    slot * marketInterval,
+    slot * interval,
     category === "crops" ? [...items] : null,
   );
   result.snapshot.board.version = `demo-${server}-${category}-${slot}`;
@@ -116,17 +117,17 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
 }
 
 export function demoItem(q: RefreshQuery, index: MarketCatalog): OfferChanges {
-  const { itemId, category, server } = q;
+  const { itemId, server } = q;
   const goodsId = index.byItem.get(itemId)?.goodsIds[0] ?? null;
   const seed = Math.floor(Date.now() / 30000) % 10;
   const lastSeenAt = new Date().toISOString();
-  const candidates = Array.from({ length: category === "crops" ? 10 : 4 }, (_, i) => ({
+  const candidates = Array.from({ length: 4 }, (_, i) => ({
     itemId,
     goodsId,
     lastSeenAt,
     publishId: `demo-${itemId}-${i}`,
-    ...demoPublisher(server, i + 101, i !== 0 || itemId === 120054),
-    price: category === "crops" ? (cropPrices.get(itemId) ?? 18) - (seed % 3) - i : 80 + seed + i,
+    ...demoPublisher(server, i + 101, i !== 0),
+    price: 80 + seed + i,
     visitCodeExpiresAt: null,
   }));
   return { candidates, invalidated: [] };

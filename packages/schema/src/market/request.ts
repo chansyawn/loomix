@@ -5,6 +5,7 @@ import {
   limitScopeHeader,
   type LimitScope,
   type MarketCategory,
+  type ShopCategory,
   type MarketProblem,
 } from "./index.ts";
 type Selection = {
@@ -14,7 +15,7 @@ type Selection = {
   version: string;
 };
 export type OfferQuery = Selection & { kind: "offers"; onlyWithCode: boolean };
-export type RefreshQuery = Selection & { kind: "refresh"; automatic: boolean };
+export type RefreshQuery = Selection & { kind: "refresh"; category: ShopCategory };
 export type MarketQuery =
   | OfferQuery
   | RefreshQuery
@@ -72,14 +73,14 @@ export function marketQuery(req: Request): MarketQuery | Response {
   if (!category || !itemId || (last !== "offers" && last !== "refresh"))
     return problem("not_found");
   const refresh = last === "refresh";
-  const option = refresh ? "automatic" : "onlyWithCode";
+  const option = "onlyWithCode";
   const version = params.get("version");
   const flag = params.get(option) ?? "false";
   if (
     req.method !== (refresh ? "POST" : "GET") ||
     (req.body && req.headers.get("content-length") !== "0") ||
     [...params.keys()].some(
-      (key) => (key !== "version" && key !== option) || params.getAll(key).length > 1,
+      (key) => (key !== "version" && (refresh || key !== option)) || params.getAll(key).length > 1,
     ) ||
     !version ||
     !/^[A-Za-z0-9_-]{1,128}$/.test(version) ||
@@ -87,7 +88,7 @@ export function marketQuery(req: Request): MarketQuery | Response {
   )
     return problem("invalid_request");
   const base = { server, category, itemId, version };
-  return refresh
-    ? { ...base, kind: "refresh", automatic: flag === "true" }
-    : { ...base, kind: "offers", onlyWithCode: flag === "true" };
+  if (!refresh) return { ...base, kind: "offers", onlyWithCode: flag === "true" };
+  if (category === "crops") return problem("invalid_request");
+  return { ...base, category, kind: "refresh" };
 }

@@ -125,9 +125,7 @@ test("单品补采登录失效后接管只预留一次额度，同批合并，�
   expect(refreshes).toEqual([undefined, undefined]);
   expect(start).toHaveBeenCalledTimes(2);
   expect(reserve).toHaveBeenCalledOnce();
-  expect(summaries("market.refresh")).toMatchObject([
-    { message: "market.refresh global success", automatic: false },
-  ]);
+  expect(summaries("market.refresh")).toMatchObject([{ message: "market.refresh global success" }]);
   expect(pool.view().accounts[0].paused).toBe(true);
   expect(store.snapshot("asia", "furniture")?.board.version).toBe(q.version);
   expect(store.db.kv.get("attempts")).toHaveLength(1);
@@ -137,7 +135,7 @@ test("主账号失效时，同服排队中的其他单品也由备用账号接�
   const { add, collector, start } = await prepare();
   await add("standby");
   await collector.runAll(now);
-  const queries = [refreshQuery(), refreshQuery("crops")];
+  const queries = [refreshQuery(), refreshQuery("clothing")];
   start.mockClear().mockRejectedValueOnce(new CollectionError("login"));
   const results = await Promise.all(queries.map((q) => collector.refresh(q)));
   expect(results).toEqual([undefined, undefined]);
@@ -164,7 +162,7 @@ test("唯一账号失效后，排队补采返回 503，当前版本的报价仍�
   };
   start.mockClear().mockRejectedValueOnce(new CollectionError("login"));
   const results = await Promise.all([
-    serveMarket(refreshQuery("crops"), board),
+    serveMarket(refreshQuery("clothing"), board),
     serveMarket(q, board),
   ]);
   expect(results.map((r) => r.status)).toEqual([503, 503]);
@@ -174,28 +172,25 @@ test("唯一账号失效后，排队补采返回 503，当前版本的报价仍�
   expect(await response.json()).toMatchObject({ version: q.version, offers: [{ price: 12 }] });
 });
 
-test("排队的自动补采合并手动刷新后，空闲备用账号接管时仍使用手动额度", async () => {
+test("排队时合并的请求由备用账号一次接管", async () => {
   const { pool, add, collector, target, start, summaries } = await prepare();
   await add("standby");
   await collector.runAll(now);
   const q = refreshQuery();
-  for (let itemId = 1; itemId <= 4; itemId++) store.reserve({ ...q, itemId }, "10", true, now);
   target.mockRejectedValueOnce(new CollectionError("login"));
   start.mockClear();
-  const [verify, automatic, manual] = await Promise.all([
+  const [verify, first, second] = await Promise.all([
     pool.change({ action: "verify", id: pool.view().accounts[0].id }),
-    collector.refresh({ ...q, automatic: true }),
+    collector.refresh(q),
     collector.refresh(q),
   ]);
   expect(verify).toEqual({ ok: false, error: "login" });
-  expect([automatic, manual]).toEqual([undefined, undefined]);
+  expect([first, second]).toEqual([undefined, undefined]);
   expect(start).toHaveBeenCalledOnce();
   expect(store.snapshot(q.server, q.category)?.board.checkedAt[q.itemId]).toBe(
     new Date(now).toISOString(),
   );
-  expect(summaries("market.refresh")).toMatchObject([
-    { message: "market.refresh global success", automatic: false },
-  ]);
+  expect(summaries("market.refresh")).toMatchObject([{ message: "market.refresh global success" }]);
 });
 
 test("换轮闹钟在旧队列中等待时，备用账号接管同一批次的空菜市", async () => {
@@ -219,7 +214,7 @@ test("任何上游限流都会停止整个平台的补采和验证，不能切�
   start.mockClear().mockRejectedValueOnce(new CollectionError("limited", until));
   target.mockClear();
   expect(await collector.refresh(refreshQuery())).toEqual({ reason: "backoff", retryAt: until });
-  expect(await collector.refresh(refreshQuery("crops"))).toBe("unavailable");
+  expect(await collector.refresh(refreshQuery("clothing"))).toBe("unavailable");
   expect(await add("third")).toEqual({ ok: false, error: "limited" });
   expect(target).not.toHaveBeenCalled();
   expect(start).toHaveBeenCalledOnce();
@@ -482,8 +477,8 @@ test("已授权区服失去唯一负责人后持续报告部分失败，只有�
     supported: 1,
     assigned: 1,
     unassigned: [],
-    succeeded: 3,
-    skipped: 9,
+    succeeded: 1,
+    skipped: 11,
   });
 });
 

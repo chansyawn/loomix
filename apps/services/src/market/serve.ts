@@ -1,8 +1,9 @@
 import type { RefreshResult } from "./tasks.ts";
 import {
   marketInterval,
+  shopInterval,
   marketUpdatedAt,
-  needsMarketCheck,
+  needsShopCheck,
   type CropItem,
   type CropOverview,
   type ShopBoard,
@@ -32,11 +33,11 @@ export type BoardStore = {
   catalog: MarketCatalog;
 };
 
-function ttl(boards: MarketBoard[], now: number) {
+function ttl(boards: MarketBoard[], now: number, interval: number) {
   let until = now + 60_000;
   for (const board of boards) {
     if (board.status !== "fresh" || !board.canRefresh) return 0;
-    until = Math.min(until, Date.parse(board.endsAt), Date.parse(board.updatedAt) + marketInterval);
+    until = Math.min(until, Date.parse(board.endsAt), Date.parse(board.updatedAt) + interval);
   }
   return Math.max(0, Math.floor((until - now) / 1000));
 }
@@ -59,18 +60,18 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
               ? { status: "pending" }
               : empty,
       };
-      return json(result, 200, ttl([result.crops], now));
+      return json(result, 200, ttl([result.crops], now, marketInterval));
     }
     function shopBoard(category: "furniture" | "clothing"): ShopBoard {
       const board = supported && currentBoard(store.snapshot(category), now, canRefresh);
-      return board || empty;
+      return board || (canRefresh ? { status: "pending" } : empty);
     }
     const result: ShopOverview = {
       server,
       furniture: shopBoard("furniture"),
       clothing: shopBoard("clothing"),
     };
-    return json(result, 200, ttl([result.furniture, result.clothing], now));
+    return json(result, 200, ttl([result.furniture, result.clothing], now, shopInterval));
   }
 
   if (!supported) return problem("disabled");
@@ -91,15 +92,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
   const base = { server, category, itemId, version };
   if (q.kind === "refresh") {
     if (!store.canRefresh()) return problem("unavailable");
-    if (
-      !q.automatic ||
-      needsMarketCheck(
-        category === "crops" ? "crops" : "shop",
-        !!item,
-        snapshot.board.checkedAt[itemId],
-        now,
-      )
-    ) {
+    if (needsShopCheck(snapshot.board.checkedAt[itemId], now)) {
       const error = await store.refresh(q);
       if (typeof error === "object") {
         const scope =

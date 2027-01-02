@@ -4,7 +4,7 @@ import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
 import { ResultsTable } from "@/features/wiki-pages/list-page/results-table";
 import { VirtualTableBody } from "@/features/wiki-pages/list-page/virtual-table-body";
-import { ShopMarketCell, ShopMarketHeading, type ShopMarket } from "@/features/market/shop";
+import { ShopMarketCell, type ShopMarket } from "@/features/market/shop";
 import { TableHead, TableCell, TableRow } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
 import { CompactSellValue, MissingPrice, SellValue } from "./price-values";
@@ -78,7 +78,7 @@ export function ShopPriceTable({
           )}
           {market && (
             <TableHead scope="col" className="text-center max-md:hidden">
-              <ShopMarketHeading market={market} />
+              {m.market_shops()}
             </TableHead>
           )}
           {hasSell && (

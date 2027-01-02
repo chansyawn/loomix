@@ -132,8 +132,7 @@ export function refreshQuery(
   return {
     server,
     category,
-    itemId: category === "crops" ? 1 : category === "clothing" ? 10 : 9,
-    automatic: false,
+    itemId: category === "clothing" ? 10 : 9,
     kind: "refresh",
     version,
   };

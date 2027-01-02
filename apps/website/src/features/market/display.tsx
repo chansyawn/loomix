@@ -30,7 +30,8 @@ export function OfficialLink() {
 
 export function emptyLabel(status?: MarketStatus) {
   if (status === "unsupported") return m.market_unsupported();
-  if (status === "unavailable" || status === "pending") return m.market_pending();
+  if (status === "unavailable") return m.market_query_unavailable();
+  if (status === "pending") return m.market_pending();
   return m.market_down();
 }
 

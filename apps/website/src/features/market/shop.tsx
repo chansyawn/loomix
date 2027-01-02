@@ -16,7 +16,7 @@ import { OfferDialog } from "./offers";
 
 type Selection = SelectedItem & { category: ShopCategory };
 
-export function useShopMarket(enabled: boolean) {
+export function useShopMarket(enabled: boolean, codes: boolean) {
   const market = useMarketBoard("shop", enabled);
 
   const items = useMemo(
@@ -33,19 +33,18 @@ export function useShopMarket(enabled: boolean) {
   const { data } = market;
   const stamp =
     data && hasSharedShopStatus(data.furniture, data.clothing) ? data.furniture : undefined;
-  return { ...market, items, item, select, stamp };
+  return { ...market, items, item, select, codes, stamp };
 }
 
 export type ShopMarket = NonNullable<ReturnType<typeof useShopMarket>>;
 
-export function ShopMarketHeading({ market }: { market: ShopMarket }) {
+function ShopMarketHeading({ market }: { market: ShopMarket }) {
   return (
     <MarketHeading
       kind="shop"
       board={market.data?.furniture}
       clothing={market.stamp ? undefined : market.data?.clothing}
       loading={market.loading}
-      className="justify-center"
     >
       {m.market_shops()}
       {!market.loading && !market.data && (
@@ -57,30 +56,19 @@ export function ShopMarketHeading({ market }: { market: ShopMarket }) {
   );
 }
 
-export function ShopMarketPanel({
-  market,
-  codes,
-  hasRows,
-}: {
-  market: ShopMarket;
-  codes: boolean;
-  hasRows: boolean;
-}) {
+export function ShopMarketPanel({ market }: { market: ShopMarket }) {
   const { item, select, data } = market;
   // 筛选后可能没有表格可放列名，此时仍需提供异常说明。
   return (
     <>
-      <div
-        data-list-toolbar=""
-        className={cn("flex pb-1.5 type-caption text-muted-foreground", hasRows && "md:hidden")}
-      >
+      <div data-list-toolbar="" className="flex pb-1.5 type-caption text-muted-foreground">
         <ShopMarketHeading market={market} />
       </div>
       {item && (
         <OfferDialog
           {...market}
           item={item}
-          initialCodes={codes}
+          initialCodes={market.codes}
           board={data?.[item.category]}
           close={() => select(undefined)}
         />
@@ -109,7 +97,10 @@ export function ShopMarketCell({
     );
   if (!hasMarketData(board)) return <span className="inline-flex min-h-7 items-center">—</span>;
   const item = market.items.get(row.id);
-  const text = shopShareLabel(item?.publisherCount, board.checkedAt[row.id]);
+  const text = shopShareLabel(
+    market.codes ? item?.withCodeCount : item?.publisherCount,
+    board.checkedAt[row.id],
+  );
   const selected = {
     id: row.id,
     name: row.name,

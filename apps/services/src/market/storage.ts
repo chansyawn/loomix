@@ -1,11 +1,5 @@
 import { serverIds, type GameServer } from "@loomix/schema/game-servers";
-import {
-  marketCategories,
-  marketInterval,
-  refreshCooldown,
-  emptyRefreshCooldown,
-  type MarketCategory,
-} from "@loomix/schema/market";
+import { marketCategories, marketInterval, type MarketCategory } from "@loomix/schema/market";
 import type { RefreshLimit } from "./tasks.ts";
 import type { RefreshQuery } from "@loomix/schema/market/request";
 import { BatchStorage } from "./batch-storage.ts";
@@ -13,16 +7,9 @@ import type { Collection, OfferChanges } from "./snapshot.ts";
 
 export type Run = { slot: number; until: number; id: string };
 export type Dictionary = { until: number; batch: string; ids: number[] };
-type Attempt = {
-  key: string;
-  time: number;
-  automatic: boolean;
-  completedAt?: number;
-  empty?: boolean;
-};
+type Attempt = { key: string; time: number };
 const refreshWindow = 60_000;
-const platformLimit = 6;
-const automaticLimit = 4;
+const platformLimit = 4;
 type CropRetry = { batch: string; until: number; attempt: number; at: number | null };
 const cropRetryDelays = [30_000, 60_000, 120_000];
 const keyFor = (server: GameServer, c: MarketCategory) => server + "/" + c;
@@ -130,49 +117,28 @@ export class MarketStorage {
     return retry;
   }
 
-  // 冷却跨重启和同批次的常规采集。同一平台每分钟最多六次，留两次给手动刷新。
-  reserve(
-    q: RefreshQuery,
-    batch: string,
-    automatic: boolean,
-    now: number,
-  ): Attempt | "reuse" | "automatic_limit" | RefreshLimit {
+  // 平台只记录最近一分钟的任务开始时间。成功结果随批次保存，失败后避免立即重试。
+  reserve(q: RefreshQuery, batch: string, now: number): Attempt | RefreshLimit {
     const key = [q.server, q.category, q.itemId, batch].join("/");
     const recent = (this.db.kv.get<Attempt[]>("attempts") ?? []).filter(
-      (a) => now - (a.completedAt ?? a.time) < emptyRefreshCooldown,
+      (a) => now - a.time < refreshWindow,
     );
     const last = recent.findLast((a) => a.key === key);
-    if (last) {
-      const cooldown = automatic && last.empty ? emptyRefreshCooldown : refreshCooldown;
-      const retryAt = (last.completedAt ?? last.time) + cooldown;
-      if (now < retryAt)
-        return last.completedAt === undefined ? { reason: "item", retryAt } : "reuse";
-    }
-    // 平台按开始时间计数，单品按完成时间冷却。慢请求不能推迟其他物品释放额度。
-    const minute = recent.filter((a) => now - a.time < refreshWindow);
-    if (automatic && minute.filter((a) => a.automatic).length >= automaticLimit)
-      return "automatic_limit";
-    if (minute.length >= platformLimit)
-      return { reason: "platform", retryAt: minute[0].time + refreshWindow };
-    const attempt = { key, time: now, automatic };
+    if (last && now < last.time + 30_000) return { reason: "item", retryAt: last.time + 30_000 };
+    if (recent.length >= platformLimit)
+      return { reason: "platform", retryAt: recent[0].time + refreshWindow };
+    const attempt = { key, time: now };
     this.db.kv.put("attempts", [...recent, attempt]);
     return attempt;
   }
 
-  mergeItem(q: RefreshQuery, changes: OfferChanges, attempt: Attempt) {
+  mergeItem(q: RefreshQuery, changes: OfferChanges) {
     const { server, category, version, itemId } = q;
     const snapshot = this.snapshot(server, category);
     if (snapshot?.board.version !== version) return false;
     snapshot.board.checkedAt[itemId] = new Date(Date.now()).toISOString();
     this.db.transactionSync(() => {
       this.batches.write(keyFor(server, category), snapshot, snapshot, changes);
-      const recent = this.db.kv.get<Attempt[]>("attempts") ?? [];
-      const match = recent.find((a) => a.key === attempt.key && a.time === attempt.time);
-      if (match) {
-        match.empty = changes.candidates.length === 0;
-        match.completedAt = Date.now();
-        this.db.kv.put("attempts", recent);
-      }
     });
     return true;
   }

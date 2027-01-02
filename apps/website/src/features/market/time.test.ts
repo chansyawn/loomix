@@ -2,11 +2,9 @@ import { beforeEach, expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import {
   hasSharedShopStatus,
-  lastSeenLabel,
   marketCountdown,
-  marketTime,
+  marketTimes,
   marketWarning,
-  offerClock,
   updateLabel,
 } from "./time";
 
@@ -51,7 +49,8 @@ test("区分普通延迟、更新暂停、本轮未更新和区服未支持", ()
   expect(marketWarning({ ...board, status: "delayed" })).toBe("更新延迟");
   for (const status of ["fresh", "delayed"] as const)
     expect(marketWarning({ ...board, status, canRefresh: false })).toBe("行情更新暂停");
-  expect(marketWarning(unavailable)).toBe("本轮行情暂未更新");
+  expect(marketWarning(unavailable)).toBe("暂时无法查询，请稍后再试");
+  expect(marketWarning({ status: "pending" })).toBe("正在获取本轮行情");
   expect(marketWarning({ status: "unsupported" })).toBe("当前区服暂不可用");
 });
 
@@ -63,64 +62,41 @@ test("从实际采集时刻算满一分钟才改变更新时间，容忍设备�
   expect(updateLabel(sampled, sampled + 179_999)).toBe("2 分钟前更新");
 });
 
-test("报价按实际经过的整分和整小时显示，跨过午夜也不提前换成天数", () => {
-  const ago = (elapsed: number) => lastSeenLabel(now - elapsed, now);
-  expect(ago(-1)).toBe("刚刚");
-  expect(ago(59_999)).toBe("刚刚");
-  expect(ago(60_000)).toBe("1分钟前");
-  expect(ago(3_599_999)).toBe("59分钟前");
-  expect(ago(3_600_000)).toBe("1小时前");
-  expect(ago(86_399_999)).toBe("23小时前");
-  overwriteGetLocale(() => "fr");
-  const relative = new Intl.RelativeTimeFormat("fr", { style: "short" });
-  expect(ago(720_000)).toBe(relative.format(-12, "minute"));
-  expect(ago(7_200_000)).toBe(relative.format(-2, "hour"));
+test("调价和上新优先显示倒计时，分钟向上取整，截止后隐藏", () => {
+  const end = Date.parse("2027-01-01T12:00:00+08:00");
+  expect(marketCountdown("crops", end, now)).toBe("14 小时 53 分钟后调价");
+  expect(marketCountdown("shop", end, end - 3_600_000)).toBe("1 小时后上新");
+  expect(marketCountdown("crops", end, end - 420_001)).toBe("8 分钟后调价");
+  expect(marketCountdown("crops", end, end - 1)).toBe("1 分钟后调价");
+  expect(marketCountdown("crops", end, end)).toBeUndefined();
+  expect(marketCountdown("crops", NaN, now)).toBeUndefined();
 });
 
-test("菜市与商店分别显示调价和上新，跨年仍按服务器日期标明明日", () => {
-  expect(marketCountdown("cn", "crops", Date.parse("2027-01-01T12:00:00+08:00"), now)).toBe(
-    "明日 12:00 调价（14 小时 53 分钟后）",
-  );
-  expect(marketCountdown("asia", "shop", Date.parse("2027-01-01T06:00:00+08:00"), now)).toBe(
-    "明日 06:00 上新（8 小时 53 分钟后）",
-  );
-});
-
-test("整表在各次采集分别满分钟和小时的时刻更新，跨服务器午夜重算日期", () => {
-  const first = Date.parse("2027-01-01T14:44:39.406+08:00");
-  const second = Date.parse("2027-01-01T14:45:00.000+08:00");
-  const times = [first, second];
-  expect(offerClock(times, first + 59_999)).toEqual({ current: second, next: first + 60_000 });
-  const tick = offerClock(times, first + 60_000);
-  expect(tick.next).toBe(second + 60_000);
-  expect(times.map((seen) => lastSeenLabel(seen, tick.current))).toEqual(["1分钟前", "刚刚"]);
-  expect(offerClock(times, first + 3_600_000)).toEqual({
-    current: first + 3_600_000,
-    next: second + 3_600_000,
-  });
-  const midnight = Date.parse("2027-01-02T00:00:00+08:00");
-  expect(offerClock(times, midnight - 1).next).toBe(midnight);
-  expect(marketTime("cn", first, offerClock(times, midnight).current)).toBe("昨日 14:44");
-  expect(offerClock([Number.NaN, first], first - 500).next).toBe(first + 60_000);
-});
-
-test("准确采集时刻、昨日和明日均按区服时区确定", () => {
+test("跨年时分别按本地和区服日历显示当天或明日，同偏移省略本地重复时间", () => {
   const end = Date.parse("2026-12-31T19:00:00Z");
-  expect(marketCountdown("cn", "crops", end, now)).toBe("明日 03:00 调价（5 小时 53 分钟后）");
-  expect(marketCountdown("europe", "crops", end, now)).toBe("20:00 调价（5 小时 53 分钟后）");
-  expect(marketTime("america", end, now)).toBe("14:00");
-  expect(marketTime("cn", now, end)).toBe("昨日 21:07");
-  expect(marketTime("europe", now, end)).toBe("14:07");
-  expect(marketTime("tw-hk-mo", Date.parse("2026-12-31T16:00:00Z"), end)).toBe("00:00");
+  const china = () => 480;
+  expect(marketTimes("cn", end, now, china)).toEqual({
+    serverTime: "明日 03:00",
+    localTime: undefined,
+  });
+  expect(marketTimes("europe", end, now, china)).toEqual({
+    serverTime: "今天 20:00",
+    localTime: "明日 03:00",
+  });
+  expect(marketTimes("america", end, now, () => 345)).toEqual({
+    serverTime: "今天 14:00",
+    localTime: "明日 00:45",
+  });
+  expect(marketTimes("asia", end, Date.parse("2026-12-31T16:00:00Z"), china).serverTime).toBe(
+    "今天 03:00",
+  );
 });
 
-test("剩余时间向上取整，整小时省略分钟，到期或缺少截止时间时隐藏倒计时", () => {
-  const end = Date.parse("2026-12-31T12:00:00+08:00");
-  const remaining = (ms: number) => marketCountdown("cn", "crops", end, end - ms);
-  expect(remaining(3_600_000)).toBe("12:00 调价（1 小时后）");
-  expect(remaining(420_001)).toBe("12:00 调价（8 分钟后）");
-  expect(remaining(1)).toBe("12:00 调价（1 分钟后）");
-  expect(remaining(0)).toBeUndefined();
-  expect(remaining(-1)).toBeUndefined();
-  expect(marketCountdown("cn", "shop", NaN, now)).toBeUndefined();
+test("设备切换夏令时，区服仍按固定偏移，当前和截止日期按各自偏移判断", () => {
+  const before = Date.parse("2027-03-27T22:30:00Z");
+  const end = Date.parse("2027-03-28T04:00:00Z");
+  expect(marketTimes("europe", end, before, (at) => (at === before ? 60 : 120))).toEqual({
+    serverTime: "明日 05:00",
+    localTime: "明日 06:00",
+  });
 });

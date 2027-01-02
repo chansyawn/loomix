@@ -53,6 +53,7 @@ export class MarketClient {
   private readonly active: () => boolean;
   private readonly deadline: number;
   private restored = false;
+  requests = 0;
   private server?: GameServer;
   private selected?: z.output<typeof role>;
   constructor(
@@ -78,6 +79,7 @@ export class MarketClient {
       const signal = AbortSignal.timeout(remaining);
       let response: Response | undefined;
       try {
+        this.requests++;
         response = await this.request(url, { ...init, signal });
         if (response.ok) return { res: response, raw: (await response.json()) as unknown };
         if (![502, 503, 504].includes(response.status)) return { res: response };
