@@ -76,9 +76,12 @@ export class MarketStorage {
     });
     if (category === "crops") {
       const retryKey = "cropRetry/" + server;
-      if (snapshot.filterItemIds?.length || saved.items.length) {
+      if (saved.items.length) {
         this.db.kv.delete(retryKey);
-      } else if (this.db.kv.get<CropRetry>(retryKey)?.batch !== snapshot.batchId) {
+      } else if (
+        previous?.batchId !== snapshot.batchId &&
+        this.db.kv.get<CropRetry>(retryKey)?.batch !== snapshot.batchId
+      ) {
         // 同批后续的空样本不重置次数。国际服还要采集其他区服，先安排本服闹钟。
         this.db.kv.put(retryKey, {
           batch: snapshot.batchId,
@@ -95,13 +98,14 @@ export class MarketStorage {
   cancelCropRetry(server: GameServer) {
     this.db.kv.delete("cropRetry/" + server);
   }
+  cropRetryAt(server: GameServer) {
+    return this.db.kv.get<CropRetry>("cropRetry/" + server)?.at ?? Infinity;
+  }
   dueCrops(now: number) {
-    return serverIds.filter(
-      (server) => (this.db.kv.get<CropRetry>("cropRetry/" + server)?.at ?? Infinity) <= now,
-    );
+    return serverIds.filter((server) => this.cropRetryAt(server) <= now);
   }
 
-  // 在账号队列中领取一次，避免闹钟重投或常规采集已拿到作物时重复请求。
+  // 在账号队列中领取一次，避免闹钟重投或常规采集已拿到报价时重复请求。
   takeCropRetry(server: GameServer, now: number) {
     const key = "cropRetry/" + server;
     const retry = this.db.kv.get<CropRetry>(key);
@@ -169,9 +173,7 @@ export class MarketStorage {
       .toArray()[0].due;
     const next = Math.min(
       deadline ?? Infinity,
-      ...serverIds.map(
-        (server) => this.db.kv.get<CropRetry>("cropRetry/" + server)?.at ?? Infinity,
-      ),
+      ...serverIds.map((server) => this.cropRetryAt(server)),
     );
     return Number.isFinite(next) ? next : null;
   }

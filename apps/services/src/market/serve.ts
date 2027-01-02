@@ -1,7 +1,5 @@
 import type { RefreshResult } from "./tasks.ts";
 import {
-  marketInterval,
-  shopInterval,
   marketUpdatedAt,
   needsShopCheck,
   type CropItem,
@@ -26,6 +24,7 @@ import { currentBoard, type Candidate, type Snapshot } from "./snapshot.ts";
 
 export type BoardStore = {
   snapshot: (category: MarketCategory) => Snapshot | undefined;
+  cropRetryAt?: () => number;
   candidates: (category: MarketCategory, itemId: number) => Candidate[];
   refresh: (query: RefreshQuery) => Promise<RefreshResult>;
   supported: () => boolean;
@@ -33,11 +32,11 @@ export type BoardStore = {
   catalog: MarketCatalog;
 };
 
-function ttl(boards: MarketBoard[], now: number, interval: number) {
+function ttl(boards: MarketBoard[], now: number) {
   let until = now + 60_000;
   for (const board of boards) {
-    if (board.status !== "fresh" || !board.canRefresh) return 0;
-    until = Math.min(until, Date.parse(board.endsAt), Date.parse(board.updatedAt) + interval);
+    if (board.status !== "fresh" || !board.canRefresh || !board.nextCollectionAt) return 0;
+    until = Math.min(until, Date.parse(board.endsAt), Date.parse(board.nextCollectionAt));
   }
   return Math.max(0, Math.floor((until - now) / 1000));
 }
@@ -51,6 +50,12 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
     if (q.kind === "crops") {
       const snapshot = supported ? store.snapshot("crops") : undefined;
       const board = currentBoard(snapshot, now, canRefresh);
+      // 已知作物但尚无报价时，不能让汇总缓存遮住换轮后的首次重试。
+      if (board && canRefresh && !board.items.length) {
+        const retry = store.cropRetryAt?.() ?? Infinity;
+        if (retry < Date.parse(board.nextCollectionAt))
+          board.nextCollectionAt = new Date(retry).toISOString();
+      }
       const result: CropOverview = {
         server,
         crops:
@@ -60,7 +65,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
               ? { status: "pending" }
               : empty,
       };
-      return json(result, 200, ttl([result.crops], now, marketInterval));
+      return json(result, 200, ttl([result.crops], now));
     }
     function shopBoard(category: "furniture" | "clothing"): ShopBoard {
       const board = supported && currentBoard(store.snapshot(category), now, canRefresh);
@@ -71,7 +76,7 @@ export async function serveMarket(q: MarketQuery, store: BoardStore, now = Date.
       furniture: shopBoard("furniture"),
       clothing: shopBoard("clothing"),
     };
-    return json(result, 200, ttl([result.furniture, result.clothing], now, shopInterval));
+    return json(result, 200, ttl([result.furniture, result.clothing], now));
   }
 
   if (!supported) return problem("disabled");

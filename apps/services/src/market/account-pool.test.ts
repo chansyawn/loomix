@@ -203,7 +203,8 @@ test("换轮闹钟在旧队列中等待时，备用账号接管同一批次的�
   start.mockRejectedValueOnce(new CollectionError("login"));
   await Promise.all([collector.refresh(refreshQuery()), collector.retryCrops("asia")]);
   expect(store.snapshot("asia", "crops")?.filterItemIds).toEqual([1]);
-  expect(store.dueCrops(now + 90_000)).not.toContain("asia");
+  // 接管后只拿到作物字典，还没有任何报价，仍需下次重试。
+  expect(store.dueCrops(now + 90_000)).toContain("asia");
 });
 
 test("任何上游限流都会停止整个平台的补采和验证，不能切号绕过", async () => {

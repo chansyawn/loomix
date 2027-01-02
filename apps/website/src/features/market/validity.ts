@@ -1,7 +1,5 @@
 import {
   marketPrefix,
-  marketInterval,
-  shopInterval,
   marketUpdatedAt,
   type MarketBoard,
   type CropBoard,
@@ -29,20 +27,15 @@ export function boardTiming(boards: MarketBoard[], now: number, attempt = 0) {
   let expires = Infinity;
   let refreshAt = now + 60_000;
   for (const board of boards) {
-    if (hasMarketData(board)) expires = Math.min(expires, Date.parse(board.endsAt));
-    const interval = "filterItemIds" in board ? marketInterval : shopInterval;
-    // 到了采集时间就重读汇总，等待新版本时仍可使用本批报价。
-    if (board.status === "fresh") {
-      const next = Date.parse(board.updatedAt) + interval;
-      if (next > now) refreshAt = Math.min(refreshAt, next);
+    if (!hasMarketData(board)) {
+      if (board.status === "pending") waiting = true;
+      continue;
     }
-    if (
-      board.status === "pending" ||
-      (hasMarketData(board) &&
-        board.canRefresh &&
-        (board.status === "delayed" || Date.parse(board.updatedAt) + interval <= now))
-    )
-      waiting = true;
+    expires = Math.min(expires, Date.parse(board.endsAt));
+    // 以服务端计划为准，旧版汇总仍按分钟复查。
+    const next = board.nextCollectionAt ? Date.parse(board.nextCollectionAt) : Infinity;
+    if (next > now) refreshAt = Math.min(refreshAt, next);
+    if (board.canRefresh && (board.status === "delayed" || next <= now)) waiting = true;
   }
   if (!(expires > now)) throw new Error("行情已过期");
   if (waiting) refreshAt = Math.min(refreshAt, now + ([8000, 15000][attempt] ?? 30000));

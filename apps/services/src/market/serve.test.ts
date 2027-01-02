@@ -2,11 +2,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { serverIds } from "@loomix/schema/game-servers";
 import {
   marketInterval,
-  shopInterval,
+  regularInterval,
   type CropOverview,
   hasMarketData,
   type ItemOffers,
 } from "@loomix/schema/market";
+import { nextCollection } from "./snapshot.ts";
 import { demoCollection, demoItem, demoResponse } from "./demo.ts";
 import { marketCatalog } from "@loomix/schema/market/catalog";
 import { marketQuery, type RefreshQuery } from "@loomix/schema/market/request";
@@ -32,13 +33,66 @@ afterEach(() => {
 });
 
 test("定时采集换版本，报价与联系方式共用本次调价时间", () => {
-  const time = Date.parse("2026-12-31T21:07:00+08:00");
+  const time = Date.parse("2026-12-31T20:07:00+08:00");
   const first = demoCollection("cn", "crops", time).snapshot;
   const next = demoCollection("cn", "crops", time + marketInterval).snapshot;
   expect(first.board.endsAt).toBe("2027-01-01T04:00:00.000Z");
   expect(next.board.version).not.toBe(first.board.version);
   expect(next.batchId).toBe(first.batchId);
   expect(next.board.endsAt).toBe(first.board.endsAt);
+});
+
+test("首小时结束后按整刻钟换版，缓存、更新计划和延迟状态共用同一边界", async () => {
+  const time = Date.parse("2026-12-31T21:00:00+08:00");
+  const snapshot = demoCollection("cn", "crops", time).snapshot;
+  const { store } = fixture();
+  store.snapshot = () => snapshot;
+  const query = { kind: "crops", server: "cn" } as const;
+  const next = time + regularInterval;
+  expect(demoCollection("cn", "crops", next - 1).snapshot.board.version).toBe(
+    snapshot.board.version,
+  );
+  expect(demoCollection("cn", "crops", next).snapshot.board.version).not.toBe(
+    snapshot.board.version,
+  );
+  const before = await serveMarket(query, store, next - 9_500);
+  expect(before.headers.get("Cache-Control")).toContain("s-maxage=9");
+  expect(await before.json()).toMatchObject({
+    crops: { status: "fresh", nextCollectionAt: new Date(next).toISOString() },
+  });
+  const after = await serveMarket(query, store, next);
+  expect(after.headers.get("Cache-Control")).toBe("private, no-store");
+  expect(await after.json()).toMatchObject({ crops: { status: "delayed" } });
+});
+
+test("空菜市已有作物名单时，汇总缓存和页面复查时间不超过快速重试时间", async () => {
+  const { store } = fixture();
+  const snapshot = demoCollection("cn", "crops", now).snapshot;
+  snapshot.board.items = [];
+  store.snapshot = () => snapshot;
+  store.cropRetryAt = () => now + 30_000;
+  const res = await serveMarket({ kind: "crops", server: "cn" }, store, now);
+  expect(res.headers.get("Cache-Control")).toContain("s-maxage=30");
+  expect(await res.json()).toMatchObject({
+    crops: { status: "fresh", items: [], nextCollectionAt: new Date(now + 30_000).toISOString() },
+  });
+});
+
+test("正常两次调价的一天，每服菜市调度 112 轮，商店每类 96 轮", () => {
+  const start = Date.parse("2026-12-31T12:00:00+08:00");
+  const end = start + 24 * 3_600_000;
+  for (const category of ["crops", "furniture", "clothing"] as const) {
+    let rounds = 0;
+    for (let time = start; time < end;) {
+      const { snapshot } = demoCollection("cn", category, time);
+      expect(Date.parse(snapshot.board.updatedAt)).toBe(time);
+      const next = nextCollection(snapshot);
+      expect(next).toBeGreaterThan(time);
+      time = next;
+      rounds++;
+    }
+    expect(rounds).toBe(category === "crops" ? 112 : 96);
+  }
 });
 
 test("演示菜市在服务器时间 12 点和 20 点换批，家具和服饰在 6 点换批", () => {
@@ -95,6 +149,7 @@ test("五服的汇总只有公开字段，一次读完单品明细，过期版�
       "endsAt",
       "filterItemIds",
       "items",
+      "nextCollectionAt",
       "status",
       "updatedAt",
       "version",
@@ -240,7 +295,7 @@ test("商店分类命中仍允许首次单查，仅在十五分钟内复用结�
   board.checkedAt[q.itemId] = new Date(now - 180000).toISOString();
   await serveMarket(q, store);
   expect(store.refresh).toHaveBeenCalledOnce();
-  vi.advanceTimersByTime(shopInterval - 180000);
+  vi.advanceTimersByTime(regularInterval - 180000);
   await serveMarket(q, store);
   expect(store.refresh).toHaveBeenCalledTimes(2);
 });
@@ -321,9 +376,9 @@ test("缓存不跨采集和换批，暂停或更新延迟时不缓存，换轮�
   expect(await (await serveMarket(shop, paused)).json()).toMatchObject({
     furniture: { status: "fresh", canRefresh: false, items: board.items },
   });
-  vi.setSystemTime(Date.parse(board.updatedAt) + shopInterval - 9500);
+  vi.setSystemTime(Date.parse(board.updatedAt) + regularInterval - 9500);
   expect(await ttl()).toContain("s-maxage=9");
-  vi.setSystemTime(now + shopInterval);
+  vi.setSystemTime(now + regularInterval);
   expect(await ttl()).toBe("private, no-store");
   expect(await (await serveMarket(shop, store)).json()).toMatchObject({
     furniture: { status: "delayed", canRefresh: true, endsAt: board.endsAt, items: board.items },

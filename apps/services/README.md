@@ -2,7 +2,7 @@
 
 `loomix-services` 在[同一个 Worker](src/index.ts) 中运行市集采集和[管理后台](admin/README.md)。网站通过 Service Binding 调用 `Market` 入口，只能查询和补采报价。后台经 Cloudflare Access 验证后直接管理账号池。
 
-国服、国际服各用一个 Durable Object 管理多个账号。菜市每 5 分钟逐种采集当期作物，家具和服饰每 15 分钟各查一次分类列表。首次启用或换批后缺少快照的商店分类在下一轮调度补齐。访客只能按区服和图鉴物品查看分享，不能指定上游地址、角色或商品 ID。口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)，发布和恢复见[CI/CD 与部署](../../DEPLOYMENT.md#服务端发布)。
+国服、国际服各用一个 Durable Object 管理多个账号。每 5 分钟检查各服需采集的品类。菜市从首次采到当批的调度时段起，首小时每 5 分钟逐种采集，之后与家具、服饰分类一样每逢整刻钟采集。缺少快照或上次采集失败的品类在下次调度补查，仍受账号状态和平台退避限制。没有到期品类时跳过该服的采集和角色切换。访客只能按区服和图鉴物品查看分享，不能指定上游地址、角色或商品 ID。口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)，发布和恢复见[CI/CD 与部署](../../DEPLOYMENT.md#服务端发布)。
 
 ## 本地联调
 
@@ -41,7 +41,7 @@
 - 同服同批的同一物品单查成功后复用 15 分钟，包括空结果。并发请求按区服、品类、物品和版本合并。每个平台在滚动 60 秒内最多启动 4 次单查，国际服四服共享额度。网站网关另按 IP 分别限制明细和单查，见[绑定配置](../website/wrangler.jsonc)。
 - 同一账号按入队顺序处理任务，常规采集在区服之间释放账号。每个账号最多容纳 8 个不同的单查任务，排队最多 12 秒，总预算 30 秒，接管沿用原额度和剩余预算。
 - 常规采集与单品补采都在[当前批次](../../GLOSSARY.md#交易与价格)内合并。同一物品的同一 UID 重新发布时替换旧记录。同一发布只采到部分商品时，其他商品保留原价和原采集时间，已取消或更换的星空码不沿用。未查到时保留原记录，明确失效时移除对应商品。分享人数和最高价的口径见[游戏机制与业务依据](../../docs/game-mechanics.md#好星友市集)。
-- 汇总的 `updatedAt` 是最近一次常规采集时间，`items` 反映本批累计结果。`checkedAt[itemId]` 保存最近一次单品补采时间。补采响应单独返回实际的 `checkedAt`，未单查时为 `null`。单品响应的 `updatedAt` 取常规采集和补采中较新的时间，`lastSeenAt` 表示该条分享最后一次被采集到的时间。
+- 汇总的 `updatedAt` 是最近一次常规采集时间，`nextCollectionAt` 表示预计下次采集时间，包含换轮快速重试，换批以 `endsAt` 为准。`items` 反映本批累计结果。`checkedAt[itemId]` 保存最近一次单品补采时间。补采响应单独返回实际的 `checkedAt`，未单查时为 `null`。单品响应的 `updatedAt` 取常规采集和补采中较新的时间，`lastSeenAt` 表示该条分享最后一次被采集到的时间。
 - 报价明细含 UID、昵称和星空码，在 Durable Object 的 SQLite 中按物品分块保存为明文 JSON。汇总和明细共用本轮截止时间 `endsAt`，换批或到期后一起清除。已知星空码单独提前到期时按较早时间隐藏。
 - 仅在边缘短暂缓存匿名汇总，浏览器每次重读都需重新校验，避免补采后跨页复用旧人数。禁止将发布者信息、访问凭据和原始响应写入 URL、日志、监控或静态资源。
 
@@ -54,19 +54,19 @@
 - **停用与删除**　停用保留密文，重新启用时验证会话。删除同时移除会话。某服失去最后一个启用的授权来源时立即清除该服报价，边缘匿名汇总可能短暂缓存。换 Cookie、接管和更新代码保留仍有授权的当期数据和共享冷却。
 - **凭据存储**　仅对允许保存的 Cookie 字段使用 `MARKET_COOKIE_KEY` 和 AES-GCM 加密，密文绑定到所属平台和账号。备注、区服、角色查重摘要和运行状态保持明文，备注中不要填写凭据。
 - **密钥更换**　更换有效密钥不影响本轮报价。下次使用旧 Cookie 时，解密失败的账号会暂停，原密文保留。误换时恢复原密钥并在后台点击「验证」。若原密钥已丢失，在「编辑账号」中重新录入 Cookie。
-- **换轮等待**　空菜市按 30、60、120 秒间隔追加最多三次采集，复用到期清理闹钟，仅查询对应区服的作物。前端等待时按 8、15、30 秒间隔重读汇总，之后每 30 秒重读。GET 请求遇到临时网络错误或 502、503、504 时，在预算内重试一次，尊重 Retry-After。
+- **换轮等待**　新批次首次采集没有有效报价时，即使已知作物名单，也按 30、60、120 秒间隔追加最多三次采集，仅查询对应区服的作物。首次拿到报价即停止，同批次不会重新启动。前端等待时按 8、15、30 秒间隔重读汇总，之后每 30 秒重读。GET 请求遇到临时网络错误或 502、503、504 时，在预算内重试一次，尊重 Retry-After。
 
 ## 采集监控
 
 在 Cloudflare 的 Workers & Pages 中选择 `loomix-services`，预发布联调选择 `loomix-services-staging`。通过 [Cron Events](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events) 核对调度是否触发，通过 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) 搜索 `market.collection` 核对实际采集结果。Cron 执行成功时账号也可能已暂停。
 
-每个有启用账号的平台在每个调度时段记录一条[采集汇总](src/market/collector.ts)。按 `platform` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为平台区服总数。`supported` 和 `assigned` 分别统计启用账号授权的区服数和已有负责人的区服数。`unassigned` 列出仍有授权却没有可用账号的区服。`succeeded`、`failed`、`skipped` 按区服和品类计数，`skipped` 包括本次无需采集的商店分类。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。搜索 `market.account cn paused` 或 `market.account global paused` 可发现单个账号失效，`market.failover` 记录接管。即使本轮接管成功，也应更新失效账号。
+每个有启用账号的平台在每个调度时段记录一条[采集汇总](src/market/collector.ts)。按 `platform` 区分 `cn` 和 `global`，用 `scheduledAt` 对齐调度时间。`durationMs` 为采集耗时，`servers` 为平台区服总数。`supported` 和 `assigned` 分别统计启用账号授权的区服数和已有负责人的区服数。`unassigned` 列出仍有授权却没有可用账号的区服。`succeeded`、`failed`、`skipped` 按区服和品类计数，`skipped` 包括本次未到采集时间的品类。成功写入空样本也算采集成功，样本量另查「市集更新」。单品补采和换轮重试不产生调度汇总。搜索 `market.account cn paused` 或 `market.account global paused` 可发现单个账号失效，`market.failover` 记录接管。即使本轮接管成功，也应更新失效账号。
 
 角色消失导致某服失去最后一个启用的授权来源时会记录 `market.coverage cn lost` 或 `market.coverage global lost`，主动停用或删除账号除外。搜索 `market.refresh` 可查单品补采结果和排队时间 `waitMs`，命中有效单查结果时无需入队。按 `market.requests` 事件汇总 `count` 可核对实际发出的上游 HTTP 请求数，包含角色操作、查询和重试。按 `purpose` 区分账号验证（`roles`）、定时采集（`collection`）、商店单查（`refresh`）和菜市换轮重试（`retry`）。
 
 | 状态                | 排查方式                                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `success`           | 采集完成。若连续两轮没有新样本，核对「市集更新」中的映射遗漏和样本数。                                                        |
+| `success`           | 调度正常。全部品类未到期时可全部跳过。已执行采集却没有新样本时，核对「市集更新」中的映射遗漏和样本数。                        |
 | `partial`、`failed` | 部分异常或全部失败。结合 `reason`、「市集采集异常」和「市集请求异常」定位区服和品类。`no_role` 时检查对应区服是否已创建角色。 |
 | `paused`            | 主登录失效。按[维护账号](#维护账号)更新对应 Cookie。                                                                          |
 | `backoff`           | 上游限流，等待自动退避结束。                                                                                                  |

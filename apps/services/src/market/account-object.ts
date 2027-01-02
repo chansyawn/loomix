@@ -63,6 +63,7 @@ export class MarketAccount extends DurableObject<AccountEnv> {
       canRefresh: () => pool.available(server),
       catalog,
       snapshot: (c) => store.snapshot(server, c),
+      cropRetryAt: () => store.cropRetryAt(server),
       candidates: (c, itemId) => store.candidates(server, c, itemId),
       refresh: (query) => new Collector(store, pool, catalog).refresh(query),
     });

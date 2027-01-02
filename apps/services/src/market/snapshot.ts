@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { GameServer } from "@loomix/schema/game-servers";
 import {
   categoryNumber,
-  collectionInterval,
+  marketInterval,
+  regularInterval,
   type CropItem,
   type ActiveBoard,
   type MarketCategory,
@@ -52,6 +53,7 @@ export type OfferChanges = { candidates: Candidate[]; invalidated: Publication[]
 export type Snapshot = {
   category: MarketCategory;
   batchId: string;
+  firstCollectedAt?: number;
   board: Omit<ActiveBoard<CropItem | MarketItem>, "canRefresh">;
   filterItemIds: number[] | null;
 };
@@ -215,6 +217,7 @@ export function collect(
     snapshot: {
       category,
       batchId: String(first.cur_batch_id),
+      firstCollectedAt: updatedAt,
       filterItemIds,
       board: {
         status: "fresh",
@@ -232,13 +235,28 @@ export function collect(
   };
 }
 
+// 按调度时段对齐，避免串行切服或快速重试让下次采集逐渐推迟。
+export function collectionInterval(category: MarketCategory, first: number, now: number) {
+  const start = Math.floor(first / marketInterval) * marketInterval;
+  return category === "crops" && now < start + 3_600_000 ? marketInterval : regularInterval;
+}
+
+export function nextCollection(snapshot: Snapshot) {
+  const updated = Date.parse(snapshot.board.updatedAt);
+  // 按下一次调度所在阶段判断，首小时恰好结束时已改用整刻钟。
+  const interval = collectionInterval(
+    snapshot.category,
+    snapshot.firstCollectedAt ?? updated,
+    updated + marketInterval,
+  );
+  return (Math.floor(updated / interval) + 1) * interval;
+}
+
 // 快照只描述已采集的数据，补采能力在响应时按当前账号状态计算。
 export function currentBoard(snapshot: Snapshot | undefined, now: number, canRefresh: boolean) {
   if (!snapshot || !(Date.parse(snapshot.board.endsAt) > now)) return;
   const { board } = snapshot;
-  const status =
-    now >= Date.parse(board.updatedAt) + collectionInterval(snapshot.category)
-      ? "delayed"
-      : board.status;
-  return { ...board, status, canRefresh };
+  const next = nextCollection(snapshot);
+  const status = now >= next ? "delayed" : board.status;
+  return { ...board, status, canRefresh, nextCollectionAt: new Date(next).toISOString() };
 }

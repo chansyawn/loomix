@@ -29,6 +29,15 @@ test("同账号重复事件、租约内并发、旧时段与迟到结果都不�
   expect(store.snapshot("asia", "crops")?.board.version).toBe(sample.snapshot.board.version);
 });
 
+test("旧快照同批更新时采用已知的最早采集时间，避免重新进入首小时", async () => {
+  const old = demoCollection("cn", "crops", now - 900_000);
+  delete old.snapshot.firstCollectedAt;
+  await store.save(() => true, "cn", old);
+  const next = demoCollection("cn", "crops", now);
+  await store.save(() => true, "cn", next);
+  expect(store.snapshot("cn", "crops")?.firstCollectedAt).toBe(next.snapshot.firstCollectedAt);
+});
+
 test("整批过期时先拒绝读取，再由清理任务同时删除汇总和明细", async () => {
   const run = store.start(1, now)!;
   const sample = demoCollection("asia", "clothing", now);
@@ -292,7 +301,7 @@ test("商店单查为空也复用十五分钟，不消耗后续平台额度", as
   expect(options).toHaveBeenCalledTimes(2);
 });
 
-test("首次补齐全部分类，此后每五分钟查作物，每刻钟查商店，缺失的分类提前补齐", async () => {
+test("首次补齐全部分类，首小时每五分钟查作物，每刻钟查商店，缺失的分类提前补齐", async () => {
   const { collector, list } = await prepare("cn");
   const round = async (n: number) => {
     list.mockClear();
@@ -356,6 +365,55 @@ test("补采先发现新批次时停止提供对应旧版，其他品类和区�
   expect(await collector.refresh(clothing)).toBe("unavailable");
   expect(store.canRefresh()).toBe(false);
 });
+test("首小时结束按整刻钟采集，空闲不切服，失败仅重试对应品类，换批重新加速", async () => {
+  const { collector, list, start, summaries } = await prepare("cn");
+  const original = list.getMockImplementation()!;
+  let batch = 10;
+  let fail = "";
+  list.mockImplementation(async (server, category, id) => {
+    if (category === fail) throw new CollectionError("upstream");
+    const result = await original(server, category, id);
+    result.cur_refresh_end_time = String(now / 1000 + 4 * 3600);
+    if (category === "crops") result.cur_batch_id = batch;
+    return result;
+  });
+  const at = async (minutes: number, lag = 0) => {
+    const scheduled = now + minutes * 60_000;
+    vi.setSystemTime(scheduled + lag);
+    list.mockClear();
+    start.mockClear();
+    await collector.runAll(scheduled);
+    return list.mock.calls.map(([, category]) => category);
+  };
+  const all = ["crops", "furniture", "clothing"];
+  expect(await at(0, 5000)).toEqual(all);
+  for (let minute = 5; minute < 60; minute += 5) expect(await at(minute)).toContain("crops");
+  expect(await at(60)).toEqual([]);
+  expect(await at(65)).toEqual(all);
+  expect(await at(70)).toEqual([]);
+  expect(start).not.toHaveBeenCalled();
+  expect(summaries().at(-1)).toMatchObject({
+    status: "success",
+    succeeded: 0,
+    failed: 0,
+    skipped: 3,
+  });
+  fail = "furniture";
+  expect(await at(80)).toEqual(all);
+  fail = "";
+  expect(await at(85)).toEqual(["furniture"]);
+  expect(await at(90)).toEqual([]);
+  fail = "crops";
+  expect(await at(95)).toEqual(all);
+  fail = "";
+  expect(await at(100)).toEqual(["crops"]);
+  expect(await at(105)).toEqual([]);
+  batch++;
+  // 提前换批时，先发现旧字典失效，再按新字典取价。
+  expect(await at(110)).toEqual(["crops", ...all]);
+  expect(await at(115)).toEqual(["crops"]);
+});
+
 test("无效截止时间、混服或品类不符的响应不能触发提前换批", async () => {
   const { collector, list } = await prepare();
   const original = list.getMockImplementation()!;
@@ -411,7 +469,21 @@ test("平台额度按任务开始时间计算，各区服和商品共用每分�
   });
   expect(store.reserve({ ...q, server: "america" }, "10", now + 60_000)).toHaveProperty("key");
 });
-test("换轮仅重试空菜市，跨三次闹钟后同批不重新排队，拿到字典立即停止", async () => {
+test("已知当期作物但没有报价，仍按 30、60、120 秒重试且不重复查询字典", async () => {
+  const { collector, options, list } = await prepare("cn");
+  await collector.runAll(now);
+  expect(store.snapshot("cn", "crops")?.filterItemIds).toEqual([1]);
+  list.mockClear();
+  for (const elapsed of [30_000, 90_000, 210_000]) {
+    vi.setSystemTime(now + elapsed);
+    await collector.retryCrops("cn");
+  }
+  expect(list.mock.calls).toEqual(Array(3).fill(["cn", "crops", 1]));
+  expect(options).toHaveBeenCalledOnce();
+  expect(store.dueCrops(now + marketInterval)).toEqual([]);
+});
+
+test("换轮仅重试空菜市，跨三次闹钟后同批不重新排队，拿到报价立即停止", async () => {
   const { collector, list, options } = await prepare();
   options.mockResolvedValue([]);
   await collector.runAll(4 * marketInterval);
@@ -428,7 +500,22 @@ test("换轮仅重试空菜市，跨三次闹钟后同批不重新排队，拿�
     Array(3).fill(["asia", "crops"]),
   );
   options.mockResolvedValue([1]);
+  list.mockResolvedValueOnce({
+    cur_batch_id: 10,
+    cur_refresh_end_time: String(now / 1000 + 1800),
+    entries: [
+      {
+        batch_id: 10,
+        publish_id: "crop",
+        stale_period: false,
+        visit_code: "",
+        publisher: { region_name: regions.europe, uid: "seller", nickname: "星友" },
+        item: { item_id: 1, price: 20, category_l1: 0 },
+      },
+    ],
+  });
   await collector.retryCrops("europe");
+  expect(store.snapshot("europe", "crops")?.board.items).toHaveLength(1);
   expect(store.snapshot("europe", "crops")?.filterItemIds).toEqual([1]);
   options.mockResolvedValue([]);
   vi.setSystemTime(start + marketInterval);

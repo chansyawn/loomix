@@ -1,10 +1,11 @@
 import { gameServers, type GameServer } from "@loomix/schema/game-servers";
-import { marketCategories, collectionInterval, type MarketCategory } from "@loomix/schema/market";
+import { marketCategories, type MarketCategory } from "@loomix/schema/market";
 import { marketCatalog, type MarketCatalog } from "@loomix/schema/market/catalog";
 import { marketQuery, type RefreshQuery } from "@loomix/schema/market/request";
 import { serveMarket, type BoardStore } from "./serve.ts";
 import {
   collect,
+  collectionInterval,
   regions,
   type Collection,
   type OfferChanges,
@@ -58,19 +59,22 @@ function demoPublisher(server: GameServer, number: number, withCode: boolean) {
 }
 
 // 仅演示数据按区服模拟常规换批，真实行情始终以上游返回的截止时间为准。
-function demoBatchEnd(server: GameServer, category: MarketCategory, now: number) {
+function demoBatch(server: GameServer, category: MarketCategory, now: number) {
   const offset = gameServers[server].utcOffset * 3_600_000;
   const local = new Date(now + offset);
   const hours = category === "crops" ? [12, 20] : [6];
   const current = local.getUTCHours();
+  const start = hours.findLast((hour) => hour <= current) ?? hours[hours.length - 1] - 24;
   const end = hours.find((hour) => hour > current) ?? hours[0] + 24;
-  return local.setUTCHours(end, 0, 0, 0) - offset;
+  const midnight = local.setUTCHours(0, 0, 0, 0) - offset;
+  return { start: midnight + start * 3_600_000, end: midnight + end * 3_600_000 };
 }
 
 export function demoCollection(server: GameServer, category: MarketCategory, now: number) {
-  const interval = collectionInterval(category);
+  const { start, end } = demoBatch(server, category, now);
+  const interval = collectionInterval(category, start, now);
   const slot = Math.floor(now / interval);
-  const batchEnd = demoBatchEnd(server, category, now) / 1000;
+  const batchEnd = end / 1000;
   const items =
     category === "crops"
       ? catalog.crops
@@ -112,6 +116,7 @@ export function demoCollection(server: GameServer, category: MarketCategory, now
     slot * interval,
     category === "crops" ? [...items] : null,
   );
+  result.snapshot.firstCollectedAt = start;
   result.snapshot.board.version = `demo-${server}-${category}-${slot}`;
   return result;
 }

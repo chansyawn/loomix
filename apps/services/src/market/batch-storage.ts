@@ -68,6 +68,13 @@ export class BatchStorage {
   // 调用方在同一同步事务内写入汇总、变动的明细和补采结果。
   write(id: string, previous: Snapshot | undefined, next: Snapshot, changes: OfferChanges) {
     const sameBatch = previous?.batchId === next.batchId;
+    // 旧快照只有最近一次采集时间，同批合并时保留能确认的最早时间。
+    const firstCollectedAt = sameBatch
+      ? Math.min(
+          previous.firstCollectedAt ?? Date.parse(previous.board.updatedAt),
+          next.firstCollectedAt ?? Date.parse(next.board.updatedAt),
+        )
+      : next.firstCollectedAt;
     const items = new Map(sameBatch ? previous.board.items.map((item) => [item.itemId, item]) : []);
     const writes = new Map<number, Candidate[]>();
     for (const [itemId, update] of byItem(changes)) {
@@ -90,7 +97,7 @@ export class BatchStorage {
       `INSERT INTO batches VALUES(?,?,?)
        ON CONFLICT(key) DO UPDATE SET summary=excluded.summary, deadline=excluded.deadline`,
       id,
-      JSON.stringify({ ...next, board }),
+      JSON.stringify({ ...next, firstCollectedAt, board }),
       Date.parse(board.endsAt),
     );
     for (const [itemId, rows] of writes) {

@@ -102,8 +102,19 @@ test("任一品类到期时重读汇总，等待新行情时逐步降低复查�
 test("采集时间只触发重读，跨过常规采集间隔后仍保留明细到官方换批", () => {
   const expires = now + 8 * 3_600_000;
   const until = new Date(expires).toISOString();
-  const board = { ...shop, endsAt: until, filterItemIds: [1] };
-  const store = { ...shop, endsAt: until };
+  const board = {
+    ...shop,
+    endsAt: until,
+    filterItemIds: [1],
+    nextCollectionAt: new Date(now + 300_000).toISOString(),
+  };
+  const store = { ...shop, endsAt: until, nextCollectionAt: new Date(now + 900_000).toISOString() };
+  const slow = { ...board, nextCollectionAt: store.nextCollectionAt };
+  expect(boardTiming([slow], now + 300_000)).toMatchObject({
+    refreshAt: now + 360_000,
+    attempt: 0,
+  });
+  expect(boardTiming([slow], now + 899_000).refreshAt).toBe(now + 900_000);
   expect(boardTiming([store], now + 300_000).refreshAt).toBe(now + 360_000);
   expect(boardTiming([store], now + 899_000).refreshAt).toBe(now + 900_000);
   expect(boardTiming([board], now + 299_000)).toMatchObject({ expires, refreshAt: now + 300_000 });

@@ -14,6 +14,7 @@ export type ActiveBoard<T extends MarketItem = MarketItem> = {
   status: "fresh" | "delayed";
   version: string;
   updatedAt: string;
+  nextCollectionAt?: string;
   endsAt: string;
   canRefresh: boolean;
   checkedAt: Record<number, string>;
@@ -99,12 +100,8 @@ export const refreshBudget = 30_000;
 export const refreshGatewayTimeout = refreshBudget + 5000;
 export const limitScopeHeader = "X-Loomix-Limit-Scope";
 export type LimitScope = "ip" | "platform" | "item";
-export const shopInterval = 15 * 60_000;
+export const regularInterval = 15 * 60_000;
 export const shopCheckInterval = 15 * 60_000;
-
-export function collectionInterval(category: MarketCategory) {
-  return category === "crops" ? marketInterval : shopInterval;
-}
 
 export function needsShopCheck(checkedAt: string | undefined, now: number) {
   return !checkedAt || now >= Date.parse(checkedAt) + shopCheckInterval;

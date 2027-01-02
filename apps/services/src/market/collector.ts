@@ -4,7 +4,6 @@ import {
   marketCategories,
   marketInterval,
   needsShopCheck,
-  shopInterval,
   refreshBudget,
   type MarketCategory,
 } from "@loomix/schema/market";
@@ -15,6 +14,7 @@ import { demoCollection, demoItem } from "./demo.ts";
 import type { RefreshQuery } from "@loomix/schema/market/request";
 import {
   checkListScope,
+  nextCollection,
   collect,
   type Collection,
   type OfferChanges,
@@ -60,7 +60,7 @@ export class Collector {
           for (const server of servers.slice(offset).concat(servers.slice(0, offset))) {
             if (!active() || !this.store.canRefresh()) break;
             if (!this.pool.available(server)) continue;
-            const result = await this.collectServer(server, active, run.until, run.slot);
+            const result = await this.collectServer(server, active, run.until);
             progress.failed += result.failed;
             progress.succeeded += result.succeeded;
             progress.reason ??= result.reason;
@@ -76,20 +76,15 @@ export class Collector {
     }
   }
 
-  private async collectServer(
-    server: GameServer,
-    running: () => boolean,
-    deadline: number,
-    slot: number,
-  ) {
-    // 首次启用或提前换批时补齐缺失的分类，其余轮次只在整刻钟查商店。
-    const categories = marketCategories.filter(
-      (category) =>
-        category === "crops" ||
-        (slot * marketInterval) % shopInterval === 0 ||
-        !this.store.snapshot(server, category),
-    );
+  private async collectServer(server: GameServer, running: () => boolean, deadline: number) {
     const progress: Progress = { succeeded: 0, failed: 0 };
+    const now = Date.now();
+    const categories = marketCategories.filter((category) => {
+      const snapshot = this.store.snapshot(server, category);
+      return !snapshot || snapshot.board.status === "delayed" || now >= nextCollection(snapshot);
+    });
+    // 未到采集时间时不进入账号队列，避免无效切服。
+    if (!categories.length) return progress;
     try {
       await this.pool.route(server, (accountId, queue) =>
         queue.scheduled(async () => {
@@ -124,7 +119,7 @@ export class Collector {
     let status = reason ? "partial" : "success";
     if (backoff) status = "backoff";
     else if (missing && !coverage.assigned) status = "paused";
-    else if (!succeeded) status = "failed";
+    else if (!succeeded && (failed || progress.reason)) status = "failed";
     // message 供 Cloudflare SQL API 匹配，独立字段供 Workers Logs 筛选。
     console.log({
       message: `market.collection ${platform} ${status}`,
@@ -155,7 +150,7 @@ export class Collector {
       await this.pool.route(server, (accountId, queue) =>
         queue.scheduled(async () => {
           const snapshot = current();
-          if (!snapshot || snapshot.filterItemIds?.length || snapshot.board.items.length) return;
+          if (!snapshot || snapshot.board.items.length) return;
           const active = () => this.pool.current(accountId, server) && !!current();
           await this.pool.withRole(accountId, server, active, deadline, "retry", (client) =>
             this.collectCategory(active, server, "crops", client),
