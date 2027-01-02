@@ -69,3 +69,9 @@ it("超宽列分段阅读，从手动滚动的位置继续时不会跳过一段"
   expect(tableScrollTarget(widths, 360, 390, -1)).toBe(210);
   expect(tableScrollTarget(widths, 360, 210, -1)).toBe(100);
 });
+
+it("隐藏列不占用横向分页宽度", () => {
+  expect(fitTableColumns([132, 0, 132], 280, 32)).toEqual([]);
+  const [first, last] = fitTableColumns([132, 132], 220, 32);
+  expect(fitTableColumns([132, 0, 132], 220, 32)).toEqual([first, 0, last]);
+});

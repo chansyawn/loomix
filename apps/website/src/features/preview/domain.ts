@@ -1,4 +1,5 @@
 const previewDomain = "preview.loomix.fun";
+export const stagingOrigin = "https://staging.loomix.fun";
 
 export function previewOrigin(number: number): string {
   if (!Number.isSafeInteger(number) || number <= 0) {

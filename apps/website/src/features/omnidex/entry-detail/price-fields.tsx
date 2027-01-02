@@ -1,59 +1,53 @@
+import type { SelectedItem } from "@/features/market/format";
+import { dailyMarketCategory } from "@loomix/schema/market/catalog";
+import { dailyShopCurrency } from "@/features/market/selection";
+import { regularCropPrice } from "@/features/market/catalog";
+import { RangeValue } from "@/features/market/prices";
+import { InlineMarket } from "@/features/market/inline";
+import type { OmnidexDetailDocument } from "./document";
 import { m } from "@/paraglide/messages.js";
-import { Link, useHydrated } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
-import { ArrowUpRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { starmigoMarket } from "@/features/game-server/starmigo-market";
-import { useGameServer } from "@/features/game-server/use-game-server";
-import { purchaseShopLocation, shopLocation } from "@/features/shops/location";
-import { SellValue } from "@/features/shops/price-values";
+import { defaultShopId, purchaseShopLocation, shopLocation } from "@/features/shops/location";
+import { CurrencyIcon, SellValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
 import type { ShopSellQuote } from "@/features/shops/quotes";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { hasMarketLink, type ShopPurchaseQuotes } from "../data/purchase-quotes";
+import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { purchaseOffersAnchor, sellPricesAnchor } from "../entry-location";
-
-function MarketLink() {
-  const market = starmigoMarket(useGameServer());
-  const hydrated = useHydrated();
-  return (
-    <a
-      {...(hydrated && market.link)}
-      aria-description={m.starmigo_market_description({ platform: market.platform })}
-      className="inline-flex max-w-full items-center inline-link type-caption"
-    >
-      {m.starmigo_market()}
-      <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0" />
-    </a>
-  );
-}
 
 function ShopQuote({
   shop,
   name,
+  market,
   children,
 }: {
   shop: Shop | ShopPurchaseQuotes;
   name: string;
+  market?: SelectedItem;
   children: ReactNode;
 }) {
-  const purchase = "prices" in shop;
-  const location = purchase
-    ? purchaseShopLocation(shop.id, name, shop.prices)
-    : shopLocation(shop.id, name);
-  return (
+  const location =
+    "prices" in shop
+      ? purchaseShopLocation(shop.id, name, shop.prices)
+      : shopLocation(shop.id, name);
+  const quote = (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {children}
       <Link
         {...location}
         aria-label={m.search_in_shop({ shop: shop.name, item: name })}
-        className="inline-link type-caption"
+        className="arrow-link type-caption"
       >
         {shop.name}
+        <ChevronRightIcon aria-hidden />
       </Link>
-      {purchase && hasMarketLink(shop) && <MarketLink />}
     </div>
   );
+  if (!market || shop.id !== defaultShopId) return quote;
+  return <InlineMarket item={market}>{quote}</InlineMarket>;
 }
 
 export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): DetailField[] {
@@ -69,11 +63,14 @@ export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): D
         <ul className="flex flex-wrap gap-x-3 gap-y-1 py-1">
           {shops.map((shop) => (
             <li key={shop.id}>
-              <Link {...shopLocation(shop.id)} className="inline-link">
-                {shop.name}
-                {shop.id === "giftarium" &&
-                  giftariumCount > 0 &&
-                  ` · ${m.shop_offer_count({ count: giftariumCount })}`}
+              <Link {...shopLocation(shop.id)} className="arrow-link">
+                <span>
+                  {shop.name}
+                  {shop.id === "giftarium" &&
+                    giftariumCount > 0 &&
+                    ` · ${m.shop_offer_count({ count: giftariumCount })}`}
+                </span>
+                <ChevronRightIcon aria-hidden />
               </Link>
             </li>
           ))}
@@ -86,14 +83,16 @@ export function paymentShopFields(shops: readonly Shop[], giftariumCount = 0): D
 export function ItemPurchasePrices({
   name,
   quotes,
+  market,
 }: {
   name: string;
   quotes: readonly ShopPurchaseQuotes[];
+  market?: SelectedItem;
 }) {
   return (
-    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
+    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-0.5">
       {quotes.map((shop) => (
-        <ShopQuote key={shop.id} shop={shop} name={name}>
+        <ShopQuote key={shop.id} shop={shop} name={name} market={market}>
           <PurchaseQuotes quotes={shop.prices} shop={shop} />
         </ShopQuote>
       ))}
@@ -104,14 +103,16 @@ export function ItemPurchasePrices({
 export function ItemSellPrices({
   name,
   quotes,
+  market,
 }: {
   name: string;
   quotes: readonly ShopSellQuote[];
+  market?: SelectedItem;
 }) {
   return (
-    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
+    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-0.5">
       {quotes.map(({ shop, price, currency }) => (
-        <ShopQuote key={shop.id} shop={shop} name={name}>
+        <ShopQuote key={shop.id} shop={shop} name={name} market={market}>
           <SellValue price={price} currency={currency} detail />
         </ShopQuote>
       ))}
@@ -120,13 +121,16 @@ export function ItemSellPrices({
 }
 
 export function priceFields(
-  name: string,
+  { name, id, category, crop, marketPriceRange }: OmnidexDetailDocument["entry"],
   quotes: readonly ShopPurchaseQuotes[] | undefined,
   sell: readonly ShopSellQuote[] | undefined,
+  image: string | null,
 ): DetailField[] {
   const fields: DetailField[] = [];
   if (quotes?.length) {
     const prices = quotes[0].prices;
+    const currency = dailyShopCurrency(quotes);
+    const market = currency && dailyMarketCategory(category);
     fields.push({
       kind: "content",
       label: m.purchase_offer(),
@@ -134,13 +138,20 @@ export function priceFields(
       highlightAnchor: true,
       wide:
         quotes.length > 1 ||
-        hasMarketLink(quotes[0]) ||
+        !!market ||
         prices.length > 1 ||
         prices[0]?.price.kind !== "fixed" ||
         Boolean(prices[0]?.note),
-      value: <ItemPurchasePrices name={name} quotes={quotes} />,
+      value: (
+        <ItemPurchasePrices
+          name={name}
+          quotes={quotes}
+          market={market && { id, name, image, category: market, currency }}
+        />
+      ),
     });
   }
+  const regular = crop ? regularCropPrice(sell) : undefined;
   if (sell?.length) {
     fields.push({
       kind: "content",
@@ -148,7 +159,30 @@ export function priceFields(
       anchor: sellPricesAnchor,
       highlightAnchor: true,
       wide: sell.length > 1 || sell[0].price.kind !== "base",
-      value: <ItemSellPrices name={name} quotes={sell} />,
+      value: (
+        <ItemSellPrices
+          name={name}
+          quotes={sell}
+          market={
+            crop
+              ? { id, name, image, category: "crops", regular, range: marketPriceRange }
+              : undefined
+          }
+        />
+      ),
+    });
+  }
+  if (marketPriceRange) {
+    fields.push({
+      kind: "content",
+      label: m.market_crop_range(),
+      hint: m.market_range_hint(),
+      value: (
+        <span className="inline-flex items-baseline gap-1">
+          {regular && <CurrencyIcon currency={regular.currency} />}
+          <RangeValue range={marketPriceRange} />
+        </span>
+      ),
     });
   }
   return fields;

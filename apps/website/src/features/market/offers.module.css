@@ -1,0 +1,188 @@
+@reference "../../app/styles.css";
+
+.popup {
+  height: min(32.5rem, 90dvh, 100dvh - 2.5rem);
+
+  @variant md {
+    @apply max-w-184;
+  }
+}
+
+.dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem;
+}
+
+.page,
+.scroll {
+  --offer-head: 2.75rem;
+  min-width: 0;
+  container: offers / inline-size;
+}
+
+.page {
+  overflow: visible;
+}
+
+.scroll {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.table {
+  --virtual-row-rem: 3;
+  table-layout: fixed;
+  & col:nth-child(2) {
+    width: 28%;
+  }
+  & col:last-child {
+    width: 22%;
+  }
+  & :is([data-slot="table-cell"], th) {
+    padding: 0.25rem 0.625rem;
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  & thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--background);
+  }
+  & [data-slot="table-cell"] {
+    height: calc(var(--virtual-row-rem) * 1rem);
+  }
+  & td button {
+    scroll-margin-top: calc(var(--offer-head) + 0.25rem);
+  }
+}
+
+.compact {
+  display: none;
+}
+
+.copy {
+  @apply journal-shape control-feedback;
+  --copy-inset: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 1.875rem;
+  gap: 0.375rem;
+  cursor: pointer;
+  padding-inline: var(--copy-inset);
+  margin-inline-start: calc(-1 * var(--copy-inset));
+  text-align: start;
+  overflow-wrap: anywhere;
+  & bdi {
+    min-width: 0;
+    hyphens: none;
+  }
+  & svg {
+    color: var(--muted-foreground);
+  }
+  &[data-copied] svg {
+    color: var(--link);
+  }
+}
+
+@container offers (width < 39rem) {
+  .table :is([data-slot="table-cell"], th) {
+    padding-inline: 0.25rem;
+  }
+  .copy {
+    --copy-inset: 0.25rem;
+    gap: 0.1875rem;
+  }
+}
+
+@container offers (width < 31rem) {
+  .copy {
+    @apply type-caption;
+  }
+  .amount [role="img"] {
+    display: none;
+  }
+}
+
+/* 放不下完整的星空码和 UID 时收为复制入口，保留最右侧的采集时间。 */
+@container offers (width < 26rem) {
+  .full {
+    display: none;
+  }
+  th.compact {
+    display: table-cell;
+  }
+  span.compact {
+    display: inline;
+  }
+  .table {
+    & col:first-child {
+      width: 29%;
+    }
+    & col:nth-child(2) {
+      width: auto;
+    }
+    & col:nth-child(3) {
+      width: 2.5rem;
+    }
+    & col:last-child {
+      width: 28%;
+    }
+    & :is(td, th):not(:first-child, :last-child) {
+      text-align: center;
+      & [data-slot="skeleton"] {
+        margin-inline: auto;
+      }
+    }
+  }
+  .copy {
+    --copy-inset: 0.125rem;
+    margin-inline-start: 0;
+    justify-content: center;
+    &:not([data-copied]) svg {
+      display: none;
+    }
+    &[data-copied] {
+      color: var(--link);
+      min-width: min(2rem, 100%);
+      & .compact {
+        display: none;
+      }
+    }
+  }
+}
+
+/* 四位数收购价和三位数涨幅共用一行。 */
+@container offers (width < 22rem) {
+  .table col:first-child {
+    width: 6.25rem;
+  }
+}
+
+/* 横屏时让标题和页脚随正文滚动，避免压缩到看不到任何报价。 */
+@media (height < 29rem) {
+  .dialog {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-block-start: 0;
+  }
+  /* 让顶部留白随标题滚走，避免已滚过的报价从吸顶表头上方露出。 */
+  .dialog > :first-child {
+    margin-block-start: 1rem;
+  }
+  .dialog > * {
+    flex-shrink: 0;
+  }
+  .scroll {
+    overflow: visible;
+  }
+}

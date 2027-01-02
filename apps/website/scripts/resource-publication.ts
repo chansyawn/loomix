@@ -14,8 +14,8 @@ import {
   bindingFromManifest,
   defaultLocalResourcesPath,
   verifyResourceVersion,
-} from "./resource-config.ts";
-import { withResourceAddressConfig } from "./resource-address-config.ts";
+} from "@loomix/resources/resource-config";
+import { withResourceAddressConfig } from "@loomix/resources/resource-address-config";
 
 export interface PublicationDependencies {
   publish: typeof publishRelease;

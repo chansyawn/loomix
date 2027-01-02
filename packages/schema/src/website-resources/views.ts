@@ -13,6 +13,7 @@ import {
   CatchActivitySchema,
   CatchOutcomeSchema,
   CookingMasterySchema,
+  CropMarketRangeSchema,
   DiggingTriggerSchema,
   PlantCultivationSchema,
   RaritySchema,
@@ -32,7 +33,7 @@ import {
   omnidexTabSchemas,
 } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 102;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 103;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -69,6 +70,7 @@ export const shopSlugs = {
 
 export const staticViewPaths = [
   "home/birthdays",
+  "market/crops",
   "seasons/index",
   "omnidex/rewards",
   "omnidex/index",
@@ -138,6 +140,17 @@ const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
+const marketCrop = namedRecord.extend({
+  image: z.string().nullable(),
+  range: CropMarketRangeSchema.optional(),
+  regular: z
+    .strictObject({
+      amount: IdSchema,
+      currency: z.strictObject({ name: z.string(), image: z.string().nullable() }),
+    })
+    .optional(),
+});
+export type MarketCrop = z.infer<typeof marketCrop>;
 const probability = z.number().positive().max(1);
 // 只校验同一组完整候选。反向来源中的占比可能来自多个不同的池。
 function isCompleteDistribution(values: number[]) {
@@ -365,7 +378,10 @@ function distinctTags(tags: { id: number; name: string }[]) {
 
 const detailSchemas = {
   omnidex: detailRecord.extend({
-    entry: detailEntry,
+    entry: detailEntry.extend({
+      crop: z.literal(true).optional(),
+      marketPriceRange: CropMarketRangeSchema.optional(),
+    }),
     areaLoad: z
       .strictObject({
         value: AreaLoadSchema.unwrap(),
@@ -518,6 +534,7 @@ const shop = z.object({
 const rewardCollections = namedRecord.extend({ rewards: list, members: list }).array();
 const staticViewSchemas = {
   "home/birthdays": list,
+  "market/crops": marketCrop.array(),
   "seasons/index": z.object({
     ordinaryCurrencies: list,
     seasons: namedRecord

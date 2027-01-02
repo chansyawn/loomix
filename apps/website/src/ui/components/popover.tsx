@@ -6,13 +6,19 @@ function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-function PopoverTrigger({ className, ...props }: PopoverPrimitive.Trigger.Props) {
+function PopoverTrigger({
+  className,
+  variant,
+  ...props
+}: PopoverPrimitive.Trigger.Props & { variant?: "hint" }) {
   return (
     <PopoverPrimitive.Trigger
       data-slot="popover-trigger"
       className={(state) =>
         cn(
-          !props.render && "rounded-[inherit] focus-visible:control-focus",
+          variant === "hint"
+            ? "inline-hint"
+            : !props.render && "rounded-[inherit] focus-visible:control-focus",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -24,6 +30,7 @@ function PopoverTrigger({ className, ...props }: PopoverPrimitive.Trigger.Props)
 function PopoverContent({
   className,
   size = "default",
+  anchor,
   align = "center",
   alignOffset = 0,
   side = "bottom",
@@ -31,11 +38,12 @@ function PopoverContent({
   ...props
 }: PopoverPrimitive.Popup.Props & { size?: "default" | "sm" } & Pick<
     PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
+    "anchor" | "align" | "alignOffset" | "side" | "sideOffset"
   >) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
+        anchor={anchor}
         align={align}
         alignOffset={alignOffset}
         side={side}

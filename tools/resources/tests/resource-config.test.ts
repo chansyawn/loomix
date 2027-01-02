@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
+import { requireRemoteResources, resolveResourceConfig } from "../src/resource-config.ts";
 
 let repository: string;
 let website: string;

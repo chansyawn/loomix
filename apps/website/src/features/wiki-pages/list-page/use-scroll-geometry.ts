@@ -4,7 +4,9 @@ export function scrollViewport(element: Element | null) {
   return element?.closest<HTMLDivElement>("[data-scroll-restoration-id]");
 }
 
-export function useScrollGeometry<T extends HTMLElement>() {
+export function useScrollGeometry<T extends HTMLElement>(
+  viewport: (element: T) => HTMLDivElement | null | undefined = scrollViewport,
+) {
   const container = useRef<T>(null);
   const [geometry, setGeometry] = useState<{
     width: number;
@@ -16,9 +18,16 @@ export function useScrollGeometry<T extends HTMLElement>() {
 
   useLayoutEffect(() => {
     const element = container.current;
-    const scrollElement = scrollViewport(element);
-    if (!element || !scrollElement) return;
+    if (!element) return;
+    let observed: HTMLDivElement | null | undefined;
     const measure = () => {
+      const scrollElement = viewport(element);
+      if (!scrollElement) return;
+      if (observed !== scrollElement) {
+        if (observed) observer.unobserve(observed);
+        observer.observe(scrollElement);
+        observed = scrollElement;
+      }
       const rect = element.getBoundingClientRect();
       const remSize = Number.parseFloat(
         getComputedStyle(element.ownerDocument.documentElement).fontSize,
@@ -40,13 +49,17 @@ export function useScrollGeometry<T extends HTMLElement>() {
           : { width: rect.width, rowHeight, remSize, scrollMargin, scrollElement },
       );
     };
-    measure();
     const observer = new ResizeObserver(measure);
+    measure();
     observer.observe(element);
-    observer.observe(scrollElement);
     if (element.parentElement) observer.observe(element.parentElement);
-    return () => observer.disconnect();
-  }, []);
+    // 矮屏弹窗在列表滚动与整窗滚动之间切换，表格自身的宽高可能不变。
+    if (viewport !== scrollViewport) window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [viewport]);
 
   return { container, geometry };
 }

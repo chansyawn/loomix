@@ -55,6 +55,13 @@ export const AreaLoadSchema = z
   .describe(
     "Base area load of this placed or growing entity. Null means no matching configuration. For plants this field applies only to growth stages.",
   );
+export const CropMarketRangeSchema = z
+  .strictObject({ min: IdSchema, max: IdSchema })
+  .refine(({ min, max }) => min <= max, "Invalid crop market price range")
+  .describe(
+    "Theoretical buyback price range for this crop variant, in the same currency as its regular sell price at Glenn’s Goods. Omitted when no range is configured. It does not indicate current availability.",
+  );
+export type CropMarketRange = z.infer<typeof CropMarketRangeSchema>;
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
 export const DishEffectSchema = z.strictObject({
   effectId: IdSchema,
@@ -164,6 +171,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     kind: z.literal("plant"),
     areaLoad: AreaLoadSchema.optional(),
     plantType: z.enum(["flower", "crop"]).optional(),
+    marketPriceRange: CropMarketRangeSchema.optional(),
     omnidexTab: tab,
     flowerColorTagIds: IdSchema.array().min(1).nullable(),
     fruitItemId: IdSchema.nullable().describe(

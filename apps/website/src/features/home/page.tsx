@@ -1,4 +1,5 @@
 import { ScriptOnce, useHydrated, useLoaderData } from "@tanstack/react-router";
+import { useMinuteTime } from "@/lib/use-minute-time";
 import { m } from "@/paraglide/messages.js";
 import { initialGameServerScript, useGameServer } from "@/features/game-server/use-game-server";
 import { site } from "@/features/site-info/site";
@@ -7,14 +8,15 @@ import { SiteNoticeFooter } from "@/features/site-info/site-notice";
 import { DesktopGrid } from "./desktop-grid";
 import { NeighborBirthdays } from "./neighbor-birthdays";
 import { ServerPanel } from "./server-panel";
-import { useServerClock } from "./use-server-clock";
+import { HomeMarket } from "./market";
+import { serverClock } from "./server-clock";
 import styles from "./home.module.css";
 
 export function HomePage() {
   const { now } = useLoaderData({ from: "/" });
   const hydrated = useHydrated();
   const server = useGameServer();
-  const clock = useServerClock(server, now);
+  const clock = serverClock(server, useMinuteTime({ initialTime: now }));
   return (
     <div
       className="@container/home mx-auto max-w-6xl pt-2 pb-6"
@@ -40,6 +42,7 @@ export function HomePage() {
       </header>
       <div className={styles.content}>
         <ServerPanel server={server} clock={clock} />
+        <HomeMarket key={server} />
         <DesktopGrid server={server} />
         <NeighborBirthdays today={clock.today} />
       </div>

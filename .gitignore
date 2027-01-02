@@ -19,6 +19,7 @@ dist-ssr
 
 # Cloudflare 本地状态与部署临时文件
 .wrangler/
+/apps/services/generated/
 .dev.vars
 .dev.vars.*
 /apps/website/.deploy/

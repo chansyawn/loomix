@@ -5,6 +5,7 @@ import { shopHead } from "@/features/site-seo/head";
 import { loadShop } from "@/features/shops/data";
 import { shopColumns } from "@/features/shops/table-columns";
 import {
+  defaultShopId,
   shopIdFromPath,
   shopIdFromSlug,
   shopCanonicalPath,
@@ -12,11 +13,14 @@ import {
   shopsPath,
 } from "@/features/shops/location";
 import { ShopPage } from "@/features/shops/page";
+import { CropPlaceholder } from "@/features/market/loading";
 import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { compactShopSearch, shopFilterFields, shopSearchSchema } from "@/features/shops/query";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
+import { fromMd, useMediaQuery } from "@/ui/hooks/use-media-query";
 
 export const Route = createFileRoute("/shops/$shopSlug")({
   staticData: {
@@ -41,9 +45,18 @@ export const Route = createFileRoute("/shops/$shopSlug")({
 });
 
 function ShopLoading() {
+  const desktop = useMediaQuery(fromMd);
   const location = useRouterState({ select: (state) => state.location });
   const search = shopSearchSchema.parse(location.search);
   const id = shopIdFromPath(location.pathname);
+  if (id === defaultShopId && search.view === "crops")
+    return (
+      <ListPage title={m.nav_shops()} layout="table" loading tabPlaceholder>
+        <div className="flex min-w-0 flex-col gap-3">
+          <CropPlaceholder />
+        </div>
+      </ListPage>
+    );
   const fields = shopFilterFields(id);
   const selectedCount = fields.filter((field) => search[field]).length;
   return (
@@ -56,6 +69,7 @@ function ShopLoading() {
       }}
       selectedCount={selectedCount}
       columns={shopColumns({
+        market: desktop && id === defaultShopId,
         hasPurchase: true,
         hasSell: id === "glennsGoods" || id === "neighborWardrobe",
         multipleOffers: id === "glennsGoods",
@@ -75,7 +89,11 @@ function ShopRoute() {
       shops={view.visibleShops}
       search={search}
       onChange={(next, replace) => void navigate({ search: next, replace, resetScroll: false })}
-      onShopChange={(id) => void navigate(shopLocation(id))}
+      onShopChange={(id) =>
+        id === "crops"
+          ? void navigate({ ...shopLocation(defaultShopId), search: { view: "crops" } })
+          : void navigate(shopLocation(id))
+      }
     />
   );
 }

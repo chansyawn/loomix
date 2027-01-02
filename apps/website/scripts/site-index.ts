@@ -1,16 +1,8 @@
 import { datasetFile } from "@loomix/schema/dataset";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import type { Plugin } from "vite-plus";
-import { readPublishedDocument, verifyPublishedManifest } from "@loomix/resources/release";
 import { ShopSchema } from "@loomix/schema/catalog";
-import {
-  createImageResolver,
-  parseImageIndex,
-  sharedAssetPath,
-  type ImageRef,
-} from "@loomix/schema/assets";
+import { createImageResolver, parseImageIndex, type ImageRef } from "@loomix/schema/assets";
 import sharp from "sharp";
 import {
   WebsiteDatasetSchema,
@@ -21,7 +13,6 @@ import {
   type WebsiteViewLocale,
   shopSlugs,
   viewFile,
-  type WebsiteFileDigest,
 } from "@loomix/schema/website-resources";
 import { z } from "zod";
 import {
@@ -35,51 +26,12 @@ import { seasonNavigation } from "../src/features/seasons/navigation-index.ts";
 import type { SeasonsData } from "../src/features/seasons/data.ts";
 import { datasetDocuments, documentTypes } from "./dataset-documents.ts";
 import { sitemapLocations, sitemapXml } from "../src/features/site-seo/sitemap.ts";
-import {
-  localResourceManifest,
-  verifyResourceVersion,
-  type ResourceConfig,
-} from "./resource-config.ts";
+import type { ResourceConfig } from "@loomix/resources/resource-config";
+import { indexSource, type IndexSource } from "@loomix/resources/index-source";
 
 const shopList = z.object({
   visibleShops: ShopSchema.array().min(1),
 });
-
-async function indexSource(resources: ResourceConfig) {
-  const { manifest, publishedAt } =
-    resources.source === "local"
-      ? { manifest: localResourceManifest(resources.directory), publishedAt: undefined }
-      : await verifyPublishedManifest(
-          resources.resourceBaseUrl,
-          fetch,
-          undefined,
-          resources.manifestSha256,
-        );
-  if (resources.source === "remote") verifyResourceVersion(resources, manifest, publishedAt);
-  async function readBytes(file: string, digest: WebsiteFileDigest) {
-    const bytes =
-      resources.source === "local"
-        ? await readFile(path.join(resources.directory, file))
-        : await readPublishedDocument(
-            resources.resourceBaseUrl,
-            file.startsWith("assets/") ? sharedAssetPath(file) : file,
-          );
-    if (
-      bytes.length !== digest.bytes ||
-      createHash("sha256").update(bytes).digest("hex") !== digest.sha256
-    )
-      throw new Error(`站点索引资料校验失败：${file}`);
-    return bytes;
-  }
-  async function read(file: string, digest: WebsiteFileDigest) {
-    return JSON.parse((await readBytes(file, digest)).toString("utf8")) as unknown;
-  }
-
-  const files = new Map(manifest.views.files.map((file) => [file.path, file]));
-  return { files, manifest, publishedAt, read, readBytes };
-}
-
-type IndexSource = Awaited<ReturnType<typeof indexSource>>;
 
 async function searchRecords(
   { manifest, read }: IndexSource,

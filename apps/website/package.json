@@ -30,6 +30,7 @@
     "pinyin-pro": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "services": "workspace:*",
     "shadcn": "catalog:",
     "tailwindcss": "catalog:",
     "temporal-polyfill": "catalog:",

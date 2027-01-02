@@ -1,4 +1,4 @@
-import { installedResources } from "@loomix/resources/website-resources";
+import { installedResources } from "./website-resources.ts";
 import {
   omnidexShardStarts,
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { developmentResources } from "@loomix/resources/environment";
+import { developmentResources } from "./environment.ts";
 import {
   parseResourceAddressConfig,
   resourceAddressConfigPath,
@@ -19,7 +19,7 @@ import {
   type ResourceBinding,
 } from "./resource-address-config.ts";
 
-export const websiteRoot = fileURLToPath(new URL("../", import.meta.url));
+export const websiteRoot = fileURLToPath(new URL("../../../apps/website/", import.meta.url));
 export const repoRoot = path.resolve(websiteRoot, "../..");
 export const defaultLocalResourcesPath = "resources/website";
 export type ResourceConfig =

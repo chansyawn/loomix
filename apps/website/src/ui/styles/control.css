@@ -137,7 +137,7 @@
   }
 
   svg:not([class*="size-"]) {
-    @apply size-4;
+    @apply size-[calc(var(--control-size)/2)];
   }
 
   &:where([data-icon-only]) {

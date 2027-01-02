@@ -19,7 +19,7 @@
 
 - 按[提取要求与规范](../../tools/extraction/docs/extraction-requirements.md#收录准入)展示资料。缺少依据时连同单位、标题和空入口一起省去。部分覆盖写明范围，约号只表示数值近似。
 - 数量、次数、概率和触发条件写在正文，必要条件紧邻对应数据。需独立查阅或比较时，用文字链接直达条目或章节。
-- 术语、数值和表头释义用带虚线的 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
+- 术语、数值和表头释义用 [HintTooltip](src/ui/components/tooltip.tsx)，支持悬停、聚焦和轻触。点击展开的文字提示用 [PopoverTrigger](src/ui/components/popover.tsx) 的 `variant="hint"`。两者共用 `inline-hint`，虚线不占布局空间。图文混排时用 `data-hint-label` 标记需要虚线的文字。表头收起时将入口移到可见文字上。截断名称仅保留省略号。
 - 图文、视频和多步规则用 [GuideDialog](src/features/handbook/guide-dialog.tsx)。ⓘ 紧邻解释对象，如友邻能力名称，整页共用时放顶栏。网站专属说明放在首个主题，按[正文小节](src/features/handbook/guide-content.tsx)组织标题、内容和可选示例。游戏指南主题链接原文。
 - 需说明依据时，在字段或组标题旁用青绿色的 [ReferenceBadge](src/features/wiki-pages/reference-badge.tsx) 标记「ⓘ 参考」。同一前提只标一次，避开整行链接和折叠按钮。用玩家熟悉的条件和操作说明推断前提、实测范围或外部来源。
 
@@ -35,14 +35,15 @@
 - 优先组合[基础组件](src/ui/components/)，缺少时用 shadcn CLI 按需引入。专属布局和交互留在业务层。改动共享主题或组件时核对所有调用方并说明影响。
 - 单个元素的布局和简单状态用 Tailwind。同一断点联动多个元素时，在功能目录用 CSS Module，正文与占位共用。优先用原生 CSS 和主题变量，运行时坐标、尺寸与颜色由组件传入。
 - [全局入口](src/app/styles.css)组装[共享样式](src/ui/styles/)。按[主题](src/ui/styles/theme.css)和[手帐样式](src/ui/styles/journal.css)区分纸面、卡片、次级底色与浮层。专属配色留在对应模块，稀有度和色样保留游戏含义。修改纸面时同步核对[首屏主题色](src/app/root-document.tsx)和[安装背景](src/features/install-app/manifest.ts)。
-- 按[阅读用途](src/ui/styles/typography.css)选字级并保留行高。比较数值用等宽数字。居中标题的图标与首行一起居中，续行独立居中。左对齐图文列表为图标预留独立列。[排版示例](http://localhost:3250/zh-hans/dev/design#typography)
+- 按[阅读用途](src/ui/styles/typography.css)选字级并保留行高。比较数值用等宽数字，逐位核对的字母数字代码用等宽字体。[输入框](http://localhost:3250/zh-hans/dev/design?section=components#inputs)分别使用 `variant="tabular"` 和 `variant="code"`。价格按数字基线对齐，货币图标垂直居中。居中标题的图标与首行一起居中，续行独立居中。左对齐图文列表为图标预留独立列。[排版示例](http://localhost:3250/zh-hans/dev/design#typography)
+- 纯文字链接用 `inline-link`。带方向箭头的跳转用 `arrow-link`，图文链接含缺图占位时也保持无下划线。
 - 通过 [ResourceImage](src/features/resources/resource-image.tsx) 区分列表主图、详情大图与贴纸。横图保留原比例，缺图仍对齐名称。表格小图保留原图，照片与贴纸按用途选择轮廓和投影。
 
 ## 组件选择
 
 - 切换独立内容或任务用 [Tabs](src/ui/components/tabs.tsx)，调整同一内容的呈现方式或局部选项用 [ToggleGroup](src/ui/components/toggle-group.tsx)。缩小结果范围用筛选。
 - 平铺单选用 RadioGroup，选项多时用 Select。多选用 CheckboxField。将名称和数量纳入整行点击区。[选择示例](http://localhost:3250/zh-hans/dev/design?section=components#choices)
-- 执行操作用 Button，属性、计数和已选条件用 Badge。可操作的标签整枚可点，移除条件显示 ×。纯图标按钮须有可访问名称。焦点、选中和错误应能同时辨认。[操作示例](http://localhost:3250/zh-hans/dev/design?section=components#actions)
+- 执行操作用 Button，属性、计数和已选条件用 Badge。可操作的标签整枚可点，移除条件显示 ×。Button 和 Toggle 的图标默认随控件尺寸缩放，图标边长为控件标准高度的一半。纯图标按钮须有可访问名称。焦点、选中和错误应能同时辨认。[操作示例](http://localhost:3250/zh-hans/dev/design?section=components#actions)
 - 独立信息组用 Card，组内条目用 Item。优先靠图像识别时用[卡片](http://localhost:3250/zh-hans/dev/design?section=patterns#cards)。窄屏仍需逐列比较时用 [ResultsTable](src/features/wiki-pages/list-page/results-table.tsx)，可按行标题分组阅读的短表用 [ComparisonTable](src/features/wiki-pages/comparison-table.tsx)。
 - 列表中的长名称和多项内容分别用 OverflowText、OverflowList。详情正文与浮层内自然换行。优先保留原生滚动条，溢出难以发现或需要整列翻动时用[方向按钮](src/ui/components/scroll-button.tsx)。[溢出示例](http://localhost:3250/zh-hans/dev/design?section=components#overflow)
 - 简短提示用 Tooltip，需要点击阅读、访问链接或操作时用 Popover。Dialog 和 Sheet 统一标题与关闭位置，固定首尾时只滚动正文。[浮层示例](http://localhost:3250/zh-hans/dev/design?section=components#overlays)

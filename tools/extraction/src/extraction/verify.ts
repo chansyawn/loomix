@@ -22,7 +22,7 @@ import { verifyCookingRecipes } from "../verify/cooking.ts";
 import { verifyClientIconSources } from "../verify/client-icons.ts";
 import { verifyCollectionFields } from "../verify/collection-fields.ts";
 import { verifyProofSources } from "../verify/collection.ts";
-import { verifyPlantings } from "../verify/plants.ts";
+import { verifyCropMarketRanges, verifyPlantings } from "../verify/plants.ts";
 import { verifyLifeGuide } from "../verify/life-guide.ts";
 import { verifyVideoManifest } from "./videos/export.ts";
 import { verifyImages } from "../verify/images.ts";
@@ -94,6 +94,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     readGlennsShopUi(source, index, tables),
   );
   verifySellPrices(dataset.catalog, fieldProvenance.fields, tables);
+  verifyCropMarketRanges(dataset.catalog.items, tables, fieldProvenance.fields);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldProvenance.fields, tables);
   verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);

@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "loomix-services",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-19",
+  // 自定义域名在首发时绑定，常规发布令牌只允许更新指定 Worker。
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+  },
+  "vars": { "MARKET_MODE": "live", "ADMIN_ORIGIN": "https://admin.loomix.fun" },
+  "secrets": { "required": ["MARKET_COOKIE_KEY"] },
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "ACCOUNTS", "class_name": "MarketAccount" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MarketAccount"] }],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "env": {
+    "staging": {
+      "name": "loomix-services-staging",
+      "vars": { "MARKET_MODE": "live", "ADMIN_ORIGIN": "https://admin.staging.loomix.fun" },
+      "secrets": { "required": ["MARKET_COOKIE_KEY"] },
+      "durable_objects": {
+        "bindings": [{ "name": "ACCOUNTS", "class_name": "MarketAccount" }],
+      },
+    },
+  },
+}

@@ -1,4 +1,4 @@
-import { getLocale } from "@/paraglide/runtime.js";
+import { numbers, numberFormatter } from "@/features/localization/number";
 import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
 import type { DishPriceRange } from "@loomix/schema/website-resources";
@@ -15,12 +15,10 @@ import type { PriceCurrency } from "./quotes";
 import { cookingMasteryRates } from "@loomix/game/dish-prices";
 import { baseSellAmount, type SellDisplayPrice } from "./sell-price";
 
-const numbers = () => new Intl.NumberFormat(getLocale());
-const effectiveMultipliers = () =>
-  new Intl.NumberFormat(getLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  });
+const effectiveMultipliers = numberFormatter({
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
 const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
 const rateLabel = (basisPoints: number) => effectiveMultipliers().format(basisPoints / 10_000);
 
@@ -54,7 +52,7 @@ export function CurrencyIcon({ currency }: { currency: PriceCurrency }) {
     <span
       role="img"
       aria-label={currency.name}
-      className="inline-flex size-4 shrink-0 items-center"
+      className="inline-flex size-4 shrink-0 items-center self-center"
     >
       {currency.image ? (
         <ResourceImage image={currency.image} alt="" variant="thumbnail" className="size-full" />
@@ -76,10 +74,13 @@ export function Money({
 }) {
   const fixed = typeof amount === "number";
   const value = (
-    <span className="inline-flex max-w-full items-center gap-1 tabular-nums">
+    <span className="inline-flex max-w-full items-baseline gap-1 tabular-nums">
       <CurrencyIcon currency={currency} />
-      <span className={fixed ? "whitespace-nowrap" : "text-center wrap-normal whitespace-normal"}>
-        <span data-hint-label>{fixed ? numbers().format(amount) : amount}</span>
+      <span
+        data-hint-label
+        className={fixed ? "whitespace-nowrap" : "text-center wrap-normal whitespace-normal"}
+      >
+        {fixed ? numbers().format(amount) : amount}
       </span>
     </span>
   );
@@ -134,10 +135,8 @@ function DishSellValue({
         <span className="type-caption text-muted-foreground">{m.price_known_range()}</span>
       )}
       <Popover>
-        <PopoverTrigger type="button" aria-label={label}>
-          <span className="inline-hint">
-            <Money amount={amount} currency={currency} />
-          </span>
+        <PopoverTrigger type="button" aria-label={label} variant="hint">
+          <Money amount={amount} currency={currency} />
         </PopoverTrigger>
         <PopoverContent>
           <PopoverTitle className="sr-only">{label}</PopoverTitle>

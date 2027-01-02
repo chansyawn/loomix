@@ -1,0 +1,268 @@
+:root {
+  color-scheme: light dark;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  --line: color-mix(in srgb, CanvasText 17%, Canvas);
+  --muted: color-mix(in srgb, CanvasText 66%, Canvas);
+  --shade: color-mix(in srgb, CanvasText 4%, Canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 76rem;
+  margin: auto;
+  padding: 0 1.25rem 3rem;
+  overflow-wrap: anywhere;
+}
+
+.bar,
+.actions,
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+header {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+header .actions {
+  min-width: 0;
+}
+header a {
+  white-space: nowrap;
+}
+main,
+section {
+  margin-top: 2rem;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.6rem;
+}
+h2 {
+  font-size: 1.2rem;
+}
+small,
+header .actions,
+p,
+[role="status"] {
+  color: var(--muted);
+  font-weight: normal;
+}
+small {
+  font-size: 0.93rem;
+}
+h2 small {
+  margin-left: 0.4rem;
+}
+p {
+  margin-top: 0.75rem;
+}
+.danger,
+[role="alert"] {
+  color: light-dark(#b42318, #ff9891);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.33rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: Canvas;
+  white-space: nowrap;
+}
+
+button:enabled,
+.toggle {
+  cursor: pointer;
+}
+button:enabled:hover {
+  background: var(--shade);
+}
+button:enabled:active {
+  background: var(--line);
+}
+button.primary:enabled {
+  color: Canvas;
+  background: CanvasText;
+}
+button.primary:enabled:hover {
+  background: var(--muted);
+}
+button:disabled {
+  color: GrayText;
+}
+
+table {
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+thead {
+  background: var(--shade);
+  color: var(--muted);
+  white-space: nowrap;
+}
+th {
+  font-weight: 550;
+}
+@media (width > 60rem) {
+  tbody th {
+    width: 17%;
+  }
+  .state {
+    width: 14%;
+  }
+  .regions {
+    width: 25%;
+  }
+  td:not(.regions) {
+    white-space: nowrap;
+  }
+}
+td small {
+  display: block;
+}
+.toggle {
+  width: fit-content;
+}
+.toggle input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: CanvasText;
+}
+.toggle span {
+  display: none;
+}
+
+dialog {
+  width: min(28rem, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+form,
+form label {
+  display: grid;
+  gap: 1rem;
+}
+form label {
+  gap: 0.35rem;
+}
+form input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  font-size: 16px;
+}
+form input::placeholder {
+  color: var(--muted);
+}
+form p {
+  margin: 0;
+}
+form .actions {
+  justify-content: flex-end;
+}
+
+@media (max-height: 28rem) {
+  dialog {
+    padding: 1rem;
+  }
+  form {
+    gap: 0.5rem;
+  }
+  form label {
+    gap: 0.15rem;
+  }
+  form input {
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+@media (max-width: 60rem) {
+  thead {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table,
+  tbody {
+    display: block;
+  }
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem;
+    border-top: 1px solid var(--line);
+    padding: 1rem 0;
+  }
+  tbody th,
+  tbody td {
+    border: none;
+    padding: 0;
+  }
+  td.state {
+    text-align: right;
+  }
+  td[data-label] {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+  .toggle {
+    min-height: 2.3rem;
+  }
+  .toggle span {
+    display: inline;
+  }
+  td .actions {
+    justify-content: flex-end;
+  }
+}

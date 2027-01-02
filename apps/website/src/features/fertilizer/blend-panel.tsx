@@ -2,6 +2,7 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { minutesLabel } from "@/features/localization/duration";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
@@ -17,16 +18,6 @@ import {
   type IngredientSelection,
 } from "@loomix/game/fertilizer";
 import { fertilizerEffectLabels } from "./model";
-
-function minutesLabel(minutes: number) {
-  if (!minutes) return "—";
-  return [
-    Math.floor(minutes / 60) ? m.blend_hours({ count: Math.floor(minutes / 60) }) : "",
-    minutes % 60 ? m.blend_minutes({ count: minutes % 60 }) : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
 
 export function blendPreview(
   data: FertilizerData,

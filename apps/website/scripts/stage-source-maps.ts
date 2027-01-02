@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Plugin } from "vite-plus";
-import { websiteRoot } from "./resource-config.ts";
+import { websiteRoot } from "@loomix/resources/resource-config";
 
 export async function stageScript(source: string, target: string) {
   const script = await readFile(source, "utf8");

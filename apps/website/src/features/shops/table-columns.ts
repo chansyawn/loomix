@@ -5,7 +5,8 @@ export function shopColumns({
   hasPurchase,
   hasSell,
   multipleOffers,
-}: Pick<ShopView, "hasPurchase" | "hasSell"> & { multipleOffers: boolean }) {
+  market,
+}: Pick<ShopView, "hasPurchase" | "hasSell"> & { multipleOffers: boolean; market?: boolean }) {
   const buy = m.shop_purchase_price();
   const sell = m.shop_sell_price();
   const compact = buy.length <= 3 && sell.length <= 3;
@@ -21,6 +22,16 @@ export function shopColumns({
             header: buy,
             width: multipleOffers ? 140 : sizes.purchase,
             numeric: true,
+          },
+        ]
+      : []),
+    ...(market
+      ? [
+          {
+            id: "market",
+            className: "max-md:hidden",
+            header: m.market_shops(),
+            width: compact ? 168 : 220,
           },
         ]
       : []),

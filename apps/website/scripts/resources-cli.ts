@@ -11,7 +11,7 @@ import {
   withUploadProgress,
 } from "@loomix/resources/release";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
-import { defaultLocalResourcesPath, repoRoot } from "./resource-config.ts";
+import { defaultLocalResourcesPath, repoRoot } from "@loomix/resources/resource-config";
 import { publicationDependencies, publishWebsiteResources } from "./resource-publication.ts";
 import { verifyWebsiteRelease } from "./verify-release.ts";
 

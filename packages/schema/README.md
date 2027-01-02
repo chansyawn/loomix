@@ -16,6 +16,10 @@
 - 从属资料内嵌在所属实体中，关系只存一个方向，消费方按需反查。玩法标签只存直接引用，祖先由[标签树](src/gameplay-tags/index.ts)推导。各语言保留相同的标签身份、层级和物品关联，`displayNameSupplemented` 仅标记当前语言的[人工补译](../../tools/extraction/README.md#玩法标签名称)。
 - `dataset.catalog` 包含仅供引用物品。[跨语言校验](src/dataset/localization.ts)按稳定标识核对目录条目及有序关系。获取提示按 `sourceId` 首次出现的顺序保存，同一语言中同一 ID 的文字须一致，不同 ID 可以同文。数值保留可计算的形式，单位由展示层处理。按字段语义区分未知、确认缺失和空集合。
 
+## 市集行情
+
+网站和服务端共用[市集类型](src/market/index.ts)、[查询参数和响应约束](src/market/request.ts)及[商品映射](src/market/catalog.ts)。区服沿用 [GameServer](src/common/game-servers.ts)。动态行情和联系方式不进入资料集、网站资源或公开下载。请求与时效约束见[好星友市集](../../apps/services/README.md#查询与补采)。
+
 ## 资料集、图片与发布
 
 [网站资源清单](src/website-resources/index.ts)覆盖全部[资料语言](src/common/identity.ts)。各语言共用提取结果 ID 和客户端来源，`context.locale` 与目录一致。[搜索索引](src/website-resources/search-index.ts)与页面文档对应同语言的资料集。

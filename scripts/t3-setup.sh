@@ -1,14 +1,9 @@
 #!/bin/sh
 set -eu
 
-source_env="${T3CODE_PROJECT_ROOT:-.}/.env"
-if [ -f "$source_env" ] && [ ! -L "$source_env" ] && [ ! -e .env ] && [ ! -L .env ]; then
-  (umask 077; cp -n "$source_env" .env)
-fi
-
 vp install --frozen-lockfile --prefer-offline
 
-source_mode=$(vp exec node --input-type=module -e 'import { developmentResources } from "./tools/resources/src/environment.ts"; console.log(developmentResources())')
+source_mode=$(vp exec node scripts/t3-setup.ts)
 if [ "$source_mode" = published ]; then
   exit 0
 fi

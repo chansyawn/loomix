@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { format } from "vite-plus/fmt";
-import { parseReleaseBase } from "@loomix/resources/release";
+import { parseReleaseBase } from "./release.ts";
 import { HashSchema, SourceSchema } from "@loomix/schema/common";
 import {
   OmnidexShardStartsSchema,

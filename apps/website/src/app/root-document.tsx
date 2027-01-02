@@ -37,10 +37,10 @@ export function documentHead(notFound: boolean) {
   };
 }
 
-function updateLinkPress(event: PointerEvent<HTMLBodyElement>) {
+function updateTouchPress(event: PointerEvent<HTMLBodyElement>) {
   if (event.pointerType !== "touch" || !(event.target instanceof Element)) return;
   event.target
-    .closest("a[href]")
+    .closest("a[href], button[data-touch-feedback]")
     ?.toggleAttribute("data-touch-pressed", event.type === "pointerdown");
 }
 
@@ -69,9 +69,9 @@ export function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body
         className="antialiased"
-        onPointerDownCapture={updateLinkPress}
-        onPointerUpCapture={updateLinkPress}
-        onPointerCancelCapture={updateLinkPress}
+        onPointerDownCapture={updateTouchPress}
+        onPointerUpCapture={updateTouchPress}
+        onPointerCancelCapture={updateTouchPress}
       >
         <ImageFilters />
         {children}

@@ -11,22 +11,24 @@ vp install
 vp run dev
 ```
 
-打开终端输出的网址。全仓测试和构建分别运行 `vp run test`、`vp run build`，单包任务使用 `vp run <包名>#<任务>`。
+打开[网站](http://localhost:3250)或[管理后台](http://localhost:3251)。全仓测试和构建分别运行 `vp run test`、`vp run build`，单包任务使用 `vp run <包名>#<任务>`。
 
 ## 环境配置
 
-本地仅从当前 worktree 根目录的 `.env` 读取项目配置，修改后重启开发服务器。CI 单独注入变量。`LOOMIX_DEV_RESOURCES` 选择开发服务器的资源来源。
+本地从当前 worktree 根目录的 `.env` 读取项目配置，修改后重启开发服务器。市集测试账号凭据单独管理。CI 单独注入变量。`LOOMIX_DEV_RESOURCES` 选择开发服务器的资源来源。
 
 - `published`（默认）通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料、图片和视频。
 - `local` 读取当前工作区的 `resources/website/`。按[客户端资源提取](tools/extraction/README.md#首次配置)准备快照并安装资源包。
 
 默认生产构建读取工作区的 [resource-address.json](apps/website/resource-address.json)，独立于开发服务器的资源选择。
 
+在根目录 `.env` 设置 `LOOMIX_DEV_MARKET=demo`（演示）或 `live`（专用测试账号）。两种模式都由 `vp run dev` 启动网站和服务端，服务端同时提供管理后台和本地定时采集。真实模式的本地密钥 `MARKET_COOKIE_KEY` 也在根目录 `.env` 配置，见[好星友市集](apps/services/README.md#本地联调)。
+
 ### T3 Worktree
 
-在 T3 的 **Settings → Projects → Actions** 导入 [t3.json](t3.json)。「初始化 Worktree」会为缺少 `.env` 的工作区复制主 checkout 的整份配置（含凭证）。仅在可信工作区使用，轮换凭证时同步更新已有副本。
+在 T3 的 **Settings → Projects → Actions** 导入 [t3.json](t3.json)。「初始化 Worktree」保留已有 `.env`。新文件只继承主工作区的 `LOOMIX_DEV_RESOURCES`、`LOOMIX_DEV_MARKET`、`LOOMIX_DATA_ROOT`，主工作区没有配置时从 [.env.example](.env.example) 读取这三项。新建 `live` 工作区时单独生成 `MARKET_COOKIE_KEY`，不复制主工作区的密钥或账号。发布和诊断凭据按需在当前工作区单独配置。
 
-初始化会安装依赖。`local` 模式还会校验资源，缺失时从共享快照提取。没有匹配快照时下载或导入锁定版本，匹配多个时指定快照生成并安装资源包，再重跑初始化。
+初始化会安装依赖并检查两个开发模式。已有 `.env` 缺少模式时补齐配置，`live` 模式缺少密钥时先按[本地联调](apps/services/README.md#本地联调)恢复原密钥或为新账号生成独立密钥，再重跑初始化。`local` 模式还会校验资源，缺失时从共享快照提取。没有匹配快照时下载或导入锁定版本，匹配多个时指定快照生成并安装资源包，再重跑初始化。
 
 ## 提交规范
 
@@ -34,7 +36,7 @@ vp run dev
 
 ## 提交前检查
 
-按当前分支使用的资源选择检查。两个 [ready 任务](package.json) 都会运行静态检查、多语言检查和全仓测试。
+按当前分支使用的资源选择检查。两个 [ready 任务](package.json) 都会先运行 `vp run validate`，覆盖静态检查、多语言检查、全仓测试和预发布来源校验。
 
 | 场景                         | 在仓库根目录依次运行                                 |
 | ---------------------------- | ---------------------------------------------------- |

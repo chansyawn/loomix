@@ -7,6 +7,9 @@ import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { PurchaseOfferSource, ShopId } from "@loomix/schema/catalog";
+import { shopMarketCategory } from "@/features/market/selection";
+import type { MarketItem } from "@loomix/schema/market";
+import { defaultShopId } from "./location";
 import type { ShopView, ShopRow } from "./data";
 import {
   purchaseSourceKinds,
@@ -40,37 +43,72 @@ export type PriceDirection = (typeof priceDirections)[number];
 export type PriceSort = z.output<typeof priceSort>;
 export type PriceSortOption = { sort: PriceSort; label: string; currency?: PriceCurrency };
 
-export const shopSearchSchema = z
-  .object({
-    q: searchTerm,
-    category: z.string().catch("").default(""),
-    quote: z
-      .enum(["", "purchase", ...purchaseSourceKinds])
-      .catch("")
-      .default("")
-      // 旧货架链接保留购买意图，避免套用界面中无法解除的条件。
-      .transform((quote) => (quote === "fixedShelf" || quote === "cropSeed" ? "purchase" : quote)),
-    position: z.string().catch("").default(""),
-    wearer: z.enum(["", "player", "neighbor"]).catch("").default(""),
-    sort: z.string().catch("").default("name"),
-    direction: z.enum(priceDirections).catch("asc").default("asc"),
-  })
-  .transform(({ sort, direction, ...filters }) => {
+const searchFields = z.object({
+  view: z.literal("crops").optional().catch(undefined),
+  crop: z.uint32().positive().optional().catch(undefined),
+  codes: z.literal(true).optional().catch(undefined),
+  priceOrder: z.literal("asc").optional().catch(undefined),
+  market: z.enum(["posted", "coded"]).optional().catch(undefined),
+  q: searchTerm,
+  category: z.string().catch("").default(""),
+  quote: z
+    .enum(["", "purchase", ...purchaseSourceKinds])
+    .catch("")
+    .default("")
+    // 旧货架链接保留购买意图，避免套用界面中无法解除的条件。
+    .transform((quote) => (quote === "fixedShelf" || quote === "cropSeed" ? "purchase" : quote)),
+  position: z.string().catch("").default(""),
+  wearer: z.enum(["", "player", "neighbor"]).catch("").default(""),
+  sort: z.string().catch("").default("name"),
+  direction: z.enum(priceDirections).catch("asc").default("asc"),
+});
+export type ShopSearch = Omit<z.output<typeof searchFields>, "sort"> & { sort: PriceSort };
+export const shopSearchSchema = searchFields.transform(
+  ({ view, crop, codes, priceOrder, market, sort, direction, ...filters }): ShopSearch => {
     const parsed = priceSort.safeParse(sort);
+    if (view)
+      return {
+        view,
+        market: undefined,
+        crop,
+        codes,
+        priceOrder,
+        q: "",
+        category: "",
+        quote: "",
+        position: "",
+        wearer: "",
+        sort: "name",
+        direction: "asc",
+      } as const;
     return {
       ...filters,
+      view: undefined,
+      crop: undefined,
+      codes: undefined,
+      priceOrder: undefined,
+      market,
       sort: parsed.success ? parsed.data : "name",
       direction: parsed.success ? direction : "asc",
     } as const;
-  });
+  },
+);
 
-export type ShopSearch = z.output<typeof shopSearchSchema>;
-export type ShopFilterSelection = Pick<ShopSearch, "category" | "quote" | "position" | "wearer">;
+export type ShopFilterSelection = Pick<
+  ShopSearch,
+  "category" | "quote" | "position" | "wearer" | "market"
+>;
+export function shopMarketFilters() {
+  return [
+    { value: "posted", label: m.market_with_shares() },
+    { value: "coded", label: m.market_only_code() },
+  ] as const;
+}
 export const compactShopSearch = stripSearchParams<ShopSearch>(shopSearchSchema.parse({}));
 
 export function shopFilterFields(id: ShopId | undefined): (keyof ShopFilterSelection)[] {
   if (id === "neighborWardrobe") return ["category", "wearer"];
-  if (id === "glennsGoods") return ["category", "quote", "position"];
+  if (id === "glennsGoods") return ["category", "quote", "position", "market"];
   return [];
 }
 
@@ -207,7 +245,11 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   return sellSortAmount(row.sell?.price, bound);
 }
 
-export function queryShopPrices(data: ShopView, search: ShopSearch) {
+export function queryShopPrices(
+  data: ShopView,
+  search: ShopSearch,
+  marketItems?: ReadonlyMap<number, Pick<MarketItem, "publisherCount" | "withCodeCount">>,
+) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
   const counter = createFilterCounter({
@@ -215,19 +257,27 @@ export function queryShopPrices(data: ShopView, search: ShopSearch) {
     quote: [search.quote],
     position: [search.position],
     wearer: [search.wearer],
+    market: [data.shop.id === defaultShopId ? (search.market ?? "") : ""],
   });
   const counts = {
     category: counter.countsFor("category"),
     quote: counter.countsFor("quote"),
     position: counter.countsFor("position"),
     wearer: counter.countsFor("wearer"),
+    market: counter.countsFor("market"),
   };
   const rows: ShopRow[] = [];
   let allItems = 0;
   for (const row of data.rowsByItemId.values()) {
     if (!matchName(row)) continue;
     const category = wardrobe ? row.clothing?.category?.value : row.category;
+    const offered = marketItems && shopMarketCategory(row) ? marketItems.get(row.id) : undefined;
     const item = {
+      market: offered?.publisherCount
+        ? offered.withCodeCount
+          ? ["", "posted", "coded"]
+          : ["", "posted"]
+        : [""],
       category: category ? ["", category] : [""],
       wearer: row.clothing ? ["", row.clothing.wearer] : [""],
     };

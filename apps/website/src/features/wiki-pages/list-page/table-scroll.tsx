@@ -21,7 +21,9 @@ export function initialTableScript(columns: TableColumns) {
     const width = controls.clientWidth;
     const inset = controls.lastElementChild.clientWidth;
     const available = width - Math.min(${first}, width * ${maxFirstColumnPercent} / 100);
-    const fitted = (${fitTableColumns.toString()})(${JSON.stringify(widths)}, available, inset);
+    const cells = region.querySelector("thead").rows[0].cells;
+    const visible = ${JSON.stringify(widths)}.map((size, i) => cells[i + 1]?.offsetWidth === 0 ? 0 : size);
+    const fitted = (${fitTableColumns.toString()})(visible, available, inset);
     if (!fitted.length) return;
     fitted.forEach((size, index) => region.style.setProperty("--table-col-" + (index + 1), size + "px"));
     if (region.querySelector("table").offsetWidth > width + 1) {
@@ -40,6 +42,7 @@ function tableArea(controls: HTMLDivElement, columns: TableColumns) {
   const [preferredFirst, ...widths] = columns.map(({ width }) => width);
   const edge = controls.lastElementChild;
   let previousWidth = 0;
+  let previousVisible: number[] = [];
   let previousInset = 0;
   let previousColumns: number[] = [];
   return {
@@ -50,9 +53,16 @@ function tableArea(controls: HTMLDivElement, columns: TableColumns) {
     measure() {
       const width = controls.clientWidth;
       const inset = edge?.clientWidth ?? 0;
-      if (width !== previousWidth || inset !== previousInset) {
+      const visible = widths.map((size, i) =>
+        table.tHead?.rows[0]?.cells[i + 1]?.offsetWidth === 0 ? 0 : size,
+      );
+      if (
+        width !== previousWidth ||
+        inset !== previousInset ||
+        visible.some((size, i) => size !== previousVisible[i])
+      ) {
         const available = width - Math.min(preferredFirst, (width * maxFirstColumnPercent) / 100);
-        const fitted = fitTableColumns(widths, available, inset);
+        const fitted = fitTableColumns(visible, available, inset);
         const left = viewport.scrollLeft;
         const atEnd = left + Math.max(width, previousWidth) >= table.offsetWidth - 1;
         widths.forEach((_, index) => {
@@ -69,6 +79,7 @@ function tableArea(controls: HTMLDivElement, columns: TableColumns) {
             atEnd,
           );
         }
+        previousVisible = visible;
         previousWidth = width;
         previousInset = inset;
         previousColumns = fitted;
@@ -93,7 +104,7 @@ export function TableScrollControls({ columns }: { columns: TableColumns }) {
     const widths = Array.from(
       table.tHead.querySelectorAll("th"),
       (heading) => heading.getBoundingClientRect().width,
-    );
+    ).filter(Boolean);
     const edge = controls.lastElementChild?.getBoundingClientRect().width ?? 0;
     viewport.scrollTo({
       left: tableScrollTarget(widths, controls.clientWidth, viewport.scrollLeft, direction, edge),

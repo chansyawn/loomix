@@ -3,13 +3,13 @@ import { locales } from "../src/features/localization/locales.ts";
 import { dataGuide, dataGuideHeader, site } from "../src/features/site-info/site.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { verifyPublishedSamples } from "@loomix/resources/release";
-import type { PublishedResourceBinding } from "./resource-address-config.ts";
+import type { PublishedResourceBinding } from "@loomix/resources/resource-address-config";
 import { builtResourceBindingFile, verifyResourceBinding } from "./built-resource.ts";
 import {
   requireRemoteResources,
   resolveResourceConfig,
   verifyResourceVersion,
-} from "./resource-config.ts";
+} from "@loomix/resources/resource-config";
 import { isPreviewHostname } from "../src/features/preview/domain.ts";
 
 export async function verifyPreview(

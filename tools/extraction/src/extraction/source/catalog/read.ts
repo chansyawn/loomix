@@ -28,6 +28,7 @@ import { localizedSources, tableSource } from "./collection/evidence.ts";
 import { readTreeFruit } from "./plants/tree-fruit.ts";
 import type { CollectionMemberKind, Growth, ItemOf } from "@loomix/schema/catalog";
 import { readPlantStages } from "./plants/stage-items.ts";
+import { readCropMarketRanges } from "./plants/market.ts";
 import type { CollectionObservations } from "../../schema.ts";
 import type { ContentContext } from "./context.ts";
 import { splitTags } from "./model.ts";
@@ -112,6 +113,7 @@ export function readCatalog({
   const { tables } = context;
   const proofs: SourceProof[] = [];
   const areaLoad = areaLoadReader(context, loadConfig, proofs);
+  const marketRanges = readCropMarketRanges(tables, proofs);
   const treeFruit = readTreeFruit(context, proofs);
   const stageIds = new Set(
     observations.growths.flatMap((growth) => growth.stages.map((stage) => stage.stageItemId)),
@@ -264,6 +266,7 @@ export function readCatalog({
         return {
           ...listed,
           kind: "plant",
+          ...(marketRanges.has(record.id) && { marketPriceRange: marketRanges.get(record.id) }),
           ...(stageIds.has(record.id) && { areaLoad: areaLoad(record.id) }),
           ...(subgroupId === 302
             ? { plantType: "flower" as const }

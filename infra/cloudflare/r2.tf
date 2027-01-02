@@ -7,7 +7,7 @@ resource "cloudflare_r2_bucket_cors" "assets" {
   account_id  = var.account_id
   bucket_name = cloudflare_r2_bucket.assets.name
 
-  rules = [for origin in ["https://loomix.fun", "https://*.preview.loomix.fun"] : {
+  rules = [for origin in ["https://loomix.fun", "https://*.preview.loomix.fun", "https://staging.loomix.fun"] : {
     allowed = {
       origins = [origin]
       methods = ["GET", "HEAD"]

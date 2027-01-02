@@ -4,7 +4,8 @@ import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
 import { ResultsTable } from "@/features/wiki-pages/list-page/results-table";
 import { VirtualTableBody } from "@/features/wiki-pages/list-page/virtual-table-body";
-import { TableCell, TableRow } from "@/ui/components/table";
+import { ShopMarketCell, ShopMarketHeading, type ShopMarket } from "@/features/market/shop";
+import { TableHead, TableCell, TableRow } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
 import { CompactSellValue, MissingPrice, SellValue } from "./price-values";
 import { ShopOffers } from "./purchase-quotes";
@@ -39,18 +40,21 @@ export function ShopPriceTable({
   options,
   search,
   onSort,
+  market,
 }: {
   data: ShopView;
   rows: ShopRow[];
   options: ReturnType<typeof shopSortOptions>;
   search: ShopSearch;
   onSort: SortChange;
+  market?: ShopMarket;
 }) {
   const { hasPurchase, hasSell } = data;
   // 用整家商店的报价确定列宽，避免切换购买来源时表格跳动。
   const columns = shopColumns({
     hasPurchase,
     hasSell,
+    market: !!market,
     multipleOffers: Array.from(data.rowsByItemId.values()).some((row) => row.purchase.length > 1),
   });
   return (
@@ -72,6 +76,11 @@ export function ShopPriceTable({
               onSort={onSort}
             />
           )}
+          {market && (
+            <TableHead scope="col" className="text-center max-md:hidden">
+              <ShopMarketHeading market={market} />
+            </TableHead>
+          )}
           {hasSell && (
             <ToggleSortHeader
               label={m.shop_sell_price()}
@@ -84,8 +93,8 @@ export function ShopPriceTable({
       }
     >
       <VirtualTableBody
+        getKey={(row) => row.id}
         rows={rows}
-        columnCount={columns.length}
         renderCells={(row) => (
           <>
             <TableCell>
@@ -101,6 +110,16 @@ export function ShopPriceTable({
             {hasPurchase && (
               <TableCell className="text-center wrap-anywhere whitespace-normal">
                 <ShopOffers quotes={row.purchase} shop={data.shop} />
+                {market && (
+                  <div className="md:hidden">
+                    <ShopMarketCell market={market} row={data.rowsByItemId.get(row.id)!} compact />
+                  </div>
+                )}
+              </TableCell>
+            )}
+            {market && (
+              <TableCell className="text-center wrap-anywhere whitespace-normal max-md:hidden">
+                <ShopMarketCell market={market} row={data.rowsByItemId.get(row.id)!} />
               </TableCell>
             )}
             {hasSell && (

@@ -4,6 +4,7 @@ import { ListFilterSheet } from "@/features/wiki-pages/list-page/filter-sheet";
 import {
   selectedShopQuote,
   shopQuoteChange,
+  shopMarketFilters,
   type ShopFilterSelection,
   type shopFilterOptions,
 } from "./query";
@@ -16,6 +17,7 @@ export function ShopFilters({
   selectedCount,
   onChange,
   onClear,
+  showMarket,
 }: {
   options: ReturnType<typeof shopFilterOptions>;
   counts: Record<keyof ShopFilterSelection, ReadonlyMap<string, number>>;
@@ -24,6 +26,7 @@ export function ShopFilters({
   selectedCount: number;
   onChange: (filters: Partial<ShopFilterSelection>) => void;
   onClear: () => void;
+  showMarket?: boolean;
 }) {
   if (!options.quotes.length && !options.categories.length && !options.wearers.length) return null;
   const quote = selectedShopQuote(selection);
@@ -44,6 +47,16 @@ export function ShopFilters({
             value={quote}
             onChange={(value) => onChange(shopQuoteChange(value))}
             onReselect={quote !== selection.quote ? () => onChange({ quote }) : undefined}
+          />
+        )}
+        {showMarket && (
+          <ListChoiceRadios
+            label={m.market_shops()}
+            columns={1}
+            options={shopMarketFilters()}
+            counts={counts.market}
+            value={selection.market ?? ""}
+            onChange={(value) => onChange({ market: value || undefined })}
           />
         )}
         {options.positions.length > 0 && (

@@ -127,19 +127,32 @@ function Inputs({
 }) {
   const id = useId();
   const [search, setSearch] = useState("");
+  const inputExamples = [
+    ["default", m.site_name()],
+    ["code", "A8WK29IM"],
+    ["tabular", "190234567"],
+  ] as const;
   const rarities = Object.fromEntries(rarityNames.map((name, index) => [String(index), name()]));
   return (
     <div className="grid grid-cols-1 gap-4 @2xl/page:grid-cols-3">
-      <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
-        <FieldLabel htmlFor={`${id}-name`}>Input</FieldLabel>
-        <Input
-          size={size}
-          id={`${id}-name`}
-          defaultValue={m.site_name()}
-          disabled={disabled}
-          aria-invalid={invalid}
-        />
-      </Field>
+      {inputExamples.map(([variant, value]) => (
+        <Field
+          key={variant}
+          data-disabled={disabled || undefined}
+          data-invalid={invalid || undefined}
+        >
+          <FieldLabel htmlFor={`${id}-${variant}`}>Input · {variant}</FieldLabel>
+          <Input
+            size={size}
+            variant={variant}
+            id={`${id}-${variant}`}
+            defaultValue={value}
+            readOnly={variant !== "default"}
+            disabled={disabled}
+            aria-invalid={invalid}
+          />
+        </Field>
+      ))}
       <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
         <FieldTitle>SearchInput</FieldTitle>
         <SearchInput

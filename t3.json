@@ -11,7 +11,7 @@
     },
     {
       "name": "启动网站",
-      "command": "vp run website#dev",
+      "command": "vp run dev",
       "icon": "play",
       "stopOnSettle": true
     }

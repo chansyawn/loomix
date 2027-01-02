@@ -126,9 +126,17 @@
 
 [data-initial-server="pending"] {
   .apps a[target="_blank"],
-  .serverPanel > *,
-  .birthdays {
+  .serverPanel > * {
     visibility: hidden;
+  }
+
+  /* 本机区服与首屏不同时，日期和排序要等浏览器接管后再显示。 */
+  ul.birthdays {
+    display: none;
+  }
+
+  .pendingBirthdays {
+    display: contents;
   }
 
   .serverPanel::before {
@@ -141,14 +149,56 @@
   }
 }
 
-.birthdayCard {
-  --avatar-size: 2.75rem;
-  --birthday-row: calc(var(--avatar-size) + 3.375rem);
-  --birthday-gap: 1rem;
-  /* 加载和重试时也为头像、单行姓名和日期留位。 */
-  grid-template-rows: auto minmax(var(--birthday-row), 1fr);
+.summaryCard {
+  @apply journal-stitch relative grid min-w-0 card-panel shadow-paper;
+  --entry-size: 2.75rem;
+  /* 加载和重试时也为贴纸、单行名称和说明留位。 */
+  --entry-row: calc(var(--entry-size) + 3.375rem);
+  grid-template-rows: auto minmax(var(--entry-row), 1fr);
   padding: 0.75rem 0.5rem;
   gap: 0.25rem;
+
+  [data-slot="skeleton"] {
+    --muted: var(--border);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+.summaryEntry {
+  @apply relative flex h-full min-w-0 flex-col items-center gap-1 py-1 text-center wrap-anywhere hyphens-auto;
+
+  &:where(a[href], button:enabled) {
+    @apply journal-shape control-feedback hover:text-link pressed:text-link focus-visible:text-link motion-safe:transition-colors;
+
+    &:focus-visible {
+      @apply control-focus-inset;
+    }
+  }
+}
+
+.marketCrops {
+  display: grid;
+  gap: 0.5rem 0.25rem;
+
+  > :not(:nth-child(3n + 1))::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: -0.125rem;
+    border-inline-start: 1px dashed var(--border);
+  }
+}
+
+.birthdayCard {
+  --birthday-gap: 1rem;
+}
+
+.pendingBirthdays {
+  display: none;
 }
 
 .birthdays {
@@ -180,7 +230,7 @@
   .content {
     grid-template-columns: minmax(0, 1fr) max(18rem, 34%);
     /* 末行吸收两栏的高度差，左侧换行时右侧卡片仍按内容排列。 */
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     row-gap: 1.125rem;
   }
 
@@ -193,11 +243,14 @@
     row-gap: 1rem;
   }
 
-  .birthdayCard {
-    --avatar-size: 3rem;
-    grid-template-rows: auto minmax(calc(2 * var(--birthday-row) + var(--birthday-gap)), 1fr);
+  .summaryCard {
+    --entry-size: 3rem;
     padding: 1rem 0.75rem;
     gap: 0.5rem;
+  }
+
+  .birthdayCard {
+    grid-template-rows: auto minmax(calc(2 * var(--entry-row) + var(--birthday-gap)), 1fr);
   }
 
   .birthdays {

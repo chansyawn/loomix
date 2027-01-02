@@ -66,6 +66,7 @@ Match each entry in `neighbors.rewardEvents` to the corresponding field in a nei
 ### Prices and drops
 
 - A purchase offer marked `currencyFromText` uses the currency named in game instructions. Check `deliveredItemId` and `currencyItemId` separately. For a daily price, `purchasedToday` counts earlier purchases that day, starting at zero.
+- Compare Greenmarket buyback prices with the regular sell price of the same crop variant at Glenn’s Goods. Use its `marketPriceRange` for the theoretical range when available.
 - For dishes priced by `ingredients`, sum the ingredient sell prices at Glenn’s Goods, accounting for creature star ratings. Multiply by `1 + saleBonusBasisPoints / 10000` from `catalog.cookingMastery` and round the total to the nearest integer. Treat a null base bonus as zero. Use only priced combinations for ranges. Omit the range if any slot has no priced candidates.
 - For a single draw, divide each weight by the total for that gathering group or gift box. In `catalog.hangoutGames`, calculate chances separately for each match outcome. Keep different quantities of the same item separate. Omit chances for null weights.
 - In `catalog.gathering`, check **all** rewards before estimating chances, even for an unmarked material. Use the full group while cards can still drop and assume special drops do not alter the draw. Repeated draws may depend on earlier results.

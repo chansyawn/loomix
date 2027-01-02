@@ -137,6 +137,7 @@ export async function writeDocuments(
       groupsByColors: emptyMap,
     },
     "fertilizer/index": { blend: {}, index: {}, items: emptyMap },
+    "market/crops": [],
   };
   const clothing = {
     items: [],

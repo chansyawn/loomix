@@ -4,7 +4,7 @@ import { m } from "@/paraglide/messages.js";
 import { contrastRatio } from "./contrast";
 
 const papers = ["background", "card", "muted"];
-const inks = ["foreground", "muted-foreground", "link", "destructive"];
+const inks = ["foreground", "muted-foreground", "link", "warning", "destructive"];
 const controls = [
   { name: "primary", ink: "primary-foreground", "data-variant": "primary" },
   { name: "control-hover", ink: "foreground", className: "[--fill:var(--hover)]" },

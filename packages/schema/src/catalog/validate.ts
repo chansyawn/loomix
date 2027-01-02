@@ -343,6 +343,8 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     }
   });
   catalog.items.forEach((item, index) => {
+    if (item.kind === "plant" && item.marketPriceRange && item.plantType !== "crop")
+      issue(["items", index, "marketPriceRange"], "Only crops have market price ranges");
     if (item.kind === "plant" && (item.areaLoad !== undefined) !== stageIds.has(item.id))
       issue(
         ["items", index, "areaLoad"],

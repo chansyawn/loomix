@@ -34,7 +34,7 @@ function QuotePrice({
     return <Money amount={price.amount} currency={currency} tooltip={tooltip} />;
 
   const tiers = (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
+    <span className="inline-flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
       <CurrencyIcon currency={currency} />
       <span className="type-caption text-muted-foreground">{m.same_day()}</span>
       {purchasePriceTiers(price).map(({ label, amount }) => (

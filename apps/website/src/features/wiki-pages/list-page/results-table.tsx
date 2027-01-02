@@ -33,7 +33,7 @@ export function ResultsTable({
   header,
   children,
 }: {
-  columns: readonly Pick<ListColumnMetadata, "id" | "width">[];
+  columns: readonly (Pick<ListColumnMetadata, "id" | "width"> & { className?: string })[];
   label?: string;
   regionLabel?: string;
   rowCount?: number;
@@ -98,7 +98,13 @@ export function ResultsTable({
               ? `max(${width}px, ${width}px + (100cqw - ${totalWidth}px) / ${flexibleColumns})`
               : `${width}px`;
             const fallback = `min(${preferred}, ${limit})`;
-            return <col key={id} style={{ width: `var(--table-col-${index}, ${fallback})` }} />;
+            return (
+              <col
+                key={id}
+                className={columns[index].className}
+                style={{ width: `var(--table-col-${index}, ${fallback})` }}
+              />
+            );
           })}
         </colgroup>
         <TableHeader className="sticky top-0 z-20">{header}</TableHeader>

@@ -2,23 +2,34 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { readEnvironment } from "@loomix/resources/environment";
-import { previewOrigin } from "../src/features/preview/domain.ts";
-import { repoRoot, websiteRoot } from "./resource-config.ts";
+import { previewOrigin, stagingOrigin } from "../src/features/preview/domain.ts";
+import { repoRoot, websiteRoot } from "@loomix/resources/resource-config";
 import { stageSourceMaps } from "./stage-source-maps.ts";
+
+function monitoringTarget(staging: boolean, prNumber?: number) {
+  if (staging) {
+    if (prNumber !== undefined) throw new Error("Staging 不能使用 PR 预览配置");
+    return { environment: "staging", origin: stagingOrigin };
+  }
+  if (prNumber !== undefined) return { environment: "validation", origin: previewOrigin(prNumber) };
+  return { environment: "production", origin: "https://loomix.fun" };
+}
 
 export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   if (mode !== "production") return null;
   const actions = process.env.GITHUB_ACTIONS === "true";
-  const { SENTRY_DSN: dsn, SENTRY_AUTH_TOKEN: authToken } = actions
-    ? { SENTRY_DSN: process.env.SENTRY_DSN, SENTRY_AUTH_TOKEN: undefined }
-    : readEnvironment();
-  if (!dsn) return null;
   const prNumber =
     actions && process.env.PR_NUMBER !== undefined ? Number(process.env.PR_NUMBER) : undefined;
-  const preview = prNumber !== undefined;
-  const origin = preview ? previewOrigin(prNumber) : "https://loomix.fun";
+  const { environment, origin } = monitoringTarget(
+    process.env.CLOUDFLARE_ENV === "staging",
+    prNumber,
+  );
+  const env = actions ? process.env : readEnvironment();
+  const dsn = env.SENTRY_DSN;
+  const authToken = actions ? undefined : env.SENTRY_AUTH_TOKEN;
+  if (!dsn) return null;
   if (!actions && !authToken)
-    throw new Error("SENTRY_AUTH_TOKEN is required for production uploads");
+    throw new Error("SENTRY_AUTH_TOKEN is required for source map uploads");
   const key = new URL(dsn);
   if (
     key.protocol !== "https:" ||
@@ -36,15 +47,19 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   const config = {
     origin,
     dsn,
-    environment: preview ? "validation" : "production",
-    prNumber,
-    resourceRelease: new URL(resourceBaseUrl).pathname.split("/").at(-2),
+    environment,
+    tags: {
+      resource_release: new URL(resourceBaseUrl).pathname.split("/").at(-2),
+      // Explore 默认按字符串筛选标签，数字属性需要额外指定类型。
+      ...(prNumber === undefined ? {} : { pr_number: String(prNumber) }),
+    },
     release,
   };
   const assets = path.join(websiteRoot, "dist/client");
+  const createRelease = !actions && environment === "production";
   const plugins = sentryVitePlugin({
     org: "chansyawn",
-    project: preview ? "loomix-website-validation" : "loomix-website",
+    project: "loomix-website",
     authToken,
     telemetry: false,
     errorHandler(error) {
@@ -53,8 +68,8 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     release: {
       name: release,
       inject: false,
-      create: !actions,
-      finalize: !actions,
+      create: createRelease,
+      finalize: createRelease,
       setCommits: false,
     },
     sourcemaps: actions

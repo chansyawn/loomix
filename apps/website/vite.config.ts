@@ -1,3 +1,4 @@
+import { localDeny, registryPath } from "../../scripts/vite-development.ts";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -17,9 +18,9 @@ import {
   localResourceBinding,
   requireRemoteResources,
   resolveResourceConfig,
-} from "./scripts/resource-config.ts";
+} from "@loomix/resources/resource-config";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
-import type { ResourceBinding } from "./scripts/resource-address-config.ts";
+import type { ResourceBinding } from "@loomix/resources/resource-address-config";
 import {
   omnidexShardStarts,
   websiteViewLocales,
@@ -58,6 +59,11 @@ const config = defineConfig(({ mode, command, isPreview }) => {
   const paraglide = command === "build" ? paraglideBuildOptions : paraglideOptions;
   return {
     envDir: false,
+    server: {
+      fs: {
+        deny: localDeny,
+      },
+    },
     envPrefix: [],
     environments: {
       client: {
@@ -88,15 +94,17 @@ const config = defineConfig(({ mode, command, isPreview }) => {
           command: "node scripts/built-resource.ts && node scripts/deploy.ts",
           cache: false,
         },
-        verify: {
+        "verify-deployment": {
           command: [
-            "vp check",
-            "vp run website#check-i18n",
-            "vp run test",
             "vp run website#build",
             "vp run website#verify-build",
             "vp run website#deploy:check",
           ],
+          cwd: "../..",
+          cache: false,
+        },
+        verify: {
+          command: ["vp run --workspace-root validate", "vp run website#verify-deployment"],
           cwd: "../..",
           cache: false,
         },
@@ -123,6 +131,8 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         existsSync(path.join(output, "resources")) &&
         !existsSync(path.join(output, builtResourceBindingFile));
       const resources = resolveResourceConfig(localPreview ? "local-resources" : mode);
+      if (command === "serve" && !isPreview && mode !== "test")
+        process.env.CLOUDFLARE_DEV_REGISTRY_PATH = registryPath;
       const indexes = command === "build" ? await buildSiteIndex(resources) : undefined;
       const proxy =
         command === "serve" && resources.source === "remote"
@@ -184,7 +194,12 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         paraglideVitePlugin(paraglide),
         excludeDevPages,
         tailwindcss(),
-        mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
+        mode !== "test" &&
+          cloudflare({
+            viteEnvironment: { name: "ssr" },
+            remoteBindings: false,
+            persistState: false,
+          }),
         tanstackStart({
           pages: indexes?.pages.flatMap(prerenderPages) ?? [],
           prerender: {

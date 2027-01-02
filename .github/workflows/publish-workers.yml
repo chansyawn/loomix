@@ -1,0 +1,193 @@
+name: Publish Workers
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
+      staging:
+        type: boolean
+        default: false
+      target:
+        type: string
+        default: both
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      SERVICES_DEPLOY_TOKEN:
+        required: false
+      STAGING_DEPLOY_TOKEN:
+        required: false
+      SENTRY_AUTH_TOKEN:
+        required: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - &current
+        name: Require current master and a ready market for production
+        if: ${{ !inputs.staging }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+          MARKET_READY: ${{ vars.MARKET_READY }}
+        run: |
+          if [[ "$TARGET" != services && "$MARKET_READY" != true ]]; then
+            echo "::error::请先验收市集并设置 MARKET_READY=true。"
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "::error::主线已有更新，请使用最新 master 发布。"
+            exit 1
+          fi
+      - &setup
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          run-install: false
+          cache: false
+      - &install
+        run: vp install --frozen-lockfile
+      - run: vp run --no-cache validate
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        app: ${{ fromJSON(inputs.target == 'both' && '["services","website"]' || format('["{0}"]', inputs.target)) }}
+    steps:
+      - *source
+      - *setup
+      - *install
+      - name: Select Staging before building
+        if: inputs.staging
+        run: echo 'CLOUDFLARE_ENV=staging' >> "$GITHUB_ENV"
+      - if: matrix.app == 'services'
+        run: vp run --no-cache services#build
+      - if: matrix.app == 'website'
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+        run: |
+          vp run --no-cache website#verify-deployment
+          vp exec node apps/website/scripts/built-resource.ts
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ matrix.app }}-${{ inputs.sha }}
+          path: apps/${{ matrix.app }}/dist
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  # 发布只执行触发工作流的 master 脚本，构建分支在独立任务中处理，不接触发布令牌。
+  services:
+    needs: build
+    if: inputs.target != 'website'
+    environment: &publisher ${{ inputs.staging && 'staging-publisher' || 'web-production-publisher' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &trusted
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - *setup
+      - *install
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: services-${{ inputs.sha }}
+          path: apps/services/dist
+      - *current
+      - name: Deploy services and Access-protected admin
+        working-directory: apps/services
+        env:
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars[inputs.staging && 'STAGING_ACCESS_AUD' || 'ACCESS_AUD'] }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets[inputs.staging && 'STAGING_DEPLOY_TOKEN' || 'SERVICES_DEPLOY_TOKEN'] }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}" "${CLOUDFLARE_ACCOUNT_ID:?}"
+          : "${ACCESS_TEAM_DOMAIN:?}" "${ACCESS_AUD:?}"
+          vp exec wrangler deploy dist/server/index.js --no-bundle --env-file /dev/null ${{ inputs.staging && '--env staging' || '' }} \
+            --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" --var "ACCESS_AUD:$ACCESS_AUD"
+
+  website:
+    needs: [build, services]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && inputs.target != 'services' &&
+      (needs.services.result == 'success' || inputs.target == 'website')
+    environment: *publisher
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *trusted
+      - *setup
+      - *install
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: website-${{ inputs.sha }}
+          path: apps/website/dist
+      - name: Upload source maps
+        if: vars.SENTRY_DSN != ''
+        working-directory: apps/website
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: chansyawn
+          SENTRY_PROJECT: loomix-website
+          CREATE_RELEASE: ${{ !inputs.staging }}
+          RELEASE: ${{ inputs.sha }}
+        run: |
+          : "${SENTRY_AUTH_TOKEN:?}"
+          if [[ "$CREATE_RELEASE" == true ]]; then
+            vp exec sentry release create "$SENTRY_ORG/$RELEASE" --project "$SENTRY_PROJECT"
+          fi
+          vp exec sentry sourcemap upload dist/source-maps --release "$RELEASE" --no-rewrite
+          if [[ "$CREATE_RELEASE" == true ]]; then
+            vp exec sentry release finalize "$SENTRY_ORG/$RELEASE"
+          fi
+      - name: Archive exact same-origin assets
+        if: ${{ !inputs.staging }}
+        run: |
+          cd apps/website/dist/client
+          mkdir "$RUNNER_TEMP/production-assets"
+          cp -R assets "$RUNNER_TEMP/production-assets/"
+          find assets -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/production-assets/SHA256SUMS"
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !inputs.staging }}
+        with:
+          name: production-assets-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/production-assets
+          if-no-files-found: error
+          retention-days: 90
+      - name: Retain assets
+        if: ${{ !inputs.staging }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: vp exec node apps/website/scripts/retain-production-assets.ts
+      - *current
+      - name: Deploy website
+        env:
+          CLOUDFLARE_ENV: ${{ inputs.staging && 'staging' || '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets[inputs.staging && 'STAGING_DEPLOY_TOKEN' || 'CLOUDFLARE_API_TOKEN'] }}
+        run: vp exec node apps/website/scripts/deploy.ts
+      - name: Verify Access and report Staging URLs
+        if: inputs.staging
+        env:
+          TEAM: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          for host in staging.loomix.fun admin.staging.loomix.fun; do
+            redirect=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/")
+            [[ "$redirect" == "302 https://$TEAM/cdn-cgi/access/login/$host"* ]]
+          done
+          echo "[$SHA](https://github.com/$GITHUB_REPOSITORY/commit/$SHA) · [测试站](https://staging.loomix.fun) · [测试后台](https://admin.staging.loomix.fun)" >> "$GITHUB_STEP_SUMMARY"

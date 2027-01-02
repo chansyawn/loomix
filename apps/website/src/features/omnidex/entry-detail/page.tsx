@@ -91,7 +91,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
         : []),
     ],
     fertilizerFields: fertilizer.uses,
-    priceFields: priceFields(entry.name, quotes, sell),
+    priceFields: priceFields(entry, quotes, sell, model.detail.record.image),
     giftPreferences: giftPreferenceGroup(itemRelations?.gifts),
   });
   if (uses) detailSections.push(...gameplayUseSections(uses));

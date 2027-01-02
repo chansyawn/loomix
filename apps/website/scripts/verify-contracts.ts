@@ -1,6 +1,6 @@
 import { loadWebsiteResources } from "@loomix/resources/website-resources";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
-import { localResourceConfig } from "./resource-config.ts";
+import { localResourceConfig } from "@loomix/resources/resource-config";
 
 const config = localResourceConfig();
 

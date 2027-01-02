@@ -7,16 +7,21 @@ declare const __SEASON_NAVIGATION__: ReturnType<
 >;
 
 declare module "cloudflare:workers" {
-  export const env: { ASSETS: { fetch(request: Request): Promise<Response> } };
+  export const env: import("./features/market/gateway").MarketBindings & {
+    ASSETS: { fetch(request: Request): Promise<Response> };
+  };
 }
 
 declare const __WEBSITE_MONITORING__: {
   dsn: string;
   origin: string;
   environment: string;
-  prNumber?: number;
   release: string;
-  resourceRelease: string;
+  tags: { resource_release: string; pr_number?: string };
 } | null;
 
-declare const __WEBSITE_RESOURCE_BINDING__: import("../scripts/resource-address-config").ResourceBinding;
+declare const __WEBSITE_RESOURCE_BINDING__: import("@loomix/resources/resource-address-config").ResourceBinding;
+
+interface CacheStorage {
+  readonly default?: Cache;
+}
