@@ -9,8 +9,8 @@
     "dev": "vp dev",
     "test": "vp test",
     "smoke": "node scripts/smoke.ts",
-    "build": "node scripts/catalog.ts production && vp build && wrangler deploy --dry-run --env-file /dev/null --outdir dist/server",
-    "build:local": "node scripts/catalog.ts local-resources && vp build && wrangler deploy --dry-run --env-file /dev/null"
+    "build": "node scripts/catalog.ts production && vp build && wrangler deploy --dry-run --env=\"$CLOUDFLARE_ENV\" --env-file /dev/null --outdir dist/server",
+    "build:local": "node scripts/catalog.ts local-resources && vp build && wrangler deploy --dry-run --env=\"$CLOUDFLARE_ENV\" --env-file /dev/null"
   },
   "dependencies": {
     "@loomix/schema": "workspace:*",
